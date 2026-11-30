@@ -189,12 +189,19 @@ players under Floodgate matches again. The player name stays the same as without
 (`_<gamertag>`).
 
 It is off until you turn it on, because it changes the UUID of every Bedrock player on that server. To turn it on,
-update the Connect plugin to the latest release and set this in the plugin's `config.yml`, then restart:
+update the Connect plugin to the latest release and set this section in the plugin's `config.yml` (replace the
+existing `bedrock-principal` section if there is one), then restart:
 
 ```yaml
 bedrock-principal:
   config-generation: 2
   mode: require
+  issuer: minekube-connect
+  trust-domain: urn:minekube:connect:production
+  audience: urn:minekube:connect:bedrock-principal:v2
+  metadata-origin: https://connect.minekube.com
+  metadata-path: /.well-known/minekube-connect/bedrock-principal-v2.json
+  public-keys: {}
 ```
 
 The plugin fetches Minekube's public verification keys automatically, so leave `public-keys` empty.
