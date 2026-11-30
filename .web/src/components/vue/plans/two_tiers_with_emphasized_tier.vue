@@ -53,7 +53,7 @@ const tiers = [
     href: plans.plus.href,
     ctaText: plans.plus.ctaText,
     priceMonthly: plans.plus.price,
-    description: 'Enhance branding and unlock features to scale your project. Everything in Free, plus:',
+    description: 'Enhance branding and unlock features to scale your project.',
     features: [
       'Opt-out of Browser Hub fallback',
       'Opt-out of the default tablist',
@@ -93,5 +93,12 @@ li { display: flex; gap: 0.6rem; align-items: flex-start; }
 .ck { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.2em; color: var(--sl-color-gray-3); }
 .plus .ck { color: var(--mk-orange-text); }
 @media (max-width: 50rem) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) {
+  .mk-tiers { padding-bottom: 3.5rem; }
+  .lead { font-size: 1.0625rem; margin-bottom: 1.5rem; }
+  .grid { gap: 1rem; }
+  .desc { min-height: 0; }
+  .includes { margin-top: 1.25rem; }
+}
 @media (max-width: 30rem) { ul { grid-template-columns: 1fr; } }
 </style>

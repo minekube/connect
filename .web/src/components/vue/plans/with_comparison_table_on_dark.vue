@@ -18,8 +18,7 @@
         </thead>
         <tbody v-for="section in sections" :key="section.name">
           <tr class="group">
-            <th scope="colgroup">{{ section.name }}</th>
-            <td v-for="tier in tiers" :key="tier.id" :class="tier.mostPopular ? 'col-plus' : ''" aria-hidden="true"></td>
+            <th scope="colgroup" :colspan="tiers.length + 1">{{ section.name }}</th>
           </tr>
           <tr v-for="feature in section.features" :key="feature.name">
             <th scope="row">{{ feature.name }}</th>
@@ -152,10 +151,14 @@ const sections = [
 .sub { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--sl-color-gray-2); }
 .mk-compare { min-width: 0; max-width: 100%; }
 .scroll { position: relative; max-width: 100%; margin-top: 3rem; overflow-x: auto; border-radius: 1.1rem; background: var(--sl-color-gray-6); }
-table { width: 100%; min-width: 28rem; border-collapse: collapse; display: table; margin: 0; font-size: 1rem; }
+/* fixed layout keeps Free and Plus at exactly --tier-w, so the stripe behind the section headings lines up */
+.mk-compare { --tier-w: 22%; }
+@media (max-width: 56rem) { .mk-compare { --tier-w: 27%; } .mk-compare .t-cta { padding-inline: 0.85rem; font-size: 0.875rem; } }
+@media (min-width: 40.01rem) and (max-width: 56rem) { .mk-compare thead th { padding-inline: 0.5rem; } }
+table { table-layout: fixed; width: 100%; min-width: 28rem; border-collapse: collapse; display: table; margin: 0; font-size: 1rem; }
 th, td { padding: 0.85rem 1.25rem; text-align: left; border: 0; border-bottom: 1px solid var(--sl-color-hairline-light); background: transparent; color: var(--sl-color-gray-1); }
 thead th { vertical-align: bottom; padding-top: 1.5rem; padding-bottom: 1.25rem; }
-td, thead th:not(.feat) { text-align: center; width: 22%; }
+td, thead th:not(.feat) { text-align: center; width: var(--tier-w); }
 /* feature names wrap (the site-wide docs table rule keeps header cells on one line) */
 .scroll th { white-space: normal; }
 .col-plus { background: color-mix(in srgb, var(--mk-orange) 9%, transparent); }
@@ -163,22 +166,35 @@ td, thead th:not(.feat) { text-align: center; width: 22%; }
 .col-plus .t-name { color: var(--mk-orange-text); }
 .t-price { display: block; margin-top: 0.25rem; font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: 2rem; color: var(--sl-color-white); }
 .t-price small { font-family: var(--sl-font); font-size: 0.9rem; font-weight: 600; color: var(--sl-color-gray-3); margin-left: 0.15rem; }
-.t-cta { display: inline-flex; margin-top: 0.75rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 700; text-decoration: none; background: var(--sl-color-gray-5); color: var(--sl-color-white); }
+.t-cta { white-space: nowrap; display: inline-flex; margin-top: 0.75rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 700; text-decoration: none; background: var(--sl-color-gray-5); color: var(--sl-color-white); }
 .col-plus .t-cta { background: var(--mk-orange); color: #160a01; }
 .group > * { padding-top: 1.75rem; border-bottom-color: var(--sl-color-gray-5); }
+/* the heading row spans the table; a background keeps the Plus column stripe unbroken (Plus is the last column) */
+.group th { background: linear-gradient(to left, color-mix(in srgb, var(--mk-orange) 9%, transparent) var(--tier-w), transparent var(--tier-w)); }
 .group th { font-size: 0.9375rem; font-weight: 700; color: var(--sl-color-white); border-bottom-color: var(--sl-color-gray-5); }
 tbody th[scope='row'] { font-weight: 500; }
 tbody tr:last-child > * { border-bottom: 0; }
 .yes { display: inline-flex; color: var(--mk-orange-text); }
 .yes .ck { width: 1.2rem; height: 1.2rem; }
 .no { color: var(--sl-color-gray-3); font-weight: 600; }
- /* phones: the three columns fit the screen instead of hiding Free and Plus off to the side */
-@media (max-width: 30rem) {
-  table { min-width: 0; font-size: 0.875rem; }
-  th, td { padding: 0.7rem 0.6rem; }
-  td, thead th:not(.feat) { width: 26%; }
-  .t-price { font-size: 1.5rem; }
-  .t-cta { padding: 0.4rem 0.7rem; font-size: 0.8125rem; }
+/* the docs-table scroll shadows are not wanted on this card */
+.scroll table { background: none !important; } /* beats the light-theme docs-table rule */
+/* phones and small tablets: feature names get the width, Free and Plus are two narrow columns, and the plan
+   header stays pinned under the site header while the table scrolls past (the buttons are on the cards above) */
+@media (max-width: 40rem) {
+  .mk-compare { --tier-w: 4.25rem; }
+  .scroll { overflow: visible; margin-top: 2rem; }
+  table { min-width: 0; font-size: 0.9375rem; }
+  th, td { padding: 0.8rem 0.5rem; line-height: 1.35; }
+  tbody th[scope='row'] { padding-left: 1.1rem; }
+  thead th { position: sticky; top: var(--sl-nav-height); z-index: 2; padding: 0.9rem 0.25rem 0.8rem; background: var(--sl-color-gray-6); vertical-align: middle; box-shadow: inset 0 -1px 0 var(--sl-color-hairline-light); }
+  thead th.col-plus { background: color-mix(in srgb, var(--mk-orange) 9%, var(--sl-color-gray-6)); }
+  thead th:first-child { border-top-left-radius: 1.1rem; }
+  thead th:last-child { border-top-right-radius: 1.1rem; }
+  .t-price { margin-top: 0.1rem; font-size: 1.375rem; }
+  .t-price small { font-size: 0.75rem; }
+  .t-cta { display: none; }
+  .group > * { padding: 1.4rem 1.1rem 0.6rem; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

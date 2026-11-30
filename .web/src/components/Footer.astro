@@ -8,7 +8,10 @@ import PageFeedback from './PageFeedback.astro'
 // styled like the header: copyright left, socials centre, disclaimer right.
 const {id} = Astro.locals.starlightRoute
 const home = id === '' || id === 'index'
-const toc = !!Astro.locals.starlightRoute.toc
+const route = Astro.locals.starlightRoute
+const toc = !!route.toc
+// Starlight's footer (edit link, last updated, pager) only when it has something to show; empty it is a gap
+const meta = toc || !!route.editUrl || !!route.lastUpdated || !!route.pagination.prev || !!route.pagination.next
 const socials = [
   {label: 'Discord', href: discordLink, icon: 'discord'},
   {label: 'GitHub', href: 'https://github.com/minekube', icon: 'github'},
@@ -17,7 +20,7 @@ const socials = [
 ---
 
 {toc && <PageFeedback class="mk-feedback-inline" />}
-{!home && <Default />}
+{!home && meta && <Default />}
 <footer class="mk-site-footer">
   <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
   <ul class="socials">

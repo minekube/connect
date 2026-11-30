@@ -105,7 +105,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   }
   @media (min-width: 70rem) { .mk-mobile-nav { display: none; } }
   @media (max-width: 50rem) { .mk-mobile-nav.docs { display: none; } }
-  @media (min-width: 50rem) { .title-wrapper { flex: none; } }
+  /* the title never shrinks below its text: wide screens have room, and on the narrowest phones it is set smaller instead */
+  @media (min-width: 50rem), (max-width: 22rem) { .title-wrapper { flex: none; } }
   @media (min-width: 50rem) { .dash-sep { display: inline-flex; } }
   @media (min-width: 70rem) { .mk-nav, .nav-sep { display: flex; } }
   .mk-nav .ext { display: inline-flex; align-items: center; gap: 0.2rem; }

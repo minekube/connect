@@ -104,6 +104,7 @@ const faqs = [
   all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 1.15rem 1.4rem; border-radius: 1.1rem; font-size: 1.0625rem; font-weight: 650; color: var(--sl-color-white);
 }
+.faq button span { text-wrap: pretty; }
 .faq button:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
 .chev { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sl-color-gray-3); transition: transform 0.3s cubic-bezier(.3,.7,.2,1), color 0.2s ease; }
 .open .chev { transform: rotate(180deg); color: var(--mk-orange); }
@@ -113,4 +114,10 @@ const faqs = [
 .ans-inner { overflow: hidden; }
 .ans p { margin: 0; padding: 0 1.4rem 1.25rem; font-size: 1rem; line-height: 1.65; color: var(--sl-color-gray-2); opacity: 0; transform: translateY(-4px); transition: opacity 0.25s ease, transform 0.3s ease; }
 .open .ans p { opacity: 1; transform: none; }
+@media (max-width: 40rem) {
+  .mk-faq { padding-bottom: 2rem; }
+  .faq { margin-top: 2rem; gap: 0.5rem; }
+  .faq button { padding: 1rem 1.1rem; font-size: 1rem; line-height: 1.4; }
+  .ans p { padding: 0 1.1rem 1.1rem; font-size: 0.9375rem; }
+}
 </style>
