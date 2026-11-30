@@ -5,8 +5,15 @@ import path from 'node:path'
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
 
 /** Reads an included markdown file without its frontmatter, expanding nested includes. */
+// the build always runs from the .web folder (Astro project root)
+const docsRoot = path.resolve(process.cwd(), 'src/content/docs')
+
 export function readInclude(fromFile, rel) {
   const file = path.resolve(path.dirname(fromFile), rel)
+  // Includes may only pull in files from the docs content folder.
+  if (path.relative(docsRoot, file).startsWith('..') || path.isAbsolute(path.relative(docsRoot, file))) {
+    throw new Error(`@include outside src/content/docs: ${rel} (from ${fromFile})`)
+  }
   const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '')
   return {file, src}
 }
@@ -85,6 +92,8 @@ function codeGroup(node) {
   const labels = codes.map((c, i) => {
     const t = c.meta?.match(/title="([^"]*)"/)
     if (t) c.meta = c.meta.replace(t[0], '').trim()
+    // the tab already names the file, so the block gets no extra terminal or editor frame
+    c.meta = `${c.meta ?? ''} frame="none"`.trim()
     return t ? t[1] : c.lang || `Tab ${i + 1}`
   })
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
@@ -97,11 +106,11 @@ function codeGroup(node) {
     {
       type: 'html',
       value: `<div class="code-group-tabs" role="tablist">${labels.map((l, i) =>
-        `<button type="button" role="tab" aria-selected="${i === 0}" data-tab="${i}">${ico(l)}${esc(l)}</button>`).join('')}</div>`,
+        `<button type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}">${ico(l)}${esc(l)}</button>`).join('')}</div>`,
     },
     ...codes.map((c, i) => ({
       type: 'codeGroupPanel',
-      data: {hName: 'div', hProperties: {className: ['code-group-panel'], role: 'tabpanel', hidden: i !== 0, 'data-panel': i}},
+      data: {hName: 'div', hProperties: {className: ['code-group-panel'], role: 'tabpanel', id: `${id}-panel-${i}`, 'aria-labelledby': `${id}-tab-${i}`, hidden: i !== 0, 'data-panel': i}},
       children: [c],
     })),
   ]

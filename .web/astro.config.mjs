@@ -36,7 +36,7 @@ export default defineConfig({
     // Own sitemap (Starlight skips its built-in one when this is present): no include
     // fragments or dated changelog partials, and index pages keep their trailing slash.
     sitemap({
-      filter: (page) => !/\/(design\/|guide\/includes|changelog\/20\d\d-)/.test(page) && !page.endsWith('/404'),
+      filter: (page) => !/\/(guide\/includes|changelog\/20\d\d-)/.test(page) && !page.endsWith('/404'),
       serialize: (item) => {
         const path = new URL(item.url).pathname.replace(/\/$/, '')
         if (indexDirs.has(path)) item.url = site + path + '/'
@@ -80,17 +80,12 @@ export default defineConfig({
           tag: 'script',
           content: `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 // a page Chrome prerenders on hover only counts once it is actually shown
-const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{api_host:'https://ph.minekube.com'});document.prerendering?document.addEventListener('prerenderingchange',mkPh,{once:true}):mkPh()`,
-        },
-        {
-          // images are not draggable and have no "save image" context menu
-          tag: 'script',
-          content: `document.addEventListener('contextmenu',e=>{if(e.target instanceof HTMLImageElement)e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target instanceof HTMLImageElement)e.preventDefault()})`,
+const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{api_host:'https://ph.minekube.com'});const mkIdle=()=>('requestIdleCallback' in window?requestIdleCallback(mkPh,{timeout:4000}):setTimeout(mkPh,1500));const mkStart=()=>document.readyState==='complete'?mkIdle():addEventListener('load',mkIdle,{once:true});document.prerendering?document.addEventListener('prerenderingchange',mkStart,{once:true}):mkStart()`,
         },
         {
           // code-group tabs (rendered by remarkCompat)
           tag: 'script',
-          content: `document.addEventListener('click',e=>{const b=e.target.closest('.code-group-tabs button');if(!b)return;const g=b.closest('.code-group');g.querySelectorAll('.code-group-tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));g.querySelectorAll(':scope>.code-group-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)})`,
+          content: `(()=>{const pick=b=>{const g=b.closest('.code-group');g.querySelectorAll('.code-group-tabs button').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});g.querySelectorAll(':scope>.code-group-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)};document.addEventListener('click',e=>{const b=e.target.closest('.code-group-tabs button');if(b)pick(b)});document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.code-group-tabs button');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const all=[...b.parentElement.querySelectorAll('button')],i=all.indexOf(b);const n=e.key==='Home'?all[0]:e.key==='End'?all[all.length-1]:all[(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length];e.preventDefault();n.focus();pick(n)})})()`,
         },
       ],
       sidebar: [

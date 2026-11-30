@@ -11,7 +11,7 @@ const author = typeof data.author === 'string' ? {name: data.author} : data.auth
 // Pages that render their own header (changelog) hide the default title.
 const own = id === 'changelog'
 const home = id === '' || id === 'index'
-// The docs overview opens with a large header and a tabbed map of the docs (Cloudflare developer docs layout).
+// The docs overview opens with a large header and a tabbed map of the docs.
 const overview = id === 'guide'
 // Docs pages: breadcrumbs from the sidebar group, and the page as Markdown (the .md routes already exist).
 const docs = Astro.locals.starlightRoute.hasSidebar && !overview && !own
@@ -52,16 +52,16 @@ const tabs = [
     {icon: 'gate', title: 'Gate connector', text: 'Connect built into the Gate proxy, switched on in config.', link: '/guide/connectors/gate'},
     {icon: 'box', title: 'Java plugin connector', text: 'One plugin for Paper, Spigot, Velocity or BungeeCord.', link: '/guide/connectors/plugin'},
   ]},
+  {label: 'Concepts', items: [
+    {icon: 'tunnel', title: 'How tunnels work', text: 'How players reach a server that opens no ports.', link: '/guide/tunnels'},
+    {icon: 'globe', title: 'Edge locations', text: 'Where the Connect edge accepts players.', link: '/guide/locations'},
+    {icon: 'shield', title: 'DDoS and bot protection', text: 'What the edge filters before traffic reaches you.', link: '/guide/protections'},
+  ]},
   {label: 'Guides', items: [
     {icon: 'home', title: 'Host from your own PC', text: 'Let friends join a server at home, no port forwarding.', link: '/guide/localhost'},
     {icon: 'link', title: 'Use a custom domain', text: 'Put play.yourserver.com in front of your endpoint.', link: '/guide/domains'},
     {icon: 'phone', title: 'Bedrock players', text: 'Bedrock and Java players on the same address.', link: '/guide/bedrock'},
     {icon: 'network', title: 'Forwarding and topologies', text: 'Proxies, backends and which path players take.', link: '/guide/topologies'},
-  ]},
-  {label: 'Concepts', items: [
-    {icon: 'tunnel', title: 'How tunnels work', text: 'How players reach a server that opens no ports.', link: '/guide/tunnels'},
-    {icon: 'globe', title: 'Edge locations', text: 'Where the Connect edge accepts players.', link: '/guide/locations'},
-    {icon: 'shield', title: 'DDoS and bot protection', text: 'What the edge filters before traffic reaches you.', link: '/guide/protections'},
   ]},
   {label: 'Reference', items: [
     {icon: 'table', title: 'Compatibility matrix', text: 'Platforms, proxies and plugins that work with Connect.', link: '/guide/compatibility'},
@@ -127,7 +127,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     )}
     {isPost && author && (
       <div class="mk-author">
-        {author.imageUrl && <img src={author.imageUrl} alt="" width="36" height="36" loading="lazy" />}
+        {author.imageUrl && <img src={/github\.com\/[^/]+\.png$/.test(author.imageUrl) ? `${author.imageUrl}?size=72` : author.imageUrl} alt="" width="36" height="36" loading="lazy" />}
         <div>
           {author.href ? <a href={author.href} rel="noopener noreferrer">{author.name}</a> : <span>{author.name}</span>}
           {author.role && <small>{author.role}</small>}
@@ -135,7 +135,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
       </div>
     )}
     {isPost && data.imageUrl && (
-      <img class="mk-cover" src={data.imageUrl} alt={data.imageAlt ?? ''} width={data.imageWidth ?? 1200} height={data.imageHeight ?? 630} />
+      <img class="mk-cover" src={data.imageUrl} srcset={/\/preview\.(png|jpe?g)$/.test(data.imageUrl) ? `${data.imageUrl.replace(/\.(png|jpe?g)$/, '-800.webp')} 800w, ${data.imageUrl.replace(/\.(png|jpe?g)$/, '-1600.webp')} 1600w` : undefined} sizes="(min-width: 50rem) 46rem, 100vw" alt={data.imageAlt ?? ''} width={data.imageWidth ?? 1200} height={data.imageHeight ?? 630} fetchpriority="high" />
     )}
   </div>
 )}
@@ -173,7 +173,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
 
 <style>
   h1 { margin-top: 1rem; font-size: var(--sl-text-h1); line-height: var(--sl-line-height-headings); font-weight: 650; color: var(--sl-color-white); letter-spacing: -0.03em; }
-  h1 .mk-badge { font-size: 0.8rem; vertical-align: 0.45em; }
+  h1 .mk-badge { font-size: 0.8rem; margin-left: 0.7rem; vertical-align: middle; position: relative; top: -0.12em; white-space: nowrap; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mk-post-meta { margin: 1rem 0 0; font-family: var(--sl-font-mono); font-size: 0.8rem; color: var(--sl-color-gray-3); display: flex; gap: 0.4rem; flex-wrap: wrap; }
   .mk-post-meta a { color: var(--sl-color-accent); text-decoration: none; }

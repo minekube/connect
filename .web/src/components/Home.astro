@@ -325,7 +325,12 @@ config:
 
 <script>
   const root = document.querySelector('.mk-home')!
-  // Animations always play, also with the OS reduced-motion setting on (site owner's choice).
+  // Animations always play, also with the OS reduced-motion setting on (decided during the redesign).
+  // They pause while their section is off screen, so the page does no animation work it cannot show.
+  {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-off', !e.isIntersecting)), {rootMargin: '100px'})
+    root.querySelectorAll('section').forEach((s) => io.observe(s))
+  }
 
   // ---- How it works: platform switch, and the pipeline plays left to right ----
   const how = root.querySelector<HTMLElement>('.how')!
@@ -375,9 +380,19 @@ config:
 
   // ---- Hero downloads: latest version label ----
   const dl = root.querySelector<HTMLElement>('[data-dl]')!
-  fetch('https://api.github.com/repos/minekube/connect-java/releases/latest')
+  // the latest version label; cached for the session so repeat views do not hit GitHub's rate limit
+  const showVer = (v: string) => { dl.querySelector('.dl-ver')!.textContent = `Latest: v${v}` }
+  let cachedVer: string | null = null
+  try { cachedVer = sessionStorage.getItem('mk-connect-ver') } catch {}
+  if (cachedVer) showVer(cachedVer)
+  else fetch('https://api.github.com/repos/minekube/connect-java/releases/latest')
     .then((r) => (r.ok ? r.json() : null))
-    .then((j) => { if (j?.tag_name) dl.querySelector('.dl-ver')!.textContent = `Latest: v${String(j.tag_name).replace(/^v/, '')}` })
+    .then((j) => {
+      if (!j?.tag_name) return
+      const v = String(j.tag_name).replace(/^v/, '')
+      showVer(v)
+      try { sessionStorage.setItem('mk-connect-ver', v) } catch {}
+    })
     .catch(() => {})
 
   // ---- Scroll cue disappears once the visitor scrolls ----
@@ -437,7 +452,17 @@ config:
     holder.className = 'yt-holder'
     play.replaceWith(holder)
     figure.classList.add('playing')
-    await loadYT()
+    const ok = await Promise.race([loadYT().then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 6000))])
+    if (!ok || !(window as any).YT?.Player) {
+      holder.replaceWith(play)
+      figure.classList.remove('playing')
+      play.focus()
+      const cap = figure.querySelector('figcaption')
+      if (cap && !cap.querySelector('.yt-fallback')) cap.insertAdjacentHTML('beforeend', ` <a class="yt-fallback" href="https://www.youtube.com/watch?v=${play.dataset.video}">Watch on YouTube</a>`)
+      return
+    }
+    holder.tabIndex = -1
+    holder.focus()
     const YT = (window as any).YT
     let timer = 0
     new YT.Player(holder, {
@@ -553,29 +578,23 @@ config:
   .dl-card.rec .dl-ico { background: var(--accent); color: #160a01; }
   .dl-card.rec:hover { background: color-mix(in srgb, var(--accent) 22%, var(--field)); }
   .nm-s { display: none; }
+  @media (max-width: 22rem) { .dl-cards { grid-template-columns: 1fr; } }
   @media (max-width: 30rem) {
     .dl-card { font-size: 0.875rem; padding-left: 0.75rem; }
     .dl-card .nm { display: none; }
     .dl-card .nm-s { display: inline; margin-right: auto; }
   }
   .dl-note { margin-top: 0.9rem !important; font-size: 0.9375rem; color: var(--muted); }
-  .dl-note a { color: var(--ink); font-weight: 650; margin-left: 0.35rem; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+  .dl-note a { white-space: nowrap; color: var(--ink); font-weight: 650; margin-left: 0.35rem; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
   .dl-ver { margin-left: 0.35rem; color: var(--soft); font-weight: 600; white-space: nowrap; }
-  .addr { display: grid; gap: 0.5rem; margin-top: 2rem; max-width: 30rem; }
-  .addr-label { font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
-  .addr-box { display: flex; align-items: center; background: var(--field); border-radius: 0.6rem; padding: 0.8rem 1rem; font-family: var(--sl-font-mono); font-size: 1.0625rem; cursor: text; }
-  .addr-box:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .addr-box input { all: unset; color: var(--accent); font-weight: 600; width: 8ch; }
-  .addr-domain { color: var(--ink); white-space: nowrap; }
   .hero h1 {
     font-family: var(--mk-display); font-weight: 800; font-stretch: 80%;
-    font-size: min(7rem, 12.5cqi); line-height: 0.98; letter-spacing: -0.025em; word-spacing: 0.06em; color: var(--ink); max-width: none; text-wrap: balance;
+    font-size: min(7rem, 12.5cqi, calc(1.4rem + 4.6vw)); line-height: 0.98; letter-spacing: -0.025em; word-spacing: 0.06em; color: var(--ink); max-width: none; text-wrap: balance;
   }
   /* the brand name in Minekube's magenta-to-orange, as on the logo artwork and the current site */
   .hero h1 .brand {
-    display: block; white-space: nowrap; background: linear-gradient(90deg, var(--mk-magenta), var(--mk-orange) 70%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    display: block; white-space: normal; background: linear-gradient(90deg, var(--mk-magenta), var(--mk-orange) 70%); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .hero-sub-unused { margin-top: 0.4rem !important; font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); max-width: 18ch; }
   .lead { margin-top: 1.5rem !important; font-size: clamp(1.125rem, 0.9rem + 0.45vw, 1.45rem); line-height: 1.5; color: var(--soft); max-width: 40rem; }
   .tag { margin-top: 0.75rem !important; font-weight: 600; }
   .tag a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
@@ -614,6 +633,7 @@ config:
   .pf-pill { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; background: var(--field-2); pointer-events: none;
     transition: transform 0.24s cubic-bezier(.3,.7,.2,1), width 0.24s cubic-bezier(.3,.7,.2,1), height 0.24s cubic-bezier(.3,.7,.2,1); }
   .how-pf button img { -webkit-user-drag: none; }
+  @media (max-width: 30rem) { .how-pf { display: grid; grid-template-columns: 1fr 1fr; border-radius: 1rem; width: 100%; box-sizing: border-box; } .how-pf .pf-pill { border-radius: 0.75rem; } }
   .how-pf button {
     all: unset; position: relative; z-index: 1; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 999px;
     font-size: 0.9375rem; font-weight: 600; color: var(--soft); transition: background-color 0.15s ease, color 0.15s ease;
@@ -689,7 +709,6 @@ config:
   @keyframes run { 0% { left: 0; opacity: 1; } 99% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
   @keyframes ln-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @keyframes ping-on { from { background: #3a3a3a; } to { background: #55ff55; } }
-  .how.still .tunnel::after { transform: none; }
 
   /* ---------------- discover ---------------- */
   .discover { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
@@ -727,6 +746,8 @@ config:
   :root[data-theme='light'] .ambient img { opacity: 0.17; }
   :root[data-theme='light'] .ambient canvas.on { opacity: 0.22; }
   .hero-video figcaption { margin-top: 0.85rem; color: var(--muted); font-size: 0.9375rem; }
+  :global([data-theme='light']) .hero-video .ambient { opacity: 0.35; }
+  :global([data-theme='light']) .hero-video::before { opacity: 0.18; }
   .hero-video figcaption a { color: var(--soft); font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
 
   /* ---------------- section heads ---------------- */
@@ -777,10 +798,11 @@ config:
     .shield-viz .you { padding-left: 0.4rem; font-size: 0.75rem; }
   }
   .addr-viz { padding: 1rem; display: grid; gap: 0.75rem; }
-  .addr-viz .bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 0.6rem; background: var(--field); font-family: var(--sl-font-mono); font-size: 0.9375rem; color: var(--ink); overflow: hidden; white-space: nowrap; }
+  .addr-viz .bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 0.6rem; background: var(--field); font-family: var(--sl-font-mono); font-size: clamp(0.75rem, 2.6cqi + 0.3rem, 0.9375rem); color: var(--ink); overflow-wrap: anywhere; }
+  .addr-viz { container-type: inline-size; }
   .addr-viz .nm { color: var(--mk-orange-text); font-weight: 650; }
   .addr-viz .lock { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #3fd07a; flex: none; }
-  .addr-viz .row { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--muted); padding-inline: 0.25rem; }
+  .addr-viz .row { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; font-size: 0.8125rem; color: var(--muted); padding-inline: 0.25rem; }
   .addr-viz .v { color: #3fd07a; font-weight: 650; }
   :global([data-theme='light']) .addr-viz .v { color: #17803d; }
   :global([data-theme='light']) .shield-viz .edge small { color: #c0262b; }
@@ -816,7 +838,7 @@ config:
   .logos .mark { display: block; width: 8.5rem; color: var(--ink); }
   .logos .mark :global(svg) { display: block; width: 100%; height: auto; }
   .trusted-ask { margin: 1.25rem 0 0; text-align: center; font-size: 0.9375rem; color: var(--muted); }
-  .trusted-ask a { color: var(--soft); font-weight: 600; }
+  .trusted-ask a { color: var(--soft); font-weight: 600; white-space: nowrap; }
   .logos .tip {
     position: absolute; left: 50%; bottom: calc(100% + 0.4rem); transform: translate(-50%, 4px); white-space: nowrap; pointer-events: none;
     padding: 0.3rem 0.6rem; border-radius: 0.45rem; background: var(--field-2); color: var(--ink); font-size: 0.8125rem; font-weight: 600;
@@ -825,8 +847,6 @@ config:
   .logos a:hover .tip, .logos a:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------------- video ---------------- */
-  .video-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: end; }
-  .video-head p { color: var(--soft); }
   .video-frame { margin-top: 2.5rem; aspect-ratio: 16 / 9; border-radius: 1rem; overflow: hidden; background: var(--field); }
   .video-frame :global(iframe), .video-play { width: 100%; height: 100%; border: 0; display: block; }
   .video-play { all: unset; cursor: pointer; position: relative; display: block; width: 100%; height: 100%; }
@@ -857,6 +877,7 @@ config:
   .mission .sec-head { margin-bottom: 3rem; }
 
   /* ---------------- motion ---------------- */
+  section[data-off] *, section[data-off] *::before, section[data-off] *::after { animation-play-state: paused !important; }
     .js section:not(.hero) > * { opacity: 0; transform: translateY(20px); transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1); }
     .js section > :nth-child(2) { transition-delay: 80ms; }
     .js section > :nth-child(3) { transition-delay: 160ms; }
@@ -866,13 +887,20 @@ config:
 
 
   /* ---------------- tablet / phone ---------------- */
+  @media (max-width: 72rem) {
+    .flow { grid-template-columns: 1fr; max-width: 40rem; }
+    .flow .tunnel { width: 4px; height: 2.5rem; margin: 1rem 0 1rem 1.25rem; background: repeating-linear-gradient(180deg, var(--sl-color-gray-4) 0 6px, transparent 6px 12px); }
+    .flow .tunnel::after { transform-origin: top; transform: scaleY(0); }
+    .how.run .flow .tunnel::after { animation-name: fill-y !important; }
+    .flow .tunnel i { display: none; }
+    .flow .frag { height: auto; min-height: 12rem; }
+  }
   @media (max-width: 56rem) {
-    .hero, .video-head, .software, .discover, .sec-head { grid-template-columns: 1fr; }
+    .hero, .software, .discover, .sec-head { grid-template-columns: 1fr; }
     .flow { grid-template-columns: 1fr; }
     .tunnel { width: 4px; height: 2.5rem; margin: 1rem 0 1rem 1.25rem; background: repeating-linear-gradient(180deg, var(--sl-color-gray-4) 0 6px, transparent 6px 12px); }
     .tunnel::after { transform-origin: top; transform: scaleY(0); }
     .how.run .tunnel::after { animation-name: fill-y !important; }
-    .how.still .tunnel::after { transform: none; }
     .tunnel i { display: none; }
     .frag { height: auto; min-height: 12rem; }
     .glance ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -881,7 +909,6 @@ config:
     .hero { min-height: auto; padding-bottom: 2rem; }
     .scroll-cue { display: none; }
     .hub { max-width: 30rem; }
-    .features ul { grid-template-columns: 1fr; }
   }
   @media (max-width: 40rem) {
     /* phone: logo-only nodes so the outer ones never touch the screen edge */

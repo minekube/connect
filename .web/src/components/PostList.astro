@@ -4,6 +4,8 @@ import {getCollection} from 'astro:content'
 const posts = (await getCollection('docs', (e) => e.id.startsWith('blog/') && e.data.date))
   .sort((a, b) => +b.data.date! - +a.data.date!)
 const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'})
+// covers have 800w / 1600w WebP copies next to them (public/blog/<post>/preview-*.webp)
+const webp = (u?: string) => (u && /\/preview\.(png|jpe?g)$/.test(u) ? `${u.replace(/\.(png|jpe?g)$/, '-800.webp')} 800w, ${u.replace(/\.(png|jpe?g)$/, '-1600.webp')} 1600w` : undefined)
 const authorOf = (a: unknown) => (typeof a === 'string' ? {name: a} : (a as {name: string; role?: string; imageUrl?: string}) ?? {name: 'Minekube'})
 const {entry} = Astro.locals.starlightRoute
 const [latest, ...rest] = posts
@@ -17,7 +19,7 @@ const [latest, ...rest] = posts
 
   {latest && (
     <a href={`/${latest.id}`} class="lead-post">
-      {latest.data.imageUrl && <img src={latest.data.imageUrl} alt={latest.data.imageAlt ?? ''} width="1200" height="630" />}
+      {latest.data.imageUrl && <img src={latest.data.imageUrl} srcset={webp(latest.data.imageUrl)} sizes="(min-width: 72rem) 52rem, 100vw" alt={latest.data.imageAlt ?? ''} width="1200" height="630" fetchpriority="high" />}
       <div class="lead-text">
         <p class="meta"><time datetime={latest.data.date!.toISOString()}>{fmt(latest.data.date!)}</time>{latest.data.category && <> · {latest.data.category}</>}</p>
         <h2>{latest.data.title}</h2>
@@ -36,7 +38,7 @@ const [latest, ...rest] = posts
             <h3>{p.data.title}</h3>
             {p.data.description && <p class="desc">{p.data.description}</p>}
           </div>
-          {p.data.imageUrl && <img src={p.data.imageUrl} alt={p.data.imageAlt ?? ''} loading="lazy" width="1200" height="630" />}
+          {p.data.imageUrl && <img src={p.data.imageUrl} srcset={webp(p.data.imageUrl)} sizes="(min-width: 72rem) 26rem, 100vw" alt={p.data.imageAlt ?? ''} loading="lazy" width="1200" height="630" />}
         </a>
       </li>
     ))}

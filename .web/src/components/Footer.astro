@@ -2,11 +2,13 @@
 import Default from '@astrojs/starlight/components/Footer.astro'
 import {Icon} from '@astrojs/starlight/components'
 import {discordLink} from '../shared'
+import PageFeedback from './PageFeedback.astro'
 
 // Docs pages keep Starlight's pagination above; every page then ends with one bar
 // styled like the header: copyright left, socials centre, disclaimer right.
 const {id} = Astro.locals.starlightRoute
 const home = id === '' || id === 'index'
+const toc = !!Astro.locals.starlightRoute.toc
 const socials = [
   {label: 'Discord', href: discordLink, icon: 'discord'},
   {label: 'GitHub', href: 'https://github.com/minekube', icon: 'github'},
@@ -14,6 +16,7 @@ const socials = [
 ] as const
 ---
 
+{toc && <PageFeedback class="mk-feedback-inline" />}
 {!home && <Default />}
 <footer class="mk-site-footer">
   <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>

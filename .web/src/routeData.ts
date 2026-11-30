@@ -9,4 +9,15 @@ export const onRequest = defineRouteMiddleware((context) => {
   }
   // The docs overview uses a wide layout like a docs home page, without the outline.
   if (route.id === 'guide') route.toc = undefined
+  // Headings may carry a <Badge> ("Required", "Optional", ...); the outline shows only the heading text.
+  if (route.toc) {
+    const badges = [...(route.entry.body ?? '').matchAll(/^#{2,4} .*?<Badge[^>]*>([^<]+)<\/Badge>/gm)].map((m) => m[1].trim())
+    if (badges.length) {
+      const strip = (items: typeof route.toc.items) => items.forEach((it) => {
+        for (const b of badges) if (it.text.endsWith(' ' + b)) it.text = it.text.slice(0, -b.length - 1)
+        strip(it.children)
+      })
+      strip(route.toc.items)
+    }
+  }
 })

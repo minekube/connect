@@ -5,7 +5,6 @@
       <section v-for="tier in tiers" :key="tier.id" :class="['tier', tier.featured ? 'plus' : 'free']" :aria-labelledby="tier.id">
         <div class="top">
           <h2 :id="tier.id">{{ tier.featured ? 'Plus' : 'Free' }}</h2>
-          <span v-if="tier.featured" class="pill">Recommended</span>
         </div>
         <p class="price">
           <span class="amount" v-if="!(discount.active && tier.featured)">{{ tier.priceMonthly }}</span>

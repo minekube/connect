@@ -27,7 +27,7 @@ Gate Lite ensures that the configured backend is online before forwarding the co
 
 **Example of Gate Lite Routing:**
 
-![grafik](/blog/gate-lite/litemode-mermaid.svg)
+![Diagram: Gate Lite routes each player by the hostname they join with to the matching backend server](/blog/gate-lite/litemode-mermaid.svg)
 
 The configuration for this might look something like this:
 ```yaml
@@ -101,7 +101,7 @@ To effectively prevent network capacity attacks on your server, it is essential 
 
 Please keep in mind that this is a basic comparison and for more technical details, we recommend visiting the provider's websites.
 
-![table](/blog/gate-lite/antiddos-comparison.png)
+![Table comparing Gate Lite with other anti-DDoS options](/blog/gate-lite/antiddos-comparison.png)
 
 ## How powerful are Gate and Gate Lite?
 
@@ -114,13 +114,13 @@ Gate is a great choice for those who want to optimize their resource usage. Than
 
 Minekube's Connect Network is based on a modified version of Gate. During a layer 7 bot attack against one of the endpoints, the memory and CPU usage wasn't much higher than normal:
 
-![grafik](/blog/gate-lite/discord-robin.png)
+![Discord message from Robin about Gate Lite](/blog/gate-lite/discord-robin.png)
 
 ### Efficiency compared to other Minecraft proxies
 
 Compared to other proxies such as Velocity, which are already well optimized, Gate uses fewer resources even with many players. This not only reduces server costs but also improves the user experience by eliminating lag during scaling.
 
-![grafik](/blog/gate-lite/discord-resource-usage.png)
+![Discord message showing Gate Lite resource usage](/blog/gate-lite/discord-resource-usage.png)
 
 ### Gate and Gate Lite works almost anywhere
 

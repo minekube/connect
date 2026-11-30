@@ -5,7 +5,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle'
 import ThemeSwitch from './ThemeSwitch.astro'
 
 const nav = [
-  {text: 'Docs', link: '/guide/', match: /^\/guide(?!\/connectors|\/downloads)(\/|\.html|$)/},
+  {text: 'Docs', link: '/guide/', match: /^\/(guide(?!\/connectors|\/downloads)(\/|\.html|$)|credits)/},
   {text: 'Connectors', link: '/guide/connectors/', match: /^\/guide\/connectors/},
   {text: 'Downloads', link: '/guide/downloads', match: /^\/guide\/downloads/},
   {text: 'Plans', link: '/plans', match: /^\/plans/},
@@ -37,7 +37,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
           <svg class="i-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
         </button>
         <div class="mm-clip">
-        <nav id="mk-mm" aria-label="Main">
+        <nav id="mk-mm" aria-label="Site menu">
           {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
           <a href="https://gate.minekube.com">Gate Proxy</a>
@@ -91,17 +91,23 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   .mk-mobile-nav[data-open] nav { transform: none; visibility: visible; transition: transform 0.14s cubic-bezier(.3,0,.2,1), visibility 0s; }
   .mk-mobile-nav nav a { padding: 0.85rem 0.9rem; border-radius: 0.6rem; color: var(--sl-color-gray-1); text-decoration: none; font-weight: 600; font-size: 1.0625rem; }
   .mk-mobile-nav nav a:hover, .mk-mobile-nav nav a[aria-current='page'] { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
-  .mk-mobile-nav nav a.dash { margin-top: 0.75rem; background: var(--mk-orange); color: #160a01; font-weight: 650; text-align: center; }
+  .mk-mobile-nav nav a.dash { margin-top: 0.75rem; background: var(--mk-orange); color: #160a01; font-weight: 650; text-align: center; border-radius: 999px; }
   .mobile-theme { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.9rem; color: var(--sl-color-gray-1); font-weight: 600; font-size: 1.0625rem; }
   @media (min-width: 50rem) {
     .theme, .mk-dash { display: flex; }
   }
-  /* page links need about 1280px next to search, theme and Dashboard; below that they move into the menu */
-  @media (min-width: 80rem) { .mk-mobile-nav { display: none; } }
+  /* page links need about 1120px next to search, theme and Dashboard; below that they move into the menu.
+     On tablets and small laptops the menu is a compact panel at the right, without Theme and Dashboard (already in the header). */
+  @media (min-width: 50rem) {
+    .mm-clip { left: auto; right: 0.75rem; width: min(20rem, calc(100vw - 1.5rem)); height: auto; max-height: calc(100dvh - var(--sl-nav-height)); }
+    .mk-mobile-nav nav { border-radius: 0 0 1rem 1rem; border: 1px solid var(--sl-color-hairline); border-top: 0; padding-inline: 0.75rem; }
+    .mk-mobile-nav nav .mobile-theme, .mk-mobile-nav nav a.dash { display: none; }
+  }
+  @media (min-width: 70rem) { .mk-mobile-nav { display: none; } }
   @media (max-width: 50rem) { .mk-mobile-nav.docs { display: none; } }
   @media (min-width: 50rem) { .title-wrapper { flex: none; } }
   @media (min-width: 50rem) { .dash-sep { display: inline-flex; } }
-  @media (min-width: 80rem) { .mk-nav, .nav-sep { display: flex; } }
+  @media (min-width: 70rem) { .mk-nav, .nav-sep { display: flex; } }
   .mk-nav .ext { display: inline-flex; align-items: center; gap: 0.2rem; }
   .mk-nav .ext svg { width: 0.8rem; height: 0.8rem; opacity: 0.6; }
   /* Same header on every page, with even edges: the same space from the screen edge on both sides (the logo
@@ -122,7 +128,12 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     const set = (open: boolean) => { wrap.toggleAttribute('data-open', open); btn.setAttribute('aria-expanded', String(open)) }
     btn.addEventListener('click', () => set(!wrap.hasAttribute('data-open')))
     wrap.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)))
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false) })
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !wrap.hasAttribute('data-open')) return
+      const inside = wrap.contains(document.activeElement)
+      set(false)
+      if (inside) btn.focus()
+    })
     document.addEventListener('click', (e) => { if (!wrap.contains(e.target as Node)) set(false) })
   })
 </script>

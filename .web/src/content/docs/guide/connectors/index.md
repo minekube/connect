@@ -66,8 +66,17 @@ As an example, imagine a player named Alex from the US who wants to join a Minec
 This process, utilizing both local and player-nearby Edge servers, ensures a high-quality connection for players
 globally, effectively reducing latency and securing the data path.
 
-<!-- Diagram source: https://mermaid.live/edit#pako:eNptkj1vgzAQhv-K5TksjAws_diqVkpHlqt9Sq2Gs3u2W0VR_nsNF0yqwMCHee78vHBnbbxF3emI3xnJ4KODA8M4kCpHAE7OuACU1NsRTsj360_2gAqiXB3YbaKtSHR0jzx4IjTJb_TfI_8gz-Vkg3eUhBGfpu-nrt3SQSWvCIHnvQSU8_R8hduuNCWrIsboPKnAPvgIxxVsC1mVOvXs-Rd4q0BKKto0vehWn4ILs5qsdNV5zenD56KUcnl3lARYE4hSc036Loy52eAmYtPLh_lvoHd6RB7B2fKrzxM-6PSJIw66K7cW-GvQA10KBzn5_YmM7hJn3OkcLKRlLJZFtK4EeJHRmSfo8gc8E8Vk -->
-![Diagram: Alex reaches the Ashburn edge, and the Connector in Singapore opens a tunnel through the Singapore edge to Alex](diagram.svg)
+<div class="mk-arch-wrap not-content">
+<div class="mk-arch wide" role="img" aria-label="Alex joins the Connect edge in Ashburn; the session crosses the Connect network to the edge in Singapore, where the Connector has opened a tunnel from the server.">
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg><strong>Alex</strong><small>player near Ashburn</small></div>
+<div class="a-link"><span>join</span></div>
+<div class="a-node a-edge"><img src="/minekube-logo.png" alt="" width="28" height="28"><strong>Edge</strong><small>Ashburn</small></div>
+<div class="a-link"><span>Connect network</span></div>
+<div class="a-node a-edge"><img src="/minekube-logo.png" alt="" width="28" height="28"><strong>Edge</strong><small>Singapore</small></div>
+<div class="a-link a-tunnel"><span>tunnel</span></div>
+<div class="a-zone"><p class="a-zone-label">Your server · Singapore</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper.png" alt="" width="28" height="28"><strong>Server</strong><small>with the Connector</small></div></div></div>
+</div>
+</div>
 
 :::note[When the player and the Connector are in the same region]
 If the player and the Connector are in the same region, both are usually routed to the same edge. The Connector then

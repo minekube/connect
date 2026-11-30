@@ -12,7 +12,8 @@ export const GET: APIRoute = async () => {
     title: 'The Minekube Blog',
     description: 'The official blog for the Minekube platform',
     site,
-    customData: `<language>en</language><copyright>Copyright (c) ${new Date().getFullYear()}, Minekube and contributors</copyright><image><url>${site}/minekube-logo.png</url><title>The Minekube Blog</title><link>${site}</link></image>`,
+    xmlns: {atom: 'http://www.w3.org/2005/Atom'},
+    customData: `<atom:link href="${site}/feed.rss" rel="self" type="application/rss+xml"/><language>en</language><copyright>Copyright (c) ${new Date().getFullYear()}, Minekube and contributors</copyright><image><url>${site}/minekube-logo.png</url><title>The Minekube Blog</title><link>${site}</link></image>`,
     items: posts.map((p) => ({
       title: p.data.title,
       link: `${site}/${p.id}`,

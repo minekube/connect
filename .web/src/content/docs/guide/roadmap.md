@@ -36,7 +36,7 @@ Our major goal is to keep Connect a stable and reliable service that is
 always on, always developing and the core features free to use for everyone.
 
 ## Additional components for the Connect Platform
-<Badge type="caution">These are Drafts and not yet available</Badge>
+<Badge type="caution">These are drafts and not yet available</Badge>
 
 Beyond what is already available (see the [introduction](/guide/)), these are ideas for extending Connect.
 
@@ -64,7 +64,7 @@ to capture the spirit of your games and advertise your server to new players.
 
 ### Games
 
-Developers can create their own games and integrate them with APIs in the Connect Network.
+Developers can create their own games and integrate them with APIs in the Connect Network ([Minekube Games](/guide/games/)).
 Players are able to browse, play and rate these game servers. Developers host their games
 but will be able to let Connect do the deployment and scaling for them to focus on game development only.
 

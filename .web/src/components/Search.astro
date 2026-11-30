@@ -3,10 +3,10 @@
 // Instant results grouped by area with counts, matching sections per page,
 // highlighted excerpts, keyboard navigation, popular pages and recent searches.
 const popular = [
-  {title: 'Quick Start', url: '/guide/quick-start', area: 'Docs'},
-  {title: 'Connectors overview', url: '/guide/connectors/', area: 'Docs'},
-  {title: 'Public localhost servers', url: '/guide/localhost', area: 'Docs'},
-  {title: 'Bedrock support', url: '/guide/bedrock', area: 'Docs'},
+  {title: 'Quick start', url: '/guide/quick-start', area: 'Docs'},
+  {title: 'Connectors', url: '/guide/connectors/', area: 'Docs'},
+  {title: 'Host from your own PC', url: '/guide/localhost', area: 'Docs'},
+  {title: 'Bedrock players', url: '/guide/bedrock', area: 'Docs'},
   {title: 'Use a custom domain', url: '/guide/domains', area: 'Docs'},
   {title: 'Plans and pricing', url: '/plans', area: 'Pages'},
 ]
@@ -109,6 +109,7 @@ const popular = [
 
       input.addEventListener('input', () => this.search(input.value))
       dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); close(); return }
         const items = this.items()
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault()

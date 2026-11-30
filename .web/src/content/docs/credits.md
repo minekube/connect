@@ -1,4 +1,5 @@
 ---
+prev: false
 title: Credits
 description: The people and open source projects behind the Minekube Connect website and documentation.
 ---

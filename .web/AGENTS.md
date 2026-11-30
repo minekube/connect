@@ -108,7 +108,7 @@ Do not call a production docs fix complete from a merge alone. Check each layer:
 
 ## Front End Notes
 
-- Motion: animations always play, also with the OS reduced-motion setting on (the site owner chose this). Do not add `prefers-reduced-motion` switches.
+- Motion: animations always play, also with the OS reduced-motion setting on (decided during the redesign; revisit with the maintainers if needed). Home animations pause while their section is off screen.
 - Security headers for production live in `public/_headers` (`/*` block). The
   Content-Security-Policy lists every outside host the site loads from:
   YouTube (player, thumbnails, storyboard frames), PostHog (`ph.minekube.com`),

@@ -303,6 +303,20 @@ test('the Worker recreates Pages canonical HTML redirects', async () => {
   }
 });
 
+test('canonical HTML redirects never point off-site', async () => {
+  const assets = {
+    fetch() {
+      throw new Error('canonical redirects must not reach the asset binding');
+    },
+  };
+  for (const path of ['//example.com/x.html', '///example.com/x.html', '//example.com/index.html']) {
+    const response = await worker.fetch(new Request(`https://connect.minekube.com${path}`), { ASSETS: assets });
+    const location = response.headers.get('location');
+    assert.equal(response.status, 308);
+    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${path} redirected to ${location}`);
+  }
+});
+
 test('the Worker normalizes HTML and Markdown below clean-URL trees', async () => {
   const assets = {
     fetch(request) {

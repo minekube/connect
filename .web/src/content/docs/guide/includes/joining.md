@@ -33,7 +33,7 @@ the [free public domain](/guide/domains) for your server, which looks like
 :::code-group
 ```shell title="Server Console"
 [connect] Enabling connect vX.Y.Z
-[connect] Enpoint name: live-beru
+[connect] Endpoint name: live-beru
 [connect] Your public address: live-beru.play.minekube.net
 ```
 :::
@@ -46,14 +46,6 @@ Use that same endpoint hostname in either edition:
 | Bedrock Edition | `<endpoint>.play.minekube.net` | `19132` |
 
 Verified custom domains work the same way: Java and Bedrock use the same hostname and their edition's normal port.
-
-When the Connector starts, the console prints the address:
-
-```text title="Server console"
-[connect] Enabling connect v0.2.13
-[connect] Endpoint name: live-beru
-[connect] Your public address: live-beru.play.minekube.net
-```
 
 Ping requests are forwarded to your server as well.
 

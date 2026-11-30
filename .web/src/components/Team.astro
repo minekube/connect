@@ -6,12 +6,12 @@ const {showLead = true} = Astro.props as {showLead?: boolean}
 type Member = {avatar: string; name: string; title: string; desc?: string; links?: {label: string; href: string}[]}
 const gh = (u: string) => ({label: 'GitHub', href: `https://github.com/${u}`})
 const members: Member[] = [
-  {avatar: 'https://www.github.com/robinbraemer.png', name: 'Robin Brämer', title: 'CTO', desc: 'Independent open source developer, creator of Connect, Gate & Minekube Organization.', links: [gh('robinbraemer')]},
-  {avatar: 'https://www.github.com/NixNux123.png', name: 'Benjamin', title: 'Tech. Moderation', desc: 'Technical Community Moderation at Minekube Platform', links: [gh('NixNux123')]},
-  {avatar: 'https://www.github.com/dilllxd.png', name: 'Dylan', title: 'Engineer', links: [gh('dilllxd')]},
-  {avatar: 'https://www.github.com/Redo11.png', name: 'Redo11', title: 'Tech. Moderation', links: [gh('Redo11')]},
-  {avatar: 'https://www.github.com/pernydev.png', name: 'Perny', title: 'Engineer at Gate', links: [gh('pernydev')]},
-  {avatar: 'https://www.github.com/minekube.png', name: 'Logan', title: 'Tech. Moderation'},
+  {avatar: 'https://www.github.com/robinbraemer.png?size=128', name: 'Robin Brämer', title: 'CTO', desc: 'Independent open source developer, creator of Connect, Gate & Minekube Organization.', links: [gh('robinbraemer')]},
+  {avatar: 'https://www.github.com/NixNux123.png?size=128', name: 'Benjamin', title: 'Tech. Moderation', desc: 'Technical Community Moderation at Minekube Platform', links: [gh('NixNux123')]},
+  {avatar: 'https://www.github.com/dilllxd.png?size=128', name: 'Dylan', title: 'Engineer', links: [gh('dilllxd')]},
+  {avatar: 'https://www.github.com/Redo11.png?size=128', name: 'Redo11', title: 'Tech. Moderation', links: [gh('Redo11')]},
+  {avatar: 'https://www.github.com/pernydev.png?size=128', name: 'Perny', title: 'Engineer at Gate', links: [gh('pernydev')]},
+  {avatar: 'https://www.github.com/minekube.png?size=128', name: 'Logan', title: 'Tech. Moderation'},
 ]
 ---
 
@@ -23,7 +23,7 @@ const members: Member[] = [
       <li class="member">
         <img src={m.avatar} alt="" width="64" height="64" loading="lazy" />
         <div class="who">
-          <h3>{m.name}</h3>
+          {showLead ? <h2 class="nm">{m.name}</h2> : <h3 class="nm">{m.name}</h3>}
           <p class="role">{m.title}</p>
           {m.desc && <p class="desc">{m.desc}</p>}
           {m.links && <p class="links">{m.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
@@ -33,7 +33,7 @@ const members: Member[] = [
     <li class="member hiring">
       <span class="plus" aria-hidden="true">+</span>
       <div class="who">
-        <h3>This could be you</h3>
+        {showLead ? <h2 class="nm">This could be you</h2> : <h3 class="nm">This could be you</h3>}
         <p class="role">We’re hiring</p>
         <p class="desc">Developers who care about Minecraft infrastructure: shape new products and earn from open source.</p>
         <p class="links"><a href="/blog/#positions">Open positions</a><a href={discordLink}>Discord</a></p>

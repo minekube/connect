@@ -4,3 +4,6 @@
 /.wrangler/
 .yarn
 .pnp.*
+
+# design tool working files
+.taste-skill/

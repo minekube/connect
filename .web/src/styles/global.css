@@ -15,7 +15,7 @@
  * One family (Archivo): condensed and heavy for display, normal width for text.
  * ------------------------------------------------------------------------- */
 :root {
-  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sl-font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --mk-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -186,7 +186,7 @@ header.header {
 /* Splash pages (blog, team) set their title like the home page: condensed capitals. */
 [data-has-hero] .mk-title h1,
 :root:not([data-has-sidebar]) .mk-title h1 {
-  font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem); line-height: 1; letter-spacing: -0.025em; text-transform: none;
+  font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; word-spacing: 0.08em; text-transform: none;
 }
 /* Splash pages share the home page's section heading style. */
 .mk-h2 { font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; text-transform: none; color: var(--sl-color-white); margin: 0; }
@@ -429,7 +429,7 @@ main > .content-panel:last-child > .sl-container { flex: 1 0 auto; display: flex
 main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-bottom: 4rem; }
 
 /* ===========================================================================
- * Docs pages: calm and easy to read (Cloudflare-style content, Better Auth-style
+ * Docs pages: calm and easy to read (calm content and a clear
  * navigation). Plain sentence-case headings, softer text, more air, round corners.
  * ========================================================================= */
 :root {
@@ -492,7 +492,7 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 :root[data-has-sidebar] .sl-markdown-content img:not(:where(.not-content *)) { border-radius: var(--mk-radius); }
 :root[data-has-sidebar] .sl-markdown-content hr { border-color: var(--sl-color-hairline); margin-block: 2.5rem; }
 
-/* Callouts: soft tinted cards with a coloured edge, like Cloudflare's notes. */
+/* Callouts: soft tinted cards with a coloured edge. */
 .starlight-aside {
   border: 0;
   border-inline-start: 3px solid var(--sl-color-asides-border);
@@ -710,7 +710,7 @@ html { scroll-behavior: smooth; }
 .mk-arch .a-col .a-node.sm small { margin-left: 0.2rem; }
 .mk-setup-title::first-letter { text-transform: uppercase; }
 
-/* Right sidebar outline: a guide line on the left, the current section marked in orange on it (Cloudflare docs). */
+/* Right sidebar outline: a guide line on the left, the current section marked in orange on it. */
 starlight-toc nav > ul { border-inline-start: 1px solid var(--sl-color-hairline-light); }
 starlight-toc nav ul ul { border: 0; }
 starlight-toc nav a {
@@ -719,13 +719,14 @@ starlight-toc nav a {
 }
 starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !important; border-inline-start-color: var(--mk-orange); font-weight: 600; }
 /* the edit link lives in the right sidebar on wide screens */
-@media (min-width: 72rem) { :root[data-has-toc] footer .meta a[href*='/edit/'] { display: none; } }
+/* the edit link lives in the feedback block (right column, or end of page on small screens) */
+:root[data-has-toc] footer .meta a[href*='/edit/'] { display: none; }
 
 /* Docs overview: wider page; running text keeps its reading width. */
 :root[data-has-sidebar]:has(.mk-overview) .content-panel .sl-container { max-width: 56rem; }
 :root:has(.mk-overview) .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 
-/* Docs pages, matched to Cloudflare's docs at desktop widths: an 18rem outline column at the far right,
+/* Docs pages at desktop widths: an 18rem outline column at the far right,
    a 49rem reading column centred in the space between the two sidebars, the title block ruled off by its
    own hairline (not one across the whole pane), 13px sidebar rows with a grey pill for the current page. */
 :root[data-has-sidebar] { --sl-content-width: 49rem; }
@@ -761,3 +762,85 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 
 /* Changelog: the heading, toolbar and timeline form one centred column instead of hugging the left edge */
 .changelog-shell { max-width: 59rem; margin-inline: auto; }
+
+/* Wider diagram variant with two edges (player edge -> Connect network -> server edge) */
+.mk-arch.wide { grid-template-columns: auto minmax(1.75rem, 1fr) auto minmax(5.5rem, 1.4fr) auto minmax(2.25rem, 1fr) auto; padding-inline: 1rem; }
+.mk-arch.wide .a-node { padding: 0.6rem 0.7rem; }
+.mk-arch.wide .a-node small { font-size: 0.66rem; }
+.mk-arch.wide .a-zone { padding-inline: 0.6rem; }
+.mk-arch.wide .a-link:not(.a-tunnel) span { white-space: nowrap; }
+/* the two-edge diagram needs more room, so it stacks a little earlier */
+@container (max-width: 44rem) {
+  .mk-arch.wide { grid-template-columns: 1fr; justify-items: center; }
+  .mk-arch.wide .a-link { width: 2px; height: 2.25rem; margin: 0.35rem 0; }
+  .mk-arch.wide .a-link::after { right: auto; top: auto; left: 50%; bottom: 0; transform: translateX(-50%) rotate(135deg); }
+  .mk-arch.wide .a-link span { bottom: auto; top: 50%; left: 0.75rem; transform: translateY(-50%); }
+  .mk-arch.wide .a-tunnel { background: repeating-linear-gradient(180deg, var(--mk-orange) 0 8px, transparent 8px 14px); background-size: 2px 14px; animation-name: mk-arch-flow-y; }
+  .mk-arch.wide .a-zone { width: 100%; box-sizing: border-box; }
+}
+
+/* ===== Audit round 2 ===== */
+/* Code tabs wrap onto a second line instead of hiding the last platform */
+.code-group-tabs { flex-wrap: wrap; row-gap: 0; }
+/* Tables: header cells wrap like body cells; a soft shadow at the edge shows when a wide table scrolls sideways */
+.sl-markdown-content th { white-space: normal; }
+.sl-markdown-content table {
+  background:
+    linear-gradient(to right, var(--sl-color-black) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--sl-color-black) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.45), transparent) left / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.45), transparent) right / 0.9rem 100% no-repeat scroll;
+}
+:root[data-theme='light'] .sl-markdown-content table {
+  background:
+    linear-gradient(to right, #fff 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right / 0.9rem 100% no-repeat scroll;
+}
+.sl-markdown-content table:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+/* links inside the Bedrock setup cards and asides look like every other docs link */
+.mk-setup a { color: var(--sl-color-accent); text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 45%, transparent); text-underline-offset: 0.2em; }
+:root[data-theme='light'] .starlight-aside a { color: #8a3d05; }
+/* the "not supported" setup card stays readable: dashed edge instead of faded text */
+.mk-setup.no { opacity: 1; }
+.mk-setup.no dd { color: var(--sl-color-gray-3); }
+/* danger badges keep 4.5:1 contrast */
+.sl-badge.danger, .mk-badge-danger { background-color: #b42318 !important; border-color: #b42318 !important; color: #fff !important; }
+/* inline code: no break after a hyphen inside short identifiers */
+.sl-markdown-content :not(pre) > code { hyphens: none; overflow-wrap: break-word; }
+/* phones and tablets: the feedback block sits at the end of the page instead of the hidden right column */
+.mk-feedback-inline { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-hairline); }
+@media (min-width: 72rem) { .mk-feedback-inline { display: none; } }
+/* mobile header buttons share one shape: plain icon, round hover */
+@media (max-width: 50rem) {
+  .mk-header .search button[data-open-modal], .mk-header .mm-btn, .sl-menu-button {
+    width: 2.5rem !important; height: 2.5rem !important; padding: 0 !important; display: grid !important; place-items: center !important;
+    border-radius: 999px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; min-width: 0 !important;
+  }
+  .mk-header .search button[data-open-modal]:hover, .mk-header .mm-btn:hover, .sl-menu-button:hover { background: var(--sl-color-gray-6) !important; }
+}
+/* the site title shrinks a little on the narrowest phones instead of being cut */
+@media (max-width: 22rem) { .site-title { font-size: 1rem !important; } .site-title img { width: 1.6rem; height: 1.6rem; } }
+
+/* the footer bar's content uses the header's edge spacing */
+@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: 0.75rem; } }
+
+/* A local fallback sized like Inter, so lines do not re-wrap (layout shift) when Inter finishes loading */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
+
+/* condensed display headings get a little word spacing so words never run together */
+.mk-home :is(h1, h2), .mk-overview h1, .changelog-shell .changelog-title { word-spacing: 0.08em; }
+
+/* Changelog: below 72rem there is no room for the date gutter, so each date sits above its entry */
+@media (max-width: 71.99rem) {
+  .changelog-content .changelog-entry-date-slot { position: static !important; display: block; width: auto !important; margin-bottom: 8px; padding: 0 !important; text-align: left !important; }
+  .changelog-content .changelog-entry-date { position: static !important; }
+}
+/* from 72rem the toolbar and the policy line up with the title on the date-gutter edge */
+@media (min-width: 72rem) {
+  .changelog-shell .changelog-toolbar, .changelog-shell .changelog-content > .changelog-policy { margin-left: -176px !important; }
+}
+.changelog-shell .changelog-entry-body .sl-badge, .changelog-shell [class*='changelog-tag'] { border-radius: 999px !important; }
+/* the home diagrams' zone label may wrap on the narrowest phones */
+@media (max-width: 22rem) { .mk-arch .a-zone-label { white-space: normal; } }
