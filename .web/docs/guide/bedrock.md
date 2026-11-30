@@ -171,15 +171,46 @@ No action is required for either value. If a backend plugin rejects the player b
 Mojang one, that plugin is the thing to adjust. Rewriting the UUID or switching the backend to offline mode does not
 make a Connect-managed Bedrock join produce a Mojang identity.
 
-### Floodgate's `00000000-0000-0000-XUID` key is a different identifier
+### Floodgate's `00000000-0000-0000-XUID` key
 
 Geyser and Floodgate identify a Bedrock connection with a second value: the XUID placed in the low 64 bits of an
-otherwise zero UUID, conventionally written `00000000-0000-0000-XUID`. That value belongs to a local Geyser + Floodgate
-runtime. A Connect-managed join does not deliver it to your backend.
+otherwise zero UUID, conventionally written `00000000-0000-0000-XUID`. By default a Connect-managed join does not
+deliver it, which is why UUID-keyed data does not follow a player from a plain Geyser + Floodgate setup into Connect.
+Both identifiers are stable and both come from the same verified XUID, but they are different values.
 
-This is why UUID-keyed data does not follow a player from a plain Geyser + Floodgate setup into Connect on the first
-join. Both identifiers are stable and both come from the same verified XUID, but they are different values, and no
-Connect setting renames one into the other.
+To give unlinked Bedrock players that Floodgate UUID on your server, turn on the verified Bedrock identity below.
+
+## Verified Bedrock identity (Floodgate UUIDs)
+
+With the verified identity turned on, the Connect edge signs the player's Microsoft/Xbox-verified identity for each
+Bedrock session, and the Connect plugin verifies that signature before the player logs in. An unlinked Bedrock player
+then joins with the same UUID Floodgate gives them, `00000000-0000-0000-XUID`, so data your server stored for Bedrock
+players under Floodgate matches again. The player name stays the same as without the verified identity
+(`_<gamertag>`).
+
+It is off until you turn it on, because it changes the UUID of every Bedrock player on that server. To turn it on,
+update the Connect plugin to the latest release and set this in the plugin's `config.yml`, then restart:
+
+```yaml
+bedrock-principal:
+  config-generation: 2
+  mode: require
+```
+
+The plugin fetches Minekube's public verification keys automatically, so leave `public-keys` empty.
+
+Before you turn it on:
+
+- Bedrock players who already played on your server through Connect have their data under the Connect UUID described
+  above. That data does not move to the new UUID automatically.
+- `mode: require` refuses a Bedrock join that arrives without a verified identity. Your endpoint must belong to an
+  organization in the Minekube dashboard; an endpoint without an organization gets no verified identity, and every
+  Bedrock join to it would be refused.
+- Bedrock players who linked a Java account through Geyser's global linking also get the XUID-based UUID, not their
+  linked Java UUID.
+- Java players are not affected.
+
+To turn it off again, set `mode: warn` and `config-generation: 0` and restart.
 
 ### Server-side Floodgate and Geyser plugins
 
