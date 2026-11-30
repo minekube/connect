@@ -178,7 +178,9 @@ tbody tr:last-child > * { border-bottom: 0; }
 .yes .ck { width: 1.2rem; height: 1.2rem; }
 .no { color: var(--sl-color-gray-3); font-weight: 600; }
 /* the docs-table scroll shadows are not wanted on this card */
-.scroll table { background: none !important; } /* beats the light-theme docs-table rule */
+/* the docs-table edge shadows and square border are not wanted here: the rounded card carries the border instead */
+.scroll table { background: none !important; border: 0 !important; }
+.scroll { border: 1px solid var(--sl-color-hairline-light); }
 /* phones and small tablets: feature names get the width, Free and Plus are two narrow columns, and the plan
    header stays pinned under the site header while the table scrolls past (the buttons are on the cards above) */
 @media (max-width: 40rem) {
@@ -189,8 +191,11 @@ tbody tr:last-child > * { border-bottom: 0; }
   tbody th[scope='row'] { padding-left: 1.1rem; }
   thead th { position: sticky; top: var(--sl-nav-height); z-index: 2; padding: 0.9rem 0.25rem 0.8rem; background: var(--sl-color-gray-6); vertical-align: middle; box-shadow: inset 0 -1px 0 var(--sl-color-hairline-light); }
   thead th.col-plus { background: color-mix(in srgb, var(--mk-orange) 9%, var(--sl-color-gray-6)); }
-  thead th:first-child { border-top-left-radius: 1.1rem; }
-  thead th:last-child { border-top-right-radius: 1.1rem; }
+  thead th:first-child { border-top-left-radius: calc(1.1rem - 1px); }
+  thead th:last-child { border-top-right-radius: calc(1.1rem - 1px); }
+  /* the card no longer clips (so the header can stick), so the corner cells carry the rounding themselves */
+  tbody:last-of-type tr:last-child > :first-child { border-bottom-left-radius: calc(1.1rem - 1px); }
+  tbody:last-of-type tr:last-child > :last-child { border-bottom-right-radius: calc(1.1rem - 1px); }
   .t-price { margin-top: 0.1rem; font-size: 1.375rem; }
   .t-price small { font-size: 0.75rem; }
   .t-cta { display: none; }
