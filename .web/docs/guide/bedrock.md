@@ -186,8 +186,9 @@ To give unlinked Bedrock players that Floodgate UUID on your server, turn on the
 With the verified identity turned on, the Connect edge signs the player's Microsoft/Xbox-verified identity for each
 Bedrock session, and the Connect plugin verifies that signature before the player logs in. An unlinked Bedrock player
 then joins with the same UUID Floodgate gives them, `00000000-0000-0000-XUID`, so data your server stored for Bedrock
-players under Floodgate matches again. The player name stays the same as without the verified identity
-(`_<gamertag>`).
+players under Floodgate matches again. The player name stays the same as without the verified identity (the
+normalized `_<gamertag>` form described in
+[What a Bedrock player looks like at your backend](#what-a-bedrock-player-looks-like-at-your-backend)).
 
 It is off until you turn it on, because it changes the UUID of every Bedrock player on that server. To turn it on,
 update the Connect plugin to the latest release and set this section in the plugin's `config.yml` (replace the
@@ -205,7 +206,9 @@ bedrock-principal:
   public-keys: {}
 ```
 
-The plugin fetches Minekube's public verification keys automatically, so leave `public-keys` empty.
+The plugin fetches Minekube's public verification keys automatically, so leave `public-keys` empty. Keep the
+`bedrock-identity` section at its default (`enforcement: warn`): Connect only routes verified Bedrock players to a
+connector that also accepts the regular Bedrock identity.
 
 Before you turn it on:
 
