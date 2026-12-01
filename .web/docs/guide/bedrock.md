@@ -158,7 +158,8 @@ intentional:
   SHA-1 hashed with the version-5 and variant bits applied). It deliberately does not look like a Mojang UUID, so a
   version-5 value such as `xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx` is the normal form and not a defect. The same XUID
   always produces the same UUID, so bans, permissions, economy entries, and other UUID-keyed data stay attached to the
-  same player on every reconnect and on every endpoint.
+  same player on every reconnect and on every endpoint. A server that turns on the
+  [verified Bedrock identity](#verified-bedrock-identity-floodgate-uuids) gets the Floodgate UUID instead.
 
 Two properties of that UUID matter when you are debugging:
 
