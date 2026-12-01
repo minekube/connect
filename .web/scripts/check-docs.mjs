@@ -66,7 +66,11 @@ assertAll('src/content/docs/guide/bedrock.md', [
   'appears as `_icedRyan`',
   'No action is required for either value',
   'Do not rewrite it',
-  "Floodgate's `00000000-0000-0000-XUID` key is a different identifier",
+  "Floodgate's `00000000-0000-0000-XUID` key",
+  // Opt-in verified identity (#194): how to turn it on and off, and the organization requirement.
+  'Verified Bedrock identity (Floodgate UUIDs)',
+  'config-generation: 2',
+  'an endpoint without an organization gets no verified identity',
   'does not follow a player from a plain Geyser + Floodgate setup',
   // Whitelisting is the question that produced this gap: the list is backend-side,
   // `/whitelist add <name>` cannot resolve a Bedrock gamertag, and the entry that works
