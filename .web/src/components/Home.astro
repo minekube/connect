@@ -628,14 +628,19 @@ config:
   .node:hover { background: var(--field-2); transform: translate(-50%, -2px); }
 
   /* ---------------- how it works: three windows joined by the tunnel ---------------- */
-  .how-pf { position: relative; margin-top: 2.5rem; display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.3rem; background: var(--field); border-radius: 999px; user-select: none; -webkit-user-select: none; }
+  .how-pf { position: relative; margin-top: 2.5rem; display: inline-grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; padding: 0.3rem; background: var(--field); border-radius: 999px; user-select: none; -webkit-user-select: none; }
   /* the highlight slides to the selected platform */
   .pf-pill { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; background: var(--field-2); pointer-events: none;
     transition: transform 0.24s cubic-bezier(.3,.7,.2,1), width 0.24s cubic-bezier(.3,.7,.2,1), height 0.24s cubic-bezier(.3,.7,.2,1); }
   .how-pf button img { -webkit-user-drag: none; }
-  @media (max-width: 30rem) { .how-pf { display: grid; grid-template-columns: 1fr 1fr; border-radius: 1rem; width: 100%; box-sizing: border-box; } .how-pf .pf-pill { border-radius: 0.75rem; } }
+  @media (max-width: 48rem) {
+    .how-pf { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 26rem; box-sizing: border-box; border-radius: 1rem; }
+    .how-pf .pf-pill, .how-pf button { border-radius: 0.75rem; }
+  }
+  /* the narrowest phones: slightly smaller labels so both cells in a row stay the same width */
+  @media (max-width: 22rem) { .how-pf { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how-pf button { gap: 0.35rem; padding-inline: 0.45rem; font-size: 0.8125rem; } }
   .how-pf button {
-    all: unset; position: relative; z-index: 1; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 999px;
+    all: unset; position: relative; z-index: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; white-space: nowrap;
     font-size: 0.9375rem; font-weight: 600; color: var(--soft); transition: background-color 0.15s ease, color 0.15s ease;
   }
   .how-pf button img { width: 18px; height: 18px; object-fit: contain; }

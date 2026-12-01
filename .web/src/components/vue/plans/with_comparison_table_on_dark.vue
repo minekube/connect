@@ -9,7 +9,7 @@
         <thead>
           <tr>
             <th scope="col" class="feat"><span class="sr">Feature</span></th>
-            <th v-for="tier in tiers" :key="tier.id" scope="col" :class="tier.mostPopular ? 'col-plus' : ''">
+            <th v-for="tier in tiers" :key="tier.id" scope="col" :class="tier.mostPopular ? 'col-plus' : 'col-free'">
               <span class="t-name">{{ tier.name }}</span>
               <span class="t-price">{{ tier.priceMonthly }}<small>/mo</small></span>
               <a :href="tier.href" class="t-cta">{{ tier.ctaText }}</a>
@@ -22,7 +22,7 @@
           </tr>
           <tr v-for="feature in section.features" :key="feature.name">
             <th scope="row">{{ feature.name }}</th>
-            <td v-for="tier in tiers" :key="tier.id" :class="tier.mostPopular ? 'col-plus' : ''">
+            <td v-for="tier in tiers" :key="tier.id" :class="tier.mostPopular ? 'col-plus' : 'col-free'">
               <span v-if="typeof feature.tiers[tier.name] === 'string'">{{ feature.tiers[tier.name] }}</span>
               <template v-else>
                 <span v-if="feature.tiers[tier.name] === true" class="yes"><svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M16.7 4.2a.75.75 0 0 1 .1 1l-8 10.5a.75.75 0 0 1-1.1.1l-4.5-4.5a.75.75 0 1 1 1-1l3.9 3.8 7.5-9.8a.75.75 0 0 1 1.1-.1Z"/></svg><span class="sr">Included in {{ tier.name }}</span></span>
@@ -162,6 +162,7 @@ td, thead th:not(.feat) { text-align: center; width: var(--tier-w); }
 /* feature names wrap (the site-wide docs table rule keeps header cells on one line) */
 .scroll th { white-space: normal; }
 .col-plus { background: color-mix(in srgb, var(--mk-orange) 9%, transparent); }
+.col-free { background: color-mix(in srgb, var(--sl-color-white) 4%, transparent); }
 .t-name { display: block; font-weight: 700; color: var(--sl-color-white); }
 .col-plus .t-name { color: var(--mk-orange-text); }
 .t-price { display: block; margin-top: 0.25rem; font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: 2rem; color: var(--sl-color-white); }
@@ -170,7 +171,7 @@ td, thead th:not(.feat) { text-align: center; width: var(--tier-w); }
 .col-plus .t-cta { background: var(--mk-orange); color: #160a01; }
 .group > * { padding-top: 1.75rem; border-bottom-color: var(--sl-color-gray-5); }
 /* the heading row spans the table; a background keeps the Plus column stripe unbroken (Plus is the last column) */
-.group th { background: linear-gradient(to left, color-mix(in srgb, var(--mk-orange) 9%, transparent) var(--tier-w), transparent var(--tier-w)); }
+.group th { background: linear-gradient(to left, color-mix(in srgb, var(--mk-orange) 9%, transparent) var(--tier-w), color-mix(in srgb, var(--sl-color-white) 4%, transparent) var(--tier-w), color-mix(in srgb, var(--sl-color-white) 4%, transparent) calc(var(--tier-w) * 2), transparent calc(var(--tier-w) * 2)); }
 .group th { font-size: 0.9375rem; font-weight: 700; color: var(--sl-color-white); border-bottom-color: var(--sl-color-gray-5); }
 tbody th[scope='row'] { font-weight: 500; }
 tbody tr:last-child > * { border-bottom: 0; }
@@ -191,6 +192,7 @@ tbody tr:last-child > * { border-bottom: 0; }
   tbody th[scope='row'] { padding-left: 1.1rem; }
   thead th { position: sticky; top: var(--sl-nav-height); z-index: 2; padding: 0.9rem 0.25rem 0.8rem; background: var(--sl-color-gray-6); vertical-align: middle; box-shadow: inset 0 -1px 0 var(--sl-color-hairline-light); }
   thead th.col-plus { background: color-mix(in srgb, var(--mk-orange) 9%, var(--sl-color-gray-6)); }
+  thead th.col-free { background: color-mix(in srgb, var(--sl-color-white) 4%, var(--sl-color-gray-6)); }
   thead th:first-child { border-top-left-radius: calc(1.1rem - 1px); }
   thead th:last-child { border-top-right-radius: calc(1.1rem - 1px); }
   /* the card no longer clips (so the header can stick), so the corner cells carry the rounding themselves */

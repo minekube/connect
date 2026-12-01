@@ -5,27 +5,21 @@
       <p>Can’t find your answer? Ask on <a href="https://minekube.com/discord">Discord</a> and we or the community will get back to you.</p>
     </div>
     <ul class="faq">
-      <li v-for="faq in faqs" :key="faq.id" :class="{ open: open === faq.id }">
-        <h3>
-          <button type="button" :id="'faq-q-' + faq.id" :aria-expanded="open === faq.id" :aria-controls="'faq-a-' + faq.id" @click="toggle(faq.id)">
-            <span>{{ faq.question }}</span>
+      <li v-for="faq in faqs" :key="faq.id">
+        <details name="faq">
+          <summary>
+            <h3>{{ faq.question }}</h3>
             <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </button>
-        </h3>
-        <div class="ans" :id="'faq-a-' + faq.id" role="region" :aria-labelledby="'faq-q-' + faq.id" :inert="open !== faq.id">
-          <div class="ans-inner"><p>{{ faq.answer }}</p></div>
-        </div>
+          </summary>
+          <p>{{ faq.answer }}</p>
+        </details>
       </li>
     </ul>
   </section>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
-// Only one answer is open at a time.
-const open = ref(null)
-const toggle = (id) => { open.value = open.value === id ? null : id }
+// Native <details name="faq">: only one answer is open at a time, and it works without JavaScript.
 const faqs = [
   {
     id: 0,
@@ -97,27 +91,24 @@ const faqs = [
 .head a { color: var(--sl-color-white); font-weight: 650; text-decoration: underline; text-decoration-color: var(--mk-orange); text-underline-offset: 0.2em; transition: color 0.2s ease; }
 .head a:hover { color: var(--mk-orange); }
 .faq { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; gap: 0.75rem; }
-.faq li { border-radius: 1.1rem; background: var(--sl-color-gray-6); transition: background-color 0.25s ease; }
-.faq li.open { background: color-mix(in srgb, var(--mk-orange) 7%, var(--sl-color-gray-6)); }
-.faq h3 { margin: 0; font-family: var(--sl-font); font-stretch: 100%; letter-spacing: 0; }
-.faq button {
-  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1.15rem 1.4rem; border-radius: 1.1rem; font-size: 1.0625rem; font-weight: 650; color: var(--sl-color-white);
-}
-.faq button span { text-wrap: pretty; }
-.faq button:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
+.faq details { border-radius: 1.1rem; background: var(--sl-color-gray-6); transition: background-color 0.25s ease; }
+.faq details[open] { background: color-mix(in srgb, var(--mk-orange) 7%, var(--sl-color-gray-6)); }
+.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.4rem; border-radius: 1.1rem; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
+.faq h3 { margin: 0; font-family: var(--sl-font); font-stretch: 100%; letter-spacing: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; color: var(--sl-color-white); text-wrap: pretty; }
 .chev { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sl-color-gray-3); transition: transform 0.3s cubic-bezier(.3,.7,.2,1), color 0.2s ease; }
-.open .chev { transform: rotate(180deg); color: var(--mk-orange); }
-/* grid-rows 0fr -> 1fr animates to the answer's natural height */
-.ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(.3,.7,.2,1); }
-.open .ans { grid-template-rows: 1fr; }
-.ans-inner { overflow: hidden; }
-.ans p { margin: 0; padding: 0 1.4rem 1.25rem; font-size: 1rem; line-height: 1.65; color: var(--sl-color-gray-2); opacity: 0; transform: translateY(-4px); transition: opacity 0.25s ease, transform 0.3s ease; }
-.open .ans p { opacity: 1; transform: none; }
+details[open] .chev { transform: rotate(180deg); color: var(--mk-orange); }
+/* the answer grows to its height where the browser supports it; elsewhere it simply appears */
+.faq { interpolate-size: allow-keywords; }
+.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size 0.32s cubic-bezier(.3,.7,.2,1), content-visibility 0.32s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+.faq details p { margin: 0; padding: 0 1.4rem 1.25rem; font-size: 1rem; line-height: 1.65; color: var(--sl-color-gray-2); }
 @media (max-width: 40rem) {
   .mk-faq { padding-bottom: 2rem; }
   .faq { margin-top: 2rem; gap: 0.5rem; }
-  .faq button { padding: 1rem 1.1rem; font-size: 1rem; line-height: 1.4; }
-  .ans p { padding: 0 1.1rem 1.1rem; font-size: 0.9375rem; }
+  .faq summary { padding: 1rem 1.1rem; }
+  .faq h3 { font-size: 1rem; }
+  .faq details p { padding: 0 1.1rem 1.1rem; font-size: 0.9375rem; }
 }
 </style>

@@ -45,10 +45,11 @@ const members: Member[] = [
 <style>
   .mk-team { margin-top: 0.5rem; }
   .lead { max-width: 40rem; color: var(--sl-color-gray-1); font-size: 1.25rem; line-height: 1.45; margin: 0 0 2.5rem; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; align-items: start; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; align-items: stretch; }
   .member { display: grid; grid-template-columns: 4rem 1fr; column-gap: 1.1rem; align-items: start; padding: 1.5rem; border-radius: 1.25rem; background: var(--sl-color-gray-6); }
   .member img { border-radius: 999px; width: 4rem; height: 4rem; object-fit: cover; }
-  .hiring { background: color-mix(in srgb, var(--mk-orange) 10%, var(--sl-color-gray-6)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mk-orange) 60%, transparent); }
+  /* the open seat: the same card as everyone else, marked by a dashed orange edge instead of a filled box */
+  .hiring { background: var(--sl-color-gray-6); box-shadow: none; outline: 1.5px dashed color-mix(in srgb, var(--mk-orange) 70%, transparent); outline-offset: -1.5px; }
   .plus { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 999px; background: var(--mk-orange); color: #160a01; font-size: 2rem; font-weight: 700; line-height: 1; }
   h3 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--sl-color-white); }
   .role { margin: 0.25rem 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--sl-color-accent); }
@@ -61,7 +62,8 @@ const members: Member[] = [
   .compact .hiring { grid-column: span 2; }
   @media (max-width: 56rem) { .compact ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 30rem) { .compact ul { grid-template-columns: 1fr; } .compact .hiring { grid-column: auto; } }
-  .compact .member { grid-template-columns: 3rem 1fr; align-items: center; column-gap: 0.9rem; padding: 1rem 1.1rem; border-radius: 1rem; }
+  /* every card in a row is the same height, with its content centred, whether or not the person has links */
+  .compact .member { grid-template-columns: 3rem 1fr; align-items: center; align-content: center; column-gap: 0.9rem; min-height: 6.5rem; box-sizing: border-box; padding: 1rem 1.1rem; border-radius: 1rem; }
   .compact .member img, .compact .plus { width: 3rem; height: 3rem; }
   .compact .plus { font-size: 1.5rem; }
   .compact .desc { display: none; }

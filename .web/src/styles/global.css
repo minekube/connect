@@ -3,7 +3,12 @@
 @import '@astrojs/starlight-tailwind';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
-@import '@fontsource-variable/archivo/wdth.css';
+/* Archivo (OFL), trimmed to the weights (600-800) and widths (78-100%) the site uses: 40 KB instead of 87 KB */
+@font-face {
+  font-family: 'Archivo Variable'; font-style: normal; font-display: swap; font-weight: 600 800; font-stretch: 78% 100%;
+  src: url('../assets/fonts/archivo-latin-display.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/geist-mono';
 
@@ -399,12 +404,6 @@ header.header { padding-inline: 0 !important; }
 /* Title panel and content sit close together, the same on every splash page. */
 :root:not([data-has-sidebar]) .content-panel:first-of-type { padding-top: clamp(2.5rem, 6vw, 4rem); padding-bottom: 0.75rem; }
 :root:not([data-has-sidebar]) .content-panel + .content-panel { padding-top: 1rem; }
-
-/* Docs on phones: Starlight's menu button sits at the right edge; keep search clear of it
-   and give the button the header's look instead of a white circle. */
-@media (max-width: 50rem) {
-  :root[data-has-sidebar] .mk-header .right { margin-right: 2.75rem; }
-}
 
 /* Embedded Vue sections never widen the page; wide tables scroll inside their own box. */
 .mk-vue { min-width: 0; max-width: 100%; overflow-x: clip; }
@@ -844,3 +843,9 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .changelog-shell .changelog-entry-body .sl-badge, .changelog-shell [class*='changelog-tag'] { border-radius: 999px !important; }
 /* the home diagrams' zone label may wrap on the narrowest phones */
 @media (max-width: 22rem) { .mk-arch .a-zone-label { white-space: normal; } }
+
+/* One site menu on every page (Header.astro): on docs pages it also lists the docs sections, so Starlight's own
+   sidebar button is not shown and the header looks the same everywhere */
+.sl-menu-button { display: none !important; }
+/* Starlight keeps room at the right of the header for that button; give it back so docs pages line up with the rest */
+:root[data-has-sidebar] .page > .header { padding-inline-end: 0 !important; }
