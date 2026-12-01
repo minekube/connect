@@ -46,22 +46,22 @@ const testimonials = [
 const addr = 'live-beru.play.minekube.net'
 const platforms = {
   paper: {
-    label: 'Paper / Spigot', icon: '/images/logos/paper.png', folder: 'my-server', jar: 'connect-spigot.jar', others: ['LuckPerms.jar', 'EssentialsX.jar'],
+    label: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', folder: 'my-server', jar: 'connect-spigot.jar', others: ['LuckPerms.jar', 'EssentialsX.jar'],
     add: 'Download connect-spigot.jar and drop it into your server’s plugins folder.',
     log: [['Server', 'Starting Minecraft server on *:25565'], ['Server', 'Loading plugins'], ['connect', 'Enabling connect'], ['connect', 'Endpoint name: live-beru'], ['connect', `Your public address: ${addr}`, 1], ['Server', 'Done (3.1s)! For help, type "help"']],
   },
   velocity: {
-    label: 'Velocity', icon: '/images/logos/velocity.png', folder: 'my-proxy', jar: 'connect-velocity.jar', others: ['LuckPerms.jar'],
+    label: 'Velocity', icon: '/images/logos/velocity-96.webp', folder: 'my-proxy', jar: 'connect-velocity.jar', others: ['LuckPerms.jar'],
     add: 'Download connect-velocity.jar and drop it into the proxy’s plugins folder.',
     log: [['velocity', 'Booting up Velocity'], ['velocity', 'Loaded plugin connect'], ['connect', 'Endpoint name: live-beru'], ['connect', `Your public address: ${addr}`, 1], ['velocity', 'Listening on /0.0.0.0:25577']],
   },
   bungee: {
-    label: 'BungeeCord', icon: '/images/logos/spigot.png', folder: 'my-proxy', jar: 'connect-bungee.jar', others: ['LuckPerms.jar'],
+    label: 'BungeeCord', icon: '/images/logos/spigot-96.webp', folder: 'my-proxy', jar: 'connect-bungee.jar', others: ['LuckPerms.jar'],
     add: 'Download connect-bungee.jar and drop it into the proxy’s plugins folder.',
     log: [['bungee', 'Enabled BungeeCord'], ['bungee', 'Loaded plugin connect'], ['connect', 'Endpoint name: live-beru'], ['connect', `Your public address: ${addr}`, 1], ['bungee', 'Listening on /0.0.0.0:25577']],
   },
   gate: {
-    label: 'Gate', icon: '/minekube-logo.png', folder: 'gate', jar: '', others: [],
+    label: 'Gate', icon: '/images/logos/minekube-96.webp', folder: 'gate', jar: '', others: [],
     add: 'Gate has Connect built in. Switch it on in config.yml, no download needed.',
     log: [['gate', 'Starting Gate proxy'], ['connect', 'Connect enabled'], ['connect', 'Endpoint name: live-beru'], ['connect', `Public address: ${addr}`, 1], ['gate', 'Listening on 0.0.0.0:25565']],
   },
@@ -78,11 +78,18 @@ const trusted = [
 
 // One-click downloads for the hero (same files as the Downloads page).
 const rel = 'https://github.com/minekube/connect-java/releases/download/latest'
+// The latest Connect plugin version, read once at build time (visitors' browsers make no GitHub request).
+// If GitHub cannot be reached during the build, the label is simply left out.
+let latest = ''
+try {
+  const r = await fetch('https://api.github.com/repos/minekube/connect-java/releases/latest', {headers: {accept: 'application/vnd.github+json'}})
+  if (r.ok) latest = String((await r.json()).tag_name ?? '').replace(/^v/, '')
+} catch {}
 const downloads = [
-  {name: 'Paper / Spigot', short: 'Paper', icon: '/images/logos/paper.png', href: `${rel}/connect-spigot.jar`, cta: 'Download for Paper / Spigot', hint: 'Put connect-spigot.jar in plugins/ and restart.', file: true},
-  {name: 'Gate', short: 'Gate', icon: '/minekube-logo.png', href: 'https://gate.minekube.com/guide/connect', cta: 'Enable Connect in Gate', hint: 'Gate has Connect built in: no download, just a config switch.', file: false, rec: true},
-  {name: 'Velocity', short: 'Velocity', icon: '/images/logos/velocity.png', href: `${rel}/connect-velocity.jar`, cta: 'Download for Velocity', hint: 'Put connect-velocity.jar in plugins/ and restart.', file: true},
-  {name: 'BungeeCord', short: 'Bungee', icon: '/images/logos/spigot.png', href: `${rel}/connect-bungee.jar`, cta: 'Download for BungeeCord', hint: 'Put connect-bungee.jar in plugins/ and restart.', file: true},
+  {name: 'Paper / Spigot', short: 'Paper', icon: '/images/logos/paper-96.webp', href: `${rel}/connect-spigot.jar`, cta: 'Download for Paper / Spigot', hint: 'Put connect-spigot.jar in plugins/ and restart.', file: true},
+  {name: 'Gate', short: 'Gate', icon: '/images/logos/minekube-96.webp', href: 'https://gate.minekube.com/guide/connect', cta: 'Enable Connect in Gate', hint: 'Gate has Connect built in: no download, just a config switch.', file: false, rec: true},
+  {name: 'Velocity', short: 'Velocity', icon: '/images/logos/velocity-96.webp', href: `${rel}/connect-velocity.jar`, cta: 'Download for Velocity', hint: 'Put connect-velocity.jar in plugins/ and restart.', file: true},
+  {name: 'BungeeCord', short: 'Bungee', icon: '/images/logos/spigot-96.webp', href: `${rel}/connect-bungee.jar`, cta: 'Download for BungeeCord', hint: 'Put connect-bungee.jar in plugins/ and restart.', file: true},
 ]
 
 ---
@@ -106,20 +113,20 @@ const downloads = [
             </li>
           ))}
         </ul>
-        <p class="dl-note">Click your platform to download. <span class="dl-ver"></span> <a href="/guide/quick-start">Setup guide</a></p>
+        <p class="dl-note">Click your platform to download. {latest && <span class="dl-ver">Latest: v{latest}</span>} <a href="/guide/quick-start">Setup guide</a></p>
       </div>
     </div>
 
     <figure class="hero-video">
       <div class="ambient" aria-hidden="true">
-        <img src="https://i.ytimg.com/vi/jcN9Dvt1zLk/mqdefault.jpg" alt="" width="320" height="180" decoding="async" />
+        <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="320" height="180" decoding="async" />
         <canvas width="80" height="45"></canvas>
         <canvas width="80" height="45"></canvas>
       </div>
       <script type="application/json" id="video-board" set:html={JSON.stringify({"sheets": ["https://i.ytimg.com/sb/jcN9Dvt1zLk/storyboard3_L1/M0.jpg?sqp=-oaymwGhAUg48quKqQOYAYgBAZUBAAAEQpgBMqABPKgBBLIBQBANDBAVHyYtDg4PEhcrLCkPDhAVHyoyKQ8RFBgmPTgtERQeKjFLRzYVHCkuOUdNPyUuNz1HUlFFM0BCQ0xERkO6AUARERUjRENDQxETFi9DQ0NDFRYpQ0NDQ0MjL0NDQ0NDQ0RDQ0NDQ0JCQ0NDQ0NCQkJDQ0NDQkJCQkNDQ0JCQkJCovOX_wMGCMvoh8gG&sigh=rs$AOn4CLDiAjlYQ-AXD-LBdcLlVTlO9LQ83Q", "https://i.ytimg.com/sb/jcN9Dvt1zLk/storyboard3_L1/M1.jpg?sqp=-oaymwGhAUg48quKqQOYAYgBAZUBAAAEQpgBMqABPKgBBLIBQBANDBAVHyYtDg4PEhcrLCkPDhAVHyoyKQ8RFBgmPTgtERQeKjFLRzYVHCkuOUdNPyUuNz1HUlFFM0BCQ0xERkO6AUARERUjRENDQxETFi9DQ0NDFRYpQ0NDQ0MjL0NDQ0NDQ0RDQ0NDQ0JCQ0NDQ0NCQkJDQ0NDQkJCQkNDQ0JCQkJCovOX_wMGCMvoh8gG&sigh=rs$AOn4CLDiAjlYQ-AXD-LBdcLlVTlO9LQ83Q"], "w": 80, "h": 45, "count": 129, "cols": 10, "rows": 10, "interval": 5.0})}></script>
       <div class="video-frame">
         <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
-          <img src="https://i.ytimg.com/vi/jcN9Dvt1zLk/maxresdefault.jpg" alt="" width="1280" height="720" fetchpriority="high" />
+          <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
           <span class="play" aria-hidden="true"></span>
         </button>
       </div>
@@ -144,7 +151,7 @@ const downloads = [
                 <span class="lane"><i class="ok"></i><i class="bad"></i><i class="bad"></i><i class="ok"></i></span>
                 <span class="lane"><i class="bad"></i><i class="bad"></i><i class="ok"></i><i class="bad"></i></span>
                 <span class="out"><i></i><i></i><i></i></span>
-                <span class="edge"><img src="/minekube-logo.png" alt="" width="34" height="34" /><b>Connect edge</b><small>floods stopped</small></span>
+                <span class="edge"><img src="/images/logos/minekube-96.webp" alt="" width="34" height="34" /><b>Connect edge</b><small>floods stopped</small></span>
                 <span class="you"><span class="dot"></span>Your server<small>IP hidden</small></span>
               </span>
             )}
@@ -214,7 +221,7 @@ config:
           <p class="frag-bar">Minecraft: Play Multiplayer</p>
           <div class="frag-body">
             <div class="srv">
-              <img class="srv-icon" src="/minekube-logo.png" alt="" width="40" height="40" />
+              <img class="srv-icon" src="/images/logos/minekube-96.webp" alt="" width="40" height="40" />
               <div class="srv-txt">
                 <p class="srv-name">My Server</p>
                 <p class="srv-motd"><span class="c6">A Minecraft server</span> <span class="ce">via Connect</span></p>
@@ -254,12 +261,12 @@ config:
         <circle r="4" class="pkt"><animateMotion dur="2.6s" repeatCount="indefinite" begin="-0.65s"><mpath href="#l-spigot" /></animateMotion></circle>
       </svg>
       <a class="hub-core" href="/guide/" aria-label="What is Minekube Connect">
-        <img src="/minekube-logo.png" width="507" height="512" alt="" loading="lazy" />
+        <img src="/images/logos/minekube-400.webp" width="396" height="400" alt="" loading="lazy" />
       </a>
-      <a class="node high gate" href="/guide/connectors/gate" style="left:14%"><img src="/minekube-logo.png" alt="" width="28" height="28" /><span>Gate</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:38%"><img src="/images/logos/velocity.png" alt="" width="28" height="28" /><span>Velocity</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:62%"><img src="/images/logos/paper.png" alt="" width="28" height="28" /><span>Paper</span></a>
-      <a class="node high" href="/guide/connectors/plugin" style="left:86%"><img src="/images/logos/spigot.png" alt="" width="28" height="28" /><span>Spigot</span></a>
+      <a class="node high gate" href="/guide/connectors/gate" style="left:14%"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><span>Gate</span></a>
+      <a class="node low" href="/guide/connectors/plugin" style="left:38%"><img src="/images/logos/velocity-96.webp" alt="" width="28" height="28" /><span>Velocity</span></a>
+      <a class="node low" href="/guide/connectors/plugin" style="left:62%"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28" /><span>Paper</span></a>
+      <a class="node high" href="/guide/connectors/plugin" style="left:86%"><img src="/images/logos/spigot-96.webp" alt="" width="28" height="28" /><span>Spigot</span></a>
     </figure>
   </section>
 
@@ -377,23 +384,6 @@ config:
     }))
   fillPlatform('paper')
   new IntersectionObserver((e) => { if (e[0].isIntersecting) playHow(); else clearTimeout(howTimer) }, {threshold: 0.35}).observe(how)
-
-  // ---- Hero downloads: latest version label ----
-  const dl = root.querySelector<HTMLElement>('[data-dl]')!
-  // the latest version label; cached for the session so repeat views do not hit GitHub's rate limit
-  const showVer = (v: string) => { dl.querySelector('.dl-ver')!.textContent = `Latest: v${v}` }
-  let cachedVer: string | null = null
-  try { cachedVer = sessionStorage.getItem('mk-connect-ver') } catch {}
-  if (cachedVer) showVer(cachedVer)
-  else fetch('https://api.github.com/repos/minekube/connect-java/releases/latest')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => {
-      if (!j?.tag_name) return
-      const v = String(j.tag_name).replace(/^v/, '')
-      showVer(v)
-      try { sessionStorage.setItem('mk-connect-ver', v) } catch {}
-    })
-    .catch(() => {})
 
   // ---- Scroll cue disappears once the visitor scrolls ----
   const cue = root.querySelector<HTMLElement>('.scroll-cue')

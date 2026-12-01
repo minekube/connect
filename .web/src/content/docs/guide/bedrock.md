@@ -16,9 +16,9 @@ for Paper/Spigot, Velocity, BungeeCord, and Gate connectors.
 <div class="mk-arch" role="img" aria-label="Java players on port 25565 and Bedrock players on port 19132 join the same Connect address; the Connect edge translates Bedrock and tunnels everyone to your Java server or proxy.">
 <div class="a-col"><div class="a-node sm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><strong>Java</strong><small>port 25565</small></div><div class="a-node sm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><strong>Bedrock</strong><small>port 19132</small></div></div>
 <div class="a-link"><span>join</span></div>
-<div class="a-node a-edge"><img src="/minekube-logo.png" alt="" width="28" height="28"><strong>Connect edge</strong><small>name.play.minekube.net</small><em class="a-chip">Bedrock translation</em></div>
+<div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Connect edge</strong><small>name.play.minekube.net</small><em class="a-chip">Bedrock translation</em></div>
 <div class="a-link a-tunnel"><span>tunnel</span></div>
-<div class="a-zone"><p class="a-zone-label">Your server · no Geyser, no UDP port</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper.png" alt="" width="28" height="28"><strong>Your server</strong><small>Java only</small><em class="a-chip">Connect plugin or Gate</em></div></div></div>
+<div class="a-zone"><p class="a-zone-label">Your server · no Geyser, no UDP port</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28"><strong>Your server</strong><small>Java only</small><em class="a-chip">Connect plugin or Gate</em></div></div></div>
 </div>
 </div>
 
