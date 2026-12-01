@@ -86,7 +86,7 @@ const sections = [
     ],
   },
   {
-    name: 'Opt-out ecosystem default options',
+    name: 'Opt-out ecosystem options',
     features: [
       {
         name: 'Prevent Fallback to Browser Hub',
