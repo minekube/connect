@@ -3,15 +3,17 @@ import {discordLink} from '../shared'
 
 const {showLead = true} = Astro.props as {showLead?: boolean}
 
+// Avatars are copies of each person's GitHub avatar, saved at 128px WebP (public/images/team) so the page
+// loads a few KB instead of up to 300 KB per photo. Replace the file when someone changes their avatar.
 type Member = {avatar: string; name: string; title: string; desc?: string; links?: {label: string; href: string}[]}
 const gh = (u: string) => ({label: 'GitHub', href: `https://github.com/${u}`})
 const members: Member[] = [
-  {avatar: 'https://www.github.com/robinbraemer.png?size=128', name: 'Robin Brämer', title: 'CTO', desc: 'Independent open source developer, creator of Connect, Gate & Minekube Organization.', links: [gh('robinbraemer')]},
-  {avatar: 'https://www.github.com/NixNux123.png?size=128', name: 'Benjamin', title: 'Tech. Moderation', desc: 'Technical Community Moderation at Minekube Platform', links: [gh('NixNux123')]},
-  {avatar: 'https://www.github.com/dilllxd.png?size=128', name: 'Dylan', title: 'Engineer', links: [gh('dilllxd')]},
-  {avatar: 'https://www.github.com/Redo11.png?size=128', name: 'Redo11', title: 'Tech. Moderation', links: [gh('Redo11')]},
-  {avatar: 'https://www.github.com/pernydev.png?size=128', name: 'Perny', title: 'Engineer at Gate', links: [gh('pernydev')]},
-  {avatar: 'https://www.github.com/minekube.png?size=128', name: 'Logan', title: 'Tech. Moderation'},
+  {avatar: '/images/team/robinbraemer.webp', name: 'Robin Brämer', title: 'CTO', desc: 'Independent open source developer, creator of Connect, Gate & Minekube Organization.', links: [gh('robinbraemer')]},
+  {avatar: '/images/team/nixnux123.webp', name: 'Benjamin', title: 'Tech. Moderation', desc: 'Technical Community Moderation at Minekube Platform', links: [gh('NixNux123')]},
+  {avatar: '/images/team/dilllxd.webp', name: 'Dylan', title: 'Engineer', links: [gh('dilllxd')]},
+  {avatar: '/images/team/redo11.webp', name: 'Redo11', title: 'Tech. Moderation', links: [gh('Redo11')]},
+  {avatar: '/images/team/pernydev.webp', name: 'Perny', title: 'Engineer at Gate', links: [gh('pernydev')]},
+  {avatar: '/images/team/minekube.webp', name: 'Logan', title: 'Tech. Moderation'},
 ]
 ---
 
