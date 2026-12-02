@@ -11,7 +11,7 @@ Minekube Connect is built in the open. This page thanks everyone whose work make
 The current Minekube Connect website was designed and built by **DarkZmaj** as a community contribution. That covers the home page, the documentation design and navigation, search, the plans, changelog, blog and team pages, and the move of the docs to [Astro Starlight](https://starlight.astro.build/).
 
 - GitHub: [@DarkZmaj](https://github.com/darkzmaj)
-- Website: [darkzmaj.eu](https://darkzmaj.eu)
+- Website: [darkzmaj.com](https://darkzmaj.com)
 
 ## Documentation and content
 
