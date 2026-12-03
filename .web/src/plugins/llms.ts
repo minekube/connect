@@ -26,7 +26,11 @@ const stripTags = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&
 function flattenHtml(src: string) {
   return src
     // architecture diagrams: their description
-    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label}`)
+    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
+    // timelines: one list item per dated stop
+    .replace(/<ol class="mk-timeline[^"]*"[^>]*aria-label="([^"]+)"[^>]*>\n([\s\S]*?)\n<\/ol>/g, (_, label: string, stops: string) =>
+      `> Timeline: ${label}\n\n` + [...stops.matchAll(/<time[^>]*>([^<]+)<\/time><strong>([\s\S]*?)<\/strong><span class="t-note">([\s\S]*?)<\/span>/g)]
+        .map((m) => `- ${m[1]}: ${stripTags(m[2])}. ${stripTags(m[3])}`.replace(/[“”]/g, '"').replace(/’/g, "'")).join('\n'))
     // download cards: a list of links
     .replace(/<div class="mk-dl-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map((m) => `- [${m[2]}: ${m[3]}](${m[1]})`).join('\n'))

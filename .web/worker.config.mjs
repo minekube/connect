@@ -27,7 +27,7 @@ export function docsTarget(target = process.env.CONNECT_DOCS_TARGET || 'producti
 }
 
 export function workerConfig(target = docsTarget()) {
-  const {name, hostname} = targets[target]
+  const {name, hostname} = targets[docsTarget(target)]
   return {
     name,
     main: './worker.mjs',

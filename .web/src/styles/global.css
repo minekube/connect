@@ -787,6 +787,22 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   .mk-arch.wide .a-zone { width: 100%; box-sizing: border-box; }
 }
 
+
+.mk-arch .a-left .a-node.sm { justify-content: start; }
+
+/* Blog timeline: dated stops on one line, read top to bottom at every width. */
+.mk-timeline { list-style: none; margin-block: 1.25rem 1.5rem; padding: 1.25rem 1.25rem 1.25rem 1rem; border-radius: 1rem; background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-hairline); }
+.mk-timeline li { position: relative; display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: 0.75rem; margin: 0; padding-bottom: 1.1rem; }
+.mk-timeline li:last-child { padding-bottom: 0; }
+.mk-timeline li::before { content: ''; position: absolute; left: calc(0.625rem - 1px); top: 1.15rem; bottom: 0.1rem; width: 2px; background: var(--sl-color-gray-5); }
+.mk-timeline li:last-child::before { display: none; }
+.mk-timeline .t-dot { justify-self: center; width: 0.75rem; height: 0.75rem; margin-top: 0.3rem; border-radius: 50%; box-sizing: border-box; background: var(--sl-color-gray-6); border: 2px solid var(--mk-orange); }
+.mk-timeline .t-now .t-dot { background: var(--mk-orange); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
+.mk-timeline time { display: block; font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.mk-timeline strong { display: block; margin-top: 0.1rem; color: var(--sl-color-white); font-size: 0.9375rem; font-weight: 650; line-height: 1.35; }
+.mk-timeline .t-note { display: block; margin-top: 0.15rem; color: var(--sl-color-gray-2); font-size: 0.8125rem; line-height: 1.45; }
+.mk-timeline .t-note code { font-size: 0.95em; }
+
 /* ===== Audit round 2 ===== */
 /* Code tabs wrap onto a second line instead of hiding the last platform */
 .code-group-tabs { flex-wrap: wrap; row-gap: 0; }
