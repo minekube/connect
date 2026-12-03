@@ -8,13 +8,21 @@ player uses and which component is responsible for authentication, forwarding, a
 
 ## Choose the right path
 
-| Player address | Connector | Backend sees | Bedrock support | Use this when |
-| --- | --- | --- | --- | --- |
-| `<endpoint>.play.minekube.net`, `minekube.net`, or a Connect custom domain | Connect plugin on Paper, Spigot, Velocity, or BungeeCord | The server or proxy running the plugin | Managed by the Connect edge | You want the simplest managed Connect setup |
-| `<endpoint>.play.minekube.net`, `minekube.net`, or a Connect custom domain | Standard Gate with `connect` enabled | Your Gate instance, then its configured Java backends | Managed by the Connect edge for Connect-routed players | You already operate Gate and want Connect ingress |
-| A hostname or IP that points directly at your Gate instance | Standard Gate | Your Gate instance, then its configured Java backends | Gate handles it only when `bedrock: true` is enabled | You self-host Gate and want direct Bedrock clients outside Connect |
-| A TCPShield Java address plus a Connect Bedrock address | TCPShield for Java, Connect for Bedrock | Your backend may see two separate ingress paths | Connect handles Bedrock only on the Connect address | You intentionally keep Java and Bedrock ingress separate |
-| A public backend IP or port | None | Backend directly | Not managed by Connect | Development only, or a deliberate direct public setup |
+<div class="mk-tree not-content">
+
+- **Which address do players join?**
+  - **A Connect address** *`<endpoint>.play.minekube.net`, `minekube.net` or a Connect custom domain*
+    - **Paper or Spigot** [Connect plugin](#paper-or-spigot-with-the-connect-plugin) *The simplest managed setup. The Connect edge handles Bedrock.*
+    - **Velocity or BungeeCord** [Connect plugin on the proxy](#velocity-or-bungeecord-with-the-connect-plugin) *The Connect edge handles Bedrock.*
+    - **Gate** [Gate with `connect` enabled](#standard-gate-with-connect-enabled) *For Gate you already run. The Connect edge handles Bedrock.*
+  - **Your own Gate address** *A hostname or IP that points at your Gate*
+    - [Standard Gate](#standard-gate-with-connect-enabled) *Bedrock only with `bedrock: true`.*
+  - **TCPShield for Java, Connect for Bedrock**
+    - [Two ingress paths](#tcpshield-and-connect-together) *Connect handles Bedrock only on its own address.*
+  - **A public backend IP or port**
+    - [Direct connection](#direct-backend-connections) *For development or a deliberate direct setup. Not managed by Connect.*
+
+</div>
 
 If the player joined through a Connect address, do not diagnose it as direct Gate Bedrock or direct backend traffic.
 

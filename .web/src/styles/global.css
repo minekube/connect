@@ -823,3 +823,62 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .sl-menu-button { display: none !important; }
 /* Starlight keeps room at the right of the header for that button; give it back so docs pages line up with the rest */
 :root[data-has-sidebar] .page > .header { padding-inline-end: 0 !important; }
+
+/* Decision tree (Forwarding and topologies): a nested Markdown list drawn as a tree. The question on top, one branch
+   per answer, and one clickable card per setup. Wide columns put answers and cards side by side; narrow ones stack. */
+.mk-tree { --tree-line: color-mix(in srgb, var(--sl-color-gray-3) 45%, transparent); --tree-y: 1.1rem; container-type: inline-size; margin-block: 1.25rem 1.75rem; }
+.mk-tree ul { list-style: none; margin: 0; padding: 0; }
+.mk-tree li { margin: 0; }
+.mk-tree code { font-family: var(--sl-font-mono); font-size: 0.85em; padding: 0.05em 0.3em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+.mk-tree > ul > li > strong {
+  display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.9rem 0.45rem 0.8rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 999px;
+  background: var(--sl-color-black); font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--sl-color-white);
+}
+.mk-tree > ul > li > strong::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--mk-orange); }
+/* answers: a trunk from the question, one tick per answer */
+.mk-tree > ul > li > ul { margin-left: 1.05rem; padding-top: 0.25rem; }
+.mk-tree > ul > li > ul > li {
+  position: relative; display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem;
+  padding: 0.75rem 0 0.75rem 1.5rem;
+}
+.mk-tree > ul > li > ul > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--tree-line); }
+.mk-tree > ul > li > ul > li:last-child::before { bottom: auto; height: calc(0.75rem + var(--tree-y)); }
+.mk-tree > ul > li > ul > li::after { content: ''; position: absolute; left: 0; top: calc(0.75rem + var(--tree-y)); width: 1rem; border-top: 1px solid var(--tree-line); }
+.mk-tree > ul > li > ul > li > strong { grid-column: 1; padding-top: 0.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.225rem; color: var(--sl-color-white); }
+.mk-tree > ul > li > ul > li > em { grid-column: 1; margin-top: 0.2rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+/* setups: a short trunk from the answer, one card each */
+.mk-tree > ul > li > ul > li > ul { position: relative; grid-column: 2; grid-row: 1 / span 2; display: grid; align-content: start; gap: 0.5rem; }
+.mk-tree > ul > li > ul > li > ul::before { content: ''; position: absolute; left: -2.5rem; width: 2.5rem; top: var(--tree-y); border-top: 1px solid var(--tree-line); }
+.mk-tree li li li {
+  position: relative; margin-left: 1.25rem; padding: 0.625rem 2.5rem 0.7rem 0.875rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.625rem;
+  background: var(--sl-color-black); transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.mk-tree li li li:not(:has(> strong)) { padding-top: 0.5rem; }
+.mk-tree li li li::before { content: ''; position: absolute; left: calc(-1.25rem - 1px); top: -0.5rem; bottom: 0; border-left: 1px solid var(--tree-line); }
+.mk-tree li li li:first-child::before { top: var(--tree-y); }
+.mk-tree li li li:last-child::before { bottom: calc(100% - var(--tree-y)); }
+.mk-tree li li li:first-child:last-child::before { display: none; }
+.mk-tree li li li::after { content: ''; position: absolute; left: calc(-1.25rem - 1px); width: 1.25rem; top: var(--tree-y); border-top: 1px solid var(--tree-line); }
+.mk-tree li li li > strong { display: block; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; line-height: 0.95rem; color: var(--sl-color-gray-3); }
+.mk-tree li li li > a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--sl-color-white); text-decoration: none; }
+.mk-tree li li li > a code { font-size: 0.8em; }
+.mk-tree li li li > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.mk-tree li li li > a::before {
+  content: ''; position: absolute; right: 0.875rem; top: 50%; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--sl-color-gray-3); transition: background-color 0.15s ease, translate 0.15s ease;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mk-tree li li li > em { display: block; margin-top: 0.15rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+.mk-tree li li li:has(> a:hover) { background: var(--mk-hover); border-color: var(--sl-color-gray-5); }
+.mk-tree li li li:has(> a:hover) > a::before { background: var(--mk-orange-text); translate: 0.15rem -50%; }
+.mk-tree li li li > a:focus-visible { outline: none; }
+.mk-tree li li li:has(> a:focus-visible) { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
+/* narrow columns and phones: each answer above its cards, one vertical path */
+@container (max-width: 38rem) {
+  .mk-tree > ul > li > ul > li { display: block; }
+  .mk-tree > ul > li > ul > li > strong, .mk-tree > ul > li > ul > li > em { display: block; }
+  .mk-tree > ul > li > ul > li > ul { margin-top: 0.75rem; }
+  .mk-tree > ul > li > ul > li > ul::before { display: none; }
+  .mk-tree li li li { margin-left: 0; }
+  .mk-tree li li li::before, .mk-tree li li li::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mk-tree li li li, .mk-tree li li li > a::before { transition: none; } }

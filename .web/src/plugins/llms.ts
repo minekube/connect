@@ -57,6 +57,8 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
     // layout-only wrappers (the quick start's numbered steps) carry no content
     .replace(/<div class="mk-qs-steps">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
+    // the decision tree on Forwarding and topologies is a plain nested list inside its wrapper
+    .replace(/<div class="mk-tree[^"]*">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
     .replace(/^:{3,4}$/gm, '')
     // site-relative links become absolute, so a page still works when read on its own
     .replace(/\]\(\//g, `](${site}/`)
