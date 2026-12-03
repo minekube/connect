@@ -1,0 +1,116 @@
+---
+// Get the Connector: pick the platform, then one orange download button with the file, version and size.
+// Used by the home hero and the docs overview; the Downloads page uses the same .mk-dlb button (global.css).
+import {connectVersion, fileSize, platforms, releaseUrl} from '../connector'
+
+interface Props {
+  /** unique per page, used for the tab and panel ids */
+  id: string
+  /** the related guides under each panel (docs overview) */
+  links?: boolean
+}
+const {id, links = false} = Astro.props
+const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
+const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
+const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>'
+---
+
+<div class="mk-cd" data-cd>
+  <div class="cd-tabs" role="tablist" aria-label="Your server platform">
+    {platforms.map((p, i) => (
+      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <img src={p.icon} alt="" width="20" height="20" /><span class="nm">{p.name}</span><span class="nm-s" aria-hidden="true">{p.short}</span>
+      </button>
+    ))}
+  </div>
+  {platforms.map((p, i) => {
+    const meta = p.file ? [connectVersion && `v${connectVersion}`, fileSize(p.file)].filter(Boolean).join(' · ') : 'Built in, no download'
+    return (
+      <div class="cd-panel" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
+        <div class="cd-actions">
+          {p.file ? (
+            <a class="mk-dlb" href={`${releaseUrl}/${p.file}`} download>
+              <span class="i" set:html={dlIco} />
+              <span class="t"><strong>Download {p.file}</strong>{meta && <small>{meta}</small>}</span>
+            </a>
+          ) : (
+            <a class="mk-dlb" href="https://gate.minekube.com/guide/connect" target="_blank" rel="noreferrer">
+              <span class="i" set:html={extIco} />
+              <span class="t"><strong>Enable Connect in Gate</strong><small>{meta}</small></span>
+            </a>
+          )}
+          <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>
+        </div>
+        <p class="cd-hint">
+          {p.file ? <>Put it in <code>plugins/</code> and start the server. The console prints your public address.</> : <>Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.</>}
+        </p>
+        {links && <ul class="cd-links">{p.links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>}
+      </div>
+    )
+  })}
+</div>
+
+<script>
+  // Tabs: click or arrow keys pick the platform; only the chosen panel is shown.
+  document.querySelectorAll<HTMLElement>('[data-cd]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')]
+    const pick = (t: HTMLButtonElement) => tabs.forEach((x) => {
+      const on = x === t
+      x.setAttribute('aria-selected', String(on))
+      x.tabIndex = on ? 0 : -1
+      root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`)!.hidden = !on
+    })
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(t))
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (!d) return
+        e.preventDefault()
+        const n = tabs[(i + d + tabs.length) % tabs.length]
+        n.focus()
+        pick(n)
+      })
+    })
+  })
+</script>
+
+<style>
+  .mk-cd { border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius, 0.75rem); background: var(--sl-color-black); overflow: hidden; }
+  /* the platforms: four equal tabs, logo and name; the chosen one is lit with an orange underline */
+  .cd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--sl-color-gray-5); background: var(--sl-color-gray-6); }
+  .cd-tabs button {
+    all: unset; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.75rem; padding: 0 0.75rem;
+    font-size: 0.875rem; font-weight: 500; color: var(--sl-color-gray-3); cursor: pointer; white-space: nowrap; transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .cd-tabs button + button { box-shadow: inset 1px 0 0 var(--sl-color-gray-5); }
+  .cd-tabs img { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
+  .cd-tabs button:hover { color: var(--sl-color-white); background: var(--mk-hover); }
+  .cd-tabs button[aria-selected='true'] { color: var(--sl-color-white); background: var(--sl-color-black); }
+  .cd-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--mk-orange); }
+  .cd-tabs button:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: -2px; }
+  .nm-s { display: none; }
+
+  .cd-panel { padding: 1.25rem; }
+  .cd-panel[hidden] { display: none; }
+  .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .cd-qs { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9375rem; font-weight: 500; color: var(--sl-color-gray-2); text-decoration: none; }
+  .cd-qs:hover { color: var(--sl-color-white); }
+  .cd-qs :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .cd-qs:hover :global(svg) { transform: translateX(2px); }
+  .cd-hint { margin: 0.875rem 0 0 !important; font-size: 0.8125rem; line-height: 1.5; color: var(--sl-color-gray-3); text-wrap: pretty; }
+  .cd-hint code { font-family: var(--sl-font-mono); font-size: 0.75rem; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+  .cd-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1rem 0 0 !important; padding: 1rem 0 0; border-top: 1px solid var(--sl-color-gray-5); font-size: 0.875rem; }
+  .cd-links li { margin: 0 !important; }
+  .cd-links a { color: var(--sl-color-gray-2); text-decoration: none; }
+  .cd-links a:hover { color: var(--sl-color-white); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* phones: short names under the logos, the download button across the full width */
+  @media (max-width: 30rem) {
+    .cd-tabs button { flex-direction: column; gap: 0.25rem; height: 3.5rem; padding: 0 0.25rem; font-size: 0.75rem; }
+    .nm { display: none; }
+    .nm-s { display: inline; }
+    .cd-panel { padding: 1rem; }
+    .cd-actions { display: grid; justify-items: center; }
+    .cd-actions .mk-dlb { width: 100%; }
+  }
+</style>

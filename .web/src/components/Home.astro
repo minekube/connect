@@ -1,5 +1,6 @@
 ---
 import Team from './Team.astro'
+import ConnectorDownload from './ConnectorDownload.astro'
 import {discordLink} from '../shared'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
@@ -24,14 +25,6 @@ const features = [
   {key: 'network', icon: 'network', title: 'Run a whole network', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
   {key: 'install', icon: 'package', title: 'Quick installation', text: 'One plugin or a Gate config switch.', link: '/guide/quick-start'},
   {key: 'dashboard', icon: 'dashboard', title: 'One dashboard', text: 'Endpoints, connectors, domains and stats together.', link: 'https://app.minekube.com'},
-]
-
-// The value at a glance, right under the hero lead. Every line is stated in the linked guide.
-const values = [
-  {text: 'Bedrock players join automatically, no Geyser setup', link: '/guide/bedrock'},
-  {text: 'DDoS protection, IP hidden', link: '/guide/protections'},
-  {text: 'Free play.minekube.net address', link: '/guide/domains'},
-  {text: 'Paper, Velocity, BungeeCord and Gate', link: '/guide/connectors/'},
 ]
 
 const testimonials = [
@@ -80,54 +73,44 @@ const trusted = [
   {name: 'Akua', href: 'https://akua.dev/', svg: akuaLogo},
 ]
 
-// One-click downloads for the hero (same files as the Downloads page).
-const rel = 'https://github.com/minekube/connect-java/releases/download/latest'
-// The latest Connect plugin version, read once at build time (visitors' browsers make no GitHub request).
-// If GitHub cannot be reached during the build, the label is simply left out.
-let latest = ''
-try {
-  const r = await fetch('https://api.github.com/repos/minekube/connect-java/releases/latest', {headers: {accept: 'application/vnd.github+json'}})
-  if (r.ok) latest = String((await r.json()).tag_name ?? '').replace(/^v/, '')
-} catch {}
-const downloads = [
-  {name: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', href: `${rel}/connect-spigot.jar`, cta: 'Download for Paper / Spigot', hint: 'connect-spigot.jar', file: true},
-  {name: 'Velocity', icon: '/images/logos/velocity-96.webp', href: `${rel}/connect-velocity.jar`, cta: 'Download for Velocity', hint: 'connect-velocity.jar', file: true},
-  {name: 'BungeeCord', icon: '/images/logos/spigot-96.webp', href: `${rel}/connect-bungee.jar`, cta: 'Download for BungeeCord', hint: 'connect-bungee.jar', file: true},
-  {name: 'Gate', icon: '/images/logos/minekube-96.webp', href: 'https://gate.minekube.com/guide/connect', cta: 'Enable Connect in Gate', hint: 'built in, no download', file: false},
-]
 
 ---
 
 <div class="mk-home not-content">
-  <!-- ============ Hero: name, one sentence, two actions; the video beside it, centred on the copy ============ -->
-  <section class="hero-band wrap" aria-labelledby="_top">
-    <div class="hero">
-      <div class="hero-copy">
-        <h1 id="_top"><span class="h1-kicker">Minekube Connect</span> Put your server online</h1>
-        <p class="lead">Java and Bedrock players join at one public address, with no Geyser setup and no port forwarding.</p>
-        <div class="actions">
-          <a class="btn primary" href="/guide/quick-start">Get started</a>
-          <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
-        </div>
-      </div>
-
-      <figure class="hero-video">
-        <div class="video-frame">
-          <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
-            <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
-            <span class="play" aria-hidden="true"></span>
-          </button>
-        </div>
-        <figcaption>Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>: self‑hosting without port forwarding.</figcaption>
-      </figure>
+  <!-- ============ Hero: the name, one sentence, and the download as the action; beside it what Connect does ============ -->
+  <section class="hero wrap" aria-labelledby="_top">
+    <div class="hero-copy">
+      <h1 id="_top"><span class="brand">Minekube Connect</span> Put your server online</h1>
+      <p class="lead">A public address with DDoS protection for any Minecraft server, even one on your own PC. Java and Bedrock players join with no port forwarding and no Geyser setup.</p>
+      <ConnectorDownload id="hero" />
     </div>
 
-    <!-- the value at a glance: one strip under the hero, Bedrock first -->
-    <ul class="values" aria-label="What you get">
-      {values.map((v) => (
-        <li><a href={v.link}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>{v.text}</span></a></li>
-      ))}
-    </ul>
+    <figure class="hero-visual">
+      <div class="stage" role="img" aria-label="The server console prints its public address, live-beru.play.minekube.net. A player adds that address in Minecraft and joins.">
+        <div class="hv-term" aria-hidden="true">
+          <p class="hv-bar"><i></i><i></i><i></i><span>my-server: console</span></p>
+          <pre><span class="tg">[Server]</span> Starting Minecraft server on *:25565
+<span class="tg">[Server]</span> Loading plugins
+<span class="tg c">[connect]</span> Enabling connect
+<span class="tg c">[connect]</span> Endpoint name: live-beru
+<span class="hv-hl"><span class="tg c">[connect]</span> Your public address: <b>live-beru.play.minekube.net</b></span>
+<span class="tg">[Server]</span> Done (3.1s)! For help, type "help"</pre>
+        </div>
+        <div class="hv-join" aria-hidden="true">
+          <p class="hv-bar"><span>Minecraft: Multiplayer</span><span>Java and Bedrock</span></p>
+          <div class="hv-srv">
+            <img src="/images/logos/minekube-96.webp" alt="" width="36" height="36" />
+            <div><p class="srv-name">My Server</p><p class="srv-addr">live-beru.play.minekube.net</p></div>
+            <span class="hv-ping"><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <p class="hv-joined"><span></span>Steve joined the game</p>
+        </div>
+      </div>
+      <figcaption>
+        <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect"><span class="play" aria-hidden="true"></span>Watch the setup video</button>
+        <span class="credit">by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a></span>
+      </figcaption>
+    </figure>
   </section>
 
   <!-- ============ What you can do ============ -->
@@ -238,20 +221,6 @@ config:
         <p>They add the address like any server. Connect routes them through its nearest edge to you.</p>
       </article>
     </div>
-    <div class="dl">
-      <p class="dl-label" id="dl-label">Get the Connector{latest && <span class="dl-ver">v{latest}</span>}</p>
-      <ul class="dl-grid" aria-labelledby="dl-label">
-        {downloads.map((d) => (
-          <li>
-            <a class="dl-item" href={d.href} {...(d.file ? {download: ''} : {target: '_blank', rel: 'noreferrer'})} aria-label={d.cta}>
-              <img src={d.icon} alt="" width="20" height="20" />
-              <span class="dl-txt"><span class="nm">{d.name}</span><span class="hint">{d.hint}</span></span>
-              <span class="dl-ico" set:html={d.file ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>`} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
     <script type="application/json" id="how-data" set:html={JSON.stringify(platforms)}></script>
   </section>
 
@@ -355,7 +324,8 @@ config:
 
   // ---- Click-to-play video ----
   const play = root.querySelector<HTMLButtonElement>('.video-play')!
-  const figure = play.closest<HTMLElement>('.hero-video')!
+  const figure = play.closest<HTMLElement>('.hero-visual')!
+  const stage = figure.querySelector<HTMLElement>('.stage')!
   let ytReady: Promise<void> | null = null
   const loadYT = () => (ytReady ??= new Promise<void>((resolve) => {
     const w = window as any
@@ -370,12 +340,14 @@ config:
   play.addEventListener('click', async () => {
     const holder = document.createElement('div')
     holder.className = 'yt-holder'
-    play.replaceWith(holder)
+    stage.append(holder)
     figure.classList.add('playing')
+    play.disabled = true
     const ok = await Promise.race([loadYT().then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 6000))])
     if (!ok || !(window as any).YT?.Player) {
-      holder.replaceWith(play)
+      holder.remove()
       figure.classList.remove('playing')
+      play.disabled = false
       play.focus()
       const cap = figure.querySelector('figcaption')
       if (cap && !cap.querySelector('.yt-fallback')) cap.insertAdjacentHTML('beforeend', ` <a class="yt-fallback" href="https://www.youtube.com/watch?v=${play.dataset.video}">Watch on YouTube</a>`)
@@ -439,65 +411,75 @@ config:
   .btn.primary { background: var(--accent); color: #160a01; box-shadow: none; }
   .btn.primary:hover { background: #ffa726; }
   .btn:focus-visible, .mk-home a:focus-visible, .mk-home button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
   /* ---------------- hero ----------------
-     Two equal columns. The video frame is vertically centred on the copy block (its caption hangs below and does not
-     count), so heading and CTAs sit evenly around the frame's middle at every width. */
+     Left: the name in Minekube's gradient, one sentence, and the Connector download as the action. Right: what Connect
+     does, as the product shows it: the console prints the public address, a player joins it. The video sits under it. */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
-    padding-top: clamp(3.5rem, 7vw, 6rem);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: center;
+    padding-top: clamp(2.25rem, 5vw, 4rem);
   }
   .hero-copy { min-width: 0; }
-  .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
-  /* the product name is a small label over the value line */
-  .h1-kicker { display: block; margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--mk-orange-text); }
-  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 30rem; text-wrap: pretty; }
-
-  /* the value at a glance: one hairline strip of five checked points under the hero, Bedrock first */
-  .values {
-    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-block: 1px solid var(--line);
+  .hero h1 { font-weight: 650; font-size: clamp(2.375rem, 1.3rem + 2.7vw, 3.625rem); line-height: 1.04; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  /* the brand name in Minekube's magenta-to-orange, as on the logo artwork; darker stops on light backgrounds */
+  .hero h1 .brand {
+    display: block; padding-bottom: 0.06em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    --g1: var(--mk-magenta); --g2: var(--mk-orange);
   }
-  .values li { display: flex; }
-  .values li + li { border-left: 1px solid var(--line); }
-  .values a {
-    display: flex; align-items: flex-start; gap: 0.5rem; width: 100%; padding: 1rem 1.25rem; box-sizing: border-box;
-    font-size: 0.875rem; line-height: 1.45; color: var(--muted); text-decoration: none; text-wrap: balance; transition: color 0.15s ease, background-color 0.15s ease;
+  :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #c2410c; }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
+  .hero-copy :global(.mk-cd) { margin-top: 2rem; max-width: 36rem; }
+
+  /* the product picture: a console, and a Minecraft server list overlapping its lower corner, with a soft brand glow */
+  .stage { position: relative; }
+  .stage::before {
+    content: ''; position: absolute; z-index: -1; inset: 8% 4%; border-radius: 50%; pointer-events: none;
+    background: linear-gradient(120deg, var(--mk-magenta), var(--mk-orange)); filter: blur(70px); opacity: 0.28;
   }
-  .values li:first-child a { padding-left: 0; }
-  .values a:hover { color: var(--ink); }
-  .values a:hover span { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
-  .values svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.1rem; fill: none; stroke: var(--mk-orange-text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-  .values li:first-child a { color: var(--ink); font-weight: 500; }
-
-  /* downloads: one hairline grid, each cell a direct download (Gate links to its guide) */
-  .dl { margin-top: 3rem; }
-  .dl-label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .dl-ver { padding: 0.15rem 0.4rem; border: 1px solid var(--line-2); border-radius: 0.3rem; font-family: var(--sl-font-mono); letter-spacing: 0; text-transform: none; }
-  .dl-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .dl-item { display: flex; align-items: center; gap: 0.75rem; height: 100%; box-sizing: border-box; padding: 0.75rem 0.875rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
-  .dl-item:hover { background: var(--mk-hover); }
-  .dl-item:focus-visible { outline-offset: -2px !important; }
-  .dl-item img { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
-  .dl-txt { display: grid; min-width: 0; margin-right: auto; }
-  .dl-txt .nm { font-size: 0.875rem; font-weight: 500; color: var(--ink); line-height: 1.35; }
-  .dl-txt .hint { font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-ico { display: grid; place-items: center; flex: none; color: var(--muted); transition: color 0.15s ease; }
-  .dl-ico :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .dl-item:hover .dl-ico { color: var(--mk-orange-text); }
-
-  /* the video: a plain framed player, no glow */
-  .hero-video { position: relative; min-width: 0; }
-  .video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; background: var(--sl-color-gray-6); box-shadow: 0 0 0 1px var(--line); }
-  .video-frame :global(iframe), .hero-video :global(.yt-holder) { width: 100%; height: 100%; border: 0; display: block; }
-  .video-play { all: unset; cursor: pointer; position: relative; display: block; width: 100%; height: 100%; }
-  .video-play img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .play { position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(20 20 20 / 0.72); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: background-color 0.15s ease; }
-  .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
-  .video-play:hover .play { background: var(--accent); }
-  .video-play:hover .play::after { border-left-color: #160a01; }
-  .hero-video figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; text-wrap: balance; }
-  .hero-video figcaption a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
+  :global(:root[data-theme='light']) .stage::before { opacity: 0.18; }
+  .hv-term, .hv-join { border-radius: 0.75rem; overflow: hidden; color: #c9c9ce; }
+  .hv-term { width: 92%; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.55); }
+  .hv-bar { display: flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding: 0 0.875rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); background: #161618; font-size: 0.75rem; color: #8b8b90; white-space: nowrap; }
+  .hv-term .hv-bar i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #3a3a3e; }
+  .hv-term .hv-bar span { margin-left: 0.5rem; }
+  .hv-term pre { margin: 0; padding: 1rem 1.125rem 3.25rem; font-family: var(--sl-font-mono); font-size: clamp(0.625rem, 0.45rem + 0.33vw, 0.8125rem); line-height: 1.75; color: #c9c9ce; white-space: pre; overflow: hidden; background: none; }
+  .tg { color: #6e6e75; }
+  .tg.c { color: #ffb74d; }
+  .hv-hl { display: inline-block; margin: 0.1rem -0.5rem; padding: 0 0.5rem; border-radius: 0.3rem; background: rgb(255 152 0 / 0.14); box-shadow: inset 2px 0 0 #ff9800; color: #fff; }
+  .hv-hl b { font-weight: 600; color: #ffb74d; }
+  .hv-join { position: relative; width: 64%; margin: -2.5rem 0 0 auto; background: #1b1b1e; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 48px -12px rgb(0 0 0 / 0.6); }
+  .hv-join .hv-bar { justify-content: space-between; gap: 0.75rem; min-height: 2rem; font-size: 0.6875rem; }
+  .hv-join .hv-bar span + span { color: #ffb74d; }
+  .hv-srv { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; margin: 0.75rem; padding: 0.625rem; border-radius: 0.375rem; background: #26262a; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); }
+  .hv-srv img { width: 2.25rem; height: 2.25rem; border-radius: 0.375rem; }
+  .hv-srv p { line-height: 1.35; }
+  .hv-srv .srv-name { font-size: 0.875rem; font-weight: 600; color: #fff; }
+  .hv-srv .srv-addr { font-family: var(--sl-font-mono); font-size: 0.75rem; color: #a8a8ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hv-ping { display: flex; align-items: end; gap: 2px; height: 0.875rem; align-self: start; }
+  .hv-ping i { width: 3px; background: #3fb950; border-radius: 1px; }
+  .hv-ping i:nth-child(1) { height: 20%; } .hv-ping i:nth-child(2) { height: 40%; } .hv-ping i:nth-child(3) { height: 60%; } .hv-ping i:nth-child(4) { height: 80%; } .hv-ping i:nth-child(5) { height: 100%; }
+  .hv-joined { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.875rem 0.75rem; font-size: 0.75rem; color: #ffeb6b; }
+  .hv-joined span { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #3fb950; box-shadow: 0 0 0 3px rgb(63 185 80 / 0.2); }
+  /* the news pill (an announcement above the name, when there is one) */
+  .news {
+    display: inline-flex; align-items: center; gap: 0.6rem; max-width: 100%; box-sizing: border-box; margin-bottom: 1.25rem; padding: 0.25rem 0.75rem 0.25rem 0.25rem; border-radius: 999px;
+    background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 0.8125rem; font-weight: 500; line-height: 1.3;
+    color: var(--soft); text-decoration: none; transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .news:hover { color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .news :global(.news-tag) { flex: none; padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.75rem; font-weight: 600; }
+  .news :global(.news-txt) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .news :global(svg) { flex: none; width: 0.9rem; height: 0.9rem; transition: transform 0.15s ease; }
+  .news:hover :global(svg) { transform: translateX(2px); }
+  /* the video, on request, plays inside the stage */
+  .hero-visual :global(.yt-holder), .hero-visual :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0.75rem; background: #000; display: block; }
+  .hero-visual.playing .hv-term, .hero-visual.playing .hv-join { visibility: hidden; }
+  .hero-visual figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-top: 1.25rem; font-size: 0.8125rem; color: var(--muted); }
+  .video-play { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; font-weight: 500; color: var(--ink); }
+  .video-play:disabled { cursor: default; opacity: 0.6; }
+  .play { position: relative; width: 2rem; height: 2rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+  .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.3rem 0 0.3rem 0.5rem; border-color: transparent transparent transparent currentColor; }
+  .video-play:not(:disabled):hover .play { background: var(--accent); box-shadow: none; color: #160a01; }
+  .credit a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
 
   /* ---------------- section heads: title with its description underneath, left aligned ---------------- */
   .sec-head { display: grid; gap: 0.6rem; max-width: 40rem; }
@@ -707,35 +689,16 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
-  /* wide screens: each point on one line, the columns as wide as their text */
-  @media (min-width: 84rem) {
-    .values { grid-template-columns: repeat(4, auto); }
-    .values a { white-space: nowrap; }
-  }
-  /* tablets: the four points as two by two */
-  @media (max-width: 72rem) {
-    .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .values li:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
-    .values li + li:nth-child(odd) { border-left: 0; }
-    .values li:nth-child(odd) a { padding-left: 0; }
-    .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
-     actions stay above the fold; the video is the explainer for whoever reads on. */
-  /* phones and small tablets: copy, then the value strip, then the video. Heading, the Bedrock sentence, the actions
-     and the first value points stay above the fold; the video is for whoever reads on. */
+  /* phones and small tablets: the copy and the download first, the product picture after it */
   @media (max-width: 56rem) {
     .hero, .discover { grid-template-columns: 1fr; }
-    .hero-band { display: flex; flex-direction: column; padding-top: 2.5rem; }
-    .hero { display: contents; }
-    .hero-copy { order: 1; }
-    .values { order: 2; }
-    .hero-video { order: 3; }
-    .hero-video figcaption { position: static; }
-    .values { margin: 2rem 0 2.5rem !important; grid-template-columns: 1fr; border-bottom: 0; }
-    .values li { border-bottom: 1px solid var(--line); }
-    .values li + li { border-left: 0; }
-    .values a { padding: 0.75rem 0; font-size: 0.875rem; }
+    .hero { gap: 3rem; padding-top: 1.75rem; }
+    .stage { max-width: 34rem; }
+  }
+  @media (max-width: 30rem) {
+    .hv-term { width: 100%; }
+    .hv-term pre { padding-bottom: 4.5rem; }
+    .hv-join { width: 88%; margin-top: -3.5rem; }
   }
   @media (max-width: 40rem) {
     .bento li, .bento li.vis { grid-column: 1 / -1; }
@@ -744,7 +707,5 @@ config:
     /* one card per row: the two lighter pictures take only the height they need */
     .ed-viz, .addr-viz { height: auto; }
     .shield-viz .you { padding-left: 0.5rem; }
-    .dl-grid { grid-template-columns: 1fr; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; }
   }
 </style>
