@@ -14,6 +14,10 @@ in [README.md](README.md).
 - URLs are part of the contract: `build.format: 'preserve'` plus
   `src/plugins/index-pages.mjs` reproduce the old VitePress file layout, and
   heading ids use the VitePress slug algorithm so existing `#anchors` resolve.
+  When a heading is renamed, keep its old id as an empty `<a id="old-id"></a>` at the
+  end of the heading line (`src/plugins/llms.ts` strips these from the `.md` routes);
+  those empty anchors are links people still use, not leftovers. Removed or renamed
+  pages get a 301 in `public/_redirects`.
 - Changes outside `.web` may belong to the Connect codebase, not the docs site.
 
 ## RSS And Static File Links
