@@ -22,4 +22,4 @@ lint:
 
 # Serve the docs website locally and auto on changes
 dev-docs:
-	cd .web && yarn install && yarn dev
+	cd .web && bun install && bun run dev
