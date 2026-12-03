@@ -1,7 +1,12 @@
 ---
-title: "What is Minekube Connect?"
+title: "Minekube Connect docs"
 description: "What Minekube Connect is: a DDoS-protected edge network for Minecraft with free public domains, Connectors, the Connect Dashboard and the Browser Hub."
+head:
+  - tag: title
+    content: "Minekube Connect docs: what Connect is and how to start"
 ---
+
+## What is Minekube Connect?
 
 Minekube Connect gives any Minecraft server or proxy a public address and DDoS protection, without port forwarding.
 You run a small **Connector** next to your server. Players join through the Connect edge network, which carries them to you.

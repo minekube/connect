@@ -3,12 +3,6 @@
 @import '@astrojs/starlight-tailwind';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
-/* Archivo (OFL), trimmed to the weights (600-800) and widths (78-100%) the site uses: 40 KB instead of 87 KB */
-@font-face {
-  font-family: 'Archivo Variable'; font-style: normal; font-display: swap; font-weight: 600 800; font-stretch: 78% 100%;
-  src: url('../assets/fonts/archivo-latin-display.woff2') format('woff2-variations');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/geist-mono';
 
@@ -17,17 +11,18 @@
 
 /* ---------------------------------------------------------------------------
  * Tokens. One ground, one ink, Minekube orange as the single accent.
- * One family (Archivo): condensed and heavy for display, normal width for text.
+ * One family (Inter) for display and text.
  * ------------------------------------------------------------------------- */
 :root {
   --sl-font: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sl-font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --mk-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Display type is Inter as well, set large in a regular weight with tight tracking (no condensed face). */
+  --mk-display: var(--sl-font);
 
   --mk-orange: #ff9800;
   --mk-magenta: #c84bff;
-  --mk-page-width: clamp(84rem, 72vw, 104rem);
-  --mk-dot: rgb(255 255 255 / 0.06);
+  /* content width on landing and splash pages: 80rem including the side gutters, so wide screens keep generous margins */
+  --mk-page-width: 80rem;
   /* orange used as text: the brand orange on dark, a darker orange that keeps 4.5:1 on light backgrounds */
   --mk-orange-text: #ff9800;
   --mk-grass: #7cbd4f;
@@ -36,25 +31,29 @@
   --sl-color-accent-low: #3a1f0a;
   --sl-color-accent: #ff9800;
   --sl-color-accent-high: #ffc896;
-  /* greys from the VitePress default dark theme the current site uses (bg #1b1b1f, alt #161618, soft #202127) */
-  --sl-color-white: #ececec;
-  --sl-color-gray-1: #dfdfd6;
-  --sl-color-gray-2: #b9b9b6;
-  --sl-color-gray-3: #98989f;
-  --sl-color-gray-4: #6a6a71;
-  --sl-color-gray-5: #32363f;
-  --sl-color-gray-6: #202127;
-  --sl-color-black: #1b1b1f;
-  --sl-color-bg-nav: #1b1b1f;
-  --sl-color-bg-sidebar: #161618;
-  --sl-color-hairline: #2e2e32;
-  --sl-color-hairline-light: #3c3f44;
+  /* Neutral near-black greys (no blue cast), the same family Cloudflare's developer docs use:
+     page #141414, raised fields #1c1c1c, hover and current items #262626, hairlines #262626 / #363636. */
+  --sl-color-white: #ededed;
+  --sl-color-gray-1: #dcdcdc;
+  --sl-color-gray-2: #b4b4b4;
+  --sl-color-gray-3: #a1a1a1;
+  --sl-color-gray-4: #6e6e6e;
+  --sl-color-gray-5: #2a2a2a;
+  --sl-color-gray-6: #1c1c1c;
+  --sl-color-black: #141414;
+  --sl-color-bg-nav: #111111;
+  --sl-color-bg-sidebar: #141414;
+  --sl-color-hairline: #262626;
+  --sl-color-hairline-light: #363636;
+  /* hover and current-item fills for header links, icon buttons and the sidebar */
+  --mk-hover: #1f1f1f;
+  --mk-active: #262626;
 
   --sl-text-h1: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
   --sl-text-h2: 1.75rem;
   --sl-text-h3: 1.3rem;
   --sl-content-width: 48rem;
-  --sl-nav-height: 3.75rem;
+  --sl-nav-height: 3.5rem;
 }
 
 :root[data-theme='light'] {
@@ -62,20 +61,21 @@
   --sl-color-accent-low: #ffe6d1;
   --sl-color-accent: #a14a07;
   --sl-color-accent-high: #6e3105;
-  --sl-color-white: #0c0c0d;
-  --sl-color-gray-1: #1d1d20;
-  --sl-color-gray-2: #3a3a40;
-  --sl-color-gray-3: #5c5c64;
-  --sl-color-gray-4: #9a9aa2;
-  --sl-color-gray-5: #d9d9de;
-  --sl-color-gray-6: #f0f0f2;
-  --sl-color-gray-7: #f7f7f8;
+  --sl-color-white: #171717;
+  --sl-color-gray-1: #262626;
+  --sl-color-gray-2: #404040;
+  --sl-color-gray-3: #636363;
+  --sl-color-gray-4: #a3a3a3;
+  --sl-color-gray-5: #e5e5e5;
+  --sl-color-gray-6: #f5f5f5;
+  --sl-color-gray-7: #fafafa;
   --sl-color-black: #ffffff;
   --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #ffffff;
-  --sl-color-hairline: #ececef;
-  --sl-color-hairline-light: #e2e2e6;
-  --mk-dot: rgb(0 0 0 / 0.08);
+  --sl-color-hairline: #ebebeb;
+  --sl-color-hairline-light: #dedede;
+  --mk-hover: #f5f5f5;
+  --mk-active: #efefef;
 }
 
 /* VitePress variable names used by the reused Vue components (plans, positions),
@@ -108,12 +108,6 @@ body {
   background-color: var(--sl-color-black);
   -webkit-font-smoothing: antialiased;
 }
-/* A quiet dot grid behind the landing pages only; docs and blog posts stay plain for reading. */
-:root:not([data-has-sidebar]):not([data-has-toc]):not(:has(.mk-post-meta)) body {
-  background-image: radial-gradient(var(--mk-dot) 1px, transparent 1.2px);
-  background-size: 40px 40px;
-  background-attachment: fixed;
-}
 
 header.header {
   border-bottom: 1px solid var(--sl-color-hairline);
@@ -122,47 +116,12 @@ header.header {
 
 .site-title {
   color: var(--sl-color-white);
-  font-family: var(--mk-display);
-  font-weight: 750;
-  font-stretch: 100%;
-  font-size: 1.125rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
   letter-spacing: -0.01em;
   gap: 0.6rem;
 }
 
-.sidebar-pane {
-  border-inline-end: 1px solid var(--sl-color-hairline);
-}
-.sidebar-content details > summary .group-label .large,
-.sidebar-content .top-level > li > details > summary span.large {
-  font-size: 0.875rem;
-  font-weight: 650;
-  color: var(--sl-color-white);
-}
-.sidebar-content summary { padding-block: 0.35rem; border-radius: 0.5rem; }
-.sidebar-content summary:hover { background: var(--sl-color-gray-6); }
-.sidebar-content a {
-  border-radius: 0.5rem;
-  padding-block: 0.32rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--sl-color-gray-2);
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-.sidebar-content a:hover {
-  background: var(--sl-color-gray-6);
-  color: var(--sl-color-white);
-}
-.sidebar-content a[aria-current='page'],
-.sidebar-content a[aria-current='page']:hover {
-  background: color-mix(in srgb, var(--mk-orange) 13%, transparent);
-  color: var(--sl-color-accent-high);
-  font-weight: 600;
-}
-:root[data-theme='light'] .sidebar-content a[aria-current='page'] { color: var(--sl-color-accent); }
-/* nested pages hang off a thin guide line */
-.sidebar-content ul ul { margin-inline-start: 0.7rem; padding-inline-start: 0.35rem; border-inline-start: 1px solid var(--sl-color-hairline-light); }
-.sidebar-content ul ul li { border-inline-start: 0; margin-inline-start: 0; }
 
 /* Content typography */
 .sl-markdown-content {
@@ -171,9 +130,7 @@ header.header {
   color: var(--sl-color-gray-1);
 }
 .sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
-  font-family: var(--mk-display);
-  font-weight: 750;
-  font-stretch: 85%;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--sl-color-white);
 }
@@ -182,19 +139,17 @@ header.header {
 }
 .content-panel h1,
 .mk-title h1 {
-  font-family: var(--mk-display);
-  font-weight: 800;
-  font-stretch: 78%;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
-/* Splash pages (blog, team) set their title like the home page: condensed capitals. */
+/* Splash pages (blog, team) set their title like the home page: large, regular weight, tight tracking. */
 [data-has-hero] .mk-title h1,
 :root:not([data-has-sidebar]) .mk-title h1 {
-  font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; word-spacing: 0.08em; text-transform: none;
+  font-weight: 500; font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.03em; text-transform: none;
 }
 /* Splash pages share the home page's section heading style. */
-.mk-h2 { font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; text-transform: none; color: var(--sl-color-white); margin: 0; }
+.mk-h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; text-transform: none; color: var(--sl-color-white); margin: 0; }
 .sl-markdown-content a:not(.sl-link-button):not(:where(.not-content *)) {
   color: var(--sl-color-white);
   text-decoration-color: var(--mk-orange);
@@ -280,7 +235,6 @@ mobile-starlight-toc nav h2 {
   font-family: var(--sl-font);
   font-size: 0.75rem;
   font-weight: 650;
-  font-stretch: 100%;
   line-height: 1.5;
   white-space: nowrap;
   letter-spacing: 0;
@@ -394,7 +348,6 @@ button, a, summary, [role='switch'], [role='tab'] { touch-action: manipulation; 
  * ------------------------------------------------------------------------- */
 :root { --mk-gutter: clamp(1.25rem, 4vw, 3rem); }
 header.header { padding-inline: 0 !important; }
-.mk-header { padding-inline: var(--mk-gutter); box-sizing: border-box; }
 :root:not([data-has-sidebar]) .content-panel { padding-inline: 0 !important; }
 :root:not([data-has-sidebar]) .content-panel .sl-container {
   max-width: var(--mk-page-width) !important; padding-inline: var(--mk-gutter); box-sizing: border-box; margin-inline: auto;
@@ -434,11 +387,11 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 :root {
   --sl-content-width: 46rem;
   --mk-radius: 0.75rem;
-  --mk-docs-text: #c9c9cf;
+  --mk-docs-text: #c8c8c8;
   --mk-link: #ff9a4d;
 }
 :root[data-theme='light'] {
-  --mk-docs-text: #3a3a42;
+  --mk-docs-text: #3a3a3a;
   --mk-link: #c2560a;
 }
 
@@ -452,7 +405,6 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 :root[data-has-sidebar] .sl-markdown-content > * + * { margin-top: 1.1rem; }
 :root[data-has-sidebar] .sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
   font-family: var(--sl-font);
-  font-stretch: 100%;
   font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--sl-color-white);
@@ -462,7 +414,6 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 :root[data-has-sidebar] .sl-markdown-content h4:not(:where(.not-content *)) { font-size: 1.05rem; margin-top: 1.5rem; }
 :root[data-has-sidebar] .mk-title h1 {
   font-family: var(--sl-font);
-  font-stretch: 100%;
   font-weight: 700;
   font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
   line-height: 1.15;
@@ -497,7 +448,7 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
   border-inline-start: 3px solid var(--sl-color-asides-border);
   border-radius: var(--mk-radius);
   padding: 1rem 1.15rem;
-  background: color-mix(in srgb, var(--sl-color-asides-border) 8%, var(--sl-color-black));
+  background: color-mix(in srgb, var(--sl-color-asides-border) 6%, var(--sl-color-black));
 }
 .starlight-aside__title { font-size: 0.95rem; font-weight: 650; }
 .starlight-aside__content { font-size: 0.95rem; line-height: 1.7; }
@@ -524,40 +475,44 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 :root[data-has-sidebar] .sl-markdown-content table:not(:where(.not-content *)) th { background: var(--sl-color-gray-6); color: var(--sl-color-white); font-weight: 600; }
 :root[data-has-sidebar] .sl-markdown-content table:not(:where(.not-content *)) tr:last-child td { border-bottom: 0; }
 
-/* Sidebar: Better Auth-style navigation — quiet labels, rounded items, no guide lines. */
+/* Sidebar: section labels as small uppercase captions, 13px rows with a soft square fill for hover and the
+   current page, no guide lines. The markup stays Starlight's own (the DocSearch crawler reads the group labels). */
 .sidebar-pane { border-inline-end: 1px solid var(--sl-color-hairline); }
 .sidebar-content { padding-inline: 0.75rem; }
+.sidebar-content ul ul { margin: 0.125rem 0 0; padding: 0; border: 0; }
 .sidebar-content ul ul li { border-inline-start: 0; margin-inline-start: 0; padding-inline-start: 0; }
-.sidebar-content ul ul { margin-top: 0.15rem; }
-.sidebar-content .top-level > li + li { margin-top: 1.1rem; }
-.sidebar-content details > summary { padding: 0.25rem 0.6rem; border-radius: 0.5rem; }
-.sidebar-content details > summary:hover { background: var(--sl-color-gray-6); }
+.sidebar-content .top-level > li + li { margin-top: 1.25rem; }
+.sidebar-content details > summary { padding: 0.25rem 0.75rem; border-radius: 0.5rem; }
+.sidebar-content details > summary:hover { background: none; }
 .sidebar-content details > summary .group-label .large,
 .sidebar-content .top-level > li > details > summary span.large {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--sl-color-gray-3);
 }
+.sidebar-content details > summary:hover .large { color: var(--sl-color-white); }
+.sidebar-content details > summary svg { color: var(--sl-color-gray-4); width: 0.9rem; height: 0.9rem; }
 .sidebar-content a {
+  display: flex; align-items: center; min-height: 2rem; box-sizing: border-box;
   border-radius: 0.5rem;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.875rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 450;
   line-height: 1.4;
   color: var(--sl-color-gray-2);
   transition: background-color 0.12s ease, color 0.12s ease;
 }
-.sidebar-content a:hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); }
+.sidebar-content a:hover { background: var(--mk-hover); color: var(--sl-color-white); }
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover,
 .sidebar-content a[aria-current='page']:focus {
-  background: color-mix(in srgb, var(--mk-orange) 14%, transparent);
+  background: var(--mk-active);
   color: var(--sl-color-white);
-  font-weight: 600;
+  font-weight: 550;
   box-shadow: none;
 }
-:root[data-theme='light'] .sidebar-content a[aria-current='page'] { color: #7a3606; }
 .sidebar-content .sl-badge { border-radius: 999px; }
 
 /* On-this-page column */
@@ -570,28 +525,37 @@ starlight-toc nav a[aria-current='true'] { color: var(--mk-link); font-weight: 6
 .pagination-links a { border-radius: var(--mk-radius); padding: 1rem 1.15rem; }
 
 /* ---------------------------------------------------------------------------
- * Rounded everywhere: pill buttons, nav links and search (no hard edges).
+ * Buttons are pills; fields, menus and cards use small radii.
  * ------------------------------------------------------------------------- */
-.sl-link-button, .mk-dash, .mk-nav a, .btn, .cta, .t-cta, .tier, .mk-tier { border-radius: 999px; }
+.sl-link-button, .mk-dash, .btn, .cta, .t-cta, .tier, .mk-tier { border-radius: 999px; }
 .tier, .mk-tier { border-radius: 1.25rem; }
-site-search > button[data-open-modal] { border-radius: 999px !important; }
 
-.mk-theme-switching, .mk-theme-switching *:not(.pill) { transition: none !important; }
+.mk-theme-switching, .mk-theme-switching * { transition: none !important; }
 
-/* No cross-document view transitions: Chromium aborted them on every navigation (console errors), and pages
-   already switch instantly because hovered links are prerendered (speculation rules in Head.astro). */
+/* Page to page: a calm fade of the content while the header and the docs sidebar stay put. The opt-in
+   (@view-transition) is inline in Head.astro; these rules only shape the transition it starts. */
+header.header { view-transition-name: mk-header; }
+:root[data-has-sidebar] .sidebar-pane { view-transition-name: mk-sidebar; }
+::view-transition-group(mk-header), ::view-transition-group(mk-sidebar) { animation: none; }
+::view-transition-old(mk-header), ::view-transition-old(mk-sidebar) { display: none; }
+::view-transition-new(mk-header), ::view-transition-new(mk-sidebar) { animation: none; }
+/* The old content is gone before the new one fades in, so two pages never show through each other. */
+::view-transition-old(root) { animation: mk-vt-out 90ms ease-out both; }
+::view-transition-new(root) { animation: mk-vt-in 160ms ease-out 70ms both; }
+@keyframes mk-vt-out { to { opacity: 0; } }
+@keyframes mk-vt-in { from { opacity: 0; } }
 
-/* Every clickable piece of text (not buttons or cards) turns brand orange on hover. */
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a),
+/* Every clickable piece of text (not buttons or cards) turns brand orange on hover (the darker orange in light mode). */
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a),
 .mk-home :is(.more, .dl-note a, .hero-video figcaption a, .tag a, .sec-head a),
 .mk-posts .rss {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a):hover,
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a):hover,
 .mk-home :is(.dl-note a, .hero-video figcaption a, .tag a, .sec-head a):hover,
 .mk-posts .rss:hover {
-  color: var(--mk-orange) !important;
-  text-decoration-color: var(--mk-orange) !important;
+  color: var(--mk-orange-text) !important;
+  text-decoration-color: var(--mk-orange-text) !important;
 }
 
 /* Text links change colour on hover; no underline appears. */
@@ -704,6 +668,27 @@ html { scroll-behavior: smooth; }
   .mk-arch .a-inner { width: 2px; height: 1.75rem; margin: 0.3rem 0; }
 }
 @keyframes mk-arch-flow-y { to { background-position: 0 14px; } }
+/* Longer chains (four nodes) do not fit side by side in a docs column: they are always stacked. */
+.mk-arch-wrap.stack .mk-arch { grid-template-columns: 1fr; justify-items: center; }
+.mk-arch-wrap.stack .mk-arch .a-link { width: 2px; height: 1.75rem; margin: 0.25rem 0; }
+.mk-arch-wrap.stack .mk-arch .a-link::after { right: auto; top: auto; left: 50%; bottom: 0; transform: translateX(-50%) rotate(135deg); }
+.mk-arch-wrap.stack .mk-arch .a-link span { bottom: auto; top: 50%; left: 0.75rem; transform: translateY(-50%); }
+.mk-arch-wrap.stack .mk-arch .a-tunnel { background: repeating-linear-gradient(180deg, var(--mk-orange) 0 8px, transparent 8px 14px); background-size: 2px 14px; animation-name: mk-arch-flow-y; }
+.mk-arch-wrap.stack .mk-arch .a-zone { box-sizing: border-box; }
+.mk-arch-wrap.stack .mk-arch .a-node {
+  grid-template-columns: 1.75rem minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 0.75rem; row-gap: 0.1rem;
+  width: 17rem; min-height: 3.75rem; box-sizing: border-box; align-content: center; padding: 0.65rem 0.9rem; text-align: left;
+}
+.mk-arch-wrap.stack .mk-arch .a-node > :is(img, svg) { grid-row: 1 / span 3; margin: 0; }
+.mk-arch-wrap.stack .mk-arch .a-node:not(:has(> small, > .a-chip)) > :is(img, svg) { grid-row: auto; }
+/* an arrow drawn against the reading order: players dial in to the edge, like the server's tunnel */
+.mk-arch-wrap.stack .mk-arch .a-link.rev::after { bottom: auto; top: 0; transform: translateX(-50%) rotate(-45deg); }
+.mk-arch-wrap.stack .mk-arch .a-node > :not(img, svg) { grid-column: 2; }
+.mk-arch-wrap.stack .mk-arch .a-node .a-chip { margin-top: 0.2rem; }
+.mk-arch-wrap.stack .mk-arch .a-node:not(.a-edge) small { font-family: var(--sl-font); font-size: 0.75rem; }
+:root[data-theme='light'] .mk-arch .a-edge { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk-orange) 12%, transparent); }
+.mk-arch-wrap.stack .mk-arch .a-stack:has(.a-inner) { flex-direction: column; }
+.mk-arch-wrap.stack .mk-arch .a-inner { width: 2px; height: 1.75rem; margin: 0.3rem 0; }
 
 /* Bedrock support matrix: one card per setup, label and answer side by side, instead of a six-column table. */
 .mk-setups { display: grid; gap: 0.75rem; margin-block: 1.25rem 1.5rem; }
@@ -731,12 +716,13 @@ starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !importa
 :root[data-has-toc] footer .meta a[href*='/edit/'] { display: none; }
 
 /* Docs overview: wider page; running text keeps its reading width. */
-:root[data-has-sidebar]:has(.mk-overview) .content-panel .sl-container { max-width: 56rem; }
+:root[data-has-sidebar]:has(.mk-overview) .content-panel .sl-container { max-width: 76rem; }
+:root[data-has-sidebar]:has(.mk-overview) .sl-markdown-content { max-width: 48rem; }
 :root:has(.mk-overview) .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 
 /* Docs pages at desktop widths: an 18rem outline column at the far right,
    a 49rem reading column centred in the space between the two sidebars, the title block ruled off by its
-   own hairline (not one across the whole pane), 13px sidebar rows with a grey pill for the current page. */
+   own hairline (not one across the whole pane), 13px sidebar rows (styled in the sidebar block above). */
 :root[data-has-sidebar] { --sl-content-width: 49rem; }
 @media (min-width: 72rem) {
   :root[data-has-sidebar][data-has-toc] .right-sidebar-container { width: 18rem; flex: none; }
@@ -747,17 +733,12 @@ starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !importa
   :root[data-has-sidebar] .right-sidebar-panel .sl-container { width: 14rem; max-width: none; }
 }
 :root[data-has-sidebar] .content-panel + .content-panel { border-top: 0; padding-top: 0.25rem; }
-:root[data-has-sidebar] .sl-markdown-content { color: #dedee3; }
-:root[data-theme='light'][data-has-sidebar] .sl-markdown-content { color: #2c2c30; }
+:root[data-has-sidebar] .sl-markdown-content { color: #d4d4d4; }
+:root[data-theme='light'][data-has-sidebar] .sl-markdown-content { color: #262626; }
 :root[data-has-sidebar] .sl-markdown-content h2 { font-size: 1.3rem; font-weight: 600; margin-top: 2.5rem; letter-spacing: -0.01em; }
 :root[data-has-sidebar] .sl-markdown-content h3 { font-size: 1.075rem; font-weight: 600; }
 starlight-toc nav h2 { font-size: 0.875rem !important; font-weight: 600 !important; color: var(--sl-color-white) !important; }
 starlight-toc nav a { padding-block: 0.3rem !important; }
-.sidebar-content a { font-size: 0.8125rem; font-weight: 500; color: var(--sl-color-gray-2); }
-.sidebar-content a[aria-current='page'], .sidebar-content a[aria-current='page']:hover {
-  background: var(--sl-color-gray-5) !important; color: var(--sl-color-white) !important; font-weight: 600;
-}
-:root[data-theme='light'] .sidebar-content a[aria-current='page'] { background: var(--sl-color-gray-6) !important; color: var(--sl-color-white) !important; }
 
 /* Starlight's docs menu button (phones) looks like the site's own burger: plain icon, no white disc */
 .sl-menu-button { background: transparent !important; color: var(--sl-color-white) !important; box-shadow: none !important; border: 0 !important; border-radius: 0.5rem !important; }
@@ -820,16 +801,14 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 /* phones and tablets: the feedback block sits at the end of the page instead of the hidden right column */
 .mk-feedback-inline { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-hairline); }
 @media (min-width: 72rem) { .mk-feedback-inline { display: none; } }
-/* mobile header buttons share one shape: plain icon, round hover */
-@media (max-width: 50rem) {
-  .mk-header .search button[data-open-modal], .mk-header .mm-btn, .sl-menu-button {
-    width: 2.5rem !important; height: 2.5rem !important; padding: 0 !important; display: grid !important; place-items: center !important;
-    border-radius: 999px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; min-width: 0 !important;
+/* phone header buttons share one shape: a plain 36px icon button with a soft square hover */
+@media (max-width: 49.99rem) {
+  .mk-header .search button[data-open-modal] {
+    width: 2.25rem !important; height: 2.25rem !important; padding: 0 !important; display: grid !important; place-items: center !important;
+    border-radius: 0.5rem !important; background: transparent !important; border: 0 !important; box-shadow: none !important; min-width: 0 !important;
   }
-  .mk-header .search button[data-open-modal]:hover, .mk-header .mm-btn:hover, .sl-menu-button:hover { background: var(--sl-color-gray-6) !important; }
+  .mk-header .search button[data-open-modal]:hover { background: var(--mk-hover) !important; }
 }
-/* the site title shrinks a little on the narrowest phones instead of being cut */
-@media (max-width: 22rem) { .site-title { font-size: 1rem !important; } .site-title img { width: 1.6rem; height: 1.6rem; } }
 
 /* the footer bar's content uses the header's edge spacing */
 @media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: 0.75rem; } }
@@ -837,8 +816,6 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 /* A local fallback sized like Inter, so lines do not re-wrap (layout shift) when Inter finishes loading */
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
 
-/* condensed display headings get a little word spacing so words never run together */
-.mk-home :is(h1, h2), .mk-overview h1, .changelog-shell .changelog-title { word-spacing: 0.08em; }
 
 /* Changelog: below 72rem there is no room for the date gutter, so each date sits above its entry */
 @media (max-width: 71.99rem) {
@@ -858,3 +835,72 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .sl-menu-button { display: none !important; }
 /* Starlight keeps room at the right of the header for that button; give it back so docs pages line up with the rest */
 :root[data-has-sidebar] .page > .header { padding-inline-end: 0 !important; }
+
+/* Decision tree (Forwarding and topologies): a nested Markdown list drawn as a tree. Questions are pills, answers sit
+   on one trunk, and every setup is a clickable card. Wide columns put each answer beside its branch; narrow ones stack.
+   A = answers, L3 = what hangs off an answer (cards, or a second question), L4 = that question's cards. */
+.mk-tree { --tree-line: var(--sl-color-gray-4); --tree-y: 1.1rem; container-type: inline-size; margin-block: 1.25rem 1.75rem; }
+.mk-tree ul { list-style: none; margin: 0; padding: 0; }
+.mk-tree li, :root[data-has-sidebar] .mk-tree li + li { margin-block: 0; }
+.mk-tree code { font-family: var(--sl-font-mono); font-size: 0.85em; padding: 0 0.25em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+/* questions */
+.mk-tree > ul > li > strong, .mk-tree > ul > li > ul > li > ul > li:has(> ul) > strong {
+  display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.9rem 0.45rem 0.8rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 999px;
+  background: var(--sl-color-black); font-size: 0.875rem; font-weight: 600; line-height: 1.225rem; color: var(--sl-color-white);
+}
+.mk-tree > ul > li > strong::before, .mk-tree > ul > li > ul > li > ul > li:has(> ul) > strong::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--mk-orange); }
+/* answers: one trunk from the question, one tick each */
+.mk-tree > ul > li > ul { margin-left: 1.05rem; padding-top: 0.25rem; }
+.mk-tree > ul > li > ul > li {
+  position: relative; display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem;
+  padding: 0.75rem 0 0.75rem 1.5rem;
+}
+.mk-tree > ul > li > ul > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--tree-line); }
+.mk-tree > ul > li > ul > li:last-child::before { bottom: auto; height: calc(0.75rem + var(--tree-y)); }
+.mk-tree > ul > li > ul > li::after { content: ''; position: absolute; left: 0; top: calc(0.75rem + var(--tree-y)); width: 1rem; border-top: 1px solid var(--tree-line); }
+.mk-tree > ul > li > ul > li > strong { grid-column: 1; display: flex; align-items: center; gap: 0.75rem; padding-top: 0.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.225rem; color: var(--sl-color-white); }
+.mk-tree > ul > li > ul > li > strong::after { content: ''; flex: 1 1 0; min-width: 1rem; margin-right: -2.5rem; border-top: 1px solid var(--tree-line); }
+.mk-tree > ul > li > ul > li > em { grid-column: 1; margin-top: 0.2rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+/* what hangs off an answer, joined to it by one line through the column gap */
+.mk-tree > ul > li > ul > li > ul { position: relative; grid-column: 2; grid-row: 1 / span 2; display: grid; align-content: start; gap: 0.5rem; }
+/* the second question's cards hang from its dot */
+.mk-tree > ul > li > ul > li > ul > li > ul { display: grid; gap: 0.5rem; margin-left: 1.05rem; padding-top: 0.5rem; }
+/* cards: a trunk per list and a tick per card, drawn from the card's border box */
+.mk-tree li:has(> a) {
+  position: relative; margin-left: 1.25rem; padding: 0.625rem 2.5rem 0.7rem 0.875rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.625rem;
+  background: var(--sl-color-black); transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.mk-tree li:has(> a)::before { content: ''; position: absolute; left: calc(-1.25rem - 1px); top: calc(-0.5rem - 1px); bottom: -1px; border-left: 1px solid var(--tree-line); }
+.mk-tree li:has(> a):first-child::before { top: calc(var(--tree-y) - 1px); }
+.mk-tree > ul > li > ul > li > ul > li > ul > li:has(> a):first-child::before { top: calc(-0.5rem - 1px); }
+.mk-tree li:has(> a):last-child::before { bottom: auto; height: calc(0.5rem + var(--tree-y) + 1px); }
+.mk-tree li:has(> a):first-child:last-child::before { display: none; }
+.mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 0; }
+.mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: none; }
+.mk-tree li:has(> a)::after { content: ''; position: absolute; left: calc(-1.25rem - 1px); width: 1.25rem; top: calc(var(--tree-y) - 1px); border-top: 1px solid var(--tree-line); }
+.mk-tree li:has(> a) > strong { display: block; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; line-height: 0.95rem; color: var(--sl-color-gray-3); }
+.mk-tree li:has(> a) > a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--sl-color-white) !important; text-decoration: none; }
+.mk-tree li:has(> a) > a code { font-size: 0.8em; }
+.mk-tree li:has(> a) > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.mk-tree li:has(> a) > a::before {
+  content: ''; position: absolute; right: 0.875rem; top: 50%; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--sl-color-gray-3); transition: background-color 0.15s ease, translate 0.15s ease;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mk-tree li:has(> a) > em { display: block; margin-top: 0.15rem; text-wrap: pretty; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+.mk-tree li:has(> a:hover) { background: var(--mk-hover); border-color: var(--sl-color-gray-4); }
+.mk-tree li:has(> a:hover) > a::before { background: var(--mk-orange-text); translate: 0.15rem -50%; }
+.mk-tree li:has(> a) > a:focus-visible { outline: none; }
+.mk-tree li:has(> a:focus-visible) { outline: 2px solid var(--mk-orange-text); outline-offset: 2px; }
+/* narrow columns and phones: each answer above its branch, still one connected path */
+@container (max-width: 40rem) {
+  .mk-tree > ul > li > ul > li { display: block; }
+  .mk-tree > ul > li > ul > li > strong, .mk-tree > ul > li > ul > li > em { display: block; }
+  .mk-tree > ul > li > ul > li > ul { display: grid; margin-top: 0.75rem; }
+  .mk-tree > ul > li > ul > li > strong::after { display: none; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 1.25rem; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: block; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child::before, .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child:last-child::before { display: block; top: calc(-0.75rem - 1px); bottom: auto; height: calc(0.75rem + var(--tree-y) + 1px); }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: 1.05rem; top: -0.75rem; height: 0.75rem; border-left: 1px solid var(--tree-line); }
+}
+@media (prefers-reduced-motion: reduce) { .mk-tree li:has(> a), .mk-tree li:has(> a) > a::before { transition: none; } }
