@@ -74,11 +74,11 @@ const tiers = [
 .tier { position: relative; display: flex; flex-direction: column; padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: 1.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-white); }
 .tier.plus { background: color-mix(in srgb, var(--mk-orange) 9%, var(--sl-color-gray-6)); box-shadow: inset 0 0 0 2px var(--mk-orange); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-h2 { margin: 0; font-family: var(--sl-font); font-stretch: 100%; font-size: 1.25rem; font-weight: 700; letter-spacing: 0; color: inherit; }
+h2 { margin: 0; font-family: var(--sl-font); font-size: 1.25rem; font-weight: 700; letter-spacing: 0; color: inherit; }
 .plus h2 { color: var(--mk-orange-text); }
 .pill { font-size: 0.8125rem; font-weight: 700; padding: 0.3rem 0.7rem; border-radius: 999px; background: var(--mk-orange); color: #160a01; }
 .price { margin: 0.9rem 0 0; display: flex; align-items: baseline; gap: 0.5rem; }
-.amount { font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: clamp(2.75rem, 2.2rem + 1.8vw, 3.75rem); line-height: 1; letter-spacing: -0.03em; }
+.amount { font-weight: 500; font-size: clamp(2.75rem, 2.2rem + 1.8vw, 3.75rem); line-height: 1; letter-spacing: -0.03em; }
 .was { font-size: 1.25rem; color: var(--sl-color-gray-3); }
 .per { font-size: 1.0625rem; color: var(--sl-color-gray-3); font-weight: 600; }
 .discount { margin-top: 0.75rem; font-weight: 600; color: var(--mk-orange-text); }

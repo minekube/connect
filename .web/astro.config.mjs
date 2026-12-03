@@ -55,7 +55,7 @@ export default defineConfig({
       title: 'Minekube Connect',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'The Ingress Tunnel for Minecraft Servers',
+      description: 'Put any Minecraft server online: a public address and DDoS protection, with no open port and no IP to share.',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},
@@ -141,6 +141,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
             {label: 'Login and auth plugins', link: '/guide/login-plugins'},
             {label: 'Offline mode', link: '/guide/offline-mode'},
             {label: 'Advertise your server', link: '/guide/advertising'},
+            {label: 'Publish your game', link: '/guide/games'},
           ],
         },
         {

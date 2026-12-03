@@ -77,20 +77,21 @@
 
 <style is:global>
   .mk-search { display: contents; }
+  /* A bordered field with the shortcut on the right; icon only on phones (Header.astro also folds it to an icon on tablets). */
   .mk-search > button[data-open-modal] {
-    display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; min-width: 16rem; padding: 0 0.6rem 0 0.9rem; border: 0; border-radius: 999px;
-    background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; min-width: 13rem; padding: 0 0.4rem 0 0.7rem; box-sizing: border-box;
+    border: 1px solid var(--sl-color-hairline-light); border-radius: 0.5rem; background: transparent; color: var(--sl-color-gray-3);
+    font: inherit; font-size: 0.875rem; line-height: 1; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease;
   }
-  .mk-search > button[data-open-modal]:hover { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
-  .mk-search > button[data-open-modal] > svg { width: 1.05rem; height: 1.05rem; }
-  .mk-search-kbd { display: inline-flex; gap: 0.2rem; margin-left: auto; font: inherit; }
+  .mk-search > button[data-open-modal]:hover { border-color: var(--sl-color-gray-4); color: var(--sl-color-white); }
+  .mk-search > button[data-open-modal] > svg { width: 1rem; height: 1rem; flex: none; }
+  .mk-search-kbd { display: inline-flex; gap: 0.125rem; margin-left: auto; font: inherit; }
   .mk-search-kbd kbd {
-    display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; border-radius: 0.4rem;
-    background: var(--sl-color-gray-5); color: var(--sl-color-gray-2); font: 600 0.75rem var(--sl-font);
+    display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem; box-sizing: border-box; border-radius: 0.25rem;
+    border: 1px solid var(--sl-color-hairline-light); background: var(--sl-color-gray-6); color: var(--sl-color-gray-3); font: 600 0.6875rem/1 var(--sl-font);
   }
-  @media (max-width: 50rem) {
-    .mk-search > button[data-open-modal] { width: 2.5rem; min-width: 0; padding: 0; justify-content: center; }
+  @media (max-width: 49.99rem) {
+    .mk-search > button[data-open-modal] { width: 2.25rem; min-width: 0; padding: 0; justify-content: center; border-color: transparent; }
     .mk-search-label, .mk-search-kbd { display: none; }
   }
 
@@ -125,6 +126,6 @@
   }
   /* the selected hit sits on --mk-orange-text, which is a dark orange in the light theme */
   :root[data-theme='light'] { --docsearch-hit-active-color: #fff; }
-  .DocSearch-Modal { border-radius: 1.25rem; }
+  .DocSearch-Modal { border-radius: 0.75rem; }
   .DocSearch-Logo svg * { fill: var(--docsearch-muted-color); }
 </style>
