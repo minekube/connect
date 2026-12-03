@@ -80,7 +80,7 @@ const trusted = [
   <!-- ============ Hero: the name, one sentence, and the download as the action; beside it what Connect does ============ -->
   <section class="hero wrap" aria-labelledby="_top">
     <div class="hero-copy">
-      <h1 id="_top"><span class="brand">Minekube Connect</span> Put your server online</h1>
+      <h1 id="_top"><span class="brand">Minekube Connect</span> <span class="h1-line">Put your server online</span></h1>
       <p class="lead">A public address with DDoS protection for any Minecraft server, even one on your own PC. Java and Bedrock players join without port forwarding or Geyser.</p>
       <ConnectorDownload id="hero" dashboard />
     </div>
@@ -419,12 +419,17 @@ config:
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2.5rem, 5vw, 5rem); align-items: center;
     padding-top: clamp(2.25rem, 5vw, 4rem);
   }
-  .hero-copy { min-width: 0; }
+  .hero-copy { min-width: 0; container-type: inline-size; }
   .hero h1 { font-weight: 650; font-size: clamp(2.375rem, 1.3rem + 2.7vw, 3.625rem); line-height: 1.04; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
   /* the brand name in Minekube's magenta-to-orange, as on the logo artwork; darker stops on light backgrounds */
   .hero h1 .brand {
     display: block; padding-bottom: 0.06em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
     --g1: var(--mk-magenta); --g2: var(--mk-orange);
+  }
+  /* side by side with the picture, the value line stays on one line: the heading scales with its column */
+  @media (min-width: 56.01rem) {
+    .hero h1 { font-size: min(3.625rem, 8.9cqi); }
+    .h1-line { white-space: nowrap; }
   }
   :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
   .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
@@ -703,6 +708,7 @@ config:
   @media (max-width: 56rem) {
     .discover { grid-template-columns: 1fr; }
     .hero { grid-template-columns: minmax(0, 1fr); gap: 3rem; padding-top: 1.75rem; }
+    .hero-copy { container-type: normal; }
     .scroll-cue { display: none; }
     .stage { max-width: 34rem; }
   }
