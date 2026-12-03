@@ -110,8 +110,8 @@ token with only Workers Scripts Edit) and the `CLOUDFLARE_ACCOUNT_ID` variable.
 logged-in machine.
 
 Search results come from Algolia's crawler, which reads the live production
-site with the selectors set in the Algolia dashboard (not in this repository).
-When the page markup changes, as with the move from VitePress to Starlight
-(content now lives in `main .sl-markdown-content`), update the crawler
-selectors and start pages (`/sitemap-index.xml`, `/blog/` posts), recrawl
-right after the production deploy, and check a few queries.
+site. Its configuration is kept in `algolia-crawler.config.js` and applied by
+hand in the Algolia Crawler dashboard, which also holds the crawler's API key.
+When the page markup changes, update the selectors in that file, paste it into
+the dashboard, recrawl right after the production deploy, and check a few
+queries.

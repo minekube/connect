@@ -125,8 +125,9 @@ Do not call a production docs fix complete from a merge alone. Check each layer:
 - The light/dark control is `src/components/ThemeSwitch.astro` (overrides
   Starlight's `ThemeSelect`); it writes the same `starlight-theme` key.
 - Search is Algolia DocSearch, loaded on first use by `src/components/Search.astro`.
-  Algolia's crawler (configured in the Algolia dashboard, not in this repository)
-  decides what is indexed; there is no local search index.
+  Algolia's crawler decides what is indexed; its configuration is
+  `algolia-crawler.config.js`, applied by hand in the Algolia Crawler dashboard.
+  There is no local search index.
 
 ## Maintaining this file
 
