@@ -1,6 +1,5 @@
 ---
 import Team from './Team.astro'
-import ConnectVisual from './visuals/ConnectVisual.astro'
 import {discordLink} from '../shared'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
@@ -138,19 +137,31 @@ const downloads = [
       <h2 id="features-title">What you can do with Connect</h2>
       <p>Every Minekube Connect feature in one place. Each card opens the guide for it.</p>
     </div>
-    <ul class="cells">
-      {features.map((f) => (
-        <li>
+    <!-- bento, as in the first version: the first card is a 2x2 tile, the second spans two columns, both with a picture;
+         the rest are compact. -->
+    <ul class="bento">
+      {features.map((f, i) => (
+        <li class:list={[{big: i === 0, wide: i === 1}]}>
           <a href={f.link}>
-            {f.link === '/guide/protections' && <ConnectVisual kind="protect" />}
-            {f.link === '/guide/localhost' && <ConnectVisual kind="localhost" />}
-            {f.link === '/guide/domains' && <ConnectVisual kind="domain" />}
-            {f.link === '/guide/bedrock' && <ConnectVisual kind="bedrock" />}
-            {f.link === '/guide/topologies' && <ConnectVisual kind="network" />}
-            {f.link === '/guide/tunnels' && <ConnectVisual kind="tunnel" />}
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} />
+            {i === 0 && (
+              <span class="viz shield-viz" aria-hidden="true">
+                <span class="lane"><i class="bad"></i><i class="ok"></i><i class="bad"></i><i class="ok"></i></span>
+                <span class="lane"><i class="ok"></i><i class="bad"></i><i class="bad"></i><i class="ok"></i></span>
+                <span class="lane"><i class="bad"></i><i class="bad"></i><i class="ok"></i><i class="bad"></i></span>
+                <span class="edge"><img src="/images/logos/minekube-96.webp" alt="" width="32" height="32" /><b>Connect edge</b><small>floods stopped</small></span>
+                <span class="out"><i></i><i></i><i></i></span>
+                <span class="you"><span class="dot"></span><b>Your server</b><small>IP hidden</small></span>
+              </span>
+            )}
+            {i === 1 && (
+              <span class="viz addr-viz" aria-hidden="true">
+                <span class="bar"><span class="live"></span><span><span class="nm">steve</span>.play.minekube.net</span><span class="tag">Online</span></span>
+                <span class="row"><span>Port forwarding</span><span class="v">not needed</span></span>
+              </span>
+            )}
+            {i > 1 && <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} />}
             <strong>{f.title}</strong>
-            <span>{f.text}</span>
+            <span class="txt">{f.text}</span>
           </a>
         </li>
       ))}
@@ -235,21 +246,17 @@ config:
         <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
       </div>
     </div>
-    <figure class="hub" aria-label="Minekube Connect links Gate, Velocity, Paper and Spigot servers">
-      <svg class="hub-lines" viewBox="0 0 520 440" aria-hidden="true" preserveAspectRatio="none">
-        <path id="l-gate" d="M260 176 C 260 262, 72.8 256, 72.8 340" />
-        <path id="l-velocity" d="M260 176 C 260 280, 197.6 284, 197.6 384" />
-        <path id="l-paper" d="M260 176 C 260 280, 322.4 284, 322.4 384" />
-        <path id="l-spigot" d="M260 176 C 260 262, 447.2 256, 447.2 340" />
-      </svg>
-      <a class="hub-core" href="/guide/" aria-label="What is Minekube Connect">
-        <img src="/images/logos/minekube-400.webp" width="396" height="400" alt="" loading="lazy" />
-      </a>
-      <a class="node high" href="/guide/connectors/gate" style="left:14%"><img src="/images/logos/minekube-96.webp" alt="" width="20" height="20" /><span>Gate</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:38%"><img src="/images/logos/velocity-96.webp" alt="" width="20" height="20" /><span>Velocity</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:62%"><img src="/images/logos/paper-96.webp" alt="" width="20" height="20" /><span>Paper</span></a>
-      <a class="node high" href="/guide/connectors/plugin" style="left:86%"><img src="/images/logos/spigot-96.webp" alt="" width="20" height="20" /><span>Spigot</span></a>
-    </figure>
+    <ul class="pf-grid" aria-label="Supported platforms">
+      {[
+        {name: 'Paper', note: 'Connect plugin', icon: '/images/logos/paper-96.webp', link: '/guide/connectors/plugin'},
+        {name: 'Spigot', note: 'Connect plugin', icon: '/images/logos/spigot-96.webp', link: '/guide/connectors/plugin'},
+        {name: 'Velocity', note: 'Connect plugin', icon: '/images/logos/velocity-96.webp', link: '/guide/connectors/plugin'},
+        {name: 'BungeeCord', note: 'Connect plugin', icon: '/images/logos/spigot-96.webp', link: '/guide/connectors/plugin'},
+        {name: 'Gate', note: 'Built in, no download', icon: '/images/logos/minekube-96.webp', link: '/guide/connectors/gate', wide: true},
+      ].map((p) => (
+        <li class:list={[{wide: p.wide}]}><a href={p.link}><img src={p.icon} alt="" width="36" height="36" loading="lazy" /><span><strong>{p.name}</strong><small>{p.note}</small></span></a></li>
+      ))}
+    </ul>
   </section>
 
   <!-- ============ Browser Hub ============ -->
@@ -409,6 +416,7 @@ config:
     --line-2: var(--sl-color-hairline-light);
     --card: var(--sl-color-black);
     --accent: var(--mk-orange);
+    --ok: #3fb950; --ok-text: #56d364; --bad: #f85149; --bad-text: #ff7b72;
     --gap: clamp(5rem, 9vw, 7.5rem);
     color: var(--ink);
     font-size: 1rem;
@@ -416,6 +424,7 @@ config:
     padding-bottom: var(--gap);
     overflow-x: clip;
   }
+  :global(:root[data-theme='light']) .mk-home { --ok: #2da44e; --ok-text: #1a7f37; --bad: #e5534b; --bad-text: #cf222e; }
   .mk-home :where(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; }
   .mk-home :where(a) { color: inherit; }
   .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
@@ -480,17 +489,65 @@ config:
   .sec-head p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
   .mk-home .sec-head + * { margin-top: 2.25rem !important; }
 
-  /* ---------------- features: a hairline grid of cells ---------------- */
-  /* two columns, so each use-case visual gets a slot of 400px or more on desktop */
-  .cells { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .cells a { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; box-sizing: border-box; padding: 1.5rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
-  .cells a:hover { background: var(--mk-hover); }
-  .cells a:focus-visible { outline-offset: -2px !important; }
-  .cells a > :global(.cv) { margin-bottom: 1.5rem; }
-  .cells .ico { width: 1.25rem; height: 1.25rem; margin-bottom: 0.75rem; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s ease; }
-  .cells a:hover .ico { stroke: var(--mk-orange-text); }
-  .cells strong { color: var(--ink); font-weight: 550; font-size: 1rem; }
-  .cells span { color: var(--muted); font-size: 0.875rem; line-height: 1.55; }
+  /* ---------------- features: a bento on one hairline grid (layout of the first version) ---------------- */
+  .bento { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }
+  .bento li { display: flex; }
+  .bento li.big { grid-column: span 2; grid-row: span 2; }
+  .bento li.wide { grid-column: span 2; }
+  .bento a { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; box-sizing: border-box; padding: 1.5rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
+  .bento a:hover { background: var(--mk-hover); }
+  .bento a:focus-visible { outline-offset: -2px !important; }
+  .bento .ico { width: 1.25rem; height: 1.25rem; margin-bottom: 0.9rem; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s ease; }
+  .bento a:hover .ico { stroke: var(--mk-orange-text); }
+  .bento strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; line-height: 1.35; }
+  .bento li.big strong { font-size: 1.375rem; letter-spacing: -0.02em; }
+  .bento .txt { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+
+  /* the two pictures: product-like panels on the page tokens */
+  .viz { display: block; margin-bottom: 1.25rem; border-radius: 0.625rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .shield-viz {
+    position: relative; flex: 1; min-height: 12rem; display: grid; grid-template-columns: minmax(3rem, 1fr) 7rem minmax(2.5rem, 0.7fr) auto; grid-template-rows: repeat(3, auto);
+    align-content: center; row-gap: 1.5rem; padding: 1.5rem 1.5rem 1.5rem 0;
+  }
+  .shield-viz .lane { position: relative; grid-column: 1; align-self: center; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2)); }
+  .shield-viz .lane i { position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 2px; animation: pkt 3.2s linear infinite; }
+  .shield-viz .lane i.bad { background: var(--bad); animation-name: pkt-bad; }
+  .shield-viz .lane i.ok { background: var(--accent); }
+  .shield-viz .lane i:nth-child(2) { animation-delay: -0.8s; } .shield-viz .lane i:nth-child(3) { animation-delay: -1.6s; } .shield-viz .lane i:nth-child(4) { animation-delay: -2.4s; }
+  .shield-viz .lane:nth-child(2) i { animation-duration: 2.7s; } .shield-viz .lane:nth-child(3) i { animation-duration: 3.6s; }
+  @keyframes pkt { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { left: calc(100% - 7px); opacity: 0; } }
+  @keyframes pkt-bad { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 86% { left: calc(100% - 7px); opacity: 1; transform: none; } 100% { left: calc(100% - 7px); opacity: 0; transform: scale(1.8); } }
+  .shield-viz .edge {
+    grid-column: 2; grid-row: 1 / span 3; align-self: center; display: grid; justify-items: center; gap: 0.35rem; padding: 1.1rem 0.5rem; text-align: center;
+    border-radius: 0.625rem; background: var(--card); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 6px color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .shield-viz .edge img { width: 2rem; height: 2rem; margin-bottom: 0.15rem; }
+  .shield-viz .edge b, .shield-viz .you b { font-size: 0.8125rem; font-weight: 600; color: var(--ink); }
+  .shield-viz .edge small { font-size: 0.75rem; font-weight: 500; color: var(--bad-text); }
+  .shield-viz .out { position: relative; grid-column: 3; grid-row: 2; align-self: center; height: 1px; background: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .shield-viz .out i { position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); animation: pkt 1.6s linear infinite; }
+  .shield-viz .out i:nth-child(2) { animation-delay: -0.53s; } .shield-viz .out i:nth-child(3) { animation-delay: -1.07s; }
+  .shield-viz .you { grid-column: 4; grid-row: 1 / span 3; align-self: center; padding-left: 0.75rem; display: grid; justify-items: center; gap: 0.2rem; }
+  .shield-viz .you small { font-size: 0.75rem; color: var(--muted); }
+  .shield-viz .you .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent); margin-bottom: 0.35rem; }
+  /* reduced motion: the same picture, held still */
+  @media (prefers-reduced-motion: reduce) {
+    .shield-viz .lane i, .shield-viz .out i { animation: none !important; opacity: 1; }
+    .shield-viz .lane i:nth-child(1) { left: 14%; } .shield-viz .lane i:nth-child(2) { left: 38%; }
+    .shield-viz .lane i:nth-child(3) { left: 62%; } .shield-viz .lane i:nth-child(4) { left: 86%; }
+    .shield-viz .out i:nth-child(1) { left: 18%; } .shield-viz .out i:nth-child(2) { left: 50%; } .shield-viz .out i:nth-child(3) { left: 82%; }
+  }
+  .addr-viz { container-type: inline-size; padding: 1rem; display: grid; gap: 0.75rem; }
+  .addr-viz .bar {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.75rem 0.7rem 0.9rem; border-radius: 0.5rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2);
+    font-family: var(--sl-font-mono); font-size: clamp(0.8125rem, 2.2cqi + 0.3rem, 0.9375rem); color: var(--soft); white-space: nowrap; overflow: hidden;
+  }
+  .addr-viz .bar > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .addr-viz .nm { color: var(--mk-orange-text); font-weight: 600; }
+  .addr-viz .live { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--ok); }
+  .addr-viz .tag { margin-left: auto; flex: none; padding: 0.15rem 0.5rem; border-radius: 999px; font-family: var(--sl-font); font-size: 0.75rem; font-weight: 500; color: var(--ok-text); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .addr-viz .row { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.15rem; font-size: 0.875rem; color: var(--muted); }
+  .addr-viz .v { color: var(--ok-text); font-weight: 500; }
 
   /* ---------------- how it works: three windows joined by the tunnel ---------------- */
   .how-pf { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 0.625rem; user-select: none; -webkit-user-select: none; }
@@ -570,21 +627,17 @@ config:
   /* ---------------- works with your setup ---------------- */
   .software { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
   .software p { margin-top: 1rem !important; color: var(--muted); font-size: 1.0625rem; max-width: 34rem; }
-  .hub { position: relative; aspect-ratio: 520 / 440; width: 100%; max-width: 34rem; justify-self: end; }
-  .hub-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .hub-lines path { fill: none; stroke: var(--line-2); stroke-width: 1.25; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-  .hub-core { position: absolute; left: 50%; top: 20%; width: 30%; transform: translate(-50%, -50%); display: block; }
-  .hub-core img { width: 100%; height: auto; display: block; }
-  .node {
-    position: absolute; top: 80%; width: 22%; box-sizing: border-box; transform: translate(-50%, 0);
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-    height: 2.5rem; padding: 0 0.6rem; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink);
-    font-weight: 500; font-size: 0.875rem; text-decoration: none; white-space: nowrap; transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .node img { width: 20px; height: 20px; object-fit: contain; }
-  .node.high { top: 77.3%; }
-  .node.low { top: 87.3%; }
-  .node:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+  /* the platforms: one hairline grid of logo tiles, Gate (built in) across the bottom */
+  .pf-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; width: 100%; max-width: 34rem; justify-self: end; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }
+  .pf-grid li { display: flex; }
+  .pf-grid li.wide { grid-column: span 2; }
+  .pf-grid a { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 1.25rem 1.35rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
+  .pf-grid a:hover { background: var(--mk-hover); }
+  .pf-grid a:focus-visible { outline-offset: -2px !important; }
+  .pf-grid img { width: 2.25rem; height: 2.25rem; object-fit: contain; flex: none; }
+  .pf-grid span { display: grid; gap: 0.1rem; }
+  .pf-grid strong { font-size: 1rem; font-weight: 500; color: var(--ink); }
+  .pf-grid small { font-size: 0.8125rem; color: var(--muted); }
 
   /* ---------------- discover ---------------- */
   .discover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
@@ -625,6 +678,8 @@ config:
 
   /* ---------------- tablet / phone ---------------- */
   @media (max-width: 72rem) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento li.big { grid-row: auto; }
     .flow { grid-template-columns: 1fr; max-width: 40rem; }
     .tunnel { width: 2px; height: 2rem; margin: 0.75rem 0 0.75rem 1.25rem; background: repeating-linear-gradient(180deg, var(--line-2) 0 5px, transparent 5px 10px); }
     .tunnel::after { transform-origin: top; transform: scaleY(0); }
@@ -635,15 +690,17 @@ config:
     .hero, .software, .discover { grid-template-columns: 1fr; }
     .hero { padding-top: 2.5rem; gap: 2.5rem; }
     .dl { max-width: none; }
-    .hub { max-width: 30rem; justify-self: center; }
+    .pf-grid { justify-self: stretch; max-width: none; }
   }
   @media (max-width: 40rem) {
-    .cells { grid-template-columns: 1fr; }
-    .cells a { padding: 1.25rem; }
+    .bento { grid-template-columns: 1fr; }
+    .bento li.big, .bento li.wide { grid-column: auto; grid-row: auto; }
+    /* phones: the compact cards become rows, icon on the left */
+    .bento li:not(.big, .wide) a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.15rem; padding: 1rem 1.25rem; }
+    .bento li:not(.big, .wide) .ico { grid-row: span 2; margin: 0.1rem 0 0; }
+    .shield-viz { grid-template-columns: minmax(2.5rem, 1fr) 5.5rem minmax(1.5rem, 0.6fr) auto; padding-right: 1rem; min-height: 10rem; }
+    .shield-viz .you { padding-left: 0.5rem; }
     .dl-grid { grid-template-columns: 1fr; }
-    /* phone: logo-only nodes so the outer ones never touch the screen edge */
-    .node { padding: 0; width: 2.75rem; height: 2.75rem; }
-    .node span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .actions .btn { flex: 1 1 auto; }
   }
 </style>

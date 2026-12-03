@@ -2,7 +2,6 @@
 import {vitepressSlug} from '../plugins/markdown.mjs'
 import {isLlmsPage, mdPath} from '../plugins/llms'
 import {getCollection} from 'astro:content'
-import ConnectVisual from './visuals/ConnectVisual.astro'
 
 const PAGE_TITLE_ID = '_top'
 
@@ -47,6 +46,7 @@ const ico: Record<string, string> = {
 ico.users = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
 ico.compass = '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.27 1.27l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.27-1.27z"/>'
 ico.book = '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'
+ico.megaphone = '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'
 ico.layers = '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>'
 // The paths into the docs, one per sidebar section.
 const paths = [
@@ -56,15 +56,15 @@ const paths = [
   {icon: 'layers', title: 'Concepts', text: 'Tunnels, edge locations and protection.', link: '/guide/tunnels'},
   {icon: 'book', title: 'Reference', text: 'Compatibility and login plugin integration.', link: '/guide/compatibility'},
 ]
-// Popular guides, each with its use-case visual.
+// Popular guides: compact cards, icon + title + one line.
 const popular = [
-  {kind: 'localhost', title: 'Host from your own PC', text: 'Friends join a server at home, with no port forwarding.', link: '/guide/localhost'},
-  {kind: 'domain', title: 'Use a custom domain', text: 'Put play.yourserver.com in front of your endpoint.', link: '/guide/domains'},
-  {kind: 'bedrock', title: 'Bedrock players', text: 'Bedrock and Java players on the same address.', link: '/guide/bedrock'},
-  {kind: 'network', title: 'Forwarding and topologies', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
-  {kind: 'protect', title: 'DDoS and bot protection', text: 'Your IP stays hidden, floods stop at the edge.', link: '/guide/protections'},
-  {kind: 'browser', title: 'Advertise your server', text: 'Players find you in the Browser Hub at minekube.net.', link: '/guide/advertising'},
-] as const
+  {icon: 'home', title: 'Host from your own PC', text: 'Friends join a server at home, with no port forwarding.', link: '/guide/localhost'},
+  {icon: 'link', title: 'Use a custom domain', text: 'Put play.yourserver.com in front of your endpoint.', link: '/guide/domains'},
+  {icon: 'phone', title: 'Bedrock players', text: 'Bedrock and Java players on the same address.', link: '/guide/bedrock'},
+  {icon: 'network', title: 'Forwarding and topologies', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
+  {icon: 'shield', title: 'DDoS and bot protection', text: 'Your IP stays hidden, floods stop at the edge.', link: '/guide/protections'},
+  {icon: 'megaphone', title: 'Advertise your server', text: 'Players find you in the Browser Hub at minekube.net.', link: '/guide/advertising'},
+]
 // The fastest first step, per platform (same files as the Downloads page).
 const rel = 'https://github.com/minekube/connect-java/releases/download/latest'
 const platforms = [
@@ -148,7 +148,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
       <ul class="ov-grid ov-cards">
         {popular.map((it) => (
           <li><a href={it.link}>
-            <ConnectVisual kind={it.kind} id={`ov-${it.kind}`} />
+            <span class="ov-ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ico[it.icon]} /></span>
             <strong>{it.title}</strong><span class="ov-text">{it.text}</span><span class="ov-go">Read the guide</span>
           </a></li>
         ))}
@@ -342,11 +342,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .ov-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.6rem; border: 1px solid var(--line-2); border-radius: 0.5rem; color: var(--soft); transition: color 0.15s ease; }
   .ov-ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   .ov-grid a:hover .ov-ico { color: var(--ink); }
-  /* each use-case visual needs a slot of 330px or more */
-  .ov-cards li { flex-basis: 21rem; }
+  .ov-cards li { flex-basis: 16rem; }
   .ov-posts li { flex-basis: 16rem; }
-  .ov-cards a { padding: 1.5rem; }
-  .ov-cards a > :global(.cv) { width: 100%; margin-bottom: 1.1rem; }
   .ov-go { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.9rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-orange-text); }
   .ov-meta { display: flex; justify-content: space-between; width: 100%; margin-bottom: 0.5rem; font-family: var(--sl-font-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .ov-meta span { color: var(--mk-orange-text); }
@@ -355,8 +352,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     /* phones: path tiles as compact rows, icon on the left */
     .ov-paths a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.1rem; padding: 1rem 1.1rem; }
     .ov-paths .ov-ico { grid-row: span 2; margin: 0; }
-    /* phones: the visuals would be squeezed below their 330px minimum, so the cards show text only */
-    .ov-cards a > :global(.cv) { display: none; }
     .ov-tabs button { height: 2.75rem; padding: 0 1rem; font-size: 0.875rem; }
     .ov-cmd { flex-direction: column; }
     .ov-cmd a { justify-content: center; height: 2.75rem; border-left: 0; border-top: 1px solid var(--line-2); }
