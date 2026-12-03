@@ -21,8 +21,12 @@ const runWorkerFirst = [
   '/.well-known/minekube-connect/*',
 ]
 
-export function workerConfig(target = process.env.CONNECT_DOCS_TARGET || 'production') {
+export function docsTarget(target = process.env.CONNECT_DOCS_TARGET || 'production') {
   if (!Object.hasOwn(targets, target)) throw new Error(`CONNECT_DOCS_TARGET must be one of ${Object.keys(targets).join(', ')}, got "${target}"`)
+  return target
+}
+
+export function workerConfig(target = docsTarget()) {
   const {name, hostname} = targets[target]
   return {
     name,

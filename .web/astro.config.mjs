@@ -3,7 +3,7 @@ import starlight from '@astrojs/starlight'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import {cloudflare} from '@cloudflare/vite-plugin'
-import {workerConfig} from './worker.config.mjs'
+import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
@@ -18,6 +18,9 @@ const indexDirs = new Set(
 )
 
 export const site = 'https://connect.minekube.com'
+// PostHog only on the production site: `astro build` for the production target. Canary builds
+// and `astro dev` send nothing to Minekube's analytics. Astro sets NODE_ENV before loading this file.
+const analytics = process.env.NODE_ENV === 'production' && docsTarget() === 'production'
 const discordLink = 'https://minekube.com/discord'
 
 export default defineConfig({
@@ -83,12 +86,12 @@ export default defineConfig({
         {tag: 'link', attrs: {rel: 'alternate', type: 'application/rss+xml', title: 'The Minekube Blog RSS Feed', href: `${site}/feed.rss`}},
         {tag: 'link', attrs: {rel: 'alternate', type: 'application/rss+xml', title: 'Minekube Changelog RSS Feed', href: `${site}/changelog.rss`}},
         {tag: 'meta', attrs: {name: 'theme-color', content: '#ff9800'}},
-        {
+        ...(analytics ? [{
           tag: 'script',
           content: `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 // a page Chrome prerenders on hover only counts once it is actually shown
 const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{api_host:'https://ph.minekube.com'});const mkIdle=()=>setTimeout(()=>('requestIdleCallback' in window?requestIdleCallback(mkPh,{timeout:6000}):mkPh()),3500);const mkStart=()=>document.readyState==='complete'?mkIdle():addEventListener('load',mkIdle,{once:true});document.prerendering?document.addEventListener('prerenderingchange',mkStart,{once:true}):mkStart()`,
-        },
+        }] : []),
         {
           // code-group tabs (rendered by remarkCompat)
           tag: 'script',
