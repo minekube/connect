@@ -5,6 +5,10 @@
 export const flowLabel =
   'Your cluster runs your lobby, game servers and proxy, with the Connect plugin you add. It reaches Minekube Connect through a tunnel with no open port, and players join through Minekube Connect. You can also share your game by link, and other server owners run their own copy.'
 
+// the hero picture: your agent works on your cluster, the cluster runs what you installed, players join through Connect
+export const heroFlowLabel =
+  'Your coding agent runs kubectl on your cluster as cluster admin. The cluster runs the lobby, game servers and proxy you installed with akua installs create, with the Connect plugin you add. It reaches Minekube Connect through a tunnel, and players join from Minecraft at <name>.play.minekube.net. You can share your game by link, and other server owners run their own copy.'
+
 export const dashboard = 'https://akua.dev/clusters'
 
 export const hero = {
@@ -55,7 +59,7 @@ export function gamesLandingMarkdown(site: string) {
     `# ${hero.title}`,
     `> ${hero.eyebrow}: ${hero.lede}`,
     `[${hero.primary.text}](${abs(hero.primary.link)}) · [${hero.secondary.text}](${abs(hero.secondary.link)}) · [Akua dashboard](${dashboard})`,
-    `> Diagram: ${flowLabel}`,
+    `> Diagram: ${heroFlowLabel}`,
     benefits.map((b) => `- **${b.title}.** ${b.text}`).join('\n'),
     section(build),
     `## ${levels.title}\n\n${levels.text}\n\n${levels.cards.map((c) => `- **${c.title}.** ${c.text}`).join('\n')}\n\n[${levels.link.text}](${abs(levels.link.href)})`,
