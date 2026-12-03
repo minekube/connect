@@ -131,7 +131,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
         <ul class="ov-grid ov-cards ov-posts">
           {posts.map((p) => (
             <li><a href={p.link}>
-              <span class="ov-meta"><time>{p.date}</time><span>Blog</span></span>
+              <span class="ov-meta"><time>{p.date}</time></span>
               <strong>{p.title}</strong><span class="ov-text">{p.text}</span><span class="ov-go">Read more</span>
             </a></li>
           ))}

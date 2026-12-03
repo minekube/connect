@@ -253,9 +253,10 @@ onMounted(async () => {
 
     instance
       .pointsData(props.locations || connectLocations)
-      .pointColor((d) => (d as any).color || props.pointColor || 'white')
-      .pointAltitude(props.pointAltitude || 0.01)
-      .pointRadius((d) => (d as any).size || props.pointRadius || 0.03)
+      // every edge location is one visible orange dot, in the site accent
+      .pointColor(() => props.pointColor || '#ff9800')
+      .pointAltitude(props.pointAltitude || 0.015)
+      .pointRadius(props.pointRadius || 0.7)
       .pointLabel((d) => (d as any).label || '');
 
     instance
@@ -264,7 +265,7 @@ onMounted(async () => {
         (d) => (d as any).color || props.arcColor || 'rgba(255, 255, 255, 0.5)'
       )
       .arcAltitude(props.arcAltitude === undefined ? null : props.arcAltitude) // Allow auto-scaling by default
-      .arcAltitudeAutoScale(props.arcAltitudeAutoScale || 0.5)
+      .arcAltitudeAutoScale(props.arcAltitudeAutoScale || 0.3) // low arcs stay inside the frame
       .arcStroke(props.arcStroke === undefined ? null : props.arcStroke) // Thin line by default
       .arcDashLength(props.arcDashLength || 0.9)
       .arcDashGap(props.arcDashGap || 0.2)
@@ -344,6 +345,7 @@ watch(
         width: globeWidth + 'px',
         height: globeHeight + 'px',
         maxWidth: '100%',
+        marginInline: 'auto',
         aspectRatio: '1 / 1',
       }"
     ></div>
