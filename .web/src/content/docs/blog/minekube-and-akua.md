@@ -1,6 +1,6 @@
 ---
 title: 'Minekube and Akua: back to the roots'
-description: 'In 2024 we had an idea called Minekube Games: you create the game, we bring the players and infrastructure. Today Akua and Minekube Connect do it together.'
+description: 'How Gate and Minekube Connect led to Akua, and how far one package can take your Minecraft game, from a single Paper server to game-server fleets.'
 category: Product
 date: 2026-12-04
 imageUrl: '/blog/minekube-and-akua/preview.jpeg'
@@ -52,13 +52,13 @@ A game server is software, and so is a Discord bot or a web app. By July 2025, c
 
 ## One link for any software
 
-You package your software once, as an Akua Package or a Helm chart, and your coding agent can do that with you. Then you create a link and send it.
+You package your software once, as an Akua Package, and your coding agent can do that with you. Then you create a link and send it.
 
 Whoever opens the link signs in and picks where their copy runs, on their own Linux server joined with one command or on a free Akua trial server. They fill in the settings, click **Install app**, and get their own install.
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch" role="img" aria-label="You publish your package once and create one link. Every server owner who opens it gets their own install, on their own Linux server or on a free Akua trial server.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your package</strong><small>Akua Package or Helm chart</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your package</strong><small>Akua Package</small></div>
 <div class="a-link"><span>publish · create link</span></div>
 <div class="a-node a-edge"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><strong>One link</strong><small>akua.dev/i/…</small></div>
 <div class="a-link"><span>sign in · Install app</span></div>
@@ -76,7 +76,8 @@ Akua exists because of Minekube Games, and now it comes back to its roots, Minec
 
 For the infrastructure, you package your server, your plugin setup or your network once, and every server owner who opens your link runs their own copy.
 
-For the players, add the Minekube Connect plugin to your package. Each install gets its own `<endpoint>.play.minekube.net` address with no open port, and players can also find servers in the Connect Browser Hub.
+<!-- OPEN: players joining a Paper install from Akua through Connect is unproven; confirm with the preview-3 run, then remove this comment and the marker. -->
+For the players, add the Minekube Connect plugin to your package. Each install gets its own `<endpoint>.play.minekube.net` address with no open port, and players can also find servers in the Connect Browser Hub. **[OPEN: join proof from the preview-3 run]**
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch" role="img" aria-label="Players find servers in the Connect Browser Hub or join the install’s play.minekube.net address, and Connect tunnels them to the server owner’s install: a Paper server from your package with the Connect plugin, with no open ports.">
@@ -113,11 +114,9 @@ You are reading this on the new Minekube website. The docs, the blog, the change
 Tell us what you would package first, and what you think of Akua, in the [Akua Discord](https://akua.dev/discord?ref=minekube). Two ways to start:
 
 - **Package your own.** The [Akua Quickstart](https://docs.akua.dev/quickstart) starts with one prompt for your coding agent, or with the `akua` CLI, and gets you to your first link.
-- **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. [Open the link](<paper-offer-link>), start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install shows.
+- **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. <!-- OPEN: replace <paper-offer-link> with the production Offer link, then remove this comment and the marker. -->[Open the link](<paper-offer-link>) **[OPEN: production Offer link]**, start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install shows. **[OPEN: join proof from the preview-3 run]**
 
-*Free trial server: one per person, 2 CPU and 4 GiB of memory, card verified but not charged. It pauses after 7 days; its data is deleted 90 days later. Akua is in alpha, with no uptime commitment yet.*
-
-*NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.*
+*Free trial server: one per person, 2 CPU and 4 GiB of memory, card verified but not charged. It pauses after 7 days; its data is deleted 90 days later.*
 
 ---
 

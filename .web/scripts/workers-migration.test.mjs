@@ -102,8 +102,8 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   for (const rule of [
     '/sitemap.xml /sitemap-index.xml 301',
     '/plans.md /plans 301',
-    '/credits /blog/ 301',
-    '/credits.md /blog/ 301',
+    '/credits /blog/minekube-and-akua 301',
+    '/credits.md /blog/minekube-and-akua 301',
   ]) {
     assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
   }

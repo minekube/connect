@@ -7,5 +7,5 @@
 /.well-known/llms-full.txt /llms-full.txt 301
 /sitemap.xml /sitemap-index.xml 301
 /plans.md /plans 301
-/credits /blog/ 301
-/credits.md /blog/ 301
+/credits /blog/minekube-and-akua 301
+/credits.md /blog/minekube-and-akua 301
