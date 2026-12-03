@@ -30,7 +30,7 @@ the [free public domain](/guide/domains) for your server, which looks like
 `<endpoint>.play.minekube.net`.
 
 :::code-group
-```shell title="Server Console" "live-beru.play.minekube.net" /Endpoint name: (live-beru)/
+```shell title="Server console" "live-beru.play.minekube.net" /Endpoint name: (live-beru)/
 [connect] Enabling connect vX.Y.Z
 [connect] Endpoint name: live-beru
 [connect] Your public address: live-beru.play.minekube.net
