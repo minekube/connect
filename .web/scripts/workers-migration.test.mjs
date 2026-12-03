@@ -90,10 +90,12 @@ test('production and canary Workers preserve the Connect Pages contract', async 
 
   assert.doesNotMatch(redirects, / 308$/m);
 
-  // URLs the VitePress site served that the Astro build no longer emits.
+  // Published URLs the build no longer emits keep working through a redirect.
   for (const rule of [
     '/sitemap.xml /sitemap-index.xml 301',
     '/plans.md /plans 301',
+    '/credits /blog/ 301',
+    '/credits.md /blog/ 301',
   ]) {
     assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
   }

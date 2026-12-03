@@ -18,7 +18,7 @@ const url = site + path
 for (const tag of route.head) {
   if (tag.tag === 'link' && tag.attrs?.rel === 'canonical') tag.attrs.href = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:url') tag.attrs.content = url
-  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team', 'credits'].includes(id))) tag.attrs.content = 'website'
+  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
 }
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
 const noindex = id.startsWith('guide/includes/') || /^changelog\/20\d\d-/.test(id) || id === '404'

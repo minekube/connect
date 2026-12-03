@@ -24,7 +24,7 @@ are reflected live without having to restart the server.
 ### Where things live
 
 - `src/content/docs/` - every page: `guide/`, `blog/`, `changelog/`, plus the
-  home page (`index.mdx`), `plans.mdx`, `team.mdx` and `credits.md`. Paths map
+  home page (`index.mdx`), `plans.mdx` and `team.mdx`. Paths map
   1:1 to URLs.
 - `src/components/` - Starlight overrides (`Header`, `Head`, `PageTitle`,
   `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the home page
