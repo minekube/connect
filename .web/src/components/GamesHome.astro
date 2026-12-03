@@ -242,13 +242,13 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .hf-plugin { justify-self: start; margin-top: 0.3rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-style: normal; font-size: 0.6875rem; font-weight: 650; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 15%, transparent); }
   /* links: a short vertical line with its label; tunnel dashed orange, join points up at Connect */
   .hf-link { position: relative; justify-self: center; width: 2px; height: 2.25rem; background: var(--hf-line); color: var(--hf-line); }
-  .hf-link::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-50%) rotate(45deg); }
+  .hf-link::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 0.55rem; height: 0.55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-50%) rotate(45deg); }
   .hf-link span { position: absolute; top: 50%; left: 0.75rem; transform: translateY(-50%); font-size: 0.6875rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .hf-link span code { font-size: 0.6875rem; padding: 0.05rem 0.3rem; }
   .hf-tunnel { color: var(--mk-orange); background: repeating-linear-gradient(180deg, var(--mk-orange) 0 6px, transparent 6px 10px); }
   .hf-tunnel span { color: var(--mk-orange-text); }
-  .hf-rev::after { bottom: auto; top: -1px; transform: translateX(-50%) rotate(-135deg); }
-  .hf-share { margin-top: 1rem; border-style: dashed; background: transparent; box-shadow: none; }
+  .hf-rev::after { bottom: auto; top: 2px; transform: translateX(-50%) rotate(-135deg); }
+  .hf-share { margin-top: 1.75rem; border-style: dashed; background: transparent; box-shadow: none; }
   .hf-share .hf-ico { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
 
   .scroll-cue { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
@@ -272,7 +272,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
 
   /* words and a terminal side by side; the ship section mirrors build */
   .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
-  .split.mirror { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  .split.mirror { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
   .term { min-width: 0; border-radius: 0.75rem; overflow: hidden; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -20px rgb(0 0 0 / 0.5); }
   .term-bar { display: flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.875rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); background: #161618; }
   .term-bar span { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #3a3a3e; }
@@ -293,7 +293,6 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .pair article { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
   .mk-games .pair h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
-  .pair p { max-width: 32rem; }
   .pair .more { margin-top: auto; padding-top: 1.25rem; }
 
   /* the first steps once more */
