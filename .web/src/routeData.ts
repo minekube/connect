@@ -3,6 +3,9 @@ import {defineRouteMiddleware} from '@astrojs/starlight/route-data'
 // Blog posts are articles, not docs: one centred reading column, no docs sidebar and no outline.
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute
+  // Shared pages have no product sidebar. The topics plugin otherwise leaves
+  // its internal, numbered topic groups on excluded routes (changelog batches).
+  if (!context.locals.starlightSidebarTopics.isPageWithTopic) route.hasSidebar = false
   if (route.id.startsWith('blog/') && route.id !== 'blog/index') {
     route.hasSidebar = false
     route.toc = undefined

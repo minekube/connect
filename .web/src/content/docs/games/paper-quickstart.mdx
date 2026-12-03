@@ -1,0 +1,23 @@
+---
+title: 'Quick start: run a Paper server'
+description: Install Paper on an Akua trial server and join your world from Minecraft Java Edition.
+sidebar: {label: Paper quick start, order: 2}
+---
+
+Start with the `paper-server` Package and a Minecraft: Java Edition account. One Install gives you one world. You can change its settings without building a server image yourself.
+
+## Choose a server
+
+Open the Paper invitation from your publisher and sign in to Akua. Choose a Workspace and the free trial server (2 vCPU and 4 GiB). If you are installing from an existing Package instead, select its published version and a Cluster with a ready worker. See [Install an app you received](https://docs.akua.dev/guides/install-on-your-own-server) for the install screens.
+
+## Configure the world
+
+- Read the [Minecraft EULA](https://aka.ms/MinecraftEULA). Set `accept_minecraft_eula` yourself if you agree. The server will not start without acceptance.
+- Set `motd` to the message friends should see in their server list.
+- Choose `game_mode` (for example `survival`) and `difficulty` (for example `easy`).
+
+Select **Install app**. On the first start, allow time for Paper to download and generate the world.
+
+## Join in Java Edition
+
+Open the Install's HTTPS page and copy the Minecraft address shown there. For Paper 0.1.x this is the node IP and host port, normally `25565`. In Minecraft choose **Multiplayer → Add Server**, paste that address into **Server Address**, then save and join. The HTTPS page itself is not a Minecraft address.

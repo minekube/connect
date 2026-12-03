@@ -1,0 +1,19 @@
+---
+title: Run on your own Kubernetes
+description: Attach an existing cluster to Akua and choose where it can install your game.
+sidebar: {order: 5}
+---
+
+Use an attached Cluster if you already manage Kubernetes. You keep responsibility for the control plane, nodes, storage and upgrades. Akua's agent connects out from the cluster and applies your Installs.
+
+## Attach the cluster
+
+1. Check that `kubectl` points to the intended cluster and that Helm is available.
+2. In Akua, choose **New cluster → Your existing Kubernetes cluster**. Select **All namespaces** for cluster-wide administration or **Selected namespaces** to restrict workloads to namespaces you have already created.
+3. Choose **Connect cluster → Create command** and run the generated single-use Helm command. Wait for the Cluster to report `ready` before selecting it for the game Install.
+
+See [Attach your Kubernetes cluster](https://docs.akua.dev/clusters/import) for the permissions granted by each option and how to reconnect an offline agent.
+
+## Put a proxy in front of several servers
+
+For a network of game servers, deploy [Gate on Kubernetes](https://gate.minekube.com/guide/install/kubernetes) and point its backend routes at your server Services. Enable [Gate's Connect connector](/guide/connectors/gate) on the proxy so players can join the network through one public endpoint.

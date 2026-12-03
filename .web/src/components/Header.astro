@@ -6,8 +6,16 @@ import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
 
+const topics = Astro.locals.starlightSidebarTopics.topics
+const product = topics.find((topic) => topic.isCurrent) ?? topics[0]
+// What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
+const products: Record<string, {name: string; text: string; icon: string}> = {
+  'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>'},
+  'Minekube Games': {name: 'Games', text: 'Package a game and run its worlds', icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'},
+}
+const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 const nav = [
-  {text: 'Docs', link: '/guide/', match: /^\/guide(?!\/connectors|\/downloads)(\/|\.html|$)/},
+  {text: 'Docs', link: product.link, match: /^\/(?:games|guide(?!\/connectors|\/downloads))(\/|\.html|$)/},
   {text: 'Connectors', link: '/guide/connectors/', match: /^\/guide\/connectors/},
   {text: 'Downloads', link: '/guide/downloads', match: /^\/guide\/downloads/},
   {text: 'Plans', link: '/plans', match: /^\/plans/},
@@ -31,8 +39,25 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     <a href="/" class="site-title mk-brand" aria-label="Minekube Connect home">
       <img src={logo.src} width="24" height="24" alt="" />
       <span class="mk-word" translate="no">Minekube</span>
-      <span class="mk-badge-product" translate="no">Connect</span>
     </a>
+    <span class="mk-slash" aria-hidden="true"></span>
+    <details class="product-picker">
+      <summary aria-label={`${product.label}, switch product`}>
+        <span class="pp-trigger" translate="no">{info(product).name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+      </summary>
+      <div class="pp-menu">
+        <p class="pp-head" aria-hidden="true">Products</p>
+        <nav aria-label="Products">
+          {topics.map((topic) => (
+            <a href={topic.link} aria-current={topic.isCurrent ? 'true' : undefined}>
+              <span class="pp-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={info(topic).icon} /></span>
+              <span class="pp-txt"><strong translate="no">{topic.label}</strong>{info(topic).text && <small>{info(topic).text}</small>}</span>
+              <svg class="pp-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </details>
   </div>
   <nav class="mk-nav" aria-label="Main">
     {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
@@ -89,10 +114,6 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   .mk-brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--sl-color-white); white-space: nowrap; }
   .mk-brand img { width: 1.5rem; height: 1.5rem; flex: none; }
   .mk-word { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1; }
-  .mk-badge-product {
-    display: inline-flex; align-items: center; height: 1.125rem; padding: 0 0.375rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.3125rem;
-    font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; color: var(--sl-color-gray-2);
-  }
   .mk-brand:hover .mk-word { color: var(--mk-orange-text); }
   .mk-brand:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 4px; border-radius: 0.25rem; }
 
@@ -176,14 +197,77 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     .search :global(.mk-search-label), .search :global(.mk-search-kbd) { display: none !important; }
     .search :global(button[data-open-modal]) { width: 2.25rem !important; min-width: 0 !important; padding: 0 !important; justify-content: center; }
   }
-  /* the narrowest phones: the badge steps aside so the wordmark never gets cut */
-  @media (max-width: 22rem) { .mk-badge-product { display: none; } }
+  /* Product switcher, as in Vercel's and Cloudflare's: "Minekube / Connect" with the product name as a quiet ghost
+     button and up-down chevrons. The menu lists one row per product (icon, name, one line); the current one carries
+     a check and an orange icon, and only hover and keyboard focus fill a row. */
+  .mk-slash { width: 1px; height: 1.125rem; margin: 0 0.375rem 0 0.75rem; background: var(--sl-color-gray-4); transform: rotate(20deg); flex: none; opacity: 0.6; }
+  .product-picker { position: relative; }
+  .product-picker summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .product-picker summary::-webkit-details-marker { display: none; }
+  .product-picker summary:focus-visible { outline: none; }
+  .pp-trigger {
+    display: inline-flex; align-items: center; gap: 0.375rem; height: 2rem; padding: 0 0.4rem 0 0.5rem; box-sizing: border-box; border-radius: 0.5rem;
+    font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--sl-color-gray-2); white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .pp-trigger svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.15s ease; }
+  .product-picker[open] .pp-trigger svg { rotate: 180deg; }
+  .product-picker summary:hover .pp-trigger { color: var(--sl-color-white); background: var(--mk-hover); }
+  .product-picker summary:focus-visible .pp-trigger { color: var(--sl-color-white); outline: 2px solid var(--mk-orange-text); outline-offset: -2px; }
+  .product-picker[open] .pp-trigger { color: var(--sl-color-white); background: var(--mk-active); }
+  .pp-menu {
+    position: absolute; z-index: 20; top: calc(100% - 0.25rem); left: 0; width: 21rem; box-sizing: border-box; padding: 0.375rem;
+    background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-hairline-light); border-radius: 0.75rem;
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.12);
+    transition: opacity 0.12s ease, translate 0.12s ease;
+  }
+  @starting-style { .product-picker[open] .pp-menu { opacity: 0; translate: 0 -0.25rem; } }
+  :global(:root[data-theme='light']) .pp-menu { box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06); }
+  .pp-head { margin: 0; padding: 0.4rem 0.625rem 0.3rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+  .pp-menu nav { display: grid; gap: 0.125rem; }
+  .pp-menu a {
+    display: grid; grid-template-columns: 2rem 1fr 1rem; align-items: center; column-gap: 0.75rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem;
+    text-decoration: none; color: var(--sl-color-gray-2); outline: none; transition: background-color 0.12s ease;
+  }
+  .pp-menu a:is(:hover, :focus-visible) { background: var(--mk-active); }
+  .pp-ico { display: grid; place-items: center; width: 2rem; height: 2rem; box-sizing: border-box; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.5rem; background: var(--sl-color-black); }
+  .pp-ico svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .pp-menu a[aria-current] .pp-ico { color: var(--mk-orange-text); border-color: color-mix(in srgb, var(--mk-orange) 50%, transparent); background: color-mix(in srgb, var(--mk-orange) 8%, var(--sl-color-black)); }
+  .pp-txt { display: grid; gap: 0.1rem; min-width: 0; }
+  .pp-txt strong { font-size: 0.875rem; font-weight: 500; line-height: 1.3; color: var(--sl-color-white); }
+  .pp-txt small { font-size: 0.75rem; line-height: 1.35; color: var(--sl-color-gray-3); }
+  .pp-check { width: 1rem; height: 1rem; fill: none; stroke: var(--mk-orange-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+  .pp-menu a[aria-current] .pp-check { visibility: visible; }
+  /* phones: the menu spans the screen under the header instead of hanging off the trigger */
+  @media (max-width: 49.99rem) {
+    .pp-menu { position: fixed; top: calc(var(--sl-nav-height) - 0.375rem); left: var(--mk-gutter); right: var(--mk-gutter); width: auto; }
+    .pp-menu a { padding-block: 0.625rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pp-menu, .pp-trigger, .pp-trigger svg { transition: none; } }
+  @media (max-width: 22rem) { .mk-word, .mk-slash { display: none; } }
 </style>
 
 <script is:inline>
   // Mobile menu. Inline, so the button works as soon as it is on screen without waiting for other scripts.
   // The button swaps burger and X; Escape, a link click or a tap outside closes it.
   ;(() => {
+    const picker = document.querySelector('.product-picker')
+    document.addEventListener('click', (e) => { if (!picker.contains(e.target)) picker.open = false })
+    picker.addEventListener('focusout', (e) => { if (!picker.contains(e.relatedTarget)) picker.open = false })
+    // Escape closes and returns focus to the badge; arrow keys open the menu and move between products.
+    picker.addEventListener('keydown', (e) => {
+      const items = [...picker.querySelectorAll('nav a')]
+      if (e.key === 'Escape' && picker.open) {
+        picker.open = false
+        picker.querySelector('summary').focus()
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const at = items.indexOf(document.activeElement)
+        picker.open = true
+        const next = at < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+        items[next].focus()
+      }
+    })
     const wrap = document.querySelector('.mk-mobile-nav')
     if (!wrap) return
     const btn = wrap.querySelector('.mm-btn')

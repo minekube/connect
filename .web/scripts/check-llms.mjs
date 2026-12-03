@@ -35,7 +35,7 @@ for (const [file, content, required] of [
   ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
-  ['guide/games.md', read('guide/games.md'), ['# Minekube Games: publish your Minecraft games', 'Package your game once']],
+  ['games.md', read('games.md'), ['# Minekube Games', 'Package your game once']],
 ]) {
   for (const expected of required) assertIncludes(content, expected, file)
   assertNotIncludes(content, '<!--@include:', file)

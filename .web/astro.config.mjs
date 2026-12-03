@@ -1,5 +1,6 @@
 import {defineConfig} from 'astro/config'
 import starlight from '@astrojs/starlight'
+import sidebarTopics from 'starlight-sidebar-topics'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import {cloudflare} from '@cloudflare/vite-plugin'
@@ -22,6 +23,77 @@ export const site = 'https://connect.minekube.com'
 // and `astro dev` send nothing to Minekube's analytics. Astro sets NODE_ENV before loading this file.
 const analytics = process.env.NODE_ENV === 'production' && docsTarget() === 'production'
 const discordLink = 'https://minekube.com/discord'
+
+const connectSidebar = [
+  // Docs structure: get started, then set up a Connector, then concepts, task guides,
+  // reference, and background. New pages go in the group that matches what the reader does.
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/guide/'},
+      {label: 'Quick start', link: '/guide/quick-start'},
+      {label: 'Downloads', link: '/guide/downloads'},
+      {label: 'Join your server', link: '/guide/joining'},
+    ],
+  },
+  {
+    label: 'Connectors',
+    items: [
+      {label: 'Overview', link: '/guide/connectors/'},
+      {label: 'Gate connector', link: '/guide/connectors/gate'},
+      {label: 'Java plugin connector', link: '/guide/connectors/plugin'},
+    ],
+  },
+  {
+    label: 'Concepts',
+    items: [
+      {label: 'How tunnels work', link: '/guide/tunnels'},
+      {label: 'Edge locations', link: '/guide/locations'},
+      {label: 'DDoS and bot protection', link: '/guide/protections'},
+    ],
+  },
+  {
+    label: 'Guides',
+    items: [
+      {label: 'Host from your own PC', link: '/guide/localhost'},
+      {label: 'Use a custom domain', link: '/guide/domains'},
+      {label: 'Bedrock players', link: '/guide/bedrock'},
+      {label: 'Forwarding and topologies', link: '/guide/topologies'},
+      {label: 'Login and auth plugins', link: '/guide/login-plugins'},
+      {label: 'Offline mode', link: '/guide/offline-mode'},
+      {label: 'Advertise your server', link: '/guide/advertising'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [
+      {label: 'Compatibility matrix', link: '/guide/compatibility'},
+      {label: 'Login plugin integration', link: '/guide/login-plugin-integration'},
+      {label: 'AuthSession API', link: '/guide/auth-api', badge: {text: 'Soon', variant: 'danger'}},
+    ],
+  },
+  {
+    label: 'About Connect',
+    collapsed: true,
+    items: [
+      {label: 'Why Connect', link: '/guide/why'},
+      {label: 'Use cases', link: '/guide/use-cases'},
+      {label: 'Roadmap', link: '/guide/roadmap'},
+      {label: 'Adoption plan', link: '/guide/adoption-plan'},
+    ],
+  },
+  {
+    label: 'Minekube',
+    items: [
+      {label: 'Plans', link: '/plans'},
+      {label: 'Changelog', link: '/changelog/'},
+      {label: 'Blog', link: '/blog/'},
+      {label: 'Team', link: '/team'},
+      {label: 'Gate Proxy', link: 'https://gate.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+      {label: 'Dashboard', link: 'https://app.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+    ],
+  },
+]
 
 export default defineConfig({
   site,
@@ -98,77 +170,12 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
           content: `(()=>{const pick=b=>{const g=b.closest('.code-group');g.querySelectorAll('.code-group-tabs button').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});g.querySelectorAll(':scope>.code-group-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)};document.addEventListener('click',e=>{const b=e.target.closest('.code-group-tabs button');if(b)pick(b)});document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.code-group-tabs button');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const all=[...b.parentElement.querySelectorAll('button')],i=all.indexOf(b);const n=e.key==='Home'?all[0]:e.key==='End'?all[all.length-1]:all[(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length];e.preventDefault();n.focus();pick(n)})})()`,
         },
       ],
-      sidebar: [
-        // Docs structure: get started, then set up a Connector, then concepts, task guides,
-        // reference, and background. New pages go in the group that matches what the reader does.
-        {
-          label: 'Get started',
-          items: [
-            {label: 'Overview', link: '/guide/'},
-            {label: 'Quick start', link: '/guide/quick-start'},
-            {label: 'Downloads', link: '/guide/downloads'},
-            {label: 'Join your server', link: '/guide/joining'},
-          ],
-        },
-        {
-          label: 'Connectors',
-          items: [
-            {label: 'Overview', link: '/guide/connectors/'},
-            {label: 'Gate connector', link: '/guide/connectors/gate'},
-            {label: 'Java plugin connector', link: '/guide/connectors/plugin'},
-          ],
-        },
-        {
-          label: 'Concepts',
-          items: [
-            {label: 'How tunnels work', link: '/guide/tunnels'},
-            {label: 'Edge locations', link: '/guide/locations'},
-            {label: 'DDoS and bot protection', link: '/guide/protections'},
-          ],
-        },
-        {
-          label: 'Guides',
-          items: [
-            {label: 'Host from your own PC', link: '/guide/localhost'},
-            {label: 'Use a custom domain', link: '/guide/domains'},
-            {label: 'Bedrock players', link: '/guide/bedrock'},
-            {label: 'Forwarding and topologies', link: '/guide/topologies'},
-            {label: 'Login and auth plugins', link: '/guide/login-plugins'},
-            {label: 'Offline mode', link: '/guide/offline-mode'},
-            {label: 'Advertise your server', link: '/guide/advertising'},
-            {label: 'Publish your game', link: '/guide/games'},
-          ],
-        },
-        {
-          label: 'Reference',
-          items: [
-            {label: 'Compatibility matrix', link: '/guide/compatibility'},
-            {label: 'Login plugin integration', link: '/guide/login-plugin-integration'},
-            {label: 'AuthSession API', link: '/guide/auth-api', badge: {text: 'Soon', variant: 'danger'}},
-          ],
-        },
-        {
-          label: 'About Connect',
-          collapsed: true,
-          items: [
-            {label: 'Why Connect', link: '/guide/why'},
-            {label: 'Use cases', link: '/guide/use-cases'},
-            {label: 'Roadmap', link: '/guide/roadmap'},
-            {label: 'Adoption plan', link: '/guide/adoption-plan'},
-          ],
-        },
-        {
-          label: 'Minekube',
-          items: [
-            {label: 'Plans', link: '/plans'},
-            {label: 'Changelog', link: '/changelog/'},
-            {label: 'Blog', link: '/blog/'},
-            {label: 'Team', link: '/team'},
-            {label: 'Gate Proxy', link: 'https://gate.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
-            {label: 'Dashboard', link: 'https://app.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
-          ],
-        },
-      ],
+      plugins: [sidebarTopics([
+        {id: 'connect', label: 'Minekube Connect', link: '/guide/', items: connectSidebar},
+        {id: 'games', label: 'Minekube Games', link: '/games/', items: [
+          {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
+        ]},
+      ], {topics: {connect: ['/guide/**']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],

@@ -15,6 +15,7 @@ const targets = {
 const runWorkerFirst = [
   '/*.html',
   '/guide/*',
+  '/games/*',
   '/changelog/*',
   '/discord',
   '/discord/',

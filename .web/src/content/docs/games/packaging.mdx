@@ -1,0 +1,28 @@
+---
+title: Package your game
+description: Turn a Minecraft server image into a versioned Akua Package with settings owners can change.
+sidebar: {order: 3}
+---
+
+## Separate the server from the world
+
+Build a container image with the server software and plugins your game needs. Pin the image version in your Package and mount world data on persistent storage. Replacing the image should update the software without replacing the save.
+
+## Describe the Install
+
+Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) alongside the game. Declare owner-configurable fields in the typed `Input` schema. For example, expose the message of the day as a string and the game mode as a fixed set of choices. Use those inputs when building the workload and volume resources. The [Package format](https://docs.akua.dev/akua/package-format) shows how inputs become fields in the install form.
+
+## Check and publish
+
+From the Package directory in your publisher Workspace, run:
+
+```sh
+akua pkg check
+akua pkg publish
+```
+
+Install the published version on a test Cluster. Join the game, change a setting and check that the world survives an update. See [Publish a Package privately](https://docs.akua.dev/packages#publish-a-package-privately) for repository and release settings.
+
+## Check releases in CI
+
+Run `akua pkg check` on changes to the Package. Build and push the game image before publishing the Package version that references it. Keep publication as an authenticated release step in the publisher Workspace.
