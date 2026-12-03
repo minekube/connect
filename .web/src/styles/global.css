@@ -674,7 +674,16 @@ html { scroll-behavior: smooth; }
 .mk-arch-wrap.stack .mk-arch .a-link::after { right: auto; top: auto; left: 50%; bottom: 0; transform: translateX(-50%) rotate(135deg); }
 .mk-arch-wrap.stack .mk-arch .a-link span { bottom: auto; top: 50%; left: 0.75rem; transform: translateY(-50%); }
 .mk-arch-wrap.stack .mk-arch .a-tunnel { background: repeating-linear-gradient(180deg, var(--mk-orange) 0 8px, transparent 8px 14px); background-size: 2px 14px; animation-name: mk-arch-flow-y; }
-.mk-arch-wrap.stack .mk-arch .a-zone { min-width: 16rem; box-sizing: border-box; }
+.mk-arch-wrap.stack .mk-arch .a-zone { box-sizing: border-box; }
+.mk-arch-wrap.stack .mk-arch .a-node {
+  grid-template-columns: 1.75rem minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 0.75rem; row-gap: 0.1rem;
+  width: 17rem; box-sizing: border-box; padding: 0.65rem 0.9rem; text-align: left;
+}
+.mk-arch-wrap.stack .mk-arch .a-node > :is(img, svg) { grid-row: 1 / span 3; margin: 0; }
+.mk-arch-wrap.stack .mk-arch .a-node > :not(img, svg) { grid-column: 2; }
+.mk-arch-wrap.stack .mk-arch .a-node .a-chip { margin-top: 0.2rem; }
+.mk-arch-wrap.stack .mk-arch .a-node:not(.a-edge) small { font-family: var(--sl-font); font-size: 0.75rem; }
+:root[data-theme='light'] .mk-arch .a-edge { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk-orange) 12%, transparent); }
 .mk-arch-wrap.stack .mk-arch .a-stack:has(.a-inner) { flex-direction: column; }
 .mk-arch-wrap.stack .mk-arch .a-inner { width: 2px; height: 1.75rem; margin: 0.3rem 0; }
 
@@ -830,7 +839,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .mk-tree { --tree-line: var(--sl-color-gray-4); --tree-y: 1.1rem; container-type: inline-size; margin-block: 1.25rem 1.75rem; }
 .mk-tree ul { list-style: none; margin: 0; padding: 0; }
 .mk-tree li, :root[data-has-sidebar] .mk-tree li + li { margin-block: 0; }
-.mk-tree code { font-family: var(--sl-font-mono); font-size: 0.85em; padding: 0.05em 0.3em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+.mk-tree code { font-family: var(--sl-font-mono); font-size: 0.85em; padding: 0 0.25em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
 /* questions */
 .mk-tree > ul > li > strong, .mk-tree > ul > li > ul > li > ul > li:has(> ul) > strong {
   display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.9rem 0.45rem 0.8rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 999px;
@@ -846,11 +855,11 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .mk-tree > ul > li > ul > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--tree-line); }
 .mk-tree > ul > li > ul > li:last-child::before { bottom: auto; height: calc(0.75rem + var(--tree-y)); }
 .mk-tree > ul > li > ul > li::after { content: ''; position: absolute; left: 0; top: calc(0.75rem + var(--tree-y)); width: 1rem; border-top: 1px solid var(--tree-line); }
-.mk-tree > ul > li > ul > li > strong { grid-column: 1; padding-top: 0.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.225rem; color: var(--sl-color-white); }
+.mk-tree > ul > li > ul > li > strong { grid-column: 1; display: flex; align-items: center; gap: 0.75rem; padding-top: 0.5rem; font-size: 0.875rem; font-weight: 600; line-height: 1.225rem; color: var(--sl-color-white); }
+.mk-tree > ul > li > ul > li > strong::after { content: ''; flex: 1 1 0; min-width: 1rem; margin-right: -2.5rem; border-top: 1px solid var(--tree-line); }
 .mk-tree > ul > li > ul > li > em { grid-column: 1; margin-top: 0.2rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
 /* what hangs off an answer, joined to it by one line through the column gap */
 .mk-tree > ul > li > ul > li > ul { position: relative; grid-column: 2; grid-row: 1 / span 2; display: grid; align-content: start; gap: 0.5rem; }
-.mk-tree > ul > li > ul > li > ul::before { content: ''; position: absolute; left: -2.5rem; width: 2.5rem; top: var(--tree-y); border-top: 1px solid var(--tree-line); }
 /* the second question's cards hang from its dot */
 .mk-tree > ul > li > ul > li > ul > li > ul { display: grid; gap: 0.5rem; margin-left: 1.05rem; padding-top: 0.5rem; }
 /* cards: a trunk per list and a tick per card, drawn from the card's border box */
@@ -863,9 +872,11 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 .mk-tree > ul > li > ul > li > ul > li > ul > li:has(> a):first-child::before { top: calc(-0.5rem - 1px); }
 .mk-tree li:has(> a):last-child::before { bottom: auto; height: calc(0.5rem + var(--tree-y) + 1px); }
 .mk-tree li:has(> a):first-child:last-child::before { display: none; }
+.mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 0; }
+.mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: none; }
 .mk-tree li:has(> a)::after { content: ''; position: absolute; left: calc(-1.25rem - 1px); width: 1.25rem; top: calc(var(--tree-y) - 1px); border-top: 1px solid var(--tree-line); }
 .mk-tree li:has(> a) > strong { display: block; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; line-height: 0.95rem; color: var(--sl-color-gray-3); }
-.mk-tree li:has(> a) > a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--sl-color-white); text-decoration: none; }
+.mk-tree li:has(> a) > a { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--sl-color-white) !important; text-decoration: none; }
 .mk-tree li:has(> a) > a code { font-size: 0.8em; }
 .mk-tree li:has(> a) > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .mk-tree li:has(> a) > a::before {
@@ -874,7 +885,6 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 }
 .mk-tree li:has(> a) > em { display: block; margin-top: 0.15rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
 .mk-tree li:has(> a:hover) { background: var(--mk-hover); border-color: var(--sl-color-gray-4); }
-.mk-tree li:has(> a:hover) > a { color: var(--sl-color-white); }
 .mk-tree li:has(> a:hover) > a::before { background: var(--mk-orange-text); translate: 0.15rem -50%; }
 .mk-tree li:has(> a) > a:focus-visible { outline: none; }
 .mk-tree li:has(> a:focus-visible) { outline: 2px solid var(--mk-orange-text); outline-offset: 2px; }
@@ -883,8 +893,10 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   .mk-tree > ul > li > ul > li { display: block; }
   .mk-tree > ul > li > ul > li > strong, .mk-tree > ul > li > ul > li > em { display: block; }
   .mk-tree > ul > li > ul > li > ul { display: grid; margin-top: 0.75rem; }
-  .mk-tree > ul > li > ul > li > ul::before { display: none; }
-  .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child::before { display: block; top: calc(-0.75rem - 1px); bottom: auto; height: calc(0.75rem + var(--tree-y) + 1px); }
+  .mk-tree > ul > li > ul > li > strong::after { display: none; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 1.25rem; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: block; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child::before, .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child:last-child::before { display: block; top: calc(-0.75rem - 1px); bottom: auto; height: calc(0.75rem + var(--tree-y) + 1px); }
   .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; }
   .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: 1.05rem; top: -0.75rem; height: 0.75rem; border-left: 1px solid var(--tree-line); }
 }

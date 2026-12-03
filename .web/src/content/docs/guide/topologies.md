@@ -14,7 +14,7 @@ player uses and which component is responsible for authentication, forwarding, a
   - **A Connect address** *`<endpoint>.play.minekube.net`, `minekube.net` or a Connect custom domain. The Connect edge handles Bedrock.*
     - **Where does the Connector run?**
       - **Paper or Spigot** [Connect plugin](#paper-or-spigot-with-the-connect-plugin) *The simplest managed setup.*
-      - **Velocity or BungeeCord** [Connect plugin on the proxy](#velocity-or-bungeecord-with-the-connect-plugin)
+      - **Velocity or BungeeCord** [Connect plugin on the proxy](#velocity-or-bungeecord-with-the-connect-plugin) *When the proxy is your network's public entry point.*
       - **Gate** [Gate with `connect` enabled](#standard-gate-with-connect-enabled) *For Gate you already run.*
   - **Your own Gate address** *A hostname or IP that points at your Gate*
     - **Standard Gate** [Gate on its own address](#standard-gate-with-connect-enabled) *Bedrock only with `bedrock: true`.*

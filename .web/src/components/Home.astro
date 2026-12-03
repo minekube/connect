@@ -29,7 +29,6 @@ const features = [
 // The value at a glance, right under the hero lead. Every line is stated in the linked guide.
 const values = [
   {text: 'Bedrock players join automatically, no Geyser setup', link: '/guide/bedrock'},
-  {text: 'No port forwarding', link: '/guide/tunnels'},
   {text: 'DDoS protection, IP hidden', link: '/guide/protections'},
   {text: 'Free play.minekube.net address', link: '/guide/domains'},
   {text: 'Paper, Velocity, BungeeCord and Gate', link: '/guide/connectors/'},
@@ -104,8 +103,8 @@ const downloads = [
   <section class="hero-band wrap" aria-labelledby="_top">
     <div class="hero">
       <div class="hero-copy">
-        <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
-        <p class="lead">Java and Bedrock players join at one public address, with no Geyser, no port forwarding and DDoS protection built in.</p>
+        <h1 id="_top"><span class="h1-kicker">Minekube Connect</span> Put your server online</h1>
+        <p class="lead">Java and Bedrock players join at one public address, with no Geyser and no port forwarding.</p>
         <div class="actions">
           <a class="btn primary" href="/guide/quick-start">Get started</a>
           <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
@@ -445,24 +444,25 @@ config:
      Two equal columns. The video frame is vertically centred on the copy block (its caption hangs below and does not
      count), so heading and CTAs sit evenly around the frame's middle at every width. */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
     padding-top: clamp(3.5rem, 7vw, 6rem);
   }
   .hero-copy { min-width: 0; }
   .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
-  .h1-sub { display: block; color: var(--muted); }
+  /* the product name is a small label over the value line */
+  .h1-kicker { display: block; margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--mk-orange-text); }
   .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 30rem; text-wrap: pretty; }
 
   /* the value at a glance: one hairline strip of five checked points under the hero, Bedrock first */
   .values {
-    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     border-block: 1px solid var(--line);
   }
   .values li { display: flex; }
   .values li + li { border-left: 1px solid var(--line); }
   .values a {
     display: flex; align-items: flex-start; gap: 0.5rem; width: 100%; padding: 1rem 1.25rem; box-sizing: border-box;
-    font-size: 0.875rem; line-height: 1.45; color: var(--soft); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease;
+    font-size: 0.875rem; line-height: 1.45; color: var(--muted); text-decoration: none; text-wrap: balance; transition: color 0.15s ease, background-color 0.15s ease;
   }
   .values li:first-child a { padding-left: 0; }
   .values a:hover { color: var(--ink); }
@@ -496,7 +496,7 @@ config:
   .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
   .video-play:hover .play { background: var(--accent); }
   .video-play:hover .play::after { border-left-color: #160a01; }
-  .hero-video figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; }
+  .hero-video figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; text-wrap: balance; }
   .hero-video figcaption a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
 
   /* ---------------- section heads: title with its description underneath, left aligned ---------------- */
@@ -707,13 +707,8 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
-  /* tablets: the strip becomes two rows, Bedrock and port forwarding first */
   @media (max-width: 72rem) {
-    .values { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .values li { grid-column: span 2; }
-    .values li:nth-child(-n + 2) { grid-column: span 3; border-bottom: 1px solid var(--line); }
-    .values li + li:nth-child(3) { border-left: 0; }
-    .values li:nth-child(3) a { padding-left: 0; }
+    .values a { padding-inline: 1rem; font-size: 0.8125rem; }
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
@@ -729,7 +724,7 @@ config:
     .hero-video { order: 3; }
     .hero-video figcaption { position: static; }
     .values { margin: 2rem 0 2.5rem !important; grid-template-columns: 1fr; border-bottom: 0; }
-    .values li, .values li:nth-child(-n + 2) { grid-column: auto; border-bottom: 1px solid var(--line); }
+    .values li { border-bottom: 1px solid var(--line); }
     .values li + li { border-left: 0; }
     .values a { padding: 0.75rem 0; font-size: 0.875rem; }
   }
