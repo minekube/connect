@@ -14,11 +14,11 @@ It supports Paper, Spigot, Velocity and BungeeCord.
 
 ## Requirements
 
-- **Minecraft 1.13+**: The plugin declares `api-version: 1.13` in `plugin.yml` and needs Netty 4.1 or newer.
-- **Java 17+**: The plugin is compiled for Java 17, so older JVMs cannot load it.
+- **Minecraft 1.13+:** The plugin needs the Netty 4.1+ networking library that ships with Minecraft servers from version 1.13 onward.
+- **Java 17+:** The plugin is compiled for Java 17, so older JVMs cannot load it.
 
-On Minecraft 1.12 and older, use [Gate standalone](/guide/connectors/gate) as your connector.
-See the [compatibility matrix](/guide/compatibility) for details on supported platforms.
+On Minecraft 1.12 and older, use the [Gate Connector](gate.md) instead.
+See [Compatibility](/guide/compatibility) for the supported server platforms.
 
 <!--@include: ../includes/downloads.md-->
 
