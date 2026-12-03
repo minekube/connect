@@ -321,7 +321,7 @@ func validJavaName(value string) bool {
 	}
 	for i := 0; i < len(value); i++ {
 		char := value[i]
-		if !((char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z') || (char >= '0' && char <= '9') || char == '_') {
+		if (char < 'A' || char > 'Z') && (char < 'a' || char > 'z') && (char < '0' || char > '9') && char != '_' {
 			return false
 		}
 	}

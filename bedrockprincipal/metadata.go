@@ -151,7 +151,7 @@ func (p *MetadataKeyProvider) refresh(ctx context.Context, now time.Time) error 
 	if err != nil {
 		return err
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode == http.StatusNotModified {
 		return fmt.Errorf("metadata 304 cannot extend expired cache")
 	}

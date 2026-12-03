@@ -26,7 +26,7 @@ func read(ctx context.Context, c *websocket.Conn, v proto.Message) (err error) {
 	}
 
 	if typ != websocket.MessageBinary {
-		c.Close(websocket.StatusUnsupportedData, "expected binary message")
+		_ = c.Close(websocket.StatusUnsupportedData, "expected binary message")
 		return fmt.Errorf("expected binary message for protobuf but got: %v", typ)
 	}
 
@@ -40,7 +40,7 @@ func read(ctx context.Context, c *websocket.Conn, v proto.Message) (err error) {
 
 	err = proto.Unmarshal(buf.Bytes(), v)
 	if err != nil {
-		c.Close(websocket.StatusInvalidFramePayloadData, "failed to unmarshal protobuf")
+		_ = c.Close(websocket.StatusInvalidFramePayloadData, "failed to unmarshal protobuf")
 		return fmt.Errorf("failed to unmarshal protobuf: %w", err)
 	}
 
