@@ -68,8 +68,9 @@ onMounted(async () => {
     // Disable zooming
     instance.controls().enableZoom = false;
 
-    // Auto-rotate, unless the visitor asks the OS for reduced motion
-    instance.controls().autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Auto-rotate and moving arcs, unless the visitor asks the OS for reduced motion
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    instance.controls().autoRotate = !still;
     instance.controls().autoRotateSpeed = 0.5;
 
     // Locations from fly platform regions --json
@@ -267,7 +268,7 @@ onMounted(async () => {
       .arcStroke(props.arcStroke === undefined ? null : props.arcStroke) // Thin line by default
       .arcDashLength(props.arcDashLength || 0.9)
       .arcDashGap(props.arcDashGap || 0.2)
-      .arcDashAnimateTime(props.arcDashAnimateTime || 2000)
+      .arcDashAnimateTime(still ? 0 : props.arcDashAnimateTime || 2000)
       .arcLabel((d) => (d as any).label || '');
 
     globeInstance.value = instance;

@@ -742,12 +742,11 @@ config:
   .shield-viz .out { position: relative; grid-column: 3; grid-row: 2; align-self: center; height: 2px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
   .shield-viz .out i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); animation: pkt 1.6s linear infinite; }
   .shield-viz .out i:nth-child(2) { animation-delay: -0.53s; } .shield-viz .out i:nth-child(3) { animation-delay: -1.07s; }
-  /* reduced motion: the same picture, held still (attacks piled up at the edge, clean packets on the way out) */
+  /* reduced motion: the same picture, held still (packets spread along the lanes and on the way out) */
   @media (prefers-reduced-motion: reduce) {
     .shield-viz .lane i, .shield-viz .out i { animation: none !important; opacity: 1; }
     .shield-viz .lane i:nth-child(1) { left: 14%; } .shield-viz .lane i:nth-child(2) { left: 38%; }
     .shield-viz .lane i:nth-child(3) { left: 62%; } .shield-viz .lane i:nth-child(4) { left: 86%; }
-    .shield-viz .lane:nth-child(2) i { translate: 10% 0; }
     .shield-viz .out i:nth-child(1) { left: 18%; } .shield-viz .out i:nth-child(2) { left: 50%; } .shield-viz .out i:nth-child(3) { left: 82%; }
   }
   .shield-viz .edge small { font-size: 0.6875rem; color: #ff7a7e; font-weight: 600; }
