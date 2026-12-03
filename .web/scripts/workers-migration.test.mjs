@@ -9,6 +9,8 @@ const redirectPaths = [
   '/*.html',
   '/guide/*',
   '/changelog/*',
+  '/browser',
+  '/browser/*',
   '/discord',
   '/discord/',
   '/.well-known/minekube-connect/*',
@@ -271,6 +273,30 @@ test('the Worker recreates Pages redirects before Static Assets routing', async 
     assert.equal(head.headers.get('location'), destination);
     assert.equal(head.headers.get('content-length'), null);
     assert.equal(await head.text(), '');
+  }
+});
+
+test('the Worker redirects browser paths without forwarding the query', async () => {
+  const assets = {
+    fetch() {
+      throw new Error('browser redirects must not reach the asset binding');
+    },
+  };
+  for (const path of ['/browser', '/browser/', '/browser/some-server?x=1']) {
+    const response = await worker.fetch(
+      new Request(`https://connect.minekube.com${path}`),
+      { ASSETS: assets }
+    );
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get('location'), '/guide/advertising#browser-hub');
+  }
+  const missing = { fetch: () => new Response('', { status: 404 }) };
+  for (const path of ['/browserx', '/browser-foo']) {
+    const response = await worker.fetch(
+      new Request(`https://connect.minekube.com${path}`),
+      { ASSETS: missing }
+    );
+    assert.equal(response.status, 404, path);
   }
 });
 
