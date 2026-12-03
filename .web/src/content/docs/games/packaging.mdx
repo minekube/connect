@@ -1,6 +1,6 @@
 ---
 title: Package your game
-description: Turn your Minecraft server image into a versioned Package you install with one command and share with one link, with settings owners can change and updates that never break a running world.
+description: Turn your Minecraft server image into a versioned Package you install with one command and share with one link, with settings owners can change and updates that reach a running world only when its owner chooses.
 sidebar: {order: 6}
 ---
 
@@ -8,7 +8,7 @@ Package your game once and install it anywhere: on your own network, or for ever
 
 ## Build the server image
 
-Build a container image with the server software and plugins your game needs, and push it to your registry. Include the [Connect plugin](/guide/connectors/plugin) so every copy gets a public address without an open port. Keep world data on a mounted volume, so replacing the image updates the software and keeps the save. For a private registry, see [Private images](https://docs.akua.dev/private-images).
+Build a container image with the server software and plugins your game needs, and push it to your registry. Include the [Connect plugin](/guide/connectors/plugin) and leave its endpoint name unset, so every copy picks its own public address without an open port. Keep the world and the plugin's config directory on a mounted volume, so the address and the save survive restarts and updates. For a private registry, see [Private images](https://docs.akua.dev/private-images).
 
 ## Describe the settings
 

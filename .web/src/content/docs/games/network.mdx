@@ -16,7 +16,7 @@ akua regions list
 akua clusters create --kind hosted --name my-network --region-id REGION_ID
 ```
 
-Then add a server. Either let Akua start the free trial server (2 CPU, 4 GiB, runs for 7 days):
+Then add a server. Either let Akua start the free trial server (2 CPU, 4 GiB, one per person, runs for 7 days):
 
 ```sh
 akua node-pools create CLUSTER_ID --node-pool-id server-1 --machine-type cx23 --node-count 1
@@ -39,7 +39,7 @@ kubectl get nodes
 
 The first command adds the cluster to your kubeconfig and switches kubectl to it. kubectl, Helm and every tool that reads your kubeconfig now work with cluster-admin rights. No credential is written to the file: kubectl asks the Akua CLI for a short-lived token whenever it needs one. See [Connect with kubectl](https://docs.akua.dev/clusters/kubectl).
 
-Your coding agent works the same way. Set it up with the [Akua quickstart prompt](https://docs.akua.dev/quickstart), or give a script a Workspace API token in `AKUA_API_TOKEN`.
+Your coding agent works the same way. Set it up with the [Akua quickstart prompt](https://docs.akua.dev/quickstart), or give a script an API token for your Workspace in `AKUA_API_TOKEN`; it gets the same kubectl access.
 
 ## Install your servers
 
@@ -50,7 +50,7 @@ akua commands --operation-id installs.create --json
 akua installs create --input install.json
 ```
 
-The first command prints the request shape: the Package, its version, the cluster and the settings for this server. Each Install keeps its own settings and its own world, and you update it when you choose.
+The first command prints the request shape: the Package, its version, the cluster and the settings for this server. Each Install keeps its own settings and, with a volume in the Package, its own world, and you update it when you choose.
 
 Because you are cluster admin, you can also run anything else next to your Installs with kubectl or Helm, such as [Gate on Kubernetes](https://gate.minekube.com/guide/install/kubernetes).
 
