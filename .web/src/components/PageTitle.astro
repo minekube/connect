@@ -245,10 +245,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .ov-more::after, .ov-go::after { content: ''; width: 0.4rem; height: 0.4rem; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.15s ease; }
   .ov-more:hover::after, .ov-cards a:hover .ov-go::after { transform: translateX(2px) rotate(45deg); }
 
-    all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 0.5rem; flex: none; height: 3rem; padding: 0 1.25rem;
-    font-size: 0.9375rem; font-weight: 500; color: var(--muted); white-space: nowrap; border-right: 1px solid var(--line); transition: color 0.15s ease, background-color 0.15s ease;
-  }
-  /* inside the tab bar: it scrolls on phones, so anything below its edge would be clipped */
 
   /* hairline card grids */
   /* flex rows, so a short last row stretches instead of leaving an empty cell */

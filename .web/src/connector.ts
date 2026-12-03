@@ -14,15 +14,16 @@ try {
   }
 } catch {}
 
-export const connectVersion = version
-
 // "59 MB", as GitHub lists release assets (1 MB = 1024 KB); empty when the size is unknown.
 export const fileSize = (file: string) => (sizes[file] ? `${Math.round(sizes[file] / 1048576)} MB` : '')
 
-export type Platform = {name: string; short: string; icon: string; file: string; links: [string, string][]}
+export type Platform = {name: string; icon: string; file: string; links: [string, string][]}
 export const platforms: Platform[] = [
-  {name: 'Paper / Spigot', short: 'Paper', icon: '/images/logos/paper-96.webp', file: 'connect-spigot.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'Velocity', short: 'Velocity', icon: '/images/logos/velocity-96.webp', file: 'connect-velocity.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'BungeeCord', short: 'Bungee', icon: '/images/logos/spigot-96.webp', file: 'connect-bungee.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'Gate', short: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]},
+  {name: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', file: 'connect-spigot.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
+  {name: 'Velocity', icon: '/images/logos/velocity-96.webp', file: 'connect-velocity.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
+  {name: 'BungeeCord', icon: '/images/logos/spigot-96.webp', file: 'connect-bungee.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
+  {name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]},
 ]
+
+// "v0.16.0 · 59 MB" for a release file; empty parts are left out.
+export const fileMeta = (file: string) => [version && `v${version}`, fileSize(file)].filter(Boolean).join(' · ')

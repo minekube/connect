@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import {cloudflare} from '@cloudflare/vite-plugin'
 import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
+import {remarkConnectorMeta} from './src/plugins/connector-meta'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
@@ -32,7 +33,7 @@ export default defineConfig({
   // the same file layout VitePress produced, so every existing URL keeps resolving.
   build: {format: 'preserve'},
   markdown: {
-    remarkPlugins: [remarkCompat],
+    remarkPlugins: [remarkCompat, remarkConnectorMeta],
   },
   // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
   // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;
