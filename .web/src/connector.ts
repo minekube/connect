@@ -29,6 +29,10 @@ await Promise.all(
   }),
 )
 
+// Say so in the build log when a lookup failed, so a button without its version or size never ships unnoticed.
+const missing = [!version && 'version', ...platforms.filter((p) => p.file && !sizes[p.file]).map((p) => `size of ${p.file}`)].filter(Boolean)
+if (missing.length) console.warn(`[connector] could not read the latest release (${missing.join(', ')}); the download buttons leave it out`)
+
 // "59 MB", as GitHub lists release assets (1 MB = 1024 KB); empty when the size is unknown.
 export const fileSize = (file: string) => (sizes[file] ? `${Math.round(sizes[file] / 1048576)} MB` : '')
 
