@@ -80,7 +80,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     </div>
     <figure class="term" aria-label="The first commands, from the Build your network guide">
       <div class="term-bar"><span></span><span></span><span></span><em>my-network: terminal</em></div>
-      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{args}</span></span>)}</pre>
+      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
     </figure>
   </section>
 
@@ -104,7 +104,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   <section class="split mirror wrap" aria-labelledby={ship.id}>
     <figure class="term" aria-label="Publishing a version, from the Package your game guide">
       <div class="term-bar"><span></span><span></span><span></span><em>my-game: terminal</em></div>
-      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{args}</span></span>)}</pre>
+      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
     </figure>
     <div class="sec-head">
       <h2 id={ship.id}>{ship.title}</h2>
@@ -233,6 +233,8 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .term .c:not(:first-child) { margin-top: 0.6rem; }
   .term .p { color: var(--mk-orange); }
   .term .a { color: #a5a5ab; }
+  /* a line breaks only between words, never inside a flag such as --workspace */
+  .term .t { white-space: nowrap; }
 
   /* where it runs: four levels, from most handled for you to most control */
   .cards { list-style: none; padding: 0; margin-top: 2.25rem !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
