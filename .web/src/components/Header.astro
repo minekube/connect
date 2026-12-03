@@ -1,8 +1,10 @@
 ---
 import config from 'virtual:starlight/user-config'
 import Search from 'virtual:starlight/components/Search'
-import SiteTitle from 'virtual:starlight/components/SiteTitle'
+import {Icon} from '@astrojs/starlight/components'
 import ThemeSwitch from './ThemeSwitch.astro'
+import logo from '../assets/minekube-logo.png'
+import {discordLink} from '../shared'
 
 const nav = [
   {text: 'Docs', link: '/guide/', match: /^\/guide(?!\/connectors|\/downloads)(\/|\.html|$)/},
@@ -24,15 +26,25 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
 ---
 
 <div class="mk-header">
-  <div class="title-wrapper"><SiteTitle /></div>
-  <span class="vsep nav-sep" aria-hidden="true"></span>
+  <div class="title-wrapper">
+    <!-- the logo, the Minekube wordmark and a small product badge, one line on one centre axis -->
+    <a href="/" class="site-title mk-brand" aria-label="Minekube Connect home">
+      <img src={logo.src} width="24" height="24" alt="" />
+      <span class="mk-word" translate="no">Minekube</span>
+      <span class="mk-badge-product" translate="no">Connect</span>
+    </a>
+  </div>
   <nav class="mk-nav" aria-label="Main">
     {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
     <a href="https://gate.minekube.com" class="ext">Gate<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
   </nav>
   <div class="right print:hidden">
     {shouldRenderSearch && <div class="search"><Search /></div>}
-    <div class="theme"><ThemeSwitch /></div>
+    <div class="icons">
+      <a class="ico-btn" href="https://github.com/minekube/connect" aria-label="GitHub"><Icon name="github" size="1.05rem" /></a>
+      <a class="ico-btn" href={discordLink} aria-label="Discord"><Icon name="discord" size="1.05rem" /></a>
+      <ThemeSwitch />
+    </div>
     <span class="vsep dash-sep" aria-hidden="true"></span>
     <a class="mk-dash" href="https://app.minekube.com">Dashboard</a>
     {(
@@ -69,32 +81,48 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
 </div>
 
 <style>
-  .mk-header {
-    display: flex; align-items: center; gap: 1.5rem; height: 100%;
+  /* One compact bar, everything on one centre line: logo, wordmark and badge | page links on the left;
+     search field, icon buttons | Dashboard on the right. Sizes follow one scale: 36px controls, 13px links. */
+  .mk-header { display: flex; align-items: center; gap: 1rem; height: 100%; padding-inline: var(--mk-gutter); box-sizing: border-box; }
+  @media (min-width: 50rem) { .mk-header { padding-inline: 1.5rem; } }
+  .title-wrapper { display: flex; align-items: center; min-width: 0; flex: none; }
+  .mk-brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--sl-color-white); white-space: nowrap; }
+  .mk-brand img { width: 1.5rem; height: 1.5rem; flex: none; }
+  .mk-word { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1; }
+  .mk-badge-product {
+    display: inline-flex; align-items: center; height: 1.125rem; padding: 0 0.375rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.3125rem;
+    font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; color: var(--sl-color-gray-2);
   }
-  .title-wrapper { display: flex; min-width: 0; flex: 0 1 auto; overflow: hidden; }
-  @media (max-width: 50rem) { .mk-header { gap: 0.75rem; } .right { gap: 0.5rem; } }
-  /* layout: logo | pages on the left; search, theme | Dashboard on the right, edge to edge */
-  .title-wrapper { align-items: center; gap: 0.75rem; }
-  .vsep { display: none; width: 1px; height: 1.5rem; background: var(--sl-color-hairline-light); flex: none; }
-  .mk-nav { display: none; gap: 0.25rem; margin-left: -0.65rem; }
+  .mk-brand:hover .mk-word { color: var(--mk-orange-text); }
+  .mk-brand:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 4px; border-radius: 0.25rem; }
+
+  .mk-nav { display: none; align-items: center; gap: 0.125rem; height: 1.5rem; margin-left: 0.5rem; padding-left: 1rem; border-left: 1px solid var(--sl-color-hairline-light); }
   .mk-nav a {
-    padding: 0.4rem 0.65rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 550;
-    color: var(--sl-color-gray-2); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease;
+    display: inline-flex; align-items: center; gap: 0.2rem; height: 1.75rem; padding: 0 0.5rem; border-radius: 0.375rem;
+    font-size: 0.8125rem; font-weight: 500; line-height: 1; color: var(--sl-color-gray-3); text-decoration: none; white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease;
   }
-  .mk-nav a:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
-  .mk-nav a[aria-current='page'] { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
-  .right { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+  .mk-nav a:hover { color: var(--sl-color-white); background: var(--mk-hover); }
+  .mk-nav a[aria-current='page'] { color: var(--sl-color-white); background: var(--mk-active); }
+  .mk-nav .ext svg { width: 0.75rem; height: 0.75rem; opacity: 0.6; }
+
+  .right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
   .search { display: flex; }
-  .theme { display: none; }
+  .icons { display: none; align-items: center; gap: 0.125rem; }
+  .ico-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; color: var(--sl-color-gray-3); transition: color 0.15s ease, background-color 0.15s ease; }
+  .ico-btn:hover { color: var(--sl-color-white); background: var(--mk-hover); }
+  .vsep { display: none; width: 1px; height: 1rem; margin-inline: 0.25rem; background: var(--sl-color-hairline-light); flex: none; }
   .mk-dash {
-    display: none; padding: 0.5rem 1.05rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 650; white-space: nowrap;
-    color: #160a01; background: var(--mk-orange); text-decoration: none; transition: background-color 0.15s ease;
+    display: none; align-items: center; height: 2.25rem; padding: 0 0.875rem; border-radius: 999px; white-space: nowrap;
+    font-size: 0.875rem; font-weight: 500; color: #160a01; background: var(--mk-orange); text-decoration: none; transition: background-color 0.15s ease;
   }
-  .mk-dash:hover { background: #ffad33; }
+  .mk-dash:hover { background: #ffa726; }
+
   .mk-mobile-nav { position: relative; }
-  .mm-btn { all: unset; cursor: pointer; display: flex; padding: 0.4rem; color: var(--sl-color-white); border-radius: 0.5rem; }
+  .mm-btn { all: unset; cursor: pointer; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; color: var(--sl-color-gray-2); border-radius: 0.5rem; }
+  .mm-btn:hover { color: var(--sl-color-white); background: var(--mk-hover); }
   .mm-btn:focus-visible { outline: 2px solid var(--mk-orange); }
+  .mm-btn svg { width: 1.25rem; height: 1.25rem; }
   .mm-btn .i-close, .mm-btn[aria-expanded='true'] .i-open { display: none; }
   .mm-btn[aria-expanded='true'] .i-close { display: block; }
   /* the panel opens and closes instantly, no animation */
@@ -102,49 +130,40 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   .mm-clip { display: none; position: fixed; left: 0; right: 0; top: var(--sl-nav-height); z-index: 10; }
   .mk-mobile-nav[data-open] .mm-clip { display: flex; }
   .mk-mobile-nav nav {
-    display: grid; align-content: start; gap: 0.15rem; width: 100%; max-height: calc(100dvh - var(--sl-nav-height)); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
-    padding: 0.75rem var(--mk-gutter) 1.25rem; background: var(--sl-color-black);
-    border-bottom: 1px solid var(--sl-color-hairline); box-shadow: 0 24px 40px rgb(0 0 0 / 0.45);
+    display: grid; align-content: start; gap: 0.125rem; width: 100%; max-height: calc(100dvh - var(--sl-nav-height)); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+    padding: 0.75rem var(--mk-gutter) 1.25rem; background: var(--sl-color-bg-nav);
+    border-bottom: 1px solid var(--sl-color-hairline); box-shadow: 0 24px 40px rgb(0 0 0 / 0.35);
   }
-  .mk-mobile-nav nav a { padding: 0.85rem 0.9rem; border-radius: 0.6rem; color: var(--sl-color-gray-1); text-decoration: none; font-weight: 600; font-size: 1.0625rem; }
-  .mk-mobile-nav nav a:hover, .mk-mobile-nav nav a[aria-current='page'] { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
-  .mk-mobile-nav nav a.dash { margin-top: 0.75rem; background: var(--mk-orange); color: #160a01; font-weight: 650; text-align: center; border-radius: 999px; }
+  .mk-mobile-nav nav a { padding: 0.7rem 0.75rem; border-radius: 0.5rem; color: var(--sl-color-gray-1); text-decoration: none; font-weight: 500; font-size: 1rem; }
+  .mk-mobile-nav nav a:hover, .mk-mobile-nav nav a[aria-current='page'] { background: var(--mk-active); color: var(--sl-color-white); }
+  .mk-mobile-nav nav a.dash { margin-top: 0.75rem; background: var(--mk-orange); color: #160a01; font-weight: 500; text-align: center; border-radius: 999px; }
   /* docs sections (docs pages, phones): one collapsible group per sidebar section, the current one open */
-  .mm-docs { display: grid; gap: 0.15rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--sl-color-hairline); }
-  .mm-docs summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.9rem; border-radius: 0.6rem; font-weight: 650; font-size: 1rem; color: var(--sl-color-white); }
+  .mm-docs { display: grid; gap: 0.125rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--sl-color-hairline); }
+  .mm-docs summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.75rem; border-radius: 0.5rem; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--sl-color-gray-3); }
   .mm-docs summary::-webkit-details-marker { display: none; }
-  .mm-docs summary::after { content: ''; width: 0.45rem; height: 0.45rem; border-right: 2px solid var(--sl-color-gray-3); border-bottom: 2px solid var(--sl-color-gray-3); transform: translateY(-2px) rotate(45deg); }
+  .mm-docs summary::after { content: ''; width: 0.4rem; height: 0.4rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
   .mm-docs details[open] summary::after { transform: translateY(2px) rotate(225deg); }
-  .mm-group { display: grid; gap: 0.15rem; padding-bottom: 0.4rem; }
-  .mk-mobile-nav nav .mm-docs a { padding: 0.6rem 0.9rem 0.6rem 1.6rem; font-size: 0.9375rem; font-weight: 550; }
+  .mm-group { display: grid; gap: 0.125rem; padding-bottom: 0.4rem; }
+  .mk-mobile-nav nav .mm-docs a { padding: 0.55rem 0.75rem; font-size: 0.9375rem; font-weight: 450; }
   @media (min-width: 50rem) { .mm-docs { display: none !important; } }
-  .mobile-theme { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.9rem; color: var(--sl-color-gray-1); font-weight: 600; font-size: 1.0625rem; }
+  .mobile-theme { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 0.25rem 0.35rem 0.75rem; color: var(--sl-color-gray-1); font-weight: 500; font-size: 1rem; }
+
   @media (min-width: 50rem) {
-    .theme, .mk-dash { display: flex; }
-  }
-  /* page links need about 1120px next to search, theme and Dashboard; below that they move into the menu.
-     On tablets and small laptops the menu is a compact panel at the right, without Theme and Dashboard (already in the header). */
-  @media (min-width: 50rem) {
-    .mm-clip { left: auto; right: 0.75rem; width: min(20rem, calc(100vw - 1.5rem)); }
-    .mk-mobile-nav nav { border-radius: 0 0 1rem 1rem; border: 1px solid var(--sl-color-hairline); border-top: 0; padding-inline: 0.75rem; }
+    .icons, .mk-dash, .vsep { display: flex; }
+    /* tablets and small laptops: the page links live in a compact panel at the right */
+    .mm-clip { left: auto; right: 0.75rem; width: min(18rem, calc(100vw - 1.5rem)); }
+    .mk-mobile-nav nav { border-radius: 0 0 0.75rem 0.75rem; border: 1px solid var(--sl-color-hairline); border-top: 0; padding-inline: 0.5rem; }
     .mk-mobile-nav nav .mobile-theme, .mk-mobile-nav nav a.dash { display: none; }
   }
-  @media (min-width: 70rem) { .mk-mobile-nav { display: none; } }
-  /* the title never shrinks below its text: wide screens have room, and on the narrowest phones it is set smaller instead */
-  @media (min-width: 50rem), (max-width: 22rem) { .title-wrapper { flex: none; } }
-  @media (min-width: 50rem) { .dash-sep { display: inline-flex; } }
-  @media (min-width: 70rem) { .mk-nav, .nav-sep { display: flex; } }
-  .mk-nav .ext { display: inline-flex; align-items: center; gap: 0.2rem; }
-  .mk-nav .ext svg { width: 0.8rem; height: 0.8rem; opacity: 0.6; }
-  /* Same header on every page, with even edges: the same space from the screen edge on both sides (the logo
-     starts where the docs sidebar's content starts), and the separator sits halfway between the logo and the
-     first link (the link text starts 1.5rem after it, like the logo ends 1.5rem before it). */
-  @media (min-width: 50rem) { .mk-header { padding-inline: 0.75rem; } }
-  /* below about 1470px the search shows as an icon so the links, theme and Dashboard always fit */
-  @media (min-width: 50rem) and (max-width: 92rem) {
+  /* page links need about 1100px next to the search field, icons and Dashboard; below that they move into the menu */
+  @media (min-width: 68rem) { .mk-nav { display: flex; } .mk-mobile-nav { display: none; } }
+  /* the search field shows its label and shortcut once there is room; below that it is an icon button */
+  @media (min-width: 50rem) and (max-width: 79.99rem) {
     .search :global(.mk-search-label), .search :global(.mk-search-kbd) { display: none !important; }
-    .search :global(button[data-open-modal]) { width: 2.5rem; min-width: 0; padding: 0; justify-content: center; }
+    .search :global(button[data-open-modal]) { width: 2.25rem !important; min-width: 0 !important; padding: 0 !important; justify-content: center; }
   }
+  /* the narrowest phones: the badge steps aside so the wordmark never gets cut */
+  @media (max-width: 22rem) { .mk-badge-product { display: none; } }
 </style>
 
 <script is:inline>

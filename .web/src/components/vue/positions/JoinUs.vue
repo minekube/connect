@@ -136,7 +136,7 @@ const shown = computed(() => (area.value === 'All' ? jobOpenings : jobOpenings.f
 .head h2 { white-space: nowrap; }
 @media (max-width: 72rem) { .head h2 { white-space: normal; } }
 @media (max-width: 56rem) { .head { grid-template-columns: 1fr; } }
-.head h2 { margin: 0; font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; color: var(--sl-color-white); }
+.head h2 { margin: 0; font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--sl-color-white); }
 .head p { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--sl-color-gray-2); }
 .chips { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.3rem; margin-top: 2rem; border-radius: 999px; background: var(--sl-color-gray-6); }
 .chips button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 650; color: var(--sl-color-gray-3); transition: background-color 0.2s ease, color 0.2s ease; }
@@ -150,7 +150,7 @@ const shown = computed(() => (area.value === 'All' ? jobOpenings : jobOpenings.f
 .tags { display: flex; gap: 0.4rem; }
 .tag { font-size: 0.75rem; font-weight: 650; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--sl-color-gray-5); color: var(--sl-color-gray-2); }
 .tag.level { background: color-mix(in srgb, var(--mk-orange) 20%, transparent); color: var(--mk-orange-text); }
-.jobs h3 { margin: 0.2rem 0 0; font-family: var(--sl-font); font-stretch: 100%; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; color: var(--sl-color-white); }
+.jobs h3 { margin: 0.2rem 0 0; font-family: var(--sl-font); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; color: var(--sl-color-white); }
 .jobs p { margin: 0; flex: 1; font-size: 0.9375rem; line-height: 1.6; color: var(--sl-color-gray-2); }
 .go { margin-top: 0.4rem; font-size: 0.9375rem; font-weight: 650; color: var(--sl-color-white); transition: color 0.2s ease; }
 .go::after { content: ' →'; }

@@ -142,7 +142,7 @@ const sections = [
 
 <style scoped>
 .mk-compare { padding-top: 1rem; }
-.h2 { margin: 0; font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; color: var(--sl-color-white); }
+.h2 { margin: 0; font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--sl-color-white); }
 .head { display: grid; grid-template-columns: auto minmax(16rem, 30rem); justify-content: space-between; align-items: center; gap: 1.25rem clamp(2.5rem, 6vw, 6rem); }
 .head h2 { white-space: nowrap; }
 @media (max-width: 72rem) { .head h2 { white-space: normal; } }
@@ -165,7 +165,7 @@ td, thead th:not(.feat) { text-align: center; width: var(--tier-w); }
 .col-free { background: color-mix(in srgb, var(--sl-color-white) 4%, transparent); }
 .t-name { display: block; font-weight: 700; color: var(--sl-color-white); }
 .col-plus .t-name { color: var(--mk-orange-text); }
-.t-price { display: block; margin-top: 0.25rem; font-family: var(--mk-display); font-weight: 800; font-stretch: 80%; font-size: 2rem; color: var(--sl-color-white); }
+.t-price { display: block; margin-top: 0.25rem; font-weight: 500; font-size: 2rem; color: var(--sl-color-white); }
 .t-price small { font-family: var(--sl-font); font-size: 0.9rem; font-weight: 600; color: var(--sl-color-gray-3); margin-left: 0.15rem; }
 .t-cta { white-space: nowrap; display: inline-flex; margin-top: 0.75rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 700; text-decoration: none; background: var(--sl-color-gray-5); color: var(--sl-color-white); }
 .col-plus .t-cta { background: var(--mk-orange); color: #160a01; }

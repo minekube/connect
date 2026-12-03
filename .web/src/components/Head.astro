@@ -1,9 +1,8 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro'
 import {isLlmsPage, mdPath} from '../plugins/llms'
-// the two fonts every page shows above the fold (body text and the wordmark), fetched before the CSS asks for them
+// the font every page shows above the fold, fetched before the CSS asks for it
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
-import archivoFont from '../assets/fonts/archivo-latin-display.woff2?url'
 
 const site = 'https://connect.minekube.com'
 const route = Astro.locals.starlightRoute
@@ -78,7 +77,6 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={d.imageAlt ?? d.title} />
 <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin />
 {home && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 <link rel="alternate" type="text/plain" title="LLM index" href={`${site}/llms.txt`} />
