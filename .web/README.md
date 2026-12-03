@@ -102,3 +102,10 @@ $ bun run deploy:worker:canary   # CONNECT_DOCS_TARGET=canary bun run build && w
 # validate https://connect-docs-canary.minekube.com
 $ bun run deploy:worker          # bun run build && wrangler deploy
 ```
+
+Search results come from Algolia's crawler, which reads the live production
+site with the selectors set in the Algolia dashboard (not in this repository).
+When the page markup changes, as with the move from VitePress to Starlight
+(content now lives in `main .sl-markdown-content`), update the crawler
+selectors and start pages (`/sitemap-index.xml`, `/blog/` posts), recrawl
+right after the production deploy, and check a few queries.
