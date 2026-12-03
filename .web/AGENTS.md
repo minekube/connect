@@ -17,7 +17,7 @@ in [README.md](README.md).
   When a heading is renamed, keep its old id as an empty `<a id="old-id"></a>` at the
   end of the heading line (`src/plugins/llms.ts` strips these from the `.md` routes);
   those empty anchors are links people still use, not leftovers. Removed or renamed
-  pages get a 301 in `public/_redirects`.
+  pages need a 301 in the `worker.mjs` redirect map for Worker-first paths (`worker.config.mjs`) or in `public/_redirects` for static paths.
 - Changes outside `.web` may belong to the Connect codebase, not the docs site.
 
 ## RSS And Static File Links
@@ -83,6 +83,7 @@ cd .web
 bun install --frozen-lockfile
 bun run check:docs
 bun run build
+bun run check:links
 bun run test:worker
 bun run check:changelog-layout
 ```
@@ -135,4 +136,3 @@ Keep this file for knowledge useful to almost every future agent session in this
 Do not repeat what the codebase already shows; point to the authoritative file or command instead.
 Prefer rewriting or pruning existing entries over appending new ones.
 When updating this file, preserve this bar for all agents and keep entries concise.
-

@@ -1,3 +1,5 @@
+# Public VitePress routes from fcbe16d^ (.web/docs/**/*.md, excluding includes and .vitepress).
+# git ls-tree -r --name-only fcbe16d^ .web/docs | grep '\.md$' | grep -Ev '/(includes|\.vitepress)/' | sed -e 's|^\.web/docs||' -e 's|\.md$||' -e 's|/index$|/|'
 /blog/gate-api
 /blog/gate-lite
 /blog/

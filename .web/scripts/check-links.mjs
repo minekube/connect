@@ -1,176 +1,224 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
-import { parseFrontmatter } from "@astrojs/markdown-remark";
-import { XMLParser } from "fast-xml-parser";
-import { slug as githubSlug } from "github-slugger";
-import { parse } from "parse5";
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+import { parseFrontmatter } from '@astrojs/markdown-remark'
+import { XMLParser } from 'fast-xml-parser'
+import { slug as githubSlug } from 'github-slugger'
+import { buildAssetManifest } from 'miniflare'
+import { parse } from 'parse5'
+import { workerConfig } from '../worker.config.mjs'
+import worker from '../worker.mjs'
 
-const root = resolve(import.meta.dirname, "..");
-const dist = process.env.DOCS_DIST || join(root, "dist");
-const content = process.env.DOCS_CONTENT || join(root, "src/content");
-const redirectFile = process.env.DOCS_REDIRECTS || join(root, "public/_redirects");
-const origin = "https://connect.minekube.com";
-const read = (file) => readFileSync(file, "utf8");
-const errors = new Set();
-const fail = (source, target, reason) => errors.add(`${source} -> ${target}: ${reason}`);
+const root = resolve(import.meta.dirname, '..')
+const dist = resolve(process.argv[2] ?? join(root, 'dist'))
+const content = join(root, 'src/content')
+const origin = 'https://connect.minekube.com'
+const read = (file) => readFileSync(file, 'utf8')
+const errors = new Set()
+const fail = (source, target, reason) => errors.add(`${source} -> ${target}: ${reason}`)
+const internal = (url) => url.origin === origin || url.origin === 'http://connect.minekube.com'
 
-function files(dir) {
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => "/" + relative(dir, join(entry.parentPath, entry.name)));
-}
-
-const assets = new Set(
-  files(resolve(dist)).filter(
-    (path) =>
-      !path.startsWith("/worker/") &&
-      !["/_redirects", "/_headers", "/.assetsignore", "/wrangler.json", "/.dev.vars"].includes(
-        path,
-      ),
-  ),
-);
+// Miniflare applies the same .assetsignore patterns and reserved filenames as Wrangler.
+const { assetsReverseMap } = await buildAssetManifest(dist)
+const assets = new Set(Object.values(assetsReverseMap).map(({ filePath }) => '/' + filePath))
 const redirects = new Map(
-  read(redirectFile)
+  read(join(dist, '_redirects'))
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#"))
+    .filter((line) => line && !line.startsWith('#'))
     .map((line) => line.split(/\s+/).slice(0, 2)),
-);
+)
+const dynamicRedirects = [...redirects]
+  .filter(([path]) => /[*:]/.test(path))
+  .map(([path, destination]) => [new URLPattern({ pathname: path }), destination])
+const workerPaths = workerConfig('production').assets.run_worker_first.map(
+  (pattern) => new RegExp('^' + pattern.split('*').map(RegExp.escape).join('.*') + '$'),
+)
 
-// worker.mjs strips .html; Static Assets uses the default auto-trailing-slash policy.
-function asset(path) {
-  path = path.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
-  if (assets.has(path)) return path;
-  if (path.endsWith("/index")) path = path.slice(0, -5);
-  const clean = path.replace(/\/$/, "");
-  const flat = `${clean}.html`;
-  const index = `${clean}/index.html`;
-  return (path.endsWith("/") ? [index, flat] : [flat, index]).find((file) => assets.has(file));
-}
-
-const pages = new Map();
-for (const file of assets) {
-  if (!file.endsWith(".html")) continue;
-  const ids = new Set();
-  const links = new Set();
-  const url = new URL(file.replace(/\/index\.html$/, "/").replace(/\.html$/, ""), origin);
-  let base;
-  function visit(node) {
-    for (const { name, value } of node.attrs || []) {
-      if (name === "id") ids.add(value);
-      if (name === "href" || name === "src") links.add(value);
-      if (node.tagName === "base" && name === "href") base ??= new URL(value, url);
+// ASSETS serves files with auto-trailing-slash HTML handling, without _redirects.
+const ASSETS = {
+  fetch(request) {
+    const path = decodeURIComponent(new URL(request.url).pathname)
+    if (assets.has(path)) return fileResponse(path)
+    const clean = path.replace(/\/$/, '')
+    if (path.endsWith('/') && assets.has(`${clean}/index.html`)) {
+      return fileResponse(`${clean}/index.html`)
     }
-    node.childNodes?.forEach(visit);
-    if (node.content) visit(node.content);
-  }
-  visit(parse(read(join(dist, file))));
-  pages.set(file, { ids, links, base: base || url });
+    if (clean.endsWith('/index') && assets.has(`${clean}.html`)) return redirect(clean.slice(0, -5))
+    if (assets.has(`${clean}.html`)) {
+      return path === clean ? fileResponse(`${clean}.html`) : redirect(clean)
+    }
+    if (assets.has(`${clean}/index.html`)) return redirect(`${clean}/`)
+    return new Response(null, { status: 404 })
+  },
 }
 
-function checkLink(source, target, base, requirePage = false) {
-  let url = new URL(target, base);
-  const seen = new Set();
-  while (url.origin === origin) {
-    const path = decodeURIComponent(url.pathname);
-    if (!redirects.has(path)) {
-      const file = asset(path);
-      if (!file || (requirePage && !pages.has(file))) fail(source, target, `missing ${path}`);
-      else if (
+function fileResponse(file) {
+  return new Response(null, { headers: { 'x-asset-path': encodeURI(file) } })
+}
+
+function redirect(location) {
+  return new Response(null, { status: 308, headers: { location } })
+}
+
+async function route(url) {
+  const request = new Request(url, { method: 'HEAD' })
+  if (workerPaths.some((pattern) => pattern.test(url.pathname))) {
+    return worker.fetch(request, { ASSETS })
+  }
+  const destination = redirects.get(url.pathname)
+  if (destination) return redirect(destination)
+  for (const [pattern, template] of dynamicRedirects) {
+    const match = pattern.exec(url)
+    if (match) {
+      const { groups } = match.pathname
+      return redirect(template.replace(/:(\w+)/g, (_, key) => groups[key === 'splat' ? 0 : key]))
+    }
+  }
+  return ASSETS.fetch(request)
+}
+
+const pages = new Map()
+for (const file of assets) {
+  if (!file.endsWith('.html')) continue
+  const ids = new Set()
+  const links = new Set()
+  const base = new URL(file.replace(/\/index\.html$/, '/').replace(/\.html$/, ''), origin)
+  function visit(node) {
+    const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]))
+    if (attrs.id) ids.add(attrs.id)
+    for (const value of [attrs.href, attrs.src]) if (value !== undefined) links.add(value)
+    if (attrs.srcset) {
+      // A URL token may contain commas (notably data: URLs); descriptors end at the next comma.
+      let candidates = attrs.srcset.trim()
+      while (candidates) {
+        const [url] = candidates.match(/^\S+/)
+        links.add(url.replace(/,+$/, ''))
+        candidates = candidates.slice(url.length)
+        if (!url.endsWith(',')) candidates = candidates.replace(/^[^,]*/, '')
+        candidates = candidates.replace(/^[,\s]+/, '')
+      }
+    }
+    if (node.tagName === 'meta' && attrs.content) {
+      const key = attrs.property ?? attrs.name ?? ''
+      if (
+        /^(?:https?:\/\/|\/)/i.test(attrs.content) ||
+        /^(?:og:(?:url|(?:image|audio|video)(?::(?:secure_)?url)?)|twitter:(?:image(?::src)?|player(?::stream)?))$/i.test(
+          key,
+        )
+      ) {
+        links.add(attrs.content)
+      }
+    }
+    node.childNodes?.forEach(visit)
+  }
+  visit(parse(read(join(dist, file))))
+  pages.set(file, { ids, links, base })
+}
+
+async function checkLink(source, target, base, requirePage = false) {
+  try {
+    let url = new URL(target, base)
+    const seen = new Set()
+    while (internal(url)) {
+      const path = url.pathname + url.search
+      if (seen.has(path)) throw new Error(`redirect loop at ${path}`)
+      if (seen.size >= 10) throw new Error(`too many redirects at ${path}`)
+      seen.add(path)
+      const response = await route(url)
+      const location = response.headers.get('location')
+      if (response.status >= 300 && response.status < 400 && location) {
+        const next = new URL(location, url)
+        if (!location.includes('#')) next.hash = url.hash
+        url = next
+        continue
+      }
+      const file = decodeURI(response.headers.get('x-asset-path') ?? '')
+      if (!response.ok || (requirePage && !pages.has(file))) throw new Error(`missing ${path}`)
+      if (
         url.hash &&
         pages.has(file) &&
         !pages.get(file).ids.has(decodeURIComponent(url.hash.slice(1)))
-      )
-        fail(source, target, `missing anchor in ${file}`);
-      return;
+      ) {
+        throw new Error(`missing anchor in ${file}`)
+      }
+      return file
     }
-    if (seen.has(path)) {
-      fail(source, target, `redirect loop at ${path}`);
-      return;
-    }
-    seen.add(path);
-    const next = new URL(redirects.get(path), url);
-    if (!next.hash) next.hash = url.hash;
-    url = next;
+  } catch (error) {
+    fail(source, target, error.message)
   }
 }
 
 for (const [file, { links, base }] of pages) {
-  for (const target of links) {
-    try {
-      checkLink(file, target, base);
-    } catch (error) {
-      fail(file, target, error.message);
-    }
-  }
+  for (const target of links) await checkLink(file, target, base)
 }
-for (const path of read(join(import.meta.dirname, "fixtures/vitepress-paths.txt"))
-  .trim()
-  .split(/\r?\n/))
-  checkLink("vitepress-paths.txt", path, origin, true);
-for (const path of redirects.keys()) checkLink("_redirects", path, origin);
+for (const path of read(join(import.meta.dirname, 'fixtures/vitepress-paths.txt')).split(/\r?\n/)) {
+  if (path && !path.startsWith('#')) await checkLink('vitepress-paths.txt', path, origin, true)
+}
+// A dynamic rule needs a concrete incoming path to resolve its placeholders.
+for (const path of redirects.keys()) {
+  if (!/[*:]/.test(path)) await checkLink('_redirects', path, origin)
+}
 
 function pageId(path) {
   return path
-    .replace(/\/index\.html$/, "/")
-    .replace(/\.(md|html)$/, "")
-    .replace(/\/$/, "");
+    .replace(/\/index\.html$/, '/')
+    .replace(/\.(md|html)$/, '')
+    .replace(/\/$/, '')
 }
 
-const drafts = new Map();
-const markdown = /\.(?:mdx?|markdown|mdown|mkdn|mkd|mdwn)$/;
-for (const path of files(resolve(content)).filter((file) => markdown.test(file))) {
-  const { frontmatter } = parseFrontmatter(read(join(content, path)));
-  if (frontmatter.draft !== true) continue;
+const drafts = new Map()
+const markdown = /\.mdx?$/
+for (const entry of readdirSync(content, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !markdown.test(entry.name)) continue
+  const file = join(entry.parentPath, entry.name)
+  const path = relative(content, file)
+  const { frontmatter } = parseFrontmatter(read(file))
+  if (frontmatter.draft !== true) continue
   const slug =
     frontmatter.slug ??
     path
-      .replace(/^\/[^/]+\//, "")
-      .replace(markdown, "")
-      .split("/")
+      .replace(/^[^/]+\//, '')
+      .replace(markdown, '')
+      .split('/')
       .map((segment) => githubSlug(segment))
-      .join("/")
-      .replace(/(^|\/)index$/, "");
-  drafts.set(pageId("/" + slug.replace(/^\/+/, "")), `src/content${path}`);
+      .join('/')
+      .replace(/(^|\/)index$/, '')
+  drafts.set(pageId('/' + slug.replace(/^\/+/, '')), `src/content/${path}`)
 }
 
 function checkDraft(source, path) {
-  const draft = drafts.get(pageId(path));
-  if (draft) fail(source, path, `publishes draft ${draft}`);
+  const draft = drafts.get(pageId(path))
+  if (draft) fail(source, path, `publishes draft ${draft}`)
 }
-for (const path of assets) if (/\.(html|md)$/.test(path)) checkDraft("dist", path);
+for (const path of assets) if (/\.(html|md)$/.test(path)) checkDraft('dist', path)
 
-const xml = new XMLParser({ isArray: (name) => name === "url" || name === "sitemap" });
-const index = "/sitemap-index.xml";
-function locations(file, entries, visit) {
-  if (!entries?.length) throw new Error(`${file}: empty or missing sitemap entries`);
+const xml = new XMLParser({ isArray: (name) => name === 'url' || name === 'sitemap' })
+async function locations(file, entries, visit) {
+  if (!entries?.length) throw new Error(`${file}: empty or missing sitemap entries`)
   for (const { loc } of entries) {
-    const url = URL.parse(loc);
-    const path = url && decodeURIComponent(url.pathname);
-    const found = url?.origin === origin && asset(path);
-    if (found) visit(found, path);
-    else fail(file, loc, "missing local sitemap target");
+    const url = URL.parse(loc)
+    const found = url && internal(url) && (await checkLink(file, loc, origin))
+    if (found) await visit(found, decodeURIComponent(url.pathname))
+    else fail(file, loc, 'missing local sitemap target')
   }
 }
-function checkSitemap(file) {
-  const { urlset } = xml.parse(read(join(dist, file)));
-  locations(file, urlset?.url, (_, path) => checkDraft(file, path));
-}
-if (assets.has(index)) {
-  const { sitemapindex } = xml.parse(read(join(dist, index)));
-  locations(index, sitemapindex?.sitemap, checkSitemap);
-} else checkSitemap("/sitemap-0.xml");
+const index = '/sitemap-index.xml'
+const { sitemapindex } = xml.parse(read(join(dist, index)))
+await locations(index, sitemapindex?.sitemap, async (file) => {
+  const { urlset } = xml.parse(read(join(dist, file)))
+  await locations(file, urlset?.url, (_, path) => checkDraft(file, path))
+})
 
-for (const file of ["/llms.txt", "/llms-full.txt"]) {
+for (const file of ['/llms.txt', '/llms-full.txt']) {
   for (const [target] of read(join(dist, file)).matchAll(
-    /https?:\/\/[^\s)<>`]+|(?<=\]\()\/[^\s)]+/g,
+    /(?:https?:\/\/|(?<=\]\()\/)[^\s)<>`]*[^\s).,<>`]/g,
   )) {
-    const url = URL.parse(target, origin);
-    if (url?.origin === origin) checkDraft(file, decodeURIComponent(url.pathname));
+    const url = URL.parse(target, origin)
+    if (url && internal(url)) checkDraft(file, decodeURIComponent(url.pathname))
   }
 }
 
 if (errors.size) {
-  console.error([...errors].join("\n"));
-  process.exitCode = 1;
-} else console.log(`Link integrity passed for ${pages.size} HTML pages.`);
+  console.error([...errors].join('\n'))
+  process.exitCode = 1
+} else console.log(`Link integrity passed for ${pages.size} HTML pages.`)
