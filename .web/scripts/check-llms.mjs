@@ -35,7 +35,8 @@ for (const [file, content, required] of [
   ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
-  ['games.md', read('games.md'), ['# Minekube Games', 'Package your game once']],
+  ['games.md', read('games.md'), ['# Build your Minecraft network on your own cluster', '## Build your network', '## Where it runs']],
+  ['games/overview.md', read('games/overview.md'), ['# Minekube Games overview', '> Diagram: Your cluster runs', '[Build your network](https://connect.minekube.com/games/network)']],
 ]) {
   for (const expected of required) assertIncludes(content, expected, file)
   assertNotIncludes(content, '<!--@include:', file)

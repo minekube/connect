@@ -1,0 +1,18 @@
+---
+// The Minekube Games picture: your cluster tunnels to Minekube Connect, players join through Connect, and a game
+// is shared by link to other owners' copies. Used by the Games landing (hero) and the Games overview guide.
+import '../styles/games-flow.css'
+import {flowLabel} from '../games-landing'
+---
+
+<div class="mk-flow-wrap not-content">
+<div class="mk-flow" role="img" aria-label={flowLabel}>
+<div class="f-node f-cl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></svg><strong>Your cluster</strong><small>lobby, game servers and proxy</small><em class="f-chip">Connect plugin you add</em></div>
+<div class="f-link f-tn"><span>tunnel</span></div>
+<div class="f-node f-edge f-ed"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Minekube Connect</strong><code>&lt;name&gt;.<wbr />play.minekube.net</code><em class="f-chip">Browser Hub</em></div>
+<div class="f-link f-jn rev"><span>join</span></div>
+<div class="f-node f-pl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong></div>
+<div class="f-link f-br"><span>share by link<span class="f-from"> from your cluster</span></span></div>
+<div class="f-node f-cp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><strong>Other owners' copies</strong><small>their own server and world</small></div>
+</div>
+</div>

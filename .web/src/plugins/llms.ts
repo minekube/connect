@@ -1,6 +1,7 @@
 import {getCollection, type CollectionEntry} from 'astro:content'
 import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
+import {flowLabel, gamesLandingMarkdown} from '../games-landing'
 
 export const site = 'https://connect.minekube.com'
 
@@ -38,12 +39,18 @@ function flattenHtml(src: string) {
     .replace(/<div class="mk-setups[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
+    // the Games picture and the call-to-action buttons
+    .replace(/^<GamesFlow \/>$/gm, `> Diagram: ${flowLabel}`)
+    .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
+      [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // inline images in lists (location flags) carry no information
     .replace(/<img [^>]*\/?>\s*/g, '')
 }
 
 /** Plain markdown for LLM routes: includes expanded, components flattened. */
 export function toMarkdown(e: CollectionEntry<'docs'>) {
+  // the Games landing is a component; its twin is written from the same words
+  if (e.id === 'games') return gamesLandingMarkdown(site)
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
   body = flattenHtml(body)
   body = body

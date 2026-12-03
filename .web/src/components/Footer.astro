@@ -7,7 +7,7 @@ import PageFeedback from './PageFeedback.astro'
 // Docs pages keep Starlight's pagination above; every page then ends with one bar
 // styled like the header: copyright left, socials centre, disclaimer right.
 const {id} = Astro.locals.starlightRoute
-const home = id === '' || id === 'index'
+const home = id === '' || id === 'index' || id === 'games'
 const route = Astro.locals.starlightRoute
 const toc = !!route.toc
 // Starlight's footer (edit link, last updated, pager) only when it has something to show; empty it is a gap
