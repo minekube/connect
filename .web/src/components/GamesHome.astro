@@ -8,8 +8,9 @@ import {benefits, build, hero, levels, more} from '../games-landing'
 import GamesStage from './GamesStage.astro'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-// `code` in a line is shown as code; units and "in-game" never break across lines
-const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (vCPU|CPU|GiB|days)/g, '$1&nbsp;$2').replace(/in-game/g, 'in&#8209;game')
+// `code` in a line is shown as code (kept together with the punctuation after it); units, "in-game" and
+// "cluster-admin" never break across lines
+const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`).replace(/(\d) (vCPU|CPU|GiB|days)/g, '$1&nbsp;$2').replace(/(in|cluster)-(game|admin)/g, '$1&#8209;$2')
 // Lucide icons
 const ico: Record<string, string> = {
   terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
@@ -47,7 +48,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   <section class="hero wrap" aria-labelledby="_top">
     <div class="hero-copy">
       <h1 id="_top"><span class="brand">{hero.eyebrow}</span> <span class="h1-line">{hero.title}</span></h1>
-      <p class="lead">{hero.lede}</p>
+      <p class="lead" set:html={rich(hero.lede)} />
       <div class="actions">
         <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
         <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
@@ -235,6 +236,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .term .a { color: #a5a5ab; }
   /* a line breaks only between words, never inside a flag such as --workspace */
   .term .t { white-space: nowrap; }
+  .mk-games :global(.nw) { white-space: nowrap; }
 
   /* where it runs: four levels, from most handled for you to most control */
   .cards { list-style: none; padding: 0; margin-top: 2.25rem !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
