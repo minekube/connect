@@ -14,15 +14,26 @@ const products: Record<string, {name: string; text: string; icon: string}> = {
   'Minekube Games': {name: 'Games', text: 'Package a game and run its worlds', icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
-const nav = [
-  {text: 'Docs', link: product.link, match: /^\/(?:games|guide(?!\/connectors|\/downloads))(\/|\.html|$)/},
-  {text: 'Connectors', link: '/guide/connectors/', match: /^\/guide\/connectors/},
-  {text: 'Downloads', link: '/guide/downloads', match: /^\/guide\/downloads/},
-  {text: 'Plans', link: '/plans', match: /^\/plans/},
-  {text: 'Changelog', link: '/changelog/', match: /^\/changelog/},
-  {text: 'Blog', link: '/blog/', match: /^\/blog/},
-]
+// The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
+// changelog, plans) count as the first one, Connect. Docs opens the product's docs; Changelog and Blog are shared.
+type NavLink = {text: string; link: string}
+const productNav: Record<string, {links: NavLink[]; ext: {text: string; menu: string; href: string}}> = {
+  'Minekube Connect': {
+    links: [{text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}],
+    ext: {text: 'Gate', menu: 'Gate Proxy', href: 'https://gate.minekube.com'},
+  },
+  'Minekube Games': {
+    links: [{text: 'Network', link: '/games/network'}, {text: 'Packaging', link: '/games/packaging'}, {text: 'Get players', link: '/games/get-players'}],
+    ext: {text: 'Akua', menu: 'Akua', href: 'https://akua.dev'},
+  },
+}
+const own = productNav[product.label] ?? Object.values(productNav)[0]
+const nav: NavLink[] = [{text: 'Docs', link: product.link}, ...own.links, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}]
 const path = Astro.url.pathname
+const norm = (p: string) => p.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
+const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
+// the most specific matching link is current; Docs covers the rest of the product's pages
+const current = nav.slice(1).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (product.isCurrent ? nav[0] : undefined)
 // One menu on every page. On docs pages it also lists the docs sections (phones only; wider screens show the sidebar),
 // so Starlight's own sidebar button is not used.
 const route = Astro.locals.starlightRoute
@@ -60,8 +71,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     </details>
   </div>
   <nav class="mk-nav" aria-label="Main">
-    {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
-    <a href="https://gate.minekube.com" class="ext">Gate<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
+    <a href={own.ext.href} class="ext">{own.ext.text}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
   </nav>
   <div class="right print:hidden">
     {shouldRenderSearch && <div class="search"><Search /></div>}
@@ -80,9 +91,9 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
         </button>
         <div class="mm-clip">
         <nav id="mk-mm" aria-label="Site menu">
-          {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
+          {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
-          <a href="https://gate.minekube.com">Gate Proxy</a>
+          <a href={own.ext.href}>{own.ext.menu}</a>
           <div class="mobile-theme"><span>Theme</span><ThemeSwitch /></div>
           <a href="https://app.minekube.com" class="dash">Dashboard</a>
           {docGroups.length > 0 && (
