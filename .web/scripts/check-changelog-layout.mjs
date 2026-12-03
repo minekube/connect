@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import process from 'node:process'
+import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 
 const host = '127.0.0.1'
@@ -36,10 +37,11 @@ async function serverReady() {
 async function startServer() {
   if (await serverReady()) return
 
-  const yarnPath = process.env.npm_execpath
-  assert(yarnPath, 'Run this check through Yarn so the VitePress serve command can be resolved.')
-
-  server = spawn(yarnPath, ['serve', '--host', host, '--port', String(port)], {
+  // The local Astro binary runs on Node, whichever package manager started this check.
+  // --ignore-lock keeps this one-off server in the foreground (Astro backgrounds preview
+  // servers it thinks an agent started), so the check owns and stops it.
+  const astro = fileURLToPath(new URL('node_modules/.bin/astro', root))
+  server = spawn(astro, ['preview', '--ignore-lock', '--host', host, '--port', String(port)], {
     cwd: root,
     env: {...process.env, NO_COLOR: '1'},
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -49,7 +51,8 @@ async function startServer() {
   server.stdout.on('data', chunk => { output += chunk })
   server.stderr.on('data', chunk => { output += chunk })
 
-  for (let attempt = 0; attempt < 80; attempt += 1) {
+  // up to 30 s: a loaded machine (or CI runner) can take well over the old 8 s to start the server
+  for (let attempt = 0; attempt < 300; attempt += 1) {
     if (await serverReady()) return
     if (server.exitCode !== null) throw new Error(`Preview server exited early.\n${output}`)
     await new Promise(resolve => setTimeout(resolve, 100))
@@ -78,7 +81,7 @@ async function readGeometry(page) {
 
       return {
         date: date.textContent.trim(),
-        product: entry.querySelector('.VPBadge')?.textContent?.trim(),
+        product: entry.querySelector('.mk-badge')?.textContent?.trim(),
         entryTop: entryRect.top,
         entryBottom: entryRect.bottom,
         entryLeft: entryRect.left,
@@ -136,7 +139,7 @@ function assertCloudflareRail(geometry, viewport) {
     close(entry.railX, entry.nodeX, `${viewport}: rail/node x alignment for ${entry.date}`)
     close(entry.railStart, entry.nodeY, `${viewport}: rail starts at its node for ${entry.date}`)
     close(entry.nodeWidth, 11, `${viewport}: Cloudflare node size for ${entry.date}`)
-    close(entry.dateSlotWidth, 88, `${viewport}: Cloudflare date gutter width for ${entry.date}`)
+    close(entry.dateSlotWidth, 148, `${viewport}: date gutter width (fits a full 'September 28, 2026' label) for ${entry.date}`)
     close(entry.entryLeft - entry.dateRight, 28, `${viewport}: Cloudflare date-to-rail gap for ${entry.date}`)
     close(entry.bodyLeft - entry.entryLeft, 64, `${viewport}: Cloudflare body indent for ${entry.date}`)
     close(entry.bodyWidth, 640, `${viewport}: Cloudflare reading width for ${entry.date}`)

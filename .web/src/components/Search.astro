@@ -1,0 +1,130 @@
+---
+// Site search: Algolia DocSearch (the index the VitePress site used), loaded on first use.
+// The button and the Ctrl/⌘ K and / shortcuts are plain HTML and a few lines of script; the
+// DocSearch script and stylesheet only download when someone opens search.
+---
+
+<site-search class="mk-search">
+  <button type="button" data-open-modal aria-label="Search" aria-keyshortcuts="Control+K Meta+K /">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    <span class="mk-search-label">Search</span>
+    <kbd class="mk-search-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></kbd>
+  </button>
+  <div data-docsearch hidden></div>
+</site-search>
+
+<script>
+  // ?url keeps the stylesheet out of the page head (Astro hoists CSS that scripts import); it is linked on first use
+  import modalCss from '@docsearch/css/dist/modal.css?url'
+
+  const options = {appId: 'HW90LFDYFK', apiKey: 'ab80354b5109dc434cd770cb3db6cb2d', indexName: 'connect-minekube'}
+
+  class SiteSearch extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>('[data-open-modal]')!
+      const host = this.querySelector<HTMLElement>('[data-docsearch]')!
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) this.querySelector('.mk-search-kbd kbd')!.textContent = '⌘'
+
+      let ready: Promise<void> | undefined
+      let stylesheet: Promise<void> | undefined
+      // One shared load, started when someone opens search. DocSearch renders its own (hidden) button
+      // into `host` and from then on handles the keyboard shortcuts itself, so this element's listener
+      // steps aside. A failed load (offline, a deploy mid-session) is retried on the next attempt.
+      const css = () => (stylesheet ??= new Promise<void>((resolve) => {
+        const link = Object.assign(document.createElement('link'), {rel: 'stylesheet', href: modalCss})
+        link.onload = () => resolve()
+        link.onerror = () => {
+          link.remove()
+          stylesheet = undefined
+          resolve()
+        }
+        document.head.append(link)
+      }))
+      const load = () => (ready ??= Promise.all([import('@docsearch/js'), css()]).then(([{default: docsearch}]) => {
+        docsearch({
+          ...options,
+          container: host,
+          // the index stores production URLs; keep visitors on the host they are on (canary, local)
+          transformItems: (items) => items.map((item) => ({...item, url: item.url.replace(/^https:\/\/connect\.minekube\.com(?=\/)/, '')})),
+        })
+        removeEventListener('keydown', onKey)
+      }).catch((error) => {
+        ready = undefined
+        throw error
+      }))
+      const open = () => load().then(() => host.querySelector<HTMLButtonElement>('.DocSearch-Button')?.click(), () => {})
+      const onKey = (e: KeyboardEvent) => {
+        const typing = (e.target as HTMLElement)?.matches?.('input, textarea, select, [contenteditable="true"]')
+        if (((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+          e.preventDefault()
+          open()
+        }
+      }
+      addEventListener('keydown', onKey)
+      button.addEventListener('click', open)
+      // DocSearch 3 does not refocus anything when its modal closes; send focus back to this button.
+      // (A backdrop click still ends on the page body: the mousedown that closes the modal blurs it.)
+      let wasOpen = false
+      new MutationObserver(() => {
+        const isOpen = document.body.classList.contains('DocSearch--active')
+        if (wasOpen && !isOpen && document.activeElement === document.body) button.focus()
+        wasOpen = isOpen
+      }).observe(document.body, {attributes: true, attributeFilter: ['class']})
+    }
+  }
+  customElements.define('site-search', SiteSearch)
+</script>
+
+<style is:global>
+  .mk-search { display: contents; }
+  .mk-search > button[data-open-modal] {
+    display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; min-width: 16rem; padding: 0 0.6rem 0 0.9rem; border: 0; border-radius: 999px;
+    background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .mk-search > button[data-open-modal]:hover { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
+  .mk-search > button[data-open-modal] > svg { width: 1.05rem; height: 1.05rem; }
+  .mk-search-kbd { display: inline-flex; gap: 0.2rem; margin-left: auto; font: inherit; }
+  .mk-search-kbd kbd {
+    display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem; border-radius: 0.4rem;
+    background: var(--sl-color-gray-5); color: var(--sl-color-gray-2); font: 600 0.75rem var(--sl-font);
+  }
+  @media (max-width: 50rem) {
+    .mk-search > button[data-open-modal] { width: 2.5rem; min-width: 0; padding: 0; justify-content: center; }
+    .mk-search-label, .mk-search-kbd { display: none; }
+  }
+
+  /* DocSearch modal in the site's colours (light and dark follow the Starlight tokens). The lazily
+     loaded modal.css has no variables of its own, so this block defines every one it reads. */
+  :root {
+    --docsearch-spacing: 12px;
+    --docsearch-icon-stroke-width: 1.4;
+    --docsearch-modal-width: 560px;
+    --docsearch-modal-height: 600px;
+    --docsearch-searchbox-height: 56px;
+    --docsearch-hit-height: 56px;
+    --docsearch-footer-height: 44px;
+    --docsearch-icon-color: var(--sl-color-gray-3);
+    --docsearch-logo-color: var(--sl-color-gray-3);
+    --docsearch-highlight-color: var(--mk-orange-text);
+    --docsearch-text-color: var(--sl-color-white);
+    --docsearch-muted-color: var(--sl-color-gray-3);
+    --docsearch-container-background: rgb(0 0 0 / 0.6);
+    --docsearch-modal-background: var(--sl-color-black);
+    --docsearch-modal-shadow: 0 30px 80px rgb(0 0 0 / 0.5), 0 0 0 1px var(--sl-color-hairline-light);
+    --docsearch-searchbox-focus-background: var(--sl-color-gray-6);
+    --docsearch-searchbox-shadow: inset 0 0 0 2px var(--mk-orange);
+    --docsearch-hit-color: var(--sl-color-gray-1);
+    --docsearch-hit-active-color: #160a01;
+    --docsearch-hit-background: var(--sl-color-gray-6);
+    --docsearch-hit-shadow: none;
+    --docsearch-key-gradient: linear-gradient(var(--sl-color-gray-5), var(--sl-color-gray-5));
+    --docsearch-key-shadow: none;
+    --docsearch-footer-background: var(--sl-color-black);
+    --docsearch-footer-shadow: 0 -1px 0 0 var(--sl-color-hairline);
+  }
+  /* the selected hit sits on --mk-orange-text, which is a dark orange in the light theme */
+  :root[data-theme='light'] { --docsearch-hit-active-color: #fff; }
+  .DocSearch-Modal { border-radius: 1.25rem; }
+  .DocSearch-Logo svg * { fill: var(--docsearch-muted-color); }
+</style>

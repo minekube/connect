@@ -1,0 +1,10 @@
+---
+import Default from '@astrojs/starlight/components/PageSidebar.astro'
+import PageFeedback from './PageFeedback.astro'
+
+// Right sidebar: the outline, then "Was this helpful?" and the page's edit / report links.
+const route = Astro.locals.starlightRoute
+---
+
+<Default />
+{route.toc && <PageFeedback class="mk-page-extra sl-hidden lg:sl-block" />}

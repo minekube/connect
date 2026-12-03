@@ -1,4 +1,4 @@
-[![Logo](.web/docs/public/og-image.png)](https://connect.minekube.com)
+[![Logo](.web/public/og-image.png)](https://connect.minekube.com)
 
 # Minekube Connect
 

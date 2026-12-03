@@ -48,7 +48,9 @@ const createPagesRedirect = (request, redirect, search) => {
   });
 };
 
-const createPagesCanonicalRedirect = (request, pathname, search) => {
+const createPagesCanonicalRedirect = (request, rawPathname, search) => {
+  // Collapse leading slashes so "//evil.example/x.html" cannot become a protocol-relative off-site Location.
+  const pathname = rawPathname.replace(/^\/+/, '/');
   const destination = pathname.endsWith('/index.html')
     ? pathname.slice(0, -'index.html'.length)
     : pathname.slice(0, -'.html'.length);
@@ -87,10 +89,15 @@ const createFixedLengthBody = (response) => {
   return readable;
 };
 
-const normalizeMarkdownResponse = (response) => {
+const normalizeMarkdownResponse = (response, url) => {
   const normalized = normalizePagesResponse(response);
   const headers = new Headers(normalized.headers);
   headers.set('content-type', 'text/markdown; charset=utf-8');
+  // The HTML page is the canonical copy, so the Markdown twin is not indexed as a duplicate.
+  if (url) {
+    const page = url.pathname.replace(/\.md$/, '');
+    headers.set('link', `<${url.origin}${page}>; rel="canonical"`);
+  }
 
   return new Response(normalized.body, {
     status: normalized.status,
@@ -138,7 +145,7 @@ export default {
     const response = await env.ASSETS.fetch(request);
     if (response.status !== 404) {
       if (url.pathname.endsWith('.md')) {
-        return normalizeMarkdownResponse(response);
+        return normalizeMarkdownResponse(response, url);
       }
 
       return normalizePagesResponse(response);

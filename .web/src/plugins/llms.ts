@@ -1,0 +1,62 @@
+import {getCollection, type CollectionEntry} from 'astro:content'
+import path from 'node:path'
+import {expandIncludes} from './markdown.mjs'
+
+export const site = 'https://connect.minekube.com'
+
+// Same exclusions as the old vitepress-plugin-llms config: include fragments,
+// dated changelog partials, and placeholder or duplicate pages. MDX pages that
+// are only components (home, plans, team, blog index) carry no prose.
+const ignore = [/^design\//, /^guide\/includes\//, /^changelog\/20/, /^guide\/downloads$/, /^guide\/games$/, /^(index|plans|team|blog|404)$/]
+
+export async function llmsPages() {
+  const docs = await getCollection('docs')
+  return docs.filter((e) => e.id !== '' && !ignore.some((r) => r.test(e.id)))
+    .sort((a, b) => a.id.localeCompare(b.id))
+}
+
+/** Whether a page has a generated .md route (same rule as llmsPages). */
+export const isLlmsPage = (id: string) => id !== '' && !ignore.some((r) => r.test(id))
+
+export const mdPath = (id: string) => `/${id}.md`
+
+const stripTags = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
+
+/** The site's HTML blocks in content (diagrams, download cards, setup cards) as plain Markdown. */
+function flattenHtml(src: string) {
+  return src
+    // architecture diagrams: their description
+    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label}`)
+    // download cards: a list of links
+    .replace(/<div class="mk-dl-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
+      [...cards.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map((m) => `- [${m[2]}: ${m[3]}](${m[1]})`).join('\n'))
+    // setup cards: a heading per setup with its answers as a list
+    .replace(/<div class="mk-setups[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
+      [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>
+        `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
+    // inline images in lists (location flags) carry no information
+    .replace(/<img [^>]*\/?>\s*/g, '')
+}
+
+/** Plain markdown for LLM routes: includes expanded, components flattened. */
+export function toMarkdown(e: CollectionEntry<'docs'>) {
+  let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
+  body = flattenHtml(body)
+  body = body
+    .replace(/^import .*$/gm, '')
+    .replace(/^<[A-Z]\w*[^>]*\/>$/gm, '')
+    .replace(/<Badge(?:\s+type="\w+")?\s*>([\s\S]*?)<\/Badge>/g, '**$1**')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    // empty anchors that keep old #links working carry no content
+    .replace(/ ?<a id="[^"]*"><\/a>/g, '')
+    // asides (:::note[Title] ... :::) become quotes; code-group / details wrappers disappear
+    .replace(/^:{3,4}(note|tip|caution|danger|important|warning)(?:\[([^\]]*)\])?\n([\s\S]*?)^:{3,4}$/gm, (_, kind: string, title: string | undefined, inner: string) =>
+      `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
+    .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
+    .replace(/^:{3,4}$/gm, '')
+    // site-relative links become absolute, so a page still works when read on its own
+    .replace(/\]\(\//g, `](${site}/`)
+    .replace(/\n{3,}/g, '\n\n')
+  const desc = e.data.description ? `\n> ${e.data.description}\n` : ''
+  return `# ${e.data.title}\n${desc}\n${body.trim()}\n`
+}

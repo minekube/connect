@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
+import { workerConfig } from '../worker.config.mjs';
 
 const redirectPaths = [
   '/*.html',
@@ -12,9 +13,6 @@ const redirectPaths = [
   '/discord/',
   '/.well-known/minekube-connect/*',
 ];
-
-const readConfig = async (name) =>
-  JSON.parse(await readFile(new URL(`../${name}`, import.meta.url), 'utf8'));
 
 const hasHeaderRule = (headers, path, name, value) => {
   const start = headers.indexOf(`${path}\n`);
@@ -28,14 +26,14 @@ const hasHeaderRule = (headers, path, name, value) => {
 };
 
 test('production and canary Workers preserve the Connect Pages contract', async () => {
-  const production = await readConfig('wrangler.jsonc');
-  const canary = await readConfig('wrangler.canary.jsonc');
+  const production = workerConfig('production');
+  const canary = workerConfig('canary');
   const headers = await readFile(
-    new URL('../docs/public/_headers', import.meta.url),
+    new URL('../public/_headers', import.meta.url),
     'utf8'
   );
   const redirects = await readFile(
-    new URL('../docs/public/_redirects', import.meta.url),
+    new URL('../public/_redirects', import.meta.url),
     'utf8'
   );
   const packageJson = JSON.parse(
@@ -43,25 +41,35 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   );
   const shared = {
     compatibility_date: '2026-08-07',
-    main: 'worker.mjs',
+    main: './worker.mjs',
     assets: {
-      directory: 'docs/.vitepress/dist',
       binding: 'ASSETS',
       run_worker_first: redirectPaths,
     },
   };
 
-  assert.equal(packageJson.packageManager, 'yarn@4.17.1');
-  assert.equal(packageJson.devDependencies.wrangler, '4.115.0');
+  assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
     'node --test scripts/workers-migration.test.mjs'
   );
-  assert.equal(packageJson.scripts['deploy:worker'], 'wrangler deploy');
+  assert.equal(
+    packageJson.scripts['deploy:worker'],
+    'bun run build && wrangler deploy'
+  );
   assert.equal(
     packageJson.scripts['deploy:worker:canary'],
-    'wrangler deploy --config wrangler.canary.jsonc'
+    'CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy'
   );
+  assert.throws(() => workerConfig('staging'), /CONNECT_DOCS_TARGET/);
+  assert.throws(() => workerConfig('constructor'), /CONNECT_DOCS_TARGET/);
+
+  // astro build writes the Worker bundle to dist/worker/; it must not be published as assets
+  const assetsIgnore = await readFile(
+    new URL('../public/.assetsignore', import.meta.url),
+    'utf8'
+  );
+  assert.ok(assetsIgnore.split('\n').includes('/worker/'));
 
   for (const config of [production, canary]) {
     assert.equal(config.compatibility_date, shared.compatibility_date);
@@ -89,6 +97,16 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   );
 
   assert.doesNotMatch(redirects, / 308$/m);
+
+  // Published URLs the build no longer emits keep working through a redirect.
+  for (const rule of [
+    '/sitemap.xml /sitemap-index.xml 301',
+    '/plans.md /plans 301',
+    '/credits /blog/ 301',
+    '/credits.md /blog/ 301',
+  ]) {
+    assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
+  }
 
   for (const path of [
     '/',
@@ -121,11 +139,6 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     ['/*.css', 'Content-Type', 'text/css; charset=utf-8'],
     ['/*.js', 'Content-Type', 'application/javascript'],
     ['/*.jpeg', 'cache-control', 'public, max-age=14400, must-revalidate'],
-    [
-      '/vp-icons.css',
-      'cache-control',
-      'public, max-age=14400, must-revalidate',
-    ],
   ]) {
     assert.equal(
       hasHeaderRule(headers, path, name, value),
@@ -300,6 +313,20 @@ test('the Worker recreates Pages canonical HTML redirects', async () => {
     assert.equal(head.headers.get('location'), destination);
     assert.equal(head.headers.get('content-length'), null);
     assert.equal(await head.text(), '');
+  }
+});
+
+test('canonical HTML redirects never point off-site', async () => {
+  const assets = {
+    fetch() {
+      throw new Error('canonical redirects must not reach the asset binding');
+    },
+  };
+  for (const path of ['//example.com/x.html', '///example.com/x.html', '//example.com/index.html']) {
+    const response = await worker.fetch(new Request(`https://connect.minekube.com${path}`), { ASSETS: assets });
+    const location = response.headers.get('location');
+    assert.equal(response.status, 308);
+    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${path} redirected to ${location}`);
   }
 });
 
