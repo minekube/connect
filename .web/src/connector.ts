@@ -3,20 +3,6 @@
 // reached during the build, the version and the file sizes are simply left out.
 export const releaseUrl = 'https://github.com/minekube/connect-java/releases/download/latest'
 
-let version = ''
-const sizes: Record<string, number> = {}
-try {
-  const r = await fetch('https://api.github.com/repos/minekube/connect-java/releases/latest', {headers: {accept: 'application/vnd.github+json'}})
-  if (r.ok) {
-    const d = (await r.json()) as {tag_name?: string; assets?: {name: string; size: number}[]}
-    version = String(d.tag_name ?? '').replace(/^v/, '')
-    for (const a of d.assets ?? []) sizes[a.name] = a.size
-  }
-} catch {}
-
-// "59 MB", as GitHub lists release assets (1 MB = 1024 KB); empty when the size is unknown.
-export const fileSize = (file: string) => (sizes[file] ? `${Math.round(sizes[file] / 1048576)} MB` : '')
-
 export type Platform = {name: string; icon: string; file: string; links: [string, string][]}
 export const platforms: Platform[] = [
   {name: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', file: 'connect-spigot.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
@@ -24,6 +10,27 @@ export const platforms: Platform[] = [
   {name: 'BungeeCord', icon: '/images/logos/spigot-96.webp', file: 'connect-bungee.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
   {name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]},
 ]
+
+let version = ''
+const sizes: Record<string, number> = {}
+// Read from the public release pages rather than the GitHub API, which allows only 60 requests an hour per address:
+// the latest release redirects to its tag, and each file's download answers with its size.
+try {
+  const r = await fetch('https://github.com/minekube/connect-java/releases/latest', {method: 'HEAD', redirect: 'manual'})
+  version = (r.headers.get('location') ?? '').match(/\/tag\/v?([^/]+)$/)?.[1] ?? ''
+} catch {}
+await Promise.all(
+  platforms.filter((p) => p.file).map(async ({file}) => {
+    try {
+      const r = await fetch(`${releaseUrl}/${file}`, {method: 'HEAD'})
+      const n = Number(r.headers.get('content-length'))
+      if (r.ok && n > 0) sizes[file] = n
+    } catch {}
+  }),
+)
+
+// "59 MB", as GitHub lists release assets (1 MB = 1024 KB); empty when the size is unknown.
+export const fileSize = (file: string) => (sizes[file] ? `${Math.round(sizes[file] / 1048576)} MB` : '')
 
 // "v0.16.0 · 59 MB" for a release file; empty parts are left out.
 export const fileMeta = (file: string) => [version && `v${version}`, fileSize(file)].filter(Boolean).join(' · ')
