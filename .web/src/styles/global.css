@@ -166,6 +166,8 @@ header.header {
   background: var(--sl-color-gray-6);
   font-size: 0.9em;
 }
+/* a short address that must not break at its hyphen (live-beru.play.minekube.net) */
+.sl-markdown-content code.mk-nowrap { white-space: nowrap; }
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;

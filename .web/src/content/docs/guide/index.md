@@ -20,7 +20,7 @@ The core features are free and will stay free.
 
 1. **Install a Connector.** The Connect plugin for Paper, Spigot, Velocity or BungeeCord, or Gate with Connect switched on.
 2. **Your server links to the edge.** The Connector opens an outbound tunnel to the nearest Connect edge and gets a name, for example `live-beru`.
-3. **Players join by name.** They type `live-beru.play.minekube.net` or your own domain. Connect filters attacks and routes them through the tunnel to your server.
+3. **Players join by name.** They type <code class="mk-nowrap">live-beru.play.minekube.net</code> or your own domain. Connect filters attacks and routes them through the tunnel to your server.
 
 The tunnel is outbound, so no ports need to be opened and your server's IP address is never published.
 

@@ -34,7 +34,7 @@ See the [available Connectors](/guide/connectors/#available-connectors).
   `force-key-authentication` (Velocity), otherwise players cannot join through Connect.
   [Why this is needed](/guide/downloads#disabling-enforce-secure-player-profiles-required).
 
-When the server starts, the console prints your public address, for example `live-beru.play.minekube.net`.
+When the server starts, the console prints your public address, for example <code class="mk-nowrap">live-beru.play.minekube.net</code>.
 The first time the Connector starts, it protects the endpoint with a token,
 which you can reset in the dashboard at any time.
 
