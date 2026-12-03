@@ -36,7 +36,7 @@ export default defineConfig({
   // CONNECT_DOCS_TARGET=canary selects the canary Worker.
   vite: {plugins: [tailwindcss(), cloudflare({viteEnvironment: {name: 'worker'}, config: workerConfig()})]},
   integrations: [
-    // must run before Starlight so Pagefind indexes the final file layout
+    // moves guide/connectors.html back to guide/connectors/index.html (the VitePress layout)
     indexPages(),
     // Own sitemap (Starlight skips its built-in one when this is present): no include
     // fragments or dated changelog partials, and index pages keep their trailing slash.
@@ -50,6 +50,8 @@ export default defineConfig({
     }),
     starlight({
       title: 'Minekube Connect',
+      // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
+      pagefind: false,
       description: 'The Ingress Tunnel for Minecraft Servers',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',

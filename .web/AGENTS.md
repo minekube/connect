@@ -113,16 +113,16 @@ Do not call a production docs fix complete from a merge alone. Check each layer:
 - Security headers for production live in `public/_headers` (`/*` block). The
   Content-Security-Policy lists every outside host the site loads from:
   YouTube (player, thumbnails), PostHog (`ph.minekube.com`),
-  GitHub avatars and API, fly.io flag images. Adding an external script, image,
+  GitHub avatars and API, fly.io flag images, Algolia DocSearch
+  (`*.algolia.net`, `*.algolianet.com`). Adding an external script, image,
   frame or fetch target means adding its host there, or the browser blocks it.
-  Search needs `'wasm-unsafe-eval'` (Pagefind runs WebAssembly).
 - The hero video's ambient light is a blurred copy of its YouTube thumbnail.
   Do not use storyboard frames: their URLs are signed and expire.
 - The light/dark control is `src/components/ThemeSwitch.astro` (overrides
   Starlight's `ThemeSelect`); it writes the same `starlight-theme` key.
-- `src/pages/search-index.json.ts` feeds the search fallback; keep its skip
-  list in line with the pages that should not be found (include partials,
-  dated changelog batches).
+- Search is Algolia DocSearch, loaded on first use by `src/components/Search.astro`.
+  Algolia's crawler (configured in the Algolia dashboard, not in this repository)
+  decides what is indexed; there is no local search index.
 
 ## Maintaining this file
 

@@ -34,13 +34,13 @@ are reflected live without having to restart the server.
   site: `<!--@include: ./file.md-->`, `:::code-group`, `:::details[Title]`,
   `<Badge type="tip|note|caution|danger">` and VitePress-compatible heading ids.
 - `src/pages/` - `feed.rss`, `changelog.rss`, `llms.txt`, `llms-full.txt`, the
-  per-page `.md` routes and `search-index.json` (search fallback, see below).
+  per-page `.md` routes.
 - `public/` - static files served as-is (`_headers`, `_redirects`, images).
 
-Search is a custom dialog (`src/components/Search.astro`, Ctrl/⌘ K or `/`) on
-top of Pagefind, which `astro build` indexes. When Pagefind is not available
-(the dev server), it searches `/search-index.json` instead, so search works in
-`bun run dev` too.
+Search is [Algolia DocSearch](https://docsearch.algolia.com/) (index
+`connect-minekube`), opened from `src/components/Search.astro` or with Ctrl/⌘ K
+or `/`. Its script loads on first use. Algolia's crawler indexes the live site,
+so search results show production content in every environment.
 
 Asides use Starlight syntax: `:::note`, `:::tip`, `:::caution`, `:::danger`,
 with an optional title in brackets (`:::tip[Title]`).
@@ -71,10 +71,10 @@ $ bun run test:worker
 $ bun run check:changelog-layout
 ```
 
-The build generates the site into `dist/` with a Pagefind search index,
-`/llms.txt`, `/llms-full.txt`, and a Markdown `.md` route for every included
-documentation page. It then validates that the LLM index only links to
-generated files. The changelog layout check uses an installed Chrome browser to
+The build generates the site into `dist/` with `/llms.txt`, `/llms-full.txt`,
+and a Markdown `.md` route for every included documentation page. It then
+validates that the LLM index only links to generated files. The changelog
+layout check uses an installed Chrome browser to
 verify Cloudflare-style entry-by-entry rail continuity, exact rail/node/date
 geometry, sticky entry-date boundaries, product filtering, and the rail-free
 mobile layout against the built site.

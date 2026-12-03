@@ -1,6 +1,5 @@
 ---
 title: "Downloads (shared section)"
-pagefind: false
 ---
 ## Downloading the Connect plugin
 

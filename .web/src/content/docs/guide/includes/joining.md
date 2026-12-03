@@ -1,6 +1,5 @@
 ---
 title: "Joining (shared section)"
-pagefind: false
 ---
 ## Joining your server
 
