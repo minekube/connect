@@ -175,7 +175,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
         {id: 'games', label: 'Minekube Games', link: '/games/', items: [
           {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
         ]},
-      ], {topics: {connect: ['/guide/**']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
+      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],

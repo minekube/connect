@@ -5,9 +5,11 @@ import {Icon} from '@astrojs/starlight/components'
 import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
+import {dashboard as gamesDashboard} from '../games-landing'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
-const product = topics.find((topic) => topic.isCurrent) ?? topics[0]
+// a product's landing page (/games/) sits outside its docs topic but still belongs to the product
+const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
   'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>'},
@@ -15,25 +17,30 @@ const products: Record<string, {name: string; text: string; icon: string}> = {
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
-// changelog, plans) count as the first one, Connect. Docs opens the product's docs; Changelog and Blog are shared.
+// changelog, plans) count as the first one, Connect.
+// - Connect: Docs (its docs), its own pages, the shared Changelog and Blog, Gate, and the Connect dashboard.
+// - Games: its guides by name, the shared Blog, and the Akua dashboard, where its clusters live.
+// The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
 type NavLink = {text: string; link: string}
-const productNav: Record<string, {links: NavLink[]; ext: {text: string; menu: string; href: string}}> = {
+const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: string; menu: string; href: string}; dashboard: string}> = {
   'Minekube Connect': {
-    links: [{text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}],
+    links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}],
+    docs: true,
     ext: {text: 'Gate', menu: 'Gate Proxy', href: 'https://gate.minekube.com'},
+    dashboard: 'https://app.minekube.com',
   },
   'Minekube Games': {
-    links: [{text: 'Network', link: '/games/network'}, {text: 'Packaging', link: '/games/packaging'}, {text: 'Get players', link: '/games/get-players'}],
-    ext: {text: 'Akua', menu: 'Akua', href: 'https://akua.dev'},
+    links: [{text: 'Network', link: '/games/network'}, {text: 'Hosting', link: '/games/hosting'}, {text: 'Package', link: '/games/packaging'}, {text: 'Share', link: '/games/share'}, {text: 'Players', link: '/games/get-players'}, {text: 'Blog', link: '/blog/'}],
+    docs: false,
+    dashboard: gamesDashboard,
   },
 }
 const own = productNav[product.label] ?? Object.values(productNav)[0]
-const nav: NavLink[] = [{text: 'Docs', link: product.link}, ...own.links, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}]
+const nav = own.links
 const path = Astro.url.pathname
 const norm = (p: string) => p.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
 const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
-// the most specific matching link is current; Docs covers the rest of the product's pages
-const current = nav.slice(1).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (product.isCurrent ? nav[0] : undefined)
+const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product.isCurrent ? nav[0] : undefined)
 // One menu on every page. On docs pages it also lists the docs sections (phones only; wider screens show the sidebar),
 // so Starlight's own sidebar button is not used.
 const route = Astro.locals.starlightRoute
@@ -60,7 +67,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
         <p class="pp-head" aria-hidden="true">Products</p>
         <nav aria-label="Products">
           {topics.map((topic) => (
-            <a href={topic.link} aria-current={topic.isCurrent ? 'true' : undefined}>
+            <a href={topic.link} aria-current={topic === product ? 'true' : undefined}>
               <span class="pp-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={info(topic).icon} /></span>
               <span class="pp-txt"><strong translate="no">{topic.label}</strong>{info(topic).text && <small>{info(topic).text}</small>}</span>
               <svg class="pp-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
@@ -72,7 +79,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   </div>
   <nav class="mk-nav" aria-label="Main">
     {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
-    <a href={own.ext.href} class="ext">{own.ext.text}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+    {own.ext && <a href={own.ext.href} class="ext">{own.ext.text}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>}
   </nav>
   <div class="right print:hidden">
     {shouldRenderSearch && <div class="search"><Search /></div>}
@@ -82,7 +89,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
       <ThemeSwitch />
     </div>
     <span class="vsep dash-sep" aria-hidden="true"></span>
-    <a class="mk-dash" href="https://app.minekube.com">Dashboard</a>
+    <a class="mk-dash" href={own.dashboard}>Dashboard</a>
     {(
       <div class="mk-mobile-nav">
         <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
@@ -93,9 +100,9 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
         <nav id="mk-mm" aria-label="Site menu">
           {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
-          <a href={own.ext.href}>{own.ext.menu}</a>
+          {own.ext && <a href={own.ext.href}>{own.ext.menu}</a>}
           <div class="mobile-theme"><span>Theme</span><ThemeSwitch /></div>
-          <a href="https://app.minekube.com" class="dash">Dashboard</a>
+          <a href={own.dashboard} class="dash">Dashboard</a>
           {docGroups.length > 0 && (
             <div class="mm-docs">
               {docGroups.map((g) => {
