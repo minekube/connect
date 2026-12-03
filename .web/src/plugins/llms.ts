@@ -56,6 +56,8 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     // asides (:::note[Title] ... :::) become quotes; code-group / details wrappers disappear
     .replace(/^:{3,4}(note|tip|caution|danger|important|warning)(?:\[([^\]]*)\])?\n([\s\S]*?)^:{3,4}$/gm, (_, kind: string, title: string | undefined, inner: string) =>
       `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
+    // agent prompts keep their title; the prompt itself stays a fenced block
+    .replace(/^:{3,4}agent-prompt(?:\[([^\]]*)\])?$/gm, (_, title: string | undefined) => `**${title || 'Give this to your coding agent'}**\n`)
     .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
     .replace(/^:{3,4}$/gm, '')
     // site-relative links become absolute, so a page still works when read on its own

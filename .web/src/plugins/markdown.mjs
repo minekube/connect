@@ -28,7 +28,8 @@ export function expandIncludes(src, fromFile) {
 
 /**
  * `<!--@include: ./file.md-->` splices another markdown file in place, and
- * `:::code-group` / `:::details[Title]` containers render as tabs / <details>.
+ * `:::code-group` / `:::details[Title]` containers render as tabs / <details>, and
+ * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button.
  */
 export function remarkCompat() {
   const processor = this
@@ -78,6 +79,7 @@ export function remarkCompat() {
         if (child.type === 'html') child.value = badgeHtml(child.value)
         if (child.type === 'containerDirective' && child.name === 'code-group') codeGroup(child)
         else if (child.type === 'containerDirective' && child.name === 'details') details(child)
+        else if (child.type === 'containerDirective' && child.name === 'agent-prompt') agentPrompt(child)
         expand(child, fromFile)
       }
     }
@@ -153,4 +155,31 @@ function vitepressHeadingIds(tree) {
     }
     n.children?.forEach(visit)
   })(tree)
+}
+
+let promptId = 0
+
+// A prompt to paste into a coding agent: the title, an optional note, the fence's text verbatim and a
+// Copy button. The copy script in astro.config.mjs listens on the document, so it needs no per-page setup.
+function agentPrompt(node) {
+  const id = `ap-${++promptId}`
+  const label = node.children[0]?.data?.directiveLabel ? node.children.shift() : null
+  const text = n => (n.value ?? '') + (n.children ?? []).map(text).join('')
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const code = node.children.find(c => c.type === 'code')
+  if (!code) throw new Error(':::agent-prompt needs a fenced block with the prompt text')
+  const note = node.children.filter(c => c !== code)
+  node.data = {hName: 'figure', hProperties: {className: ['agent-prompt', 'not-content'], 'aria-labelledby': `${id}-title`}}
+  node.children = [
+    {
+      type: 'html',
+      value: `<div class="ap-head"><span class="ap-title" id="${id}-title">${esc(label ? text(label) : 'Give this to your coding agent')}</span>` +
+        `<button type="button" class="ap-copy" data-agent-prompt-copy aria-describedby="${id}-title"><span class="ap-label">Copy prompt</span><span class="ap-done" aria-hidden="true">Copied</span></button></div>`,
+    },
+    ...(note.length ? [{type: 'agentPromptNote', data: {hName: 'div', hProperties: {className: ['ap-note']}}, children: note}] : []),
+    {
+      type: 'html',
+      value: `<pre class="ap-text" tabindex="0" aria-label="Prompt text"><code>${esc(code.value)}</code></pre><span class="ap-status sr-only" role="status" aria-live="polite"></span>`,
+    },
+  ]
 }

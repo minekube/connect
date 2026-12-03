@@ -18,6 +18,20 @@ In January 2024 we wrote one line for an idea called Minekube Games: "You create
 
 <!-- more -->
 
+:::agent-prompt[Give this to your coding agent]
+Starts a Paper server with the Minekube Connect plugin on a free Akua trial server, then tells you the address players join.
+
+```text
+Read https://docs.akua.dev/agent-setup/prompt, install the Akua CLI and sign me in with `akua auth login`.
+Then open <paper-offer-link> in my browser and walk me through it: sign in, start a free trial server under "An Akua server", accept the Minecraft EULA in Settings and click "Install app".
+When the app is running, find the Install with `akua installs list`, take its url from `akua installs get`, fetch <url>/address.txt and tell me the server address.
+Ask me before you change anything else.
+```
+:::
+
+<!-- OPEN: run this prompt end to end on preview-3, then remove this comment and the marker. -->
+**[OPEN: verified on preview-3]**
+
 The infrastructure half grew into Akua, and the players half is Minekube Connect. I started Minekube and co-founded Akua, and this is how one led to the other.
 
 <ol class="mk-timeline not-content" role="list" aria-label="From Gate to Akua, and back to Minecraft">
@@ -115,6 +129,16 @@ Tell us what you would package first, and what you think of Akua, in the [Akua D
 
 - **Package your own.** The [Akua Quickstart](https://docs.akua.dev/quickstart) starts with one prompt for your coding agent, or with the `akua` CLI, and gets you to your first link.
 - **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. <!-- OPEN: replace <paper-offer-link> with the production Offer link, then remove this comment and the marker. -->[Open the link](<paper-offer-link>) **[OPEN: production Offer link]**, start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install shows. **[OPEN: join proof from the preview-3 run]**
+
+:::agent-prompt[Package your own software]
+The Akua Quickstart prompt. Your agent sets Akua up with you and asks before it changes anything.
+
+```text
+Akua lets me build my software once and install it for every customer, each with their own install, on a server Akua runs or one they own.
+Read https://docs.akua.dev/agent-setup/prompt, install the Akua CLI and sign me in with `akua auth login`.
+Then work out with me what I want to set up, and ask me before you change anything.
+```
+:::
 
 *Free trial server: one per person, 2 CPU and 4 GiB of memory, card verified but not charged. It pauses after 7 days; its data is deleted 90 days later.*
 
