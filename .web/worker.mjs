@@ -109,7 +109,8 @@ const normalizeMarkdownResponse = (response, url) => {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // interim until minekube/website#116 routes /browser to the directory; remove then
+    // Interim until minekube/website#116 routes /browser to the directory. Remove then,
+    // together with the /browser entries in worker.config.mjs and their test.
     if (url.pathname === '/browser' || url.pathname.startsWith('/browser/')) {
       return createPagesRedirect(
         request,

@@ -290,6 +290,14 @@ test('the Worker redirects browser paths without forwarding the query', async ()
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('location'), '/guide/advertising#browser-hub');
   }
+  const missing = { fetch: () => new Response('', { status: 404 }) };
+  for (const path of ['/browserx', '/browser-foo']) {
+    const response = await worker.fetch(
+      new Request(`https://connect.minekube.com${path}`),
+      { ASSETS: missing }
+    );
+    assert.equal(response.status, 404, path);
+  }
 });
 
 test('the Worker recreates Pages canonical HTML redirects', async () => {
