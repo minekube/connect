@@ -13,8 +13,7 @@
     "test:worker": "node --test scripts/workers-migration.test.mjs",
     "deploy:worker": "bun run build && wrangler deploy",
     "deploy:worker:canary": "CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy",
-    "preview": "astro preview",
-    "serve": "astro preview"
+    "preview": "astro preview"
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "^7.3.9",
@@ -28,7 +27,6 @@
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.12",
-    "feed": "^6.0.0",
     "playwright-core": "^1.62.1",
     "tailwindcss": "4.3.5",
     "vue": "^3.5.41",
@@ -37,8 +35,6 @@
   "dependencies": {
     "@astrojs/sitemap": "3.7.5",
     "@fontsource-variable/inter": "^5.3.0",
-    "globe.gl": "^2.46.1",
-    "posthog-js": "^1.413.3",
-    "three": "^0.185.1"
+    "globe.gl": "^2.46.1"
   }
 }
