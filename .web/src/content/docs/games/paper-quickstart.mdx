@@ -5,6 +5,7 @@ sidebar: {label: Paper quick start, order: 8}
 ---
 
 import {LinkButton} from '@astrojs/starlight/components'
+import '../../../styles/games-pages.css'
 
 We packaged a Paper server with the Minekube Connect plugin. Open the link, start a free trial server and install it. Players join at your server's own `<endpoint>.play.minekube.net` address, with no open port and no server image to build.
 
@@ -33,4 +34,4 @@ Your server runs in online mode, so players need a genuine Minecraft: Java Editi
 
 Your agent can read the address too: `akua installs list` finds the Install, `akua installs get` gives its `url`, and `<url>/address.txt` returns only the address, on one line.
 
-NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+<p class="mk-legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
