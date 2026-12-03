@@ -2,6 +2,7 @@ import {getCollection, type CollectionEntry} from 'astro:content'
 import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
+import {platforms, releaseUrl} from '../connector'
 
 export const site = 'https://connect.minekube.com'
 
@@ -28,6 +29,11 @@ function flattenHtml(src: string) {
   return src
     // an address kept on one line is plain inline code in Markdown
     .replace(/<code class="mk-nowrap">([^<]+)<\/code>/g, "`$1`")
+    // a badge written as its span (MDX pages)
+    .replace(/<span class="mk-badge[^"]*">([^<]+)<\/span>/g, '**$1**')
+    // the connector download picker: one link per platform
+    .replace(/<div class="not-content mk-qs-dl"><ConnectorDownload [^>]*\/><\/div>/g, () =>
+      platforms.map((p) => p.file ? `- [${p.name}: ${p.file}](${releaseUrl}/${p.file})` : `- [${p.name}: built in, enable Connect in Gate](https://gate.minekube.com/guide/connect)`).join('\n'))
     // architecture diagrams: their description
     .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
     // timelines: one list item per dated stop

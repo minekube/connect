@@ -11,9 +11,11 @@ head:
       .sl-markdown-content .mk-qs-steps > :first-child h2, .sl-markdown-content .mk-qs-steps > h2:first-child { margin-top: 0; }
       .mk-qs-steps h2::before { content: counter(qs); content: counter(qs) / ""; position: absolute; inset-inline-start: calc(-1 * var(--qs-gap)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--qs-dot); height: var(--qs-dot); border-radius: 999px; font-family: var(--sl-font-mono); font-size: 0.875rem; font-weight: 600; color: var(--sl-color-white); background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light); }
       .mk-qs-steps .sl-heading-wrapper:first-child h2::before, .mk-qs-steps > h2:first-child::before { color: #160a01; background: var(--mk-orange); box-shadow: none; }
-      .mk-qs-steps .mk-dl-cards { margin-block: 1rem 0; }
+      .mk-qs-steps .mk-qs-dl { margin-block: 1rem 0; }
       @media (max-width: 30rem) { .mk-qs-steps { --qs-dot: 1.5rem; --qs-gap: 2rem; } .mk-qs-steps h2::before { font-size: 0.8rem; } }
 ---
+
+import ConnectorDownload from '../../../components/ConnectorDownload.astro'
 
 Install one plugin on your Paper, Spigot, Velocity or BungeeCord server, wherever it runs, and players join through a free public address.
 
@@ -21,14 +23,9 @@ Install one plugin on your Paper, Spigot, Velocity or BungeeCord server, whereve
 
 ## Download the Connect plugin <a id="step-1-choose-a-connector"></a>
 
-Pick your platform: the plugin cards download the latest stable release, and Gate has Connect built in.
+Pick your platform: the button downloads the latest stable release, and Gate has Connect built in.
 
-<div class="mk-dl-cards not-content">
-<a class="mk-dl-card" href="https://github.com/minekube/connect-java/releases/download/latest/connect-spigot.jar" download><img src="/images/logos/paper-96.webp" alt="" width="32" height="32"><span class="t"><strong>Paper / Spigot</strong><small>connect-spigot.jar</small></span><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-<a class="mk-dl-card" href="https://github.com/minekube/connect-java/releases/download/latest/connect-velocity.jar" download><img src="/images/logos/velocity-96.webp" alt="" width="32" height="32"><span class="t"><strong>Velocity</strong><small>connect-velocity.jar</small></span><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-<a class="mk-dl-card" href="https://github.com/minekube/connect-java/releases/download/latest/connect-bungee.jar" download><img src="/images/logos/spigot-96.webp" alt="" width="32" height="32"><span class="t"><strong>BungeeCord</strong><small>connect-bungee.jar</small></span><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-<a class="mk-dl-card" href="https://gate.minekube.com/guide/connect" target="_blank" rel="noreferrer"><img src="/images/logos/minekube-96.webp" alt="" width="32" height="32"><span class="t"><strong>Gate</strong><small>Built in, no download</small></span><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-</div>
+<div class="not-content mk-qs-dl"><ConnectorDownload id="qs" quickstart={false} /></div>
 
 The same jars are on [Modrinth](https://modrinth.com/plugin/minekube-connect) and [GitHub](https://github.com/minekube/connect-java/releases).
 
@@ -38,19 +35,22 @@ Upload the jar to your server's `plugins` folder or fetch it with one command; o
 
 :::code-group
 
-```sh wrap title="Paper / Spigot"
+```sh wrap=false title="Paper / Spigot"
+url=https://github.com/minekube/connect-java/releases/download/latest
 curl -L --create-dirs -o plugins/connect-spigot.jar \
-  https://github.com/minekube/connect-java/releases/download/latest/connect-spigot.jar
+  "$url/connect-spigot.jar"
 ```
 
-```sh wrap title="Velocity"
+```sh wrap=false title="Velocity"
+url=https://github.com/minekube/connect-java/releases/download/latest
 curl -L --create-dirs -o plugins/connect-velocity.jar \
-  https://github.com/minekube/connect-java/releases/download/latest/connect-velocity.jar
+  "$url/connect-velocity.jar"
 ```
 
-```sh wrap title="BungeeCord"
+```sh wrap=false title="BungeeCord"
+url=https://github.com/minekube/connect-java/releases/download/latest
 curl -L --create-dirs -o plugins/connect-bungee.jar \
-  https://github.com/minekube/connect-java/releases/download/latest/connect-bungee.jar
+  "$url/connect-bungee.jar"
 ```
 
 ```yaml title="Gate config.yml"
@@ -86,7 +86,7 @@ enforce_secure_profile: false
 
 Start the server, and the console prints your public address:
 
-```shell wrap title="Server console" "live-beru.play.minekube.net"
+```shell title="Server console" "live-beru.play.minekube.net" /Endpoint name: (live-beru)/
 [connect] Endpoint name: live-beru
 [connect] Your public address: live-beru.play.minekube.net
 ```
@@ -130,7 +130,7 @@ Add that address in Minecraft; Java and Bedrock players use the same one.
 
 :::
 
-## Manage it in the dashboard <Badge type="tip">Optional</Badge> <a id="start-from-the-connect-dashboard-optional"></a><a id="go-to-the-connect-dashboard-optional"></a>
+## Manage it in the dashboard <span class="mk-badge mk-badge-tip">Optional</span> <a id="start-from-the-connect-dashboard-optional"></a><a id="go-to-the-connect-dashboard-optional"></a>
 
 Import your endpoint into the [Connect Dashboard](https://app.minekube.com) later to manage it, or start there with its own guided setup.
 

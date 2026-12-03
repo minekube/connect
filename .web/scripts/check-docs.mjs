@@ -145,7 +145,7 @@ assertAll('src/content/docs/guide/includes/joining.md', [
   'cracked.minekube.com',
 ])
 
-assertAll('src/content/docs/guide/quick-start.md', [
+assertAll('src/content/docs/guide/quick-start.mdx', [
   'Microsoft/Xbox-authenticated Bedrock players can join with or without a linked Java account',
   'Offline/cracked Java players require the endpoint owner to opt in',
   'Bedrock players without valid Microsoft/Xbox authentication cannot join',
@@ -154,7 +154,7 @@ assertAll('src/content/docs/guide/quick-start.md', [
 // The "Endpoint Token" tip is the support surface for Watch auth failures: it must name the token
 // file (not the config that holds the endpoint name) and the org-owned case, and it must not send
 // users to fix their organization selection or keep the old "If your get" typo.
-assertAll('src/content/docs/guide/quick-start.md', [
+assertAll('src/content/docs/guide/quick-start.mdx', [
   'Resetting the token in the',
   'invalidates the previous token immediately',
   'never in the Connector config that holds the',
@@ -164,9 +164,9 @@ assertAll('src/content/docs/guide/quick-start.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/quick-start.md'),
+  readDoc('src/content/docs/guide/quick-start.mdx'),
   'If your get',
-  'src/content/docs/guide/quick-start.md',
+  'src/content/docs/guide/quick-start.mdx',
 )
 
 assertAll('src/content/docs/guide/connectors/plugin.md', [

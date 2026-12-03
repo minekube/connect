@@ -10,8 +10,10 @@ interface Props {
   links?: boolean
   /** an Open dashboard link beside the quick start (home hero) */
   dashboard?: boolean
+  /** the Follow the quick start link; off on the quick start itself */
+  quickstart?: boolean
 }
-const {id, links = false, dashboard = false} = Astro.props
+const {id, links = false, dashboard = false, quickstart = true} = Astro.props
 const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
 const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
 const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>'
@@ -41,10 +43,12 @@ const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m
               <span class="t"><strong>Enable Connect in Gate</strong><small>{meta}</small></span>
             </a>
           )}
-          <span class="cd-more">
-            <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>
-            {dashboard && <a class="cd-qs" href="https://app.minekube.com/">Open dashboard<span set:html={arrowIco} /></a>}
-          </span>
+          {(quickstart || dashboard) && (
+            <span class="cd-more">
+              {quickstart && <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>}
+              {dashboard && <a class="cd-qs" href="https://app.minekube.com/">Open dashboard<span set:html={arrowIco} /></a>}
+            </span>
+          )}
         </div>
         <p class="cd-hint">
           {p.file ? <>Put it in <code>plugins/</code> and start the server. The console prints your public address.</> : <>Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.</>}
