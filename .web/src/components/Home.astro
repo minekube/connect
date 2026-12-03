@@ -18,7 +18,7 @@ const icons: Record<string, string> = {
 // the rest are compact cards with an icon.
 const features = [
   {key: 'protect', title: 'Keep attacks away', text: 'Your real IP stays hidden and floods stop at the edge.', link: '/guide/protections'},
-  {key: 'bedrock', title: 'Bedrock players join too', text: 'Same address, port 19132. Connect translates Bedrock at the edge, so your Java server needs no Geyser.', link: '/guide/bedrock'},
+  {key: 'bedrock', title: 'Bedrock players join too', text: 'Port 19132 on the same address. Connect translates Bedrock, no Geyser needed.', link: '/guide/bedrock'},
   {key: 'localhost', title: 'Host from your own PC', text: 'Friends join NAME.play.minekube.net. No port forwarding.', link: '/guide/localhost'},
   {key: 'domain', icon: 'globe', title: 'Free or custom domain', text: 'A free play.minekube.net address, or your own domain.', link: '/guide/domains'},
   {key: 'network', icon: 'network', title: 'Run a whole network', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
@@ -505,8 +505,8 @@ config:
   .bento li.vis strong { font-size: 1.125rem; letter-spacing: -0.015em; }
   .bento .txt { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
 
-  /* the three pictures: product-like panels on the page tokens, one height per row */
-  .viz { display: block; flex: 1; min-height: 11rem; box-sizing: border-box; margin-bottom: 1.1rem; border-radius: 0.625rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  /* the three pictures: product-like panels on the page tokens, one fixed height so the titles line up */
+  .viz { display: block; flex: none; height: 11rem; box-sizing: border-box; margin-bottom: 1.1rem; border-radius: 0.625rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
   .shield-viz {
     position: relative; display: grid; grid-template-columns: minmax(3rem, 1fr) 7rem minmax(2.5rem, 0.7fr) auto; grid-template-rows: repeat(3, auto);
     align-content: center; row-gap: 1.25rem; padding: 1.25rem 1.25rem 1.25rem 0;
@@ -547,8 +547,8 @@ config:
   .ed-viz .ed.be { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
   .ed-viz .ed.be small { color: var(--mk-orange-text); }
   /* the two editions merge into one line down to the server */
-  .ed-viz .merge { position: relative; display: block; width: calc(50% + 0.75rem); height: 0.75rem; margin: 0 auto; border: 1px solid var(--line-2); border-top: 0; border-radius: 0 0 0.375rem 0.375rem; }
-  .ed-viz .merge::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 0.75rem; background: var(--line-2); }
+  .ed-viz .merge { --wire: color-mix(in srgb, var(--muted) 55%, transparent); position: relative; display: block; width: calc(50% + 0.75rem); height: 0.75rem; margin: 0 auto; border: 1px solid var(--wire); border-top: 0; border-radius: 0 0 0.375rem 0.375rem; }
+  .ed-viz .merge::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 0.75rem; background: var(--wire); }
   .ed-viz .srv { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 0.5rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); }
   .ed-viz .srv img { width: 1.25rem; height: 1.25rem; }
   .ed-viz .srv b { font-size: 0.8125rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
@@ -562,6 +562,7 @@ config:
   .addr-viz .nm { color: var(--mk-orange-text); font-weight: 600; }
   .addr-viz .live { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--ok); }
   .addr-viz .tag { margin-left: auto; flex: none; padding: 0.15rem 0.5rem; border-radius: 999px; font-family: var(--sl-font); font-size: 0.75rem; font-weight: 500; color: var(--ok-text); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  @container (max-width: 20rem) { .addr-viz .tag { display: none; } }
   .addr-viz .row { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.15rem; font-size: 0.875rem; color: var(--muted); }
   .addr-viz .v { color: var(--ok-text); font-weight: 500; }
 
@@ -697,7 +698,7 @@ config:
   @media (max-width: 40rem) {
     .bento li, .bento li.vis { grid-column: 1 / -1; }
     .bento li:not(.vis) a { padding: 1rem 1.25rem; }
-    .shield-viz { grid-template-columns: minmax(2.5rem, 1fr) 5.5rem minmax(1.5rem, 0.6fr) auto; padding-right: 1rem; min-height: 10rem; }
+    .shield-viz { grid-template-columns: minmax(2rem, 1fr) 7rem minmax(1.25rem, 0.6fr) auto; padding-right: 1rem; }
     .shield-viz .you { padding-left: 0.5rem; }
     .dl-grid { grid-template-columns: 1fr; }
     .actions .btn { flex: 1 1 auto; }
