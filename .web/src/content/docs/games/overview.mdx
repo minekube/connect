@@ -26,12 +26,16 @@ Package your lobby, game servers and proxy, then install each one on the Cluster
 
 ## Run it where you want <a id="get-started"></a>
 
+<div class="mk-levels mk-levels-who">
+
 | Level | What you do | Who runs Kubernetes |
 | --- | --- | --- |
 | **1: Free trial server** | Add it to a new Cluster (2 vCPU, 4 GiB, one per person). It runs 7 days, then pauses. | Akua runs the control plane and the server. |
 | **2: Your Linux server** | Run one join command on the server as root. | Akua runs the control plane. You run the server. |
 | **3: Your Kubernetes cluster** | Attach it with one Helm command and **All namespaces**. | You run all of it. |
 | **4: Raw control** | Attach your cluster with **Selected namespaces**. Run everything else with kubectl and Helm. | You run all of it. |
+
+</div>
 
 You have admin access at every level. [Where your game runs](/games/hosting) compares the levels, and [Run on your own Kubernetes](/games/kubernetes) covers attaching your cluster and putting Gate in front of several servers.
 

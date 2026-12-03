@@ -52,7 +52,7 @@ function flattenHtml(src: string) {
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // layout wrappers around plain markdown keep only their content
-    .replace(/<div class="mk-levels">\n([\s\S]*?)\n<\/div>/g, '$1')
+    .replace(/<div class="mk-levels[^"]*">\n([\s\S]*?)\n<\/div>/g, '$1')
     .replace(/<p class="mk-legal">([\s\S]*?)<\/p>/g, '$1')
     // inline images in lists (location flags) carry no information
     .replace(/<img [^>]*\/?>\s*/g, '')

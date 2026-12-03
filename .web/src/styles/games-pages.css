@@ -23,6 +23,7 @@
   }
   .mk-levels td:nth-child(2)::before { content: 'What you do'; }
   .mk-levels td:nth-child(3)::before { content: 'What Akua does'; }
+  .mk-levels-who td:nth-child(3)::before { content: 'Who runs Kubernetes'; }
 }
 
 /* The Mojang notice: required wording, set as a small muted footnote rather than a loud paragraph. */
