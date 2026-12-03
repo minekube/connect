@@ -90,6 +90,14 @@ test('production and canary Workers preserve the Connect Pages contract', async 
 
   assert.doesNotMatch(redirects, / 308$/m);
 
+  // URLs the VitePress site served that the Astro build no longer emits.
+  for (const rule of [
+    '/sitemap.xml /sitemap-index.xml 301',
+    '/plans.md /plans 301',
+  ]) {
+    assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
+  }
+
   for (const path of [
     '/',
     '/blog/',
@@ -121,11 +129,6 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     ['/*.css', 'Content-Type', 'text/css; charset=utf-8'],
     ['/*.js', 'Content-Type', 'application/javascript'],
     ['/*.jpeg', 'cache-control', 'public, max-age=14400, must-revalidate'],
-    [
-      '/vp-icons.css',
-      'cache-control',
-      'public, max-age=14400, must-revalidate',
-    ],
   ]) {
     assert.equal(
       hasHeaderRule(headers, path, name, value),
