@@ -1,0 +1,17 @@
+---
+// One use-case diagram for the "What you can do with Connect" section.
+// Usage: <ConnectVisual kind="tunnel" />. Kinds: tunnel, protect, localhost, domain, bedrock, network, browser.
+import './connect-visual.css'
+import {renderConnectVisual, type ConnectVisualKind} from './connect-visual'
+
+interface Props {
+  kind: ConnectVisualKind
+  /** Prefix for the title and description ids; set it when one kind appears twice on a page. */
+  id?: string
+  class?: string
+}
+
+const {kind, id, class: className} = Astro.props
+---
+
+<figure class:list={['cv', className]} set:html={renderConnectVisual(kind, id)} />
