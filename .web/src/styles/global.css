@@ -546,12 +546,12 @@ header.header { view-transition-name: mk-header; }
 @keyframes mk-vt-in { from { opacity: 0; } }
 
 /* Every clickable piece of text (not buttons or cards) turns brand orange on hover (the darker orange in light mode). */
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a),
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a, .mk-dlb),
 .mk-home :is(.more, .dl-note a, .hero-video figcaption a, .tag a, .sec-head a),
 .mk-posts .rss {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a):hover,
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a, .mk-dlb):hover,
 .mk-home :is(.dl-note a, .hero-video figcaption a, .tag a, .sec-head a):hover,
 .mk-posts .rss:hover {
   color: var(--mk-orange-text) !important;
@@ -607,7 +607,7 @@ html { scroll-behavior: smooth; }
 .mk-dl-row > .t strong { font-weight: 600; color: var(--sl-color-white); }
 .mk-dl-row > .t small { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
 .mk-dl-row > .t code { font-size: 0.75rem; }
-.mk-dl-row .mk-dlb { min-height: 2.75rem; }
+.mk-dl-row .mk-dlb { min-height: 2.75rem; width: 19.5rem; justify-content: center; }
 @media (max-width: 40rem) {
   .mk-dl-row { flex-wrap: wrap; }
   .mk-dl-row .mk-dlb { width: 100%; justify-content: center; }
@@ -920,7 +920,8 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-dlb:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: 3px; }
 .mk-dlb .i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: rgb(22 10 1 / 0.12); flex: none; }
 .mk-dlb .i svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.mk-dlb .t { display: grid; gap: 0.15rem; min-width: 0; }
+.mk-dlb .t { display: grid; gap: 0.15rem; min-width: 0; color: #160a01; }
+.mk-dlb strong { color: inherit; }
 .mk-dlb strong { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
