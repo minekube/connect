@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import './launch-redirects.test.mjs';
 import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
 import { workerConfig } from '../worker.config.mjs';
