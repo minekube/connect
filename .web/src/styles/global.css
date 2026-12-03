@@ -695,7 +695,8 @@ starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !importa
 :root[data-has-toc] footer .meta a[href*='/edit/'] { display: none; }
 
 /* Docs overview: wider page; running text keeps its reading width. */
-:root[data-has-sidebar]:has(.mk-overview) .content-panel .sl-container { max-width: 56rem; }
+:root[data-has-sidebar]:has(.mk-overview) .content-panel .sl-container { max-width: 76rem; }
+:root[data-has-sidebar]:has(.mk-overview) .sl-markdown-content { max-width: 48rem; }
 :root:has(.mk-overview) .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 
 /* Docs pages at desktop widths: an 18rem outline column at the far right,
