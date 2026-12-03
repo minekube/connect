@@ -51,7 +51,8 @@ async function startServer() {
   server.stdout.on('data', chunk => { output += chunk })
   server.stderr.on('data', chunk => { output += chunk })
 
-  for (let attempt = 0; attempt < 80; attempt += 1) {
+  // up to 30 s: a loaded machine (or CI runner) can take well over the old 8 s to start the server
+  for (let attempt = 0; attempt < 300; attempt += 1) {
     if (await serverReady()) return
     if (server.exitCode !== null) throw new Error(`Preview server exited early.\n${output}`)
     await new Promise(resolve => setTimeout(resolve, 100))
