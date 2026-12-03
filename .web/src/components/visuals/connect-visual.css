@@ -1,0 +1,61 @@
+/* Connect use-case diagrams. Colours are the site tokens from global.css, so both themes work. */
+.cv {
+  --cv-ground: var(--sl-color-black);
+  --cv-field: var(--sl-color-gray-6);
+  --cv-line: var(--sl-color-gray-4);
+  --cv-hair: var(--sl-color-hairline-light);
+  --cv-ink: var(--sl-color-white);
+  --cv-muted: var(--sl-color-gray-3);
+  --cv-accent: var(--sl-color-accent);
+  --cv-accent-text: var(--mk-orange-text);
+  --cv-bad: #ff6b6b;
+  display: block;
+  margin: 0;
+  border-radius: 0.75rem;
+  background: var(--cv-ground);
+  box-shadow: inset 0 0 0 1px var(--sl-color-hairline);
+  overflow: hidden;
+}
+:root[data-theme='light'] .cv { --cv-bad: #c0262b; --cv-line: #8a8a8a; }
+
+.cv-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 200;
+  font-family: var(--sl-font);
+}
+.cv-svg * { vector-effect: non-scaling-stroke; }
+
+.cv-box { fill: var(--cv-field); stroke: var(--cv-hair); stroke-width: 1; }
+.cv-edge { stroke: var(--cv-accent); }
+.cv-box.cv-bad { stroke: var(--cv-bad); stroke-dasharray: 3 2; }
+.cv-pill { fill: var(--cv-field); stroke: var(--cv-hair); stroke-width: 1; }
+.cv-zone { fill: none; stroke: var(--cv-line); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.cv-ln { fill: none; stroke: var(--cv-line); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.cv-dash { stroke-dasharray: 3 3; }
+.cv-a-ln { stroke: var(--cv-accent); }
+.cv-bad-ln { stroke: var(--cv-bad); stroke-dasharray: 3 3; }
+.cv-bad-stop { fill: none; stroke: var(--cv-bad); stroke-width: 2; stroke-linecap: round; }
+.cv-pipe { fill: none; stroke: var(--cv-accent); stroke-width: 1; }
+
+.cv-t { fill: var(--cv-ink); font-size: 12px; font-weight: 600; }
+.cv-t.cv-sm { font-size: 10.5px; font-weight: 500; }
+.cv-s { fill: var(--cv-muted); font-size: 11px; font-weight: 450; }
+.cv-m { fill: var(--cv-ink); font-family: var(--sl-font-mono); font-size: 11px; }
+.cv-a { fill: var(--cv-accent-text); font-weight: 550; }
+.cv-bad-t, .cv-t.cv-bad { fill: var(--cv-bad); }
+
+/* Players moving through the tunnel: a few passes, only when motion is welcome. The still picture is complete without them. */
+.cv-flow circle { fill: var(--cv-accent); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cv-flow circle { animation: cv-flow 2.4s linear 4; }
+  .cv-flow circle + circle { animation-delay: -1.2s; }
+}
+@keyframes cv-flow {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(50px); opacity: 0; }
+}
