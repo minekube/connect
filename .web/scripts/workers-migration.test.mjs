@@ -53,7 +53,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
-    'node --test scripts/workers-migration.test.mjs'
+    'node --test scripts/workers-migration.test.mjs scripts/launch-redirects.test.mjs'
   );
   assert.equal(
     packageJson.scripts['deploy:worker'],
