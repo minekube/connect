@@ -1,18 +1,20 @@
 // Applied in the Algolia Crawler dashboard (crawler for index connect-minekube); keep in sync with the dashboard.
 //
 // This file is not executed by the build. It is the source of the crawler configuration that
-// DocSearch search on the site reads (src/components/Search.astro). Based on the DocSearch
-// Astro Starlight template (https://docsearch.algolia.com/docs/templates/), with Starlight's
-// content selectors and the docs-only paths left out.
+// DocSearch search on the site reads (src/components/Search.astro). Schedule, rate limit and
+// index settings are the dashboard's; the record extractor follows the DocSearch Astro Starlight
+// template (https://docsearch.algolia.com/docs/templates/) with Starlight's content selectors.
 
 new Crawler({
   appId: 'HW90LFDYFK',
   // apiKey: the crawler's own key, set in the dashboard only; never commit it.
   rateLimit: 8,
   maxDepth: 10,
+  schedule: 'at 9:05 PM on Monday',
+  renderJavaScript: false,
   startUrls: ['https://connect.minekube.com/'],
   sitemaps: ['https://connect.minekube.com/sitemap-index.xml'],
-  ignoreCanonicalTo: true,
+  ignoreCanonicalTo: false,
   discoveryPatterns: ['https://connect.minekube.com/**'],
   exclusionPatterns: [
     // partials included into other pages, and the dated changelog fragments behind /changelog/
