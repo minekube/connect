@@ -138,8 +138,8 @@ test('launch paths preserve status and Location through production routing', asy
     ['/.well-known/llms-full.txt', 301, '/llms-full.txt'],
     ['/sitemap.xml', 301, '/sitemap-index.xml'],
     ['/plans.md', 301, '/plans'],
-    ['/credits', 301, '/blog/'],
-    ['/credits.md', 301, '/blog/'],
+    ['/credits', 301, '/blog/minekube-and-akua'],
+    ['/credits.md', 301, '/blog/minekube-and-akua'],
     ['/unknown-launch-path', 404, null],
   ];
   for (const [path, status, location] of cases) {
