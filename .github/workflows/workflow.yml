@@ -80,19 +80,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      # Bun installs and runs the scripts; Astro itself runs on Node.
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
 
-      - name: Enable Corepack
-        run: corepack enable
-
       - name: Install docs dependencies
-        run: yarn install --immutable
+        run: bun install --frozen-lockfile
+
+      - name: Build docs
+        run: bun run build
 
       - name: Check docs content
-        run: yarn check:docs
+        run: bun run check:docs
+
+      - name: Test Worker
+        run: bun run test:worker
 
       - name: Check changelog in Chrome
-        run: yarn check:changelog-layout
+        run: bun run check:changelog-layout
