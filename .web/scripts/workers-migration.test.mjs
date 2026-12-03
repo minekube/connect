@@ -8,6 +8,7 @@ import { workerConfig } from '../worker.config.mjs';
 const redirectPaths = [
   '/*.html',
   '/guide/*',
+  '/games/*',
   '/changelog/*',
   '/discord',
   '/discord/',
@@ -232,6 +233,8 @@ test('the Worker recreates Pages redirects before Static Assets routing', async 
   const redirects = [
     ['/discord', 302, 'https://discord.com/invite/6vMDqWE'],
     ['/discord/', 302, 'https://discord.com/invite/6vMDqWE'],
+    ['/guide/games/', 301, '/games/'],
+    ['/guide/games.md', 301, '/games.md'],
     ['/guide/changelog', 301, '/changelog/'],
     ['/guide/changelog/', 301, '/changelog/'],
     ['/guide/changelog.html', 301, '/changelog/'],

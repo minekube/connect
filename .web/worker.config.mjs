@@ -15,6 +15,7 @@ const targets = {
 const runWorkerFirst = [
   '/*.html',
   '/guide/*',
+  '/games/*',
   '/changelog/*',
   '/discord',
   '/discord/',
@@ -26,8 +27,8 @@ export function docsTarget(target = process.env.CONNECT_DOCS_TARGET || 'producti
   return target
 }
 
-export function workerConfig(target = docsTarget()) {
-  const {name, hostname} = targets[target]
+export function workerConfig(target) {
+  const {name, hostname} = targets[docsTarget(target)]
   return {
     name,
     main: './worker.mjs',

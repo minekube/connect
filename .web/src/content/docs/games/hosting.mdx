@@ -1,0 +1,18 @@
+---
+title: Where your game runs
+description: Choose between an Akua server, your Linux server, an existing Kubernetes cluster and a local Docker test.
+sidebar: {order: 4}
+---
+
+Choose based on what you already operate. The first three options run an Akua Install; Docker is useful when you only want to test the container image.
+
+| If you have | Run the game on | What you do |
+| --- | --- | --- |
+| No server yet | An Akua server | [Create a hosted Cluster](https://docs.akua.dev/clusters/create) and choose an Akua server for the workload. |
+| A Linux server | Your machine as a worker | Create a hosted Cluster and run its [join command](https://docs.akua.dev/clusters/add-workers) on your Linux machine. Akua runs the control plane. |
+| A Kubernetes cluster | Your existing nodes | [Attach the cluster](/games/kubernetes) and choose the namespaces Akua may manage. You keep operating the cluster. |
+| A development machine | Docker locally | Run the image, mount the world directory and test plugin changes before packaging. For a proxy in front of the server, see [Gate on Docker](https://gate.minekube.com/guide/install/docker). |
+
+## Moving beyond a local test
+
+A successful local start checks the image. To test what another owner will receive, install the published Package on a Cluster and join that Install from Minecraft. Check the game settings and persistent world there before sharing it.

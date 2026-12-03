@@ -11,7 +11,7 @@ const ignore = [/^design\//, /^guide\/includes\//, /^changelog\/20/, /^guide\/do
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
-  return docs.filter((e) => e.id !== '' && !ignore.some((r) => r.test(e.id)))
+  return docs.filter((e) => !e.data.draft && e.id !== '' && !ignore.some((r) => r.test(e.id)))
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 

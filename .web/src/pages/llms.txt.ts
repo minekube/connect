@@ -10,6 +10,7 @@ export const GET: APIRoute = async () => {
     `- [${e.data.title}](${site}${mdPath(e.id)})${e.data.description ? `: ${e.data.description.replace(/\s+/g, ' ')}` : ''}`
   const sections: [string, (id: string) => boolean][] = [
     ['Docs', (id) => id === 'guide' || id.startsWith('guide/')],
+    ['Minekube Games', (id) => id === 'games' || id.startsWith('games/')],
     ['Changelog', (id) => id === 'changelog' || id.startsWith('changelog/')],
     ['Blog', (id) => id.startsWith('blog/')],
     ['About', () => true],

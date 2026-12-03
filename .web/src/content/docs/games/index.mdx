@@ -1,0 +1,33 @@
+---
+title: Minekube Games
+description: Package your Minecraft game, run a copy on an Akua Cluster, and bring players to it with Minekube Connect.
+sidebar: {label: Overview, order: 1}
+---
+
+A game you distribute and a world players join are two different things. An Akua **Package** describes the server software and settings you ship. An **Install** is one running copy on a **Cluster**, with its own world. Minekube Connect gives that copy an address players can join.
+
+## How it fits together <a id="games"></a>
+
+<div class="mk-arch-wrap not-content">
+<div class="mk-arch" role="img" aria-label="You publish your package once and create one link. Every server owner who opens it gets their own install, and Minekube Connect brings players to each install with no open port.">
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your game</strong><small>packaged once with Akua</small></div>
+<div class="a-link"><span>one link</span></div>
+<div class="a-zone"><p class="a-zone-label">Every server owner · their own install</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28" /><strong>Your server</strong><small>on their server</small><em class="a-chip">Connect plugin</em></div></div></div>
+<div class="a-link a-tunnel"><span>tunnel</span></div>
+<div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Connect edge</strong><small>&lt;endpoint&gt;.play.minekube.net</small><em class="a-chip">Browser Hub</em></div>
+<div class="a-link"><span>browse · join</span></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong></div>
+</div>
+</div>
+
+## Run your first world <a id="get-started"></a>
+
+Start with [a Paper server](/games/paper-quickstart). Use the trial server to try it without preparing a machine, or [choose where the game runs](/games/hosting) if you already have hardware.
+
+## Package your game once <a id="choose-how-far-your-game-goes"></a>
+
+Put the server and its plugins in a container image, then [package your game](/games/packaging). Each owner can choose settings such as the game mode when they install it. Publishing a new version does not change anyone's running world.
+
+## Bring the players with Connect
+
+Add a [Connector](/guide/connectors/) to give the server a public name without opening an inbound port. [Get players](/games/get-players) explains what address to share and how players find your server in Minecraft.
