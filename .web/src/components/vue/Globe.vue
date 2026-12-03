@@ -276,10 +276,10 @@ onMounted(async () => {
 
     // Adapt to container size
     const resizeObserver = new ResizeObserver(() => {
-      const newWidth = globeContainer.value?.clientWidth || globeWidth;
-      const newHeight = globeContainer.value?.clientHeight || globeHeight;
-      instance.width(newWidth);
-      instance.height(newHeight);
+      // the canvas is a square as wide as the column (up to its size), so the canvas never stretches the box
+      const size = Math.min(globeContainer.value?.clientWidth || globeWidth, globeWidth);
+      instance.width(size);
+      instance.height(size);
     });
     if (globeContainer.value) {
       resizeObserver.observe(globeContainer.value);
@@ -347,6 +347,7 @@ watch(
         maxWidth: globeWidth + 'px',
         marginInline: 'auto',
         aspectRatio: '1 / 1',
+        overflow: 'hidden',
       }"
     ></div>
   </ClientOnly>
