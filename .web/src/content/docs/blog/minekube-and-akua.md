@@ -62,7 +62,7 @@ Connect already covered the players. The other half was the infrastructure, whic
 
 To build that half, we started a project of its own in 2024, called CNAP. By June 2024, cnap.tech called it a "Cloud Native Apps Platform", and the more we built, the clearer it got that nothing in it was specific to Minecraft.
 
-A game server is software, and so is a Discord bot or a web app. By July 2025, cnap.tech led with "Sell and Host Software Products with Ease". Today it is Akua, live in alpha since November 2026, and cnap.tech redirects to [akua.dev](https://akua.dev/?ref=minekube).
+A game server is software, and so is a Discord bot or a web app. By July 2025, cnap.tech was built for any software product. Today it is Akua, live in alpha since November 2026, and cnap.tech redirects to [akua.dev](https://akua.dev/?ref=minekube).
 
 ## One link for any software
 
@@ -124,8 +124,9 @@ You are reading this on the new Minekube website. The docs, the blog, the change
 
 ## Try it
 
-Tell us what you would package first, and what you think of Akua, in the [Akua Discord](https://akua.dev/discord?ref=minekube). Two ways to start:
+Tell us what you would package first, and what you think of Akua, in the [Akua Discord](https://akua.dev/discord?ref=minekube). Three ways to start:
 
+- **Build your network.** [Run your Minecraft network](/games/network) on a Kubernetes cluster hosted by Akua, with cluster-admin kubectl for your coding agent.
 - **Package your own.** The [Akua Quickstart](https://docs.akua.dev/quickstart) starts with one prompt for your coding agent, or with the `akua` CLI, and gets you to your first link.
 - **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. [Open the link](https://akua.dev/i/7Pik6vHz?ref=minekube), start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install's page shows (your agent can read it from `<install url>/address.txt`).
 
