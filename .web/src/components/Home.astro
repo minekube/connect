@@ -120,10 +120,7 @@ const downloads = [
     <figure class="hero-video">
       <div class="ambient" aria-hidden="true">
         <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="320" height="180" decoding="async" />
-        <canvas width="80" height="45"></canvas>
-        <canvas width="80" height="45"></canvas>
       </div>
-      <script type="application/json" id="video-board" set:html={JSON.stringify({"sheets": ["https://i.ytimg.com/sb/jcN9Dvt1zLk/storyboard3_L1/M0.jpg?sqp=-oaymwGhAUg48quKqQOYAYgBAZUBAAAEQpgBMqABPKgBBLIBQBANDBAVHyYtDg4PEhcrLCkPDhAVHyoyKQ8RFBgmPTgtERQeKjFLRzYVHCkuOUdNPyUuNz1HUlFFM0BCQ0xERkO6AUARERUjRENDQxETFi9DQ0NDFRYpQ0NDQ0MjL0NDQ0NDQ0RDQ0NDQ0JCQ0NDQ0NCQkJDQ0NDQkJCQkNDQ0JCQkJCovOX_wMGCMvoh8gG&sigh=rs$AOn4CLDiAjlYQ-AXD-LBdcLlVTlO9LQ83Q", "https://i.ytimg.com/sb/jcN9Dvt1zLk/storyboard3_L1/M1.jpg?sqp=-oaymwGhAUg48quKqQOYAYgBAZUBAAAEQpgBMqABPKgBBLIBQBANDBAVHyYtDg4PEhcrLCkPDhAVHyoyKQ8RFBgmPTgtERQeKjFLRzYVHCkuOUdNPyUuNz1HUlFFM0BCQ0xERkO6AUARERUjRENDQxETFi9DQ0NDFRYpQ0NDQ0MjL0NDQ0NDQ0RDQ0NDQ0JCQ0NDQ0NCQkJDQ0NDQkJCQkNDQ0JCQkJCovOX_wMGCMvoh8gG&sigh=rs$AOn4CLDiAjlYQ-AXD-LBdcLlVTlO9LQ83Q"], "w": 80, "h": 45, "count": 129, "cols": 10, "rows": 10, "interval": 5.0})}></script>
       <div class="video-frame">
         <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
           <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
@@ -393,38 +390,9 @@ config:
     onScroll()
   }
 
-  // ---- Click-to-play video with live ambient light ----
-  // The YouTube frame cannot be read, so the glow uses the video's storyboard: the
-  // preview frame for the current playback time is drawn into a tiny canvas, blurred
-  // and cross-faded. Before play (or if the storyboard fails) the thumbnail glows.
+  // ---- Click-to-play video ----
   const play = root.querySelector<HTMLButtonElement>('.video-play')!
   const figure = play.closest<HTMLElement>('.hero-video')!
-  const board = JSON.parse(document.getElementById('video-board')!.textContent!)
-  const canvases = [...figure.querySelectorAll<HTMLCanvasElement>('.ambient canvas')]
-  const sheetImgs: (HTMLImageElement | null)[] = []
-  let front = 0, lastFrame = -1, boardOk = true
-  const loadSheets = () => board.sheets.forEach((src: string, i: number) => {
-    if (sheetImgs[i]) return
-    const img = new Image()
-    img.decoding = 'async'
-    img.onerror = () => { boardOk = false; figure.classList.remove('live') }
-    img.src = src
-    sheetImgs[i] = img
-  })
-  const drawFrame = (t: number) => {
-    if (!boardOk) return
-    const idx = Math.min(board.count - 1, Math.max(0, Math.floor(t / board.interval)))
-    if (idx === lastFrame) return
-    const per = board.cols * board.rows
-    const img = sheetImgs[Math.floor(idx / per)]
-    if (!img || !img.complete || !img.naturalWidth) return
-    const within = idx % per
-    const back = canvases[1 - front]
-    back.getContext('2d')!.drawImage(img, (within % board.cols) * board.w, Math.floor(within / board.cols) * board.h, board.w, board.h, 0, 0, board.w, board.h)
-    back.classList.add('on'); canvases[front].classList.remove('on')
-    front = 1 - front; lastFrame = idx
-    figure.classList.add('live')
-  }
   let ytReady: Promise<void> | null = null
   const loadYT = () => (ytReady ??= new Promise<void>((resolve) => {
     const w = window as any
@@ -435,9 +403,8 @@ config:
     tag.src = 'https://www.youtube.com/iframe_api'
     document.head.appendChild(tag)
   }))
-  play.addEventListener('pointerenter', () => { loadYT(); loadSheets() }, {once: true})
+  play.addEventListener('pointerenter', () => { loadYT() }, {once: true})
   play.addEventListener('click', async () => {
-    loadSheets()
     const holder = document.createElement('div')
     holder.className = 'yt-holder'
     play.replaceWith(holder)
@@ -453,20 +420,11 @@ config:
     }
     holder.tabIndex = -1
     holder.focus()
-    const YT = (window as any).YT
-    let timer = 0
-    new YT.Player(holder, {
+    new (window as any).YT.Player(holder, {
       host: 'https://www.youtube-nocookie.com',
       videoId: play.dataset.video,
       playerVars: {autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1},
-      events: {
-        onReady: (e: any) => { e.target.playVideo(); drawFrame(0) },
-        onStateChange: (e: any) => {
-          clearInterval(timer)
-          if (e.data === YT.PlayerState.PLAYING) timer = window.setInterval(() => drawFrame(e.target.getCurrentTime()), 250)
-          else drawFrame(e.target.getCurrentTime())
-        },
-      },
+      events: {onReady: (e: any) => e.target.playVideo()},
     })
   })
 
@@ -730,16 +688,9 @@ config:
     animation: ambient 7s ease-in-out infinite alternate;
   }
   .hero-video.playing .ambient img { opacity: 0.35; }
-  .ambient canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 1.25rem; opacity: 0;
-    filter: blur(56px) saturate(1.6); transform: scale(1.08); transition: opacity 1.2s ease;
-  }
-  .ambient canvas.on { opacity: 0.4; }
-  .hero-video.live .ambient img { opacity: 0 !important; transition: opacity 1.2s ease; animation: none; }
   .hero-video :global(.yt-holder), .hero-video :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
   @keyframes ambient { from { transform: scale(1.02); opacity: 0.25; } to { transform: scale(1.12); opacity: 0.37; } }
   :root[data-theme='light'] .ambient img { opacity: 0.17; }
-  :root[data-theme='light'] .ambient canvas.on { opacity: 0.22; }
   .hero-video figcaption { margin-top: 0.85rem; color: var(--muted); font-size: 0.9375rem; }
   :global([data-theme='light']) .hero-video .ambient { opacity: 0.35; }
   :global([data-theme='light']) .hero-video::before { opacity: 0.18; }

@@ -112,15 +112,12 @@ Do not call a production docs fix complete from a merge alone. Check each layer:
 - Motion: animations always play, also with the OS reduced-motion setting on (decided during the redesign; revisit with the maintainers if needed). Home animations pause while their section is off screen.
 - Security headers for production live in `public/_headers` (`/*` block). The
   Content-Security-Policy lists every outside host the site loads from:
-  YouTube (player, thumbnails, storyboard frames), PostHog (`ph.minekube.com`),
+  YouTube (player, thumbnails), PostHog (`ph.minekube.com`),
   GitHub avatars and API, fly.io flag images. Adding an external script, image,
   frame or fetch target means adding its host there, or the browser blocks it.
   Search needs `'wasm-unsafe-eval'` (Pagefind runs WebAssembly).
-- The hero video's ambient light uses YouTube storyboard frames. Their URLs in
-  `src/components/Home.astro` (`video-board`) are signed by YouTube and can
-  stop working eventually; the glow then falls back to the thumbnail. Refresh
-  them from the `playerStoryboardSpecRenderer` spec of the watch page (level 1,
-  80x45 frames) if that happens.
+- The hero video's ambient light is a blurred copy of its YouTube thumbnail.
+  Do not use storyboard frames: their URLs are signed and expire.
 - The light/dark control is `src/components/ThemeSwitch.astro` (overrides
   Starlight's `ThemeSelect`); it writes the same `starlight-theme` key.
 - `src/pages/search-index.json.ts` feeds the search fallback; keep its skip
