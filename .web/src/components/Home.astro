@@ -32,7 +32,7 @@ const values = [
   {text: 'No port forwarding', link: '/guide/tunnels'},
   {text: 'DDoS protection, IP hidden', link: '/guide/protections'},
   {text: 'Free play.minekube.net address', link: '/guide/domains'},
-  {text: 'Works on Paper, Velocity, BungeeCord and Gate', link: '/guide/connectors/'},
+  {text: 'Paper, Velocity, BungeeCord and Gate', link: '/guide/connectors/'},
 ]
 
 const testimonials = [
@@ -105,7 +105,7 @@ const downloads = [
     <div class="hero">
       <div class="hero-copy">
         <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
-        <p class="lead">Java and Bedrock players join your Minecraft server at one public address, with DDoS protection and no port forwarding.</p>
+        <p class="lead">Java and Bedrock players join at one public address, with no Geyser, no port forwarding and DDoS protection built in.</p>
         <div class="actions">
           <a class="btn primary" href="/guide/quick-start">Get started</a>
           <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
@@ -119,7 +119,7 @@ const downloads = [
             <span class="play" aria-hidden="true"></span>
           </button>
         </div>
-        <figcaption>Self-host a Minecraft server without port forwarding. Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>.</figcaption>
+        <figcaption>Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>: self-hosting without port forwarding.</figcaption>
       </figure>
     </div>
 
@@ -342,7 +342,7 @@ config:
       return r
     }))
     q('.log').innerHTML = p.log.map(([tag, msg, hl], i) =>
-      `<span class="ln${hl ? ' hl' : ''}" style="--i:${i}"><span class="tag">[${tag}]</span> ${msg.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('')
+      `<span class="ln${hl ? ' hl' : ''}" style="--i:${i}"><span class="tag">[${tag}]</span> ${msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\S+\.minekube\.net)/, '<span class="addr">$1</span>')}</span>`).join('')
   }
   const playHow = () => { how.classList.remove('run'); void how.offsetWidth; how.classList.add('run') }
   how.querySelectorAll<HTMLButtonElement>('.how-pf button').forEach((tab) =>
@@ -449,13 +449,13 @@ config:
     padding-top: clamp(3.5rem, 7vw, 6rem);
   }
   .hero-copy { min-width: 0; }
-  .hero h1 { font-weight: 500; font-size: clamp(2.375rem, 1.5rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+  .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
   .h1-sub { display: block; color: var(--muted); }
   .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 30rem; text-wrap: pretty; }
 
   /* the value at a glance: one hairline strip of five checked points under the hero, Bedrock first */
   .values {
-    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     border-block: 1px solid var(--line);
   }
   .values li { display: flex; }
@@ -613,6 +613,8 @@ config:
   .how[data-pf='gate'] .cfg { display: block; }
   .log { display: grid; align-content: start; gap: 0.35rem; font-family: var(--sl-font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
   .log :global(.tag) { color: var(--muted); }
+  /* the address breaks as a whole, never at its hyphen */
+  .log :global(.addr) { white-space: nowrap; }
   .log :global(.hl) { color: var(--ink); padding: 0.2rem 0.4rem; margin-inline: -0.4rem; border-radius: 0.3rem; background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
 
   /* the Minecraft window keeps Minecraft's own look */
@@ -705,18 +707,29 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
+  /* tablets: the strip becomes two rows, Bedrock and port forwarding first */
   @media (max-width: 72rem) {
-    .values a { padding-inline: 1rem; font-size: 0.8125rem; }
+    .values { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .values li { grid-column: span 2; }
+    .values li:nth-child(-n + 2) { grid-column: span 3; border-bottom: 1px solid var(--line); }
+    .values li:nth-child(3) { border-left: 0; }
+    .values li:nth-child(3) a { padding-left: 0; }
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
      actions stay above the fold; the video is the explainer for whoever reads on. */
+  /* phones and small tablets: copy, then the value strip, then the video. Heading, the Bedrock sentence, the actions
+     and the first value points stay above the fold; the video is for whoever reads on. */
   @media (max-width: 56rem) {
     .hero, .discover { grid-template-columns: 1fr; }
-    .hero { padding-top: 2.5rem; gap: 2.5rem; }
+    .hero-band { display: flex; flex-direction: column; padding-top: 2.5rem; }
+    .hero { display: contents; }
+    .hero-copy { order: 1; }
+    .values { order: 2; }
+    .hero-video { order: 3; margin-top: 2.5rem; }
     .hero-video figcaption { position: static; }
-    .values { margin-top: 2.5rem !important; grid-template-columns: 1fr; border-bottom: 0; }
-    .values li { border-bottom: 1px solid var(--line); }
+    .values { margin-top: 2rem !important; grid-template-columns: 1fr; border-bottom: 0; }
+    .values li, .values li:nth-child(-n + 2) { grid-column: auto; border-bottom: 1px solid var(--line); }
     .values li + li { border-left: 0; }
     .values a { padding: 0.75rem 0; font-size: 0.875rem; }
   }
@@ -728,6 +741,6 @@ config:
     .ed-viz, .addr-viz { height: auto; }
     .shield-viz .you { padding-left: 0.5rem; }
     .dl-grid { grid-template-columns: 1fr; }
-    .actions .btn { flex: 1 1 auto; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; }
   }
 </style>

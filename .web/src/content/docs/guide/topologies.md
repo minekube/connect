@@ -11,16 +11,17 @@ player uses and which component is responsible for authentication, forwarding, a
 <div class="mk-tree not-content">
 
 - **Which address do players join?**
-  - **A Connect address** *`<endpoint>.play.minekube.net`, `minekube.net` or a Connect custom domain*
-    - **Paper or Spigot** [Connect plugin](#paper-or-spigot-with-the-connect-plugin) *The simplest managed setup. The Connect edge handles Bedrock.*
-    - **Velocity or BungeeCord** [Connect plugin on the proxy](#velocity-or-bungeecord-with-the-connect-plugin) *The Connect edge handles Bedrock.*
-    - **Gate** [Gate with `connect` enabled](#standard-gate-with-connect-enabled) *For Gate you already run. The Connect edge handles Bedrock.*
+  - **A Connect address** *`<endpoint>.play.minekube.net`, `minekube.net` or a Connect custom domain. The Connect edge handles Bedrock.*
+    - **Where does the Connector run?**
+      - **Paper or Spigot** [Connect plugin](#paper-or-spigot-with-the-connect-plugin) *The simplest managed setup.*
+      - **Velocity or BungeeCord** [Connect plugin on the proxy](#velocity-or-bungeecord-with-the-connect-plugin)
+      - **Gate** [Gate with `connect` enabled](#standard-gate-with-connect-enabled) *For Gate you already run.*
   - **Your own Gate address** *A hostname or IP that points at your Gate*
-    - [Standard Gate](#standard-gate-with-connect-enabled) *Bedrock only with `bedrock: true`.*
-  - **TCPShield for Java, Connect for Bedrock**
-    - [Two ingress paths](#tcpshield-and-connect-together) *Connect handles Bedrock only on its own address.*
+    - **Standard Gate** [Gate on its own address](#standard-gate-with-connect-enabled) *Bedrock only with `bedrock: true`.*
+  - **TCPShield and Connect** *Java through TCPShield, Bedrock through Connect*
+    - **Two Connectors** [Two ingress paths](#tcpshield-and-connect-together) *Connect handles Bedrock on its own address only.*
   - **A public backend IP or port**
-    - [Direct connection](#direct-backend-connections) *For development or a deliberate direct setup. Not managed by Connect.*
+    - **No Connector** [Direct connection](#direct-backend-connections) *Development only, or a deliberate direct setup.*
 
 </div>
 
