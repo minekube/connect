@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { parseFrontmatter } from '@astrojs/markdown-remark';
+import { slug } from 'github-slugger';
+import { isLlmsPage, mdPath } from '../src/plugins/llms-routes.mjs';
 import { workerConfig } from '../worker.config.mjs';
 import worker from '../worker.mjs';
 
@@ -45,8 +48,7 @@ function parseRules() {
   return rules;
 }
 
-test('internal redirects reach a source route in one hop', async () => {
-  const rules = parseRules();
+async function sourceRoutes() {
   // astro.config.mjs instantiates Vite plugins and reads the docs tree on import.
   // Assume its @astrojs/sitemap integration emits the index; only a build proves that.
   const routes = new Set(['/sitemap-index.xml']);
@@ -64,11 +66,27 @@ test('internal redirects reach a source route in one hop', async () => {
     if (!['/_headers', '/_redirects', '/.assetsignore'].includes(path))
       routes.add(path);
   }
-  const docs = await readdir(new URL('../src/content/docs/', import.meta.url), {
-    recursive: true,
-  });
+  const docsDir = new URL('../src/content/docs/', import.meta.url);
+  const docs = await readdir(docsDir, { recursive: true });
   for (const file of docs.filter((file) => /\.mdx?$/.test(file))) {
     routes.add(('/' + file).replace(/\.mdx?$/, '').replace(/\/index$/, '/'));
+    if (
+      basename(file).startsWith('_') ||
+      file.split('/').some((part) => part.startsWith('.'))
+    )
+      continue;
+    const { frontmatter } = parseFrontmatter(
+      await readFile(new URL(file, docsDir), 'utf8')
+    );
+    const id =
+      frontmatter.slug ||
+      file
+        .replace(/\.mdx?$/, '')
+        .split('/')
+        .map((part) => slug(part))
+        .join('/')
+        .replace(/\/index$/, '');
+    if (isLlmsPage(id, frontmatter.draft)) routes.add(mdPath(id));
   }
   const pages = await readdir(new URL('../src/pages/', import.meta.url), {
     recursive: true,
@@ -80,6 +98,10 @@ test('internal redirects reach a source route in one hop', async () => {
       ('/' + file).replace(/\.(ts|astro)$/, '').replace(/\/index$/, '/')
     );
   }
+  return routes;
+}
+
+function checkRedirects(rules, routes) {
   for (const [source, { target }] of rules) {
     const url = new URL(target, origin);
     if (url.origin !== origin) continue;
@@ -92,6 +114,19 @@ test('internal redirects reach a source route in one hop', async () => {
       `missing target: ${source} -> ${target}`
     );
   }
+}
+
+const routes = await sourceRoutes();
+
+test('internal redirects reach a source route in one hop', () => {
+  checkRedirects(parseRules(), routes);
+});
+
+test('redirect targets include only generated Markdown twins', () => {
+  const redirectTo = (target) =>
+    checkRedirects(new Map([['/old', { target }]]), routes);
+  redirectTo('/changelog.md');
+  assert.throws(() => redirectTo('/guide/downloads.md'), /missing target/);
 });
 
 test('launch paths preserve status and Location through production routing', async (t) => {
