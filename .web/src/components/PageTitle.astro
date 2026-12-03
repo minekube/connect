@@ -2,6 +2,7 @@
 import {vitepressSlug} from '../plugins/markdown.mjs'
 import {isLlmsPage, mdPath} from '../plugins/llms'
 import {getCollection} from 'astro:content'
+import ConnectorDownload from './ConnectorDownload.astro'
 
 const PAGE_TITLE_ID = '_top'
 
@@ -65,22 +66,9 @@ const popular = [
   {icon: 'shield', title: 'DDoS and bot protection', text: 'Your IP stays hidden, floods stop at the edge.', link: '/guide/protections'},
   {icon: 'megaphone', title: 'Advertise your server', text: 'Players find you in the Browser Hub at minekube.net.', link: '/guide/advertising'},
 ]
-// The fastest first step, per platform (same files as the Downloads page).
-const rel = 'https://github.com/minekube/connect-java/releases/download/latest'
-const platforms = [
-  {name: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', file: 'connect-spigot.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['Downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'Velocity', icon: '/images/logos/velocity-96.webp', file: 'connect-velocity.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['Downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'BungeeCord', icon: '/images/logos/spigot-96.webp', file: 'connect-bungee.jar', links: [['Java plugin connector', '/guide/connectors/plugin'], ['Downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]},
-  {name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]},
-]
-// Read once at build time, and only for the overview: the latest plugin version and the latest posts.
-let latest = ''
+// Read once at build time, and only for the overview: the latest posts.
 let posts: {title: string; text: string; link: string; date: string}[] = []
 if (overview) {
-  try {
-    const r = await fetch('https://api.github.com/repos/minekube/connect-java/releases/latest', {headers: {accept: 'application/vnd.github+json'}})
-    if (r.ok) latest = String((await r.json()).tag_name ?? '').replace(/^v/, '')
-  } catch {}
   posts = (await getCollection('docs', (e) => e.id.startsWith('blog/') && !!e.data.date))
     .sort((x, y) => +y.data.date! - +x.data.date!)
     .slice(0, 3)
@@ -105,30 +93,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     <section class="ov-sec" aria-labelledby="ov-start-title">
       <div class="ov-head">
         <div><h2 id="ov-start-title">Online in one step</h2><p>Pick your platform. The console prints your public address, the only thing to share.</p></div>
-        {latest && <p class="ov-ver">Connector <span>v{latest}</span></p>}
       </div>
-      <div class="ov-panelbox">
-        <div class="ov-tabs" role="tablist" aria-label="Your server platform">
-          {platforms.map((p, i) => (
-            <button type="button" role="tab" id={`ov-tab-${i}`} aria-controls={`ov-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><img src={p.icon} alt="" width="18" height="18" />{p.name}</button>
-          ))}
-        </div>
-        {platforms.map((p, i) => (
-          <div class="ov-panel" role="tabpanel" id={`ov-panel-${i}`} aria-labelledby={`ov-tab-${i}`} hidden={i !== 0}>
-            <p class="ov-step">{p.file ? <>Drop <code>{p.file}</code> into the <code>plugins</code> folder and start the server.</> : <>Gate has Connect built in: switch it on in <code>config.yml</code> and start Gate.</>}</p>
-            <div class="ov-cmd">
-              {p.file ? <code>plugins/{p.file}</code> : <code>connect:<br />&nbsp;&nbsp;enabled: true</code>}
-              {p.file
-                ? <a href={`${rel}/${p.file}`} download aria-label={`Download ${p.file}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg><span>Download</span></a>
-                : <a href="https://gate.minekube.com/guide/connect" target="_blank" rel="noreferrer" aria-label="Enable Connect in Gate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg><span>Gate guide</span></a>}
-            </div>
-            <div class="ov-foot">
-              <a class="ov-btn" href="/guide/quick-start">Follow the quick start<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
-              <ul>{p.links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
-            </div>
-          </div>
-        ))}
-      </div>
+      <ConnectorDownload id="ov" links />
     </section>
 
     <section class="ov-sec" aria-labelledby="ov-paths-title">
@@ -228,23 +194,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     b.addEventListener('click', () => document.querySelector<HTMLButtonElement>('site-search [data-open-modal]')?.click())
   })
 
-  // Overview tabs: click or arrow keys switch the panel.
-  document.querySelectorAll<HTMLElement>('.ov-tabs').forEach((list) => {
-    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role=tab]')]
-    const show = (t: HTMLButtonElement) => tabs.forEach((x) => {
-      const on = x === t
-      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1
-      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on
-    })
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => show(t))
-      t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-        if (!d) return
-        const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n)
-      })
-    })
-  })
 </script>
 
 <style>
@@ -287,6 +236,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .ov-popular a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
 
   .ov-sec { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .ov-sec :global(.mk-cd) { margin-top: 1.5rem; }
   .ov-head { display: flex; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; flex-wrap: wrap; }
   .ov-head > div { display: grid; gap: 0.5rem; max-width: 40rem; }
   .ov-head h2 { margin: 0; font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
@@ -294,41 +244,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .ov-more { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-orange-text); text-decoration: none; white-space: nowrap; }
   .ov-more::after, .ov-go::after { content: ''; width: 0.4rem; height: 0.4rem; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.15s ease; }
   .ov-more:hover::after, .ov-cards a:hover .ov-go::after { transform: translateX(2px) rotate(45deg); }
-  .ov-ver { display: flex; margin: 0 0 0.2rem !important; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .ov-ver span { padding: 0.15rem 0.4rem; border: 1px solid var(--line-2); border-radius: 0.3rem; font-family: var(--sl-font-mono); letter-spacing: 0; text-transform: none; }
 
-  /* first step: one framed panel, a tab per platform */
-  .ov-panelbox { margin-top: 1.5rem; border: 1px solid var(--line); border-radius: var(--mk-radius); background: var(--sl-color-black); overflow: hidden; }
-  .ov-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); background: var(--sl-color-gray-6); }
-  .ov-tabs::-webkit-scrollbar { display: none; }
-  .ov-tabs button {
-    all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 0.5rem; flex: none; height: 3rem; padding: 0 1.25rem;
-    font-size: 0.9375rem; font-weight: 500; color: var(--muted); white-space: nowrap; border-right: 1px solid var(--line); transition: color 0.15s ease, background-color 0.15s ease;
-  }
-  .ov-tabs button img { width: 1.125rem; height: 1.125rem; object-fit: contain; filter: grayscale(1); opacity: 0.7; }
-  .ov-tabs button:hover { color: var(--ink); }
-  .ov-tabs button[aria-selected='true'] { color: var(--ink); background: var(--sl-color-black); }
-  .ov-tabs button[aria-selected='true'] img { filter: none; opacity: 1; }
-  /* inside the tab bar: it scrolls on phones, so anything below its edge would be clipped */
-  .ov-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--mk-orange); }
-  .ov-tabs button:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: -2px; }
-  .ov-panel { padding: clamp(1.25rem, 3vw, 2rem); }
-  .ov-panel[hidden] { display: none; }
-  .ov-step { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--soft); }
-  .ov-step code, .ov-cmd code { font-family: var(--sl-font-mono); }
-  .ov-step code { font-size: 0.875em; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--sl-color-gray-6); }
-  .ov-cmd { display: flex; align-items: stretch; margin-top: 1.25rem; max-width: 40rem; border: 1px solid var(--line-2); border-radius: 0.5rem; overflow: hidden; }
-  .ov-cmd code { flex: 1; min-width: 0; padding: 0.875rem 1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--ink); background: transparent; white-space: nowrap; overflow-x: auto; }
-  .ov-cmd a { display: inline-flex; align-items: center; gap: 0.45rem; flex: none; padding: 0 1rem; border-left: 1px solid var(--line-2); font-size: 0.875rem; font-weight: 500; color: var(--soft); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease; }
-  .ov-cmd a:hover { color: var(--ink); background: var(--mk-hover); }
-  .ov-cmd svg, .ov-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .ov-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
-  .ov-foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
-  .ov-foot li + li::before { content: '·'; margin: 0 0.6rem; color: var(--sl-color-gray-4); }
-  .ov-foot li a { font-size: 0.9375rem; color: var(--soft); text-decoration: none; }
-  .ov-foot li a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
-  .ov-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 2.5rem; padding: 0 1.125rem; box-sizing: border-box; border-radius: 999px; font-weight: 500; font-size: 0.9375rem; text-decoration: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease; }
-  .ov-btn:hover { background: var(--mk-hover); }
 
   /* hairline card grids */
   /* flex rows, so a short last row stretches instead of leaving an empty cell */
@@ -357,11 +273,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     /* phones: path tiles as compact rows, icon on the left */
     .ov-paths a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.1rem; padding: 1rem 1.1rem; }
     .ov-paths .ov-ico { grid-row: span 2; margin: 0; }
-    .ov-tabs button { height: 2.75rem; padding: 0 1rem; font-size: 0.875rem; }
-    .ov-cmd { flex-direction: column; }
-    .ov-cmd a { justify-content: center; height: 2.75rem; border-left: 0; border-top: 1px solid var(--line-2); }
-    .ov-foot ul { display: grid; gap: 0.5rem; }
-    .ov-foot li + li::before { content: none; }
     .ov-search { height: 3rem; }
     .ov-kbd { display: none; }
   }

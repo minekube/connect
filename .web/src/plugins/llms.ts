@@ -31,9 +31,9 @@ function flattenHtml(src: string) {
     .replace(/<ol class="mk-timeline[^"]*"[^>]*aria-label="([^"]+)"[^>]*>\n([\s\S]*?)\n<\/ol>/g, (_, label: string, stops: string) =>
       `> Timeline: ${label}\n\n` + [...stops.matchAll(/<time[^>]*>([^<]+)<\/time><strong>([\s\S]*?)<\/strong><span class="t-note">([\s\S]*?)<\/span>/g)]
         .map((m) => `- ${m[1]}: ${stripTags(m[2])}. ${stripTags(m[3])}`.replace(/[“”]/g, '"').replace(/’/g, "'")).join('\n'))
-    // download cards: a list of links
-    .replace(/<div class="mk-dl-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
-      [...cards.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map((m) => `- [${m[2]}: ${m[3]}](${m[1]})`).join('\n'))
+    // download rows: a list of links
+    .replace(/<div class="mk-dl-rows[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, rows: string) =>
+      [...rows.matchAll(/<span class="t"><strong>([^<]+)<\/strong><small>([\s\S]*?)<\/small><\/span><a [^>]*href="([^"]+)"/g)].map((m) => `- [${m[1]}: ${stripTags(m[2])}](${m[3]})`).join('\n'))
     // setup cards: a heading per setup with its answers as a list
     .replace(/<div class="mk-setups[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>

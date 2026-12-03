@@ -546,12 +546,12 @@ header.header { view-transition-name: mk-header; }
 @keyframes mk-vt-in { from { opacity: 0; } }
 
 /* Every clickable piece of text (not buttons or cards) turns brand orange on hover (the darker orange in light mode). */
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a),
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a, .mk-dlb),
 .mk-home :is(.more, .dl-note a, .hero-video figcaption a, .tag a, .sec-head a),
 .mk-posts .rss {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a):hover,
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a, .mk-dlb):hover,
 .mk-home :is(.dl-note a, .hero-video figcaption a, .tag a, .sec-head a):hover,
 .mk-posts .rss:hover {
   color: var(--mk-orange-text) !important;
@@ -598,22 +598,20 @@ html { scroll-behavior: smooth; }
 .sidebar-content summary svg { transition: transform 0.18s cubic-bezier(.3,0,.2,1); }
 
 /* Download cards on the Downloads page, in the hero's style: one click downloads the jar. */
-.mk-dl-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-block: 1.5rem; }
-.mk-dl-card {
-  display: flex; align-items: center; gap: 0.85rem; padding: 0.9rem 1rem; border-radius: 0.9rem; text-decoration: none;
-  background: var(--sl-color-gray-6); color: var(--sl-color-white); transition: background-color 0.15s ease, transform 0.15s ease;
+/* Downloads page: one row per platform, its name and where the file goes, and the orange download button */
+.mk-dl-rows { display: grid; margin-block: 1.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius); overflow: hidden; }
+.mk-dl-row { display: flex; align-items: center; gap: 1rem; padding: 0.875rem 1rem 0.875rem 1.125rem; }
+.mk-dl-row + .mk-dl-row { border-top: 1px solid var(--sl-color-gray-5); }
+.mk-dl-row > img { width: 2.25rem; height: 2.25rem; padding: 0.3rem; box-sizing: border-box; object-fit: contain; flex: none; border-radius: 0.5rem; background: #f4f4f5; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.mk-dl-row > .t { display: grid; margin-right: auto; min-width: 0; line-height: 1.35; }
+.mk-dl-row > .t strong { font-weight: 600; color: var(--sl-color-white); }
+.mk-dl-row > .t small { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
+.mk-dl-row > .t code { font-size: 0.75rem; }
+.mk-dl-row .mk-dlb { width: 19.5rem; }
+@media (max-width: 40rem) {
+  .mk-dl-row { flex-wrap: wrap; }
+  .mk-dl-row .mk-dlb { width: 100%; }
 }
-.mk-dl-card:hover { background: var(--sl-color-gray-5); transform: translateY(-2px); }
-.mk-dl-card img { width: 2rem; height: 2rem; object-fit: contain; border-radius: 0.4rem; flex: none; }
-.mk-dl-card .t { display: grid; margin-right: auto; min-width: 0; }
-.mk-dl-card strong { font-weight: 650; }
-.mk-dl-card small { font-family: var(--sl-font-mono); font-size: 0.8125rem; color: var(--sl-color-gray-3); }
-.mk-dl-card .i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--sl-color-gray-5); color: var(--sl-color-gray-2); flex: none; transition: background-color 0.15s ease, color 0.15s ease; }
-.mk-dl-card .i svg { width: 1rem; height: 1rem; }
-.mk-dl-card:hover .i, .mk-dl-card.rec .i { background: var(--mk-orange); color: #160a01; }
-.mk-dl-card.rec { background: color-mix(in srgb, var(--mk-orange) 12%, var(--sl-color-gray-6)); box-shadow: inset 0 0 0 1.5px var(--mk-orange); }
-.mk-dl-card.rec strong { color: var(--sl-color-accent); }
-@media (max-width: 30rem) { .mk-dl-cards { grid-template-columns: 1fr; } }
 
 /* platform logo in code-group tabs */
 .code-group-tabs button img { display: inline-block; width: 1rem; height: 1rem; object-fit: contain; margin: 0 0.45rem 0 0; vertical-align: -0.2em; border-radius: 0.2rem; }
@@ -968,7 +966,30 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 1.25rem; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: block; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child::before, .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child:last-child::before { display: block; top: calc(-0.75rem - 1px); bottom: auto; height: calc(0.75rem + var(--tree-y) + 1px); }
-  .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; }
-  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: 1.05rem; top: -0.75rem; height: 0.75rem; border-left: 1px solid var(--tree-line); }
+  /* every child of an answer hangs off the same elbow: a drop from the label, then a tick into a 1.25rem indent */
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; margin-left: 1.25rem; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: -1.25rem; top: -0.75rem; height: calc(0.75rem + var(--tree-y)); border-left: 1px solid var(--tree-line); }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::after { content: ''; position: absolute; left: -1.25rem; width: 1.25rem; top: var(--tree-y); border-top: 1px solid var(--tree-line); }
 }
 @media (prefers-reduced-motion: reduce) { .mk-tree li:has(> a), .mk-tree li:has(> a) > a::before { transition: none; } }
+/* Phone "On this page" bar: Starlight fills the current section with JavaScript after first paint, so until then the
+   bar shows the first entry, which is always the page overview. */
+mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
+
+/* The download button: the one primary action wherever the Connector is offered (home hero, docs overview,
+   Downloads page). Brand orange like Dashboard, a download icon, the file name, and the version and size under it. */
+.mk-dlb {
+  display: inline-flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.5rem 1.375rem 0.5rem 1.125rem; box-sizing: border-box;
+  border-radius: 999px; background: var(--mk-orange); color: #160a01 !important; text-decoration: none !important; line-height: 1.2;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 6px 20px -8px rgb(255 152 0 / 0.55); transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.mk-dlb:hover { background: #ffa726; transform: translateY(-1px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 10px 24px -8px rgb(255 152 0 / 0.65); }
+.mk-dlb:active { transform: none; }
+.mk-dlb:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: 3px; }
+.mk-dlb .i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: rgb(22 10 1 / 0.12); flex: none; }
+.mk-dlb .i svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.mk-dlb .t { display: grid; gap: 0.15rem; min-width: 0; color: #160a01; }
+.mk-dlb strong, :root[data-has-sidebar] .mk-dlb strong { color: inherit; }
+.mk-dlb strong { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
