@@ -1,33 +1,55 @@
 ---
-title: Minekube Games
-description: Package your Minecraft game, run a copy on an Akua Cluster, and bring players to it with Minekube Connect.
+title: Run your Minecraft network on your own Kubernetes cluster
+description: "Minekube Games: build your Minecraft network on a Kubernetes cluster you control, ship your game as a versioned package, and bring players with Minekube Connect."
 sidebar: {label: Overview, order: 1}
 ---
 
-A game you distribute and a world players join are two different things. An Akua **Package** describes the server software and settings you ship. An **Install** is one running copy on a **Cluster**, with its own world. Minekube Connect gives that copy an address players can join.
+import {LinkButton} from '@astrojs/starlight/components'
 
-## How it fits together <a id="games"></a>
+Start an Akua cluster on a free trial server or your own Linux server, install your game servers with one command, let players join through Minekube Connect, and give other server owners their own copy with one link.
+
+<LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton>
 
 <div class="mk-arch-wrap stack not-content">
-<div class="mk-arch" role="img" aria-label="You publish your package once and create one link. Every server owner who opens it gets their own install, and Minekube Connect brings players to each install with no open port.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your game</strong><small>packaged once with Akua</small></div>
-<div class="a-link"><span>one link</span></div>
-<div class="a-zone"><p class="a-zone-label">Every server owner · their own install</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28" /><strong>Your server</strong><small>on their server</small><em class="a-chip">Connect plugin</em></div></div></div>
+<div class="mk-arch" role="img" aria-label="You build your game on your own cluster and share it with one link. You and every server owner run your own copy, and players join each one through the Connect plugin and Minekube Connect, with no open port.">
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your game</strong><small>built on your cluster</small></div>
+<div class="a-link"><span>install · share</span></div>
+<div class="a-zone"><p class="a-zone-label">You and every server owner · own copy</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28" /><strong>Your server</strong><small>your cluster or theirs</small><em class="a-chip">Connect plugin you add</em></div></div></div>
 <div class="a-link a-tunnel"><span>tunnel</span></div>
-<div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Connect edge</strong><small>&lt;endpoint&gt;.play.minekube.net</small><em class="a-chip">Browser Hub</em></div>
+<div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Minekube Connect</strong><small>&lt;name&gt;.play.minekube.net</small><em class="a-chip">Browser Hub</em></div>
 <div class="a-link rev"><span>browse · join</span></div>
 <div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong></div>
 </div>
 </div>
 
-## Run your first world <a id="get-started"></a>
+- **Full admin for you and your agent.** `akua clusters get-credentials` gives cluster-admin kubectl with short-lived tokens. On a hosted cluster, Akua runs the control plane.
+- **No surprise updates.** Publish from your terminal or your own CI. A running world changes only when its owner updates it.
+- **No port forwarding.** Add the Connect plugin and players join at `<name>.play.minekube.net` or find you in the in-game Browser Hub.
 
-Start with [a Paper server](/games/paper-quickstart). Use the trial server to try it without preparing a machine, or [choose where the game runs](/games/hosting) if you already have hardware.
+## Build your network <a id="games"></a>
 
-## Package your game once <a id="choose-how-far-your-game-goes"></a>
+Create a cluster in the [Akua dashboard](https://akua.dev/clusters) or with `akua clusters create`, then add a server to it. `akua clusters get-credentials` adds the cluster to your kubeconfig, so kubectl, Helm and your [coding agent](https://docs.akua.dev/agent-setup) work on it as cluster admin. Access uses short-lived tokens from your Akua sign-in, or an API token for agents and scripts.
 
-Put the server and its plugins in a container image, then [package your game](/games/packaging). Each owner can choose settings such as the game mode when they install it. Publishing a new version does not change anyone's running world.
+Package your lobby, game servers and proxy, then install each one on the cluster with `akua installs create` or **Install an app** in the dashboard. Add the [Connect plugin](/guide/connectors/plugin) to your servers, or turn on Connect in [Gate](/guide/connectors/gate) in front of them, and join your network from Minecraft. [Build your network](/games/network) has every command.
 
-## Bring the players with Connect
+## Run it where you want <a id="get-started"></a>
 
-Add a [Connector](/guide/connectors/) to give the server a public name without opening an inbound port. [Get players](/games/get-players) explains what address to share and how players find your server in Minecraft.
+| Start with | What you do | Who runs Kubernetes |
+| --- | --- | --- |
+| A free trial server | Add it to a new cluster (2 CPU, 4 GiB, one per person). It runs 7 days, then pauses. | Akua runs the control plane and the server. |
+| Your own Linux server | Run one join command on the server as root. | Akua runs the control plane. You run the server. |
+| Your Kubernetes cluster | Attach it with one Helm command, for every namespace or only the ones you choose. | You run all of it. |
+
+You have admin access to the cluster in every case. [Where your game runs](/games/hosting) compares the options, and [Run on your own Kubernetes](/games/kubernetes) covers attaching a cluster and putting Gate in front of several servers.
+
+## Ship your game <a id="choose-how-far-your-game-goes"></a>
+
+Build a container image with your server and plugins, then describe the settings owners can change, such as game mode and difficulty. Akua turns those settings into the install form. Publish each release with `akua pkg publish`, from your terminal or from your CI with an API token. Every version is fixed once published, and each running copy keeps its version and its world until its owner moves it to a newer one. [Package your game](/games/packaging) walks through it.
+
+## Share your game
+
+Turn a published version into an invite link. Choose who may use it and how many server owners, and prefill or lock settings. Everyone who opens the link gets their own copy in their own Akua account, on their own server or a free trial server, and can move to your later versions without a new link. [Share your game](/games/share) shows both sides of the link.
+
+## Bring the players
+
+With the Connect plugin, players join each server at its `<name>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in-game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.
