@@ -48,7 +48,7 @@ with an optional title in brackets (`:::tip[Title]`).
 ### Docs structure
 
 The sidebar (`astro.config.mjs`) follows the order a reader needs things, the same split
-Cloudflare Docs and VitePress use:
+Cloudflare Docs uses:
 
 - **Get started** - overview, quick start, downloads, joining. Enough to go from zero to a
   running server.

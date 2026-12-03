@@ -94,7 +94,7 @@ bun run check:changelog-layout
 component-only pages. Do not edit generated Markdown in `dist`; `scripts/check-llms.mjs` validates the routes after every
 build.
 
-For browser verification of built docs, serve `dist` (`bun run serve` runs
+For browser verification of built docs, serve `dist` (`bun run preview` runs
 `astro preview`) and test the generated site rather than source files. Do not serve it in
 single-page-app fallback mode (for example `serve -s`): every clean URL then
 returns the home page HTML, and the hydrated result looks like a broken page.
