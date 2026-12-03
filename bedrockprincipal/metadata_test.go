@@ -82,7 +82,9 @@ func TestMetadataUsesFreshCacheButNotExpiredCacheDuringOutage(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, metadataDocument("current"))
+		if _, err := fmt.Fprint(w, metadataDocument("current")); err != nil {
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(server.Close)
 	now := time.Unix(testNowUnix, 0)
@@ -112,7 +114,9 @@ func TestMetadataUnknownKIDTriggersOneCoalescedRefreshWindow(t *testing.T) {
 		if request > 1 {
 			kid = "new"
 		}
-		fmt.Fprint(w, strings.Replace(metadataDocument("current"), "connect-v2-test", kid, 1))
+		if _, err := fmt.Fprint(w, strings.Replace(metadataDocument("current"), "connect-v2-test", kid, 1)); err != nil {
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(server.Close)
 	provider := newTestMetadataProvider(t, server)
@@ -136,7 +140,9 @@ func TestMetadata304CannotExtendPastOriginalCacheCeiling(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("ETag", `"fixture"`)
-		fmt.Fprint(w, metadataDocument("current"))
+		if _, err := fmt.Fprint(w, metadataDocument("current")); err != nil {
+			t.Error(err)
+		}
 	}))
 	t.Cleanup(server.Close)
 	now := time.Unix(testNowUnix, 0)
@@ -166,7 +172,7 @@ func metadataServer(t *testing.T, body, contentType string) *httptest.Server {
 	t.Helper()
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", contentType)
-		fmt.Fprint(w, body)
+		_, _ = fmt.Fprint(w, body)
 	}))
 	t.Cleanup(server.Close)
 	return server

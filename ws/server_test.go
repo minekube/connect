@@ -49,7 +49,7 @@ func TestEndpointHandlerSeparatesConnectionAndRequestContexts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial endpoint watch: %v", err)
 	}
-	defer ws.Close(websocket.StatusNormalClosure, "test complete")
+	defer func() { _ = ws.Close(websocket.StatusNormalClosure, "test complete") }()
 
 	want := &connect.SessionRejection{Id: "race-regression"}
 	req, err := connect.NewWatchRequestWithRejection(want)
