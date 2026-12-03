@@ -5,17 +5,18 @@ sidebar: {label: Overview, order: 1}
 ---
 
 import {LinkButton} from '@astrojs/starlight/components'
-import GamesFlow from '../../../components/GamesFlow.astro'
+import GamesStage from '../../../components/GamesStage.astro'
+import '../../../styles/games-pages.css'
 
 Your Minecraft network on your own Kubernetes cluster, hosted by Akua. Start on a free trial server or your own Linux server. Install your game servers with one command. Players join through Minekube Connect, and other server owners get their own copy by link.
 
 <div class="mk-ctas"><LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton></div>
 
-<GamesFlow />
+<div class="mk-stage not-content"><GamesStage /></div>
 
 - **Full admin for you and your agent.** `akua clusters get-credentials` gives cluster-admin kubectl with short-lived tokens. On a hosted Cluster, Akua runs the control plane.
 - **No surprise updates.** Publish from your terminal or your own CI. A running world changes only when its owner updates it.
-- **No port forwarding.** Add the Connect plugin and players join at `<endpoint>.play.minekube.net` or find you in the in-game Browser Hub.
+- **No port forwarding.** Add the Connect plugin and players join at `<endpoint>.play.minekube.net` or find you in the in‑game Browser Hub.
 
 ## Build your network <a id="games"></a>
 
@@ -44,4 +45,4 @@ Turn a published version into an invite link. Choose who may use it and how many
 
 ## Bring the players
 
-With the Connect plugin, players join each server at its `<endpoint>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in-game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.
+With the Connect plugin, players join each server at its `<endpoint>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in‑game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.

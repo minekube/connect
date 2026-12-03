@@ -4,11 +4,12 @@
 // players join through Minekube Connect, and other owners get a copy by link. Then the three benefits, the first
 // commands, where it runs, shipping, sharing and players, and the first steps once more.
 // The words live in ../games-landing.ts (shared with /games.md).
-import {benefits, build, hero, heroFlowLabel, levels, more} from '../games-landing'
+import {benefits, build, hero, levels, more} from '../games-landing'
+import GamesStage from './GamesStage.astro'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // `code` in a line is shown as code; units and "in-game" never break across lines
-const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (CPU|GiB|days)/g, '$1&nbsp;$2').replace(/in-game/g, 'in&#8209;game')
+const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (vCPU|CPU|GiB|days)/g, '$1&nbsp;$2').replace(/in-game/g, 'in&#8209;game')
 // Lucide icons
 const ico: Record<string, string> = {
   terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
@@ -54,24 +55,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     </div>
     <figure class="hero-visual">
       <!-- your agent -> your cluster (what you installed) -> Minekube Connect <- players; share by link to other owners -->
-      <div class="stage" role="img" aria-label={heroFlowLabel}>
-        <div class="hf-node hf-agent"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.terminal}</svg>`} /><span class="hf-txt"><strong>Your agent runs kubectl</strong><small>Full cluster-admin kubectl</small></span></div>
-        <div class="hf-link"><span><code>kubectl</code></span></div>
-        <div class="hf-node hf-cluster">
-          <span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.server}</svg>`} />
-          <span class="hf-txt">
-            <strong>Your cluster</strong>
-            <span class="hf-chips"><span>lobby</span><span>game servers</span><span>proxy</span></span>
-            <small>installed with <code>akua installs create</code></small>
-            <em class="hf-plugin">Connect plugin you add</em>
-          </span>
-        </div>
-        <div class="hf-link hf-tunnel"><span>tunnel</span></div>
-        <div class="hf-node hf-connect"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><span class="hf-txt"><strong>Minekube Connect</strong><small><code>&lt;endpoint&gt;.play.minekube.net</code></small></span></div>
-        <div class="hf-link hf-rev"><span>join</span></div>
-        <div class="hf-node hf-players"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.users}</svg>`} /><span class="hf-txt"><strong>Players</strong><small>join from Minecraft</small></span></div>
-        <div class="hf-share"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.copies}</svg>`} /><span class="hf-txt"><strong>Other owners' copies</strong><small>shared by link from your Package</small></span></div>
-      </div>
+      <GamesStage />
     </figure>
     <a class="scroll-cue" href="#benefits"><span>See how it works</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a>
   </section>
@@ -96,7 +80,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     </div>
     <figure class="term" aria-label="The first commands, from the Build your network guide">
       <div class="term-bar"><span></span><span></span><span></span><em>my-network: terminal</em></div>
-      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{args}</span></span>)}</pre>
+      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
     </figure>
   </section>
 
@@ -120,7 +104,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   <section class="split mirror wrap" aria-labelledby={ship.id}>
     <figure class="term" aria-label="Publishing a version, from the Package your game guide">
       <div class="term-bar"><span></span><span></span><span></span><em>my-game: terminal</em></div>
-      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{args}</span></span>)}</pre>
+      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
     </figure>
     <div class="sec-head">
       <h2 id={ship.id}>{ship.title}</h2>
@@ -214,42 +198,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
 
   /* the picture: one column of nodes; your cluster is the lit one */
   .hero-visual { min-width: 0; }
-  .stage { --hf-line: color-mix(in srgb, var(--sl-color-white) 22%, transparent); position: relative; display: grid; justify-items: stretch; max-width: 30rem; margin-inline: auto 0; }
-  .stage::before {
-    content: ''; position: absolute; z-index: -1; inset: 12% 4% 30%; border-radius: 50%; pointer-events: none;
-    background: linear-gradient(120deg, var(--mk-magenta), var(--mk-orange)); filter: blur(70px); opacity: 0.24;
-  }
-  :global(:root[data-theme='light']) .stage { --hf-line: color-mix(in srgb, var(--sl-color-white) 30%, transparent); }
-  :global(:root[data-theme='light']) .stage::before { opacity: 0.14; }
-  .hf-node, .hf-share {
-    display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1rem; box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, var(--sl-color-white) 16%, transparent); border-radius: 0.75rem; background: var(--card);
-    box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.55);
-  }
-  .hf-ico { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; color: var(--soft); background: var(--sl-color-gray-6); }
-  .hf-ico :global(svg) { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .hf-node > img { width: 2.25rem; height: 2.25rem; flex: none; object-fit: contain; }
-  .hf-txt { display: grid; gap: 0.2rem; min-width: 0; line-height: 1.3; }
-  .hf-txt strong { font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
-  .hf-txt small { font-size: 0.75rem; color: var(--muted); }
-  .hf-txt code { font-size: 0.6875rem; padding: 0; background: none; color: var(--soft); }
-  .hf-agent .hf-ico { color: var(--sl-color-white); background: var(--sl-color-gray-5); }
-  /* your cluster: what runs on it, and the lit focus of the picture */
-  .hf-cluster { align-items: flex-start; padding-block: 1rem; border-color: color-mix(in srgb, var(--mk-orange) 60%, transparent); background: color-mix(in srgb, var(--mk-orange) 8%, var(--card)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mk-orange) 12%, transparent), 0 16px 40px -18px color-mix(in srgb, var(--mk-orange) 45%, transparent); }
-  .hf-cluster .hf-ico { color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 16%, transparent); }
-  .hf-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-block: 0.25rem 0.1rem; }
-  .hf-chips span { padding: 0.15rem 0.5rem; border-radius: 0.375rem; font-size: 0.75rem; font-weight: 500; color: var(--ink); background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line-2); }
-  .hf-plugin { justify-self: start; margin-top: 0.3rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-style: normal; font-size: 0.6875rem; font-weight: 650; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 15%, transparent); }
-  /* links: a short vertical line with its label; tunnel dashed orange, join points up at Connect */
-  .hf-link { position: relative; justify-self: center; width: 2px; height: 2.25rem; background: var(--hf-line); color: var(--hf-line); }
-  .hf-link::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 0.55rem; height: 0.55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(-50%) rotate(45deg); }
-  .hf-link span { position: absolute; top: 50%; left: 0.75rem; transform: translateY(-50%); font-size: 0.6875rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .hf-link span code { font-size: 0.6875rem; padding: 0.05rem 0.3rem; }
-  .hf-tunnel { color: var(--mk-orange); background: repeating-linear-gradient(180deg, var(--mk-orange) 0 6px, transparent 6px 10px); }
-  .hf-tunnel span { color: var(--mk-orange-text); }
-  .hf-rev::after { bottom: auto; top: 2px; transform: translateX(-50%) rotate(-135deg); }
-  .hf-share { margin-top: 1.75rem; border-style: dashed; background: transparent; box-shadow: none; }
-  .hf-share .hf-ico { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .hero-visual :global(.stage) { margin-inline: auto 0; }
 
   .scroll-cue { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
   .scroll-cue:hover { color: var(--ink); }
@@ -277,12 +226,15 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .term-bar { display: flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.875rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); background: #161618; }
   .term-bar span { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #3a3a3e; }
   .term-bar em { margin-left: 0.5rem; font-style: normal; font-size: 0.75rem; color: #8b8b90; }
-  .term pre { display: grid; gap: 0.2rem; padding: 1rem 1rem 1.25rem; overflow-x: auto; font-family: var(--sl-font-mono); font-size: 0.78125rem; line-height: 1.6; color: #ededef; background: none; border: 0; }
-  .term pre > span { white-space: pre; }
+  .term pre { display: grid; gap: 0.2rem; padding: 1rem 1rem 1.25rem; font-family: var(--sl-font-mono); font-size: 0.78125rem; line-height: 1.6; color: #ededef; background: none; border: 0; }
+  /* long commands wrap instead of scrolling; the continuation hangs under the command, past the prompt */
+  .term pre > span { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
   .term .c { color: #7c7c82; }
   .term .c:not(:first-child) { margin-top: 0.6rem; }
   .term .p { color: var(--mk-orange); }
   .term .a { color: #a5a5ab; }
+  /* a line breaks only between words, never inside a flag such as --workspace */
+  .term .t { white-space: nowrap; }
 
   /* where it runs: four levels, from most handled for you to most control */
   .cards { list-style: none; padding: 0; margin-top: 2.25rem !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
@@ -305,7 +257,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   }
   @media (max-width: 56rem) {
     .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 1.75rem; }
-    .stage { margin-inline: auto; }
+    .hero-visual :global(.stage) { margin-inline: auto; }
     .scroll-cue { display: none; }
     .split, .split.mirror { grid-template-columns: minmax(0, 1fr); }
     .split.mirror .term { order: 2; }
@@ -323,7 +275,6 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     .cards li { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; row-gap: 0.25rem; padding: 1rem 1.125rem; }
     .lvl { grid-row: 1 / span 2; margin: 0; }
     .benefits li, .pair article { padding: 1.25rem; }
-    .term pre { font-size: 0.75rem; mask-image: linear-gradient(90deg, #000 88%, transparent); }
-    .hf-node, .hf-share { padding: 0.75rem 0.875rem; }
+    .term pre { font-size: 0.75rem; }
   }
 </style>

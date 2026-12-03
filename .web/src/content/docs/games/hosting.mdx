@@ -4,7 +4,11 @@ description: Four levels of control, from a free trial server to your own Kubern
 sidebar: {order: 3}
 ---
 
+import '../../../styles/games-pages.css'
+
 Pick how much of the stack you want to run yourself. You have admin access at every level, and the same Package installs on all of them, so you can try your game on a trial server and install it on your own hardware later.
+
+<div class="mk-levels">
 
 | Level | What you do | What Akua does |
 | --- | --- | --- |
@@ -12,6 +16,8 @@ Pick how much of the stack you want to run yourself. You have admin access at ev
 | **2: Your Linux server** | Run one [join command](https://docs.akua.dev/clusters/add-workers) on the server as root. | Installs Kubernetes on the server and runs the control plane. |
 | **3: Your Kubernetes cluster** | [Attach your cluster](/games/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
 | **4: Raw control** | Attach your cluster with **Selected namespaces**, and run everything else with kubectl and Helm. | Installs only into the namespaces you list. |
+
+</div>
 
 ## Admin access at every level
 

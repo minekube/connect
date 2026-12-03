@@ -2,9 +2,6 @@
 // them, and its Markdown twin (/games.md, plugins/llms.ts) is written from the same text, so the two never drift.
 // Inline `code` in a line is shown as code on the page.
 
-export const flowLabel =
-  'Your cluster runs your lobby, game servers and proxy, with the Connect plugin you add. It reaches Minekube Connect through a tunnel with no open port, and players join through Minekube Connect. You can also share your game by link, and other server owners run their own copy.'
-
 // the hero picture: your agent works on your cluster, the cluster runs what you installed, players join through Connect
 export const heroFlowLabel =
   'Your coding agent runs kubectl on your cluster as cluster admin. The cluster runs the lobby, game servers and proxy you installed with akua installs create, with the Connect plugin you add. It reaches Minekube Connect through a tunnel, and players join from Minecraft at <endpoint>.play.minekube.net. You can share your game by link, and other server owners run their own copy.'

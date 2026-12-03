@@ -1,7 +1,7 @@
 import {getCollection, type CollectionEntry} from 'astro:content'
 import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
-import {flowLabel, gamesLandingMarkdown} from '../games-landing'
+import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 
 export const site = 'https://connect.minekube.com'
 
@@ -40,9 +40,12 @@ function flattenHtml(src: string) {
       [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
     // the Games picture and the call-to-action buttons
-    .replace(/^<GamesFlow \/>$/gm, `> Diagram: ${flowLabel}`)
+    .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
+    // layout wrappers around plain markdown keep only their content
+    .replace(/<div class="mk-levels">\n([\s\S]*?)\n<\/div>/g, '$1')
+    .replace(/<p class="mk-legal">([\s\S]*?)<\/p>/g, '$1')
     // inline images in lists (location flags) carry no information
     .replace(/<img [^>]*\/?>\s*/g, '')
 }
