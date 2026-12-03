@@ -12,6 +12,14 @@ your players through the global [Connect Network](/guide/#the-connect-network) t
 
 It supports Paper, Spigot, Velocity and BungeeCord.
 
+## Requirements
+
+- **Minecraft 1.13+**: The plugin declares `api-version: 1.13` in `plugin.yml` and needs Netty 4.1 or newer.
+- **Java 17+**: The plugin is compiled for Java 17, so older JVMs cannot load it.
+
+On Minecraft 1.12 and older, use [Gate standalone](/guide/connectors/gate) as your connector.
+See the [compatibility matrix](/guide/compatibility) for details on supported platforms.
+
 <!--@include: ../includes/downloads.md-->
 
 <!--@include: ../includes/joining.md-->
