@@ -3,7 +3,7 @@
    Narrow: the same nodes top to bottom; the share branch follows as its own labelled group. */
 
 /* the two calls to action under the lead sit on one line when they fit, close together when they wrap */
-.sl-markdown-content .mk-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+.sl-markdown-content .mk-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; }
 .sl-markdown-content .mk-ctas > .sl-link-button { margin: 0; }
 
 .mk-flow-wrap { container-type: inline-size; margin-block: 1.75rem 2rem; }
@@ -11,7 +11,7 @@
   --line: var(--sl-color-gray-4);
   display: grid; align-items: center; padding: 1.5rem 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem;
   background: var(--sl-color-gray-6);
-  grid-template-columns: minmax(0, 1.4fr) minmax(4.25rem, 0.4fr) minmax(0, 1.4fr) minmax(3.25rem, 0.3fr) auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(3.75rem, 0.35fr) minmax(0, 1.4fr) minmax(3.75rem, 0.35fr) auto;
   grid-template-areas: 'cl tn ed jn pl' 'br . . . .' 'cp . . . .';
 }
 .mk-flow .f-node {
@@ -41,18 +41,23 @@
 .mk-flow .f-br::after { right: auto; top: auto; left: 50%; bottom: -1px; transform: translateX(-50%) rotate(135deg); }
 .mk-flow .f-br span { bottom: auto; top: 50%; left: 0.75rem; transform: translateY(-50%); }
 .mk-flow .f-cp { border-style: dashed; }
+/* players: one line of text, centred on its icon, the card as tall as the row */
+.mk-flow .f-pl { align-self: stretch; }
+.mk-flow .f-pl > svg { grid-row: auto; }
+.mk-flow .f-link .f-from { display: none; position: static; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .mk-flow .f-tn { animation: mk-flow-x 0.9s linear infinite; }
 }
 @keyframes mk-flow-x { to { background-position: 12px 0; } }
 
 /* medium: the same row, each icon above its text so the names and the plugin chip keep one line */
-@container (max-width: 48rem) {
-  .mk-flow { grid-template-columns: minmax(0, 1.4fr) minmax(3.5rem, 0.3fr) minmax(0, 1.4fr) minmax(2.75rem, 0.25fr) auto; padding: 1.25rem 1rem; }
+@container (min-width: 40.01rem) and (max-width: 48rem) {
+  .mk-flow { grid-template-columns: minmax(0, 1.4fr) minmax(3.25rem, 0.28fr) minmax(0, 1.4fr) minmax(3.25rem, 0.28fr) auto; padding: 1.25rem 1rem; }
   .mk-flow .f-node { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0.75rem; }
   .mk-flow .f-node > :is(img, svg) { grid-row: auto; width: 1.375rem; height: 1.375rem; margin-bottom: 0.3rem; }
   .mk-flow .f-node > :not(img, svg) { grid-column: 1; }
   .mk-flow .f-chip { white-space: nowrap; }
+  .mk-flow .f-pl { align-content: center; }
 }
 /* narrow: top to bottom, the share branch as its own group after the players */
 @container (max-width: 40rem) {
@@ -66,8 +71,10 @@
   /* the share group starts after a divider and names its source, so no arrow comes from nowhere */
   .mk-flow .f-br { width: min(100%, 20rem); height: auto; margin: 1.25rem 0 0.75rem; padding-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); background: none; }
   .mk-flow .f-br::after { display: none; }
-  .mk-flow .f-br span { position: static; transform: none; display: block; }
-  .mk-flow .f-br span::before { content: 'Your cluster: '; color: var(--sl-color-gray-3); }
+  .mk-flow .f-br > span { position: static; transform: none; display: block; }
+  .mk-flow .f-br > span::first-letter { text-transform: uppercase; }
+  .mk-flow .f-link .f-from { display: inline; }
 }
 @keyframes mk-flow-y { to { background-position: 0 12px; } }
 :root[data-theme='light'] .mk-flow { background: var(--sl-color-gray-7, #f6f6f7); }
+:root[data-theme='light'] .mk-flow .f-cp { border-color: var(--sl-color-gray-4); }
