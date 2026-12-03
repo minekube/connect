@@ -3,7 +3,7 @@ title: Changelog
 description: User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.
 template: splash
 tableOfContents: false
-latestBatch: September 15 – September 28, 2026
+latestBatch: September 29 – December 3, 2026
 ---
 
 
@@ -20,6 +20,8 @@ Entries link to the public release that contains the change. Parts of the platfo
 Subscribe to this page with <a href="/changelog.rss" target="_blank" rel="noreferrer">RSS</a>. Longer write-ups go on the [blog](/blog/).
 
 </details>
+
+<!--@include: ./2026-12-03.md-->
 
 <!--@include: ./2026-09-27.md-->
 

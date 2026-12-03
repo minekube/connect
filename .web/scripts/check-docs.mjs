@@ -383,7 +383,7 @@ assertAll('src/content/docs/guide/auth-api.md', [
 assertAll('src/content/docs/changelog/index.md', [
   'template: splash',
   'title: Changelog',
-  'latestBatch: September 15 – September 28, 2026',
+  'latestBatch: September 29 – December 3, 2026',
   '<details class="changelog-policy">',
   // The raw anchor is load-bearing: it opens the feed in a new tab instead of
   // navigating the docs app to a static .rss file.
@@ -398,6 +398,7 @@ assertAll('src/content/docs/changelog/index.md', [
   // page cannot back. Do not restore a blanket "every change" claim.
   'For the Connect plugin, GeyserLite and Craftless it is complete from June 4, 2026',
   'For Gate and the hosted Connect service it is selective',
+  '<!--@include: ./2026-12-03.md-->',
   '<!--@include: ./2026-09-27.md-->',
 
   '<!--@include: ./2026-09-14.md-->',
@@ -426,6 +427,18 @@ assertAll('src/components/ChangelogShell.astro', [
 
 assertAll('src/components/Header.astro', [
   "{text: 'Changelog', link: '/changelog/'",
+])
+
+assertAll('src/content/docs/changelog/2026-12-03.md', [
+  'date: 2026-12-03',
+  // Every product in the batch links a release that has downloadable assets.
+  'connect-java/releases/tag/0.16.0',
+  'connect-java/releases/tag/0.15.20',
+  'geyserlite/releases/tag/v0.7.7',
+  'gate/releases/tag/v0.83.4',
+  'gate/releases/tag/v0.80.2',
+  // The Minekube and Akua post is linked once it is live.
+  '<!-- add link to /blog/minekube-and-akua when live -->',
 ])
 
 assertAll('src/content/docs/changelog/2026-09-27.md', [
