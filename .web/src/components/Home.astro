@@ -562,7 +562,7 @@ config:
   .addr-viz .nm { color: var(--mk-orange-text); font-weight: 600; }
   .addr-viz .live { width: 0.5rem; height: 0.5rem; flex: none; border-radius: 50%; background: var(--ok); }
   .addr-viz .tag { margin-left: auto; flex: none; padding: 0.15rem 0.5rem; border-radius: 999px; font-family: var(--sl-font); font-size: 0.75rem; font-weight: 500; color: var(--ok-text); background: color-mix(in srgb, var(--ok) 14%, transparent); }
-  @container (max-width: 20rem) { .addr-viz .tag { display: none; } }
+  @container (max-width: 17rem) { .addr-viz .tag { display: none; } }
   .addr-viz .row { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.15rem; font-size: 0.875rem; color: var(--muted); }
   .addr-viz .v { color: var(--ok-text); font-weight: 500; }
 
@@ -699,6 +699,8 @@ config:
     .bento li, .bento li.vis { grid-column: 1 / -1; }
     .bento li:not(.vis) a { padding: 1rem 1.25rem; }
     .shield-viz { grid-template-columns: minmax(2rem, 1fr) 7rem minmax(1.25rem, 0.6fr) auto; padding-right: 1rem; }
+    /* one card per row: the two lighter pictures take only the height they need */
+    .ed-viz, .addr-viz { height: auto; }
     .shield-viz .you { padding-left: 0.5rem; }
     .dl-grid { grid-template-columns: 1fr; }
     .actions .btn { flex: 1 1 auto; }
