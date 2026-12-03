@@ -62,6 +62,14 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     'CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy'
   );
   assert.throws(() => workerConfig('staging'), /CONNECT_DOCS_TARGET/);
+  assert.throws(() => workerConfig('constructor'), /CONNECT_DOCS_TARGET/);
+
+  // astro build writes the Worker bundle to dist/worker/; it must not be published as assets
+  const assetsIgnore = await readFile(
+    new URL('../public/.assetsignore', import.meta.url),
+    'utf8'
+  );
+  assert.ok(assetsIgnore.split('\n').includes('/worker/'));
 
   for (const config of [production, canary]) {
     assert.equal(config.compatibility_date, shared.compatibility_date);

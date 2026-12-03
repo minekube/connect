@@ -12,7 +12,7 @@ const targets = {
 
 // Paths the Worker handles before Static Assets: canonical .html redirects, the
 // guide/changelog trees (Markdown content type), /discord and the Bedrock metadata proxy.
-export const runWorkerFirst = [
+const runWorkerFirst = [
   '/*.html',
   '/guide/*',
   '/changelog/*',
@@ -22,8 +22,8 @@ export const runWorkerFirst = [
 ]
 
 export function workerConfig(target = process.env.CONNECT_DOCS_TARGET || 'production') {
-  const {name, hostname} = targets[target] ?? {}
-  if (!name) throw new Error(`CONNECT_DOCS_TARGET must be one of ${Object.keys(targets).join(', ')}, got "${target}"`)
+  if (!Object.hasOwn(targets, target)) throw new Error(`CONNECT_DOCS_TARGET must be one of ${Object.keys(targets).join(', ')}, got "${target}"`)
+  const {name, hostname} = targets[target]
   return {
     name,
     main: './worker.mjs',
@@ -32,5 +32,7 @@ export function workerConfig(target = process.env.CONNECT_DOCS_TARGET || 'produc
     preview_urls: false,
     routes: [{pattern: hostname, custom_domain: true}],
     assets: {binding: 'ASSETS', run_worker_first: runWorkerFirst},
+    // the plugin bundles worker.mjs into one file; nothing else in dist/worker/ is a Worker module
+    find_additional_modules: false,
   }
 }
