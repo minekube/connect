@@ -12,7 +12,20 @@ Build a container image with the server software and plugins your game needs, an
 
 ## Describe the settings
 
-Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) next to the game; `akua pkg init` creates both. Declare what owners may change in the typed `Input` schema, for example the message of the day as a string and the game mode as a fixed set of choices. Use those inputs when building the workload and its volume, and pin the image version. The [Package format](https://docs.akua.dev/akua/package-format) shows how inputs become fields in the install form. If you already have a Helm chart, [Packages](https://docs.akua.dev/packages) shows how to publish it instead.
+Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) next to the game; `akua pkg init` creates both. Declare what owners may change in the typed `Input` schema, for example the message of the day as a string and the game mode as a fixed set of choices:
+
+```py title="package.k"
+schema Input:
+    motd: str = "A Paper server on Akua"
+    """The message players see in their server list."""
+    game_mode: "survival" | "creative" | "adventure" = "survival"
+    max_players: int = 10
+
+    check:
+        1 <= max_players <= 50, "max_players must be between 1 and 50"
+```
+
+Each field becomes a field of the install form, and `check` refuses a value outside the range. Use those inputs when building the workload and its volume, and pin the image version. The [Package format](https://docs.akua.dev/akua/package-format) has the full syntax. If you already have a Helm chart, [Packages](https://docs.akua.dev/packages) shows how to publish it instead.
 
 ## Check and publish
 
@@ -23,7 +36,7 @@ akua pkg check
 akua pkg publish
 ```
 
-Each version number is published once and never changes. Install the new version on your own cluster, join the game, change a setting and check that the world survives an update. See [Publish a Package privately](https://docs.akua.dev/packages#publish-a-package-privately) for repository and release settings.
+Each version number is published once and never changes. Install the new version on your own Cluster, join the game, change a setting and check that the world survives an update. See [Publish a Package privately](https://docs.akua.dev/packages#publish-a-package-privately) for repository and release settings.
 
 ## Publish from your CI
 
