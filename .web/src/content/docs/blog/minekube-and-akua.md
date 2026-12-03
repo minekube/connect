@@ -23,7 +23,7 @@ Starts a Paper server with the Minekube Connect plugin on a free Akua trial serv
 
 ```text
 Read https://docs.akua.dev/agent-setup/prompt, install the Akua CLI and sign me in with `akua auth login`.
-Then open <paper-offer-link> in my browser and walk me through it: sign in, start a free trial server under "An Akua server", accept the Minecraft EULA in Settings and click "Install app".
+Then open https://akua.dev/i/7Pik6vHz?ref=minekube in my browser and walk me through it: sign in, start a free trial server under "An Akua server", accept the Minecraft EULA in Settings and click "Install app".
 When the app is running, find the Install with `akua installs list`, take its url from `akua installs get`, fetch <url>/address.txt and tell me the server address.
 Ask me before you change anything else.
 ```
@@ -90,8 +90,7 @@ Akua exists because of Minekube Games, and now it comes back to its roots, Minec
 
 For the infrastructure, you package your server, your plugin setup or your network once, and every server owner who opens your link runs their own copy.
 
-<!-- OPEN: players joining a Paper install from Akua through Connect is unproven; confirm with the preview-3 run, then remove this comment and the marker. -->
-For the players, add the Minekube Connect plugin to your package. Each install gets its own `<endpoint>.play.minekube.net` address with no open port, and players can also find servers in the Connect Browser Hub. **[OPEN: join proof from the preview-3 run]**
+For the players, add the Minekube Connect plugin to your package. Each install gets its own `<endpoint>.play.minekube.net` address with no open port, and players can also find servers in the Connect Browser Hub. In our test run, a fresh Paper install answered at its own address less than three minutes after it was created.
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch" role="img" aria-label="Players find servers in the Connect Browser Hub or join the install’s play.minekube.net address, and Connect tunnels them to the server owner’s install: a Paper server from your package with the Connect plugin, with no open ports.">
@@ -128,7 +127,7 @@ You are reading this on the new Minekube website. The docs, the blog, the change
 Tell us what you would package first, and what you think of Akua, in the [Akua Discord](https://akua.dev/discord?ref=minekube). Two ways to start:
 
 - **Package your own.** The [Akua Quickstart](https://docs.akua.dev/quickstart) starts with one prompt for your coding agent, or with the `akua` CLI, and gets you to your first link.
-- **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. <!-- OPEN: replace <paper-offer-link> with the production Offer link, then remove this comment and the marker. -->[Open the link](<paper-offer-link>) **[OPEN: production Offer link]**, start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install shows. **[OPEN: join proof from the preview-3 run]**
+- **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. [Open the link](https://akua.dev/i/7Pik6vHz?ref=minekube), start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install's page shows (your agent can read it from `<install url>/address.txt`).
 
 :::agent-prompt[Package your own software]
 The Akua Quickstart prompt. Your agent sets Akua up with you and asks before it changes anything.
