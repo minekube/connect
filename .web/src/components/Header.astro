@@ -157,6 +157,20 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   }
   /* page links need about 1100px next to the search field, icons and Dashboard; below that they move into the menu */
   @media (min-width: 68rem) { .mk-nav { display: flex; } .mk-mobile-nav { display: none; } }
+  /* Docs pages, as in Cloudflare's docs: the logo cell is exactly as wide as the sidebar, and the divider after it
+     sits on the sidebar's right border (same token, same 1px), so header and sidebar share one column line.
+     Phones and tablets have no sidebar column, so the divider stays with the page links there. */
+  @media (min-width: 50rem) {
+    :global(:root[data-has-sidebar]) .title-wrapper {
+      position: relative; align-self: stretch; box-sizing: border-box;
+      width: calc(var(--sl-sidebar-width) - 1.5rem); margin-right: -1rem; padding-right: 1rem;
+    }
+    :global(:root[data-has-sidebar]) .title-wrapper::after {
+      content: ''; position: absolute; top: 50%; right: 0; width: 1px; height: 1.5rem; transform: translateY(-50%);
+      background: var(--sl-color-hairline);
+    }
+    :global(:root[data-has-sidebar]) .mk-nav { margin-left: 0; padding-left: 1.5rem; border-left: 0; }
+  }
   /* the search field shows its label and shortcut once there is room; below that it is an icon button */
   @media (min-width: 50rem) and (max-width: 79.99rem) {
     .search :global(.mk-search-label), .search :global(.mk-search-kbd) { display: none !important; }
