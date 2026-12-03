@@ -594,9 +594,6 @@ site-search > button[data-open-modal] { border-radius: 999px !important; }
   text-decoration-color: var(--mk-orange) !important;
 }
 
-/* Images are not draggable or selectable (right-click saving is blocked by a small script in the head). */
-img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-
 /* Text links change colour on hover; no underline appears. */
 a:not(.sl-link-button):hover { text-decoration: none !important; }
 :root[data-has-sidebar] .sl-markdown-content a:not(.sl-link-button):not(:where(.not-content *)):hover { color: var(--mk-orange); }
