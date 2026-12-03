@@ -100,45 +100,35 @@ const downloads = [
 ---
 
 <div class="mk-home not-content">
-  <!-- ============ Hero: name, one sentence, two actions; the video beside it ============ -->
-  <section class="hero wrap" aria-labelledby="_top">
-    <div class="hero-copy">
-      <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
-      <p class="lead">Give any Minecraft server a public address and DDoS protection, even one running on your own PC. No open port, no IP to share.</p>
-      <ul class="values">
-        {values.map((v) => (
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><a href={v.link}>{v.text}</a></li>
-        ))}
-      </ul>
-      <div class="actions">
-        <a class="btn primary" href="/guide/quick-start">Get started</a>
-        <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
+  <!-- ============ Hero: name, one sentence, two actions; the video beside it, centred on the copy ============ -->
+  <section class="hero-band wrap" aria-labelledby="_top">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
+        <p class="lead">Java and Bedrock players join your Minecraft server at one public address, with DDoS protection and no port forwarding.</p>
+        <div class="actions">
+          <a class="btn primary" href="/guide/quick-start">Get started</a>
+          <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
+        </div>
       </div>
-      <div class="dl">
-        <p class="dl-label" id="dl-label">Get the Connector{latest && <span class="dl-ver">v{latest}</span>}</p>
-        <ul class="dl-grid" aria-labelledby="dl-label">
-          {downloads.map((d) => (
-            <li>
-              <a class="dl-item" href={d.href} {...(d.file ? {download: ''} : {target: '_blank', rel: 'noreferrer'})} aria-label={d.cta}>
-                <img src={d.icon} alt="" width="20" height="20" />
-                <span class="dl-txt"><span class="nm">{d.name}</span><span class="hint">{d.hint}</span></span>
-                <span class="dl-ico" set:html={d.file ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>`} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+
+      <figure class="hero-video">
+        <div class="video-frame">
+          <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
+            <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption>Self-host a Minecraft server without port forwarding. Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>.</figcaption>
+      </figure>
     </div>
 
-    <figure class="hero-video">
-      <div class="video-frame">
-        <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
-          <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
-          <span class="play" aria-hidden="true"></span>
-        </button>
-      </div>
-      <figcaption>Self-host a Minecraft server without port forwarding. Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>.</figcaption>
-    </figure>
+    <!-- the value at a glance: one strip under the hero, Bedrock first -->
+    <ul class="values" aria-label="What you get">
+      {values.map((v) => (
+        <li><a href={v.link}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>{v.text}</span></a></li>
+      ))}
+    </ul>
   </section>
 
   <!-- ============ What you can do ============ -->
@@ -248,6 +238,20 @@ config:
         <h3>Players join</h3>
         <p>They add the address like any server. Connect routes them through its nearest edge to you.</p>
       </article>
+    </div>
+    <div class="dl">
+      <p class="dl-label" id="dl-label">Get the Connector{latest && <span class="dl-ver">v{latest}</span>}</p>
+      <ul class="dl-grid" aria-labelledby="dl-label">
+        {downloads.map((d) => (
+          <li>
+            <a class="dl-item" href={d.href} {...(d.file ? {download: ''} : {target: '_blank', rel: 'noreferrer'})} aria-label={d.cta}>
+              <img src={d.icon} alt="" width="20" height="20" />
+              <span class="dl-txt"><span class="nm">{d.name}</span><span class="hint">{d.hint}</span></span>
+              <span class="dl-ico" set:html={d.file ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>`} />
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
     <script type="application/json" id="how-data" set:html={JSON.stringify(platforms)}></script>
   </section>
@@ -437,29 +441,40 @@ config:
   .btn.primary:hover { background: #ffa726; }
   .btn:focus-visible, .mk-home a:focus-visible, .mk-home button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  /* the value at a glance: five checked lines, Bedrock first */
-  .values { list-style: none; padding: 0; margin: 1.5rem 0 0 !important; display: grid; gap: 0.5rem; }
-  .values li { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9375rem; line-height: 1.4; }
-  .values svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.12rem; fill: none; stroke: var(--mk-orange-text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-  .values a { color: var(--soft); text-decoration: none; }
-  .values a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
-  .values li:first-child a { color: var(--ink); font-weight: 500; }
-
-  /* ---------------- hero ---------------- */
+  /* ---------------- hero ----------------
+     Two equal columns. The video frame is vertically centred on the copy block (its caption hangs below and does not
+     count), so heading and CTAs sit evenly around the frame's middle at every width. */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
-    padding-top: clamp(3.5rem, 7vw, 6.5rem);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
+    padding-top: clamp(3.5rem, 7vw, 6rem);
   }
   .hero-copy { min-width: 0; }
   .hero h1 { font-weight: 500; font-size: clamp(2.375rem, 1.5rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
   .h1-sub { display: block; color: var(--muted); }
-  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 32rem; text-wrap: pretty; }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 30rem; text-wrap: pretty; }
+
+  /* the value at a glance: one hairline strip of five checked points under the hero, Bedrock first */
+  .values {
+    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
+  }
+  .values li { display: flex; }
+  .values li + li { border-left: 1px solid var(--line); }
+  .values a {
+    display: flex; align-items: flex-start; gap: 0.5rem; width: 100%; padding: 1rem 1.25rem; box-sizing: border-box;
+    font-size: 0.875rem; line-height: 1.45; color: var(--soft); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .values li:first-child a { padding-left: 0; }
+  .values a:hover { color: var(--ink); }
+  .values a:hover span { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
+  .values svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.1rem; fill: none; stroke: var(--mk-orange-text); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  .values li:first-child a { color: var(--ink); font-weight: 500; }
 
   /* downloads: one hairline grid, each cell a direct download (Gate links to its guide) */
-  .dl { margin-top: 2.75rem; max-width: 34rem; }
+  .dl { margin-top: 3rem; }
   .dl-label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .dl-ver { padding: 0.15rem 0.4rem; border: 1px solid var(--line-2); border-radius: 0.3rem; font-family: var(--sl-font-mono); letter-spacing: 0; text-transform: none; }
-  .dl-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
+  .dl-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
   .dl-item { display: flex; align-items: center; gap: 0.75rem; height: 100%; box-sizing: border-box; padding: 0.75rem 0.875rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
   .dl-item:hover { background: var(--mk-hover); }
   .dl-item:focus-visible { outline-offset: -2px !important; }
@@ -472,7 +487,7 @@ config:
   .dl-item:hover .dl-ico { color: var(--mk-orange-text); }
 
   /* the video: a plain framed player, no glow */
-  .hero-video { min-width: 0; }
+  .hero-video { position: relative; min-width: 0; }
   .video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; background: var(--sl-color-gray-6); box-shadow: 0 0 0 1px var(--line); }
   .video-frame :global(iframe), .hero-video :global(.yt-holder) { width: 100%; height: 100%; border: 0; display: block; }
   .video-play { all: unset; cursor: pointer; position: relative; display: block; width: 100%; height: 100%; }
@@ -481,7 +496,7 @@ config:
   .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
   .video-play:hover .play { background: var(--accent); }
   .video-play:hover .play::after { border-left-color: #160a01; }
-  .hero-video figcaption { margin-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; }
+  .hero-video figcaption { position: absolute; top: 100%; left: 0; right: 0; margin-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; }
   .hero-video figcaption a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
 
   /* ---------------- section heads: title with its description underneath, left aligned ---------------- */
@@ -690,10 +705,23 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
+  @media (max-width: 72rem) {
+    .values { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 0; }
+    .values li { border-bottom: 1px solid var(--line); }
+    .values li + li { border-left: 0; }
+    .values li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
+    .values li:nth-child(3n + 1) a { padding-left: 0; }
+    .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
+     actions stay above the fold; the video is the explainer for whoever reads on. */
   @media (max-width: 56rem) {
     .hero, .discover { grid-template-columns: 1fr; }
     .hero { padding-top: 2.5rem; gap: 2.5rem; }
-    .dl { max-width: none; }
+    .hero-video figcaption { position: static; }
+    .values { margin-top: 2.5rem !important; grid-template-columns: 1fr; }
+    .values li:not(:nth-child(3n + 1)) { border-left: 0; }
+    .values a, .values li:nth-child(3n + 1) a { padding: 0.75rem 0; }
   }
   @media (max-width: 40rem) {
     .bento li, .bento li.vis { grid-column: 1 / -1; }
