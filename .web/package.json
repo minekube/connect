@@ -11,7 +11,7 @@
     "check:llms": "node scripts/check-llms.mjs",
     "check:plugin-download": "node scripts/check-plugin-download.mjs",
     "build": "astro build && node scripts/check-llms.mjs",
-    "test:worker": "node --test scripts/workers-migration.test.mjs",
+    "test:worker": "node --test scripts/workers-migration.test.mjs scripts/launch-redirects.test.mjs",
     "deploy:worker": "bun run build && wrangler deploy",
     "deploy:worker:canary": "CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy",
     "preview": "astro preview",
