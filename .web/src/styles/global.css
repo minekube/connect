@@ -532,8 +532,18 @@ starlight-toc nav a[aria-current='true'] { color: var(--mk-link); font-weight: 6
 
 .mk-theme-switching, .mk-theme-switching * { transition: none !important; }
 
-/* No cross-document view transitions: Chromium aborted them on every navigation (console errors), and pages
-   already switch instantly because hovered links are prerendered (speculation rules in Head.astro). */
+/* Page to page: a calm fade of the content while the header and the docs sidebar stay put. The opt-in
+   (@view-transition) is inline in Head.astro; these rules only shape the transition it starts. */
+header.header { view-transition-name: mk-header; }
+:root[data-has-sidebar] .sidebar-pane { view-transition-name: mk-sidebar; }
+::view-transition-group(mk-header), ::view-transition-group(mk-sidebar) { animation: none; }
+::view-transition-old(mk-header), ::view-transition-old(mk-sidebar) { display: none; }
+::view-transition-new(mk-header), ::view-transition-new(mk-sidebar) { animation: none; }
+/* The old content is gone before the new one fades in, so two pages never show through each other. */
+::view-transition-old(root) { animation: mk-vt-out 90ms ease-out both; }
+::view-transition-new(root) { animation: mk-vt-in 160ms ease-out 70ms both; }
+@keyframes mk-vt-out { to { opacity: 0; } }
+@keyframes mk-vt-in { from { opacity: 0; } }
 
 /* Every clickable piece of text (not buttons or cards) turns brand orange on hover. */
 :is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a),

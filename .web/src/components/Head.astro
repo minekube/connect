@@ -70,6 +70,15 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 ---
 
 <Default />
+<!-- Page to page without a white flash: native cross-document view transitions (Chrome and Edge 126+, Safari 18.2+;
+     other browsers navigate normally). The opt-in must be inline: Chrome decides it from the styles present when the
+     new page first resolves style, which can be before an external stylesheet has arrived, and then skips the
+     transition ("ViewTransition opt-in disabled"). Off with the OS reduced-motion setting. The transition itself is
+     styled in global.css. -->
+<style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<!-- Hold the first paint until the page is parsed up to its footer, so a page never appears half built: during a
+     navigation the browser keeps showing the previous page meanwhile. -->
+<link rel="expect" href="#mk-site-footer" blocking="render" />
 <!-- Chrome prerenders a page while its link is hovered, so the click shows it at once. -->
 <script type="speculationrules" set:html={'{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.rss","/*.xml","/*.txt","/*.md","/*.json"]}}]},"eagerness":"moderate"}]}'} />
 <meta property="og:image" content={image} />
