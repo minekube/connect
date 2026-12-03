@@ -545,17 +545,17 @@ header.header { view-transition-name: mk-header; }
 @keyframes mk-vt-out { to { opacity: 0; } }
 @keyframes mk-vt-in { from { opacity: 0; } }
 
-/* Every clickable piece of text (not buttons or cards) turns brand orange on hover. */
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a),
+/* Every clickable piece of text (not buttons or cards) turns brand orange on hover (the darker orange in light mode). */
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a),
 .mk-home :is(.more, .dl-note a, .hero-video figcaption a, .tag a, .sec-head a),
 .mk-posts .rss {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a):hover,
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .dl-card, .node, .hub-core, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .case-grid a, .socials a, .mk-tree a):hover,
 .mk-home :is(.dl-note a, .hero-video figcaption a, .tag a, .sec-head a):hover,
 .mk-posts .rss:hover {
-  color: var(--mk-orange) !important;
-  text-decoration-color: var(--mk-orange) !important;
+  color: var(--mk-orange-text) !important;
+  text-decoration-color: var(--mk-orange-text) !important;
 }
 
 /* Text links change colour on hover; no underline appears. */
@@ -677,9 +677,12 @@ html { scroll-behavior: smooth; }
 .mk-arch-wrap.stack .mk-arch .a-zone { box-sizing: border-box; }
 .mk-arch-wrap.stack .mk-arch .a-node {
   grid-template-columns: 1.75rem minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 0.75rem; row-gap: 0.1rem;
-  width: 17rem; box-sizing: border-box; padding: 0.65rem 0.9rem; text-align: left;
+  width: 17rem; min-height: 3.75rem; box-sizing: border-box; align-content: center; padding: 0.65rem 0.9rem; text-align: left;
 }
 .mk-arch-wrap.stack .mk-arch .a-node > :is(img, svg) { grid-row: 1 / span 3; margin: 0; }
+.mk-arch-wrap.stack .mk-arch .a-node:not(:has(> small, > .a-chip)) > :is(img, svg) { grid-row: auto; }
+/* an arrow drawn against the reading order: players dial in to the edge, like the server's tunnel */
+.mk-arch-wrap.stack .mk-arch .a-link.rev::after { bottom: auto; top: 0; transform: translateX(-50%) rotate(-45deg); }
 .mk-arch-wrap.stack .mk-arch .a-node > :not(img, svg) { grid-column: 2; }
 .mk-arch-wrap.stack .mk-arch .a-node .a-chip { margin-top: 0.2rem; }
 .mk-arch-wrap.stack .mk-arch .a-node:not(.a-edge) small { font-family: var(--sl-font); font-size: 0.75rem; }
@@ -883,7 +886,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   content: ''; position: absolute; right: 0.875rem; top: 50%; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--sl-color-gray-3); transition: background-color 0.15s ease, translate 0.15s ease;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.mk-tree li:has(> a) > em { display: block; margin-top: 0.15rem; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+.mk-tree li:has(> a) > em { display: block; margin-top: 0.15rem; text-wrap: pretty; font-style: normal; font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
 .mk-tree li:has(> a:hover) { background: var(--mk-hover); border-color: var(--sl-color-gray-4); }
 .mk-tree li:has(> a:hover) > a::before { background: var(--mk-orange-text); translate: 0.15rem -50%; }
 .mk-tree li:has(> a) > a:focus-visible { outline: none; }

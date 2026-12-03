@@ -104,7 +104,7 @@ const downloads = [
     <div class="hero">
       <div class="hero-copy">
         <h1 id="_top"><span class="h1-kicker">Minekube Connect</span> Put your server online</h1>
-        <p class="lead">Java and Bedrock players join at one public address, with no Geyser and no port forwarding.</p>
+        <p class="lead">Java and Bedrock players join at one public address, with no Geyser setup and no port forwarding.</p>
         <div class="actions">
           <a class="btn primary" href="/guide/quick-start">Get started</a>
           <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
@@ -118,7 +118,7 @@ const downloads = [
             <span class="play" aria-hidden="true"></span>
           </button>
         </div>
-        <figcaption>Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>: self-hosting without port forwarding.</figcaption>
+        <figcaption>Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>: self‑hosting without port forwarding.</figcaption>
       </figure>
     </div>
 
@@ -707,8 +707,12 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
+  /* tablets: the four points as two by two */
   @media (max-width: 72rem) {
-    .values a { padding-inline: 1rem; font-size: 0.8125rem; }
+    .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .values li:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+    .values li + li:nth-child(odd) { border-left: 0; }
+    .values li:nth-child(odd) a { padding-left: 0; }
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
