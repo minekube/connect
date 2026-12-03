@@ -55,7 +55,7 @@ export default defineConfig({
       title: 'Minekube Connect',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'The Ingress Tunnel for Minecraft Servers',
+      description: 'Put any Minecraft server online: a public address and DDoS protection, with no open port and no IP to share.',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},
