@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { workerConfig } from '../worker.config.mjs';
 import worker from '../worker.mjs';
 
 const origin = 'https://connect.minekube.com';
@@ -93,14 +94,30 @@ test('internal redirects reach a source route in one hop', async () => {
   }
 });
 
-test('launch paths preserve status and Location in Static Assets and, for Worker-first paths, the Worker', async (t) => {
+test('launch paths preserve status and Location through production routing', async (t) => {
   t.mock.method(globalThis, 'fetch', () =>
     assert.fail('unexpected network fetch')
   );
   const rules = parseRules();
+  const workerFirst = workerConfig('production').assets.run_worker_first.map(
+    (glob) =>
+      new RegExp(
+        '^' +
+          glob
+            .split('*')
+            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('.*') +
+          '$'
+      )
+  );
+  const notFound = '<h1>Page not found</h1>';
   const assets = {
     fetch(request) {
-      const rule = rules.get(new URL(request.url).pathname);
+      const { pathname } = new URL(request.url);
+      if (pathname === '/404') return new Response(notFound);
+      // A colliding asset must never shadow the interim Worker redirect.
+      if (pathname === '/browser') return new Response('shadowed asset');
+      const rule = rules.get(pathname);
       return rule
         ? new Response(null, {
             status: rule.status,
@@ -110,14 +127,13 @@ test('launch paths preserve status and Location in Static Assets and, for Worker
     },
   };
   const invite = 'https://discord.com/invite/6vMDqWE';
-  const workerFirst = [
+  const cases = [
+    ['/browser', 302, '/guide/advertising#browser-hub'],
     ['/discord', 302, invite],
     ['/discord/', 302, invite],
     ['/guide/changelog', 301, '/changelog/'],
     ['/guide/changelog/', 301, '/changelog/'],
     ['/guide/changelog.html', 301, '/changelog/'],
-  ];
-  const assetsFirst = [
     ['/.well-known/llms.txt', 301, '/llms.txt'],
     ['/.well-known/llms-full.txt', 301, '/llms-full.txt'],
     ['/sitemap.xml', 301, '/sitemap-index.xml'],
@@ -126,18 +142,23 @@ test('launch paths preserve status and Location in Static Assets and, for Worker
     ['/credits.md', 301, '/blog/'],
     ['/unknown-launch-path', 404, null],
   ];
-  for (const cases of [workerFirst, assetsFirst]) {
-    for (const [path, status, location] of cases) {
-      await t.test(path, async () => {
-        const request = new Request(new URL(path, origin));
-        const check = (response) => {
-          assert.equal(response.status, status);
-          assert.equal(response.headers.get('location'), location);
-        };
-        check(assets.fetch(request));
-        if (cases === workerFirst)
-          check(await worker.fetch(request, { ASSETS: assets }));
-      });
-    }
+  for (const [path, status, location] of cases) {
+    await t.test(path, async () => {
+      const request = new Request(new URL(path, origin));
+      const check = (response) => {
+        assert.equal(response.status, status);
+        assert.equal(response.headers.get('location'), location);
+      };
+      const asset = assets.fetch(request);
+      // Only /browser intentionally has no Static Assets redirect.
+      if (status !== 404 && path !== '/browser') check(asset);
+      const response =
+        workerFirst.some((pattern) => pattern.test(path)) ||
+        asset.status === 404
+          ? await worker.fetch(request, { ASSETS: assets })
+          : asset;
+      check(response);
+      if (status === 404) assert.equal(await response.text(), notFound);
+    });
   }
 });

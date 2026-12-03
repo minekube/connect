@@ -21,7 +21,9 @@ const hasHeaderRule = (headers, path, name, value) => {
   const end = headers.indexOf('\n\n', start);
   const rule = headers.slice(start, end === -1 ? undefined : end);
   return rule.includes(
-    value === undefined ? `  ${name}` : `  ${name}: ${value}`
+    value === undefined
+      ? `  ${name}`
+      : `  ${name}: ${value}`
   );
 };
 
@@ -105,10 +107,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     '/credits /blog/ 301',
     '/credits.md /blog/ 301',
   ]) {
-    assert.ok(
-      redirects.split('\n').includes(rule),
-      `missing redirect: ${rule}`
-    );
+    assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
   }
 
   for (const path of [
@@ -208,10 +207,7 @@ test('the Worker preserves Pages response headers and redirect metadata', async 
   );
   assert.equal(redirect.status, 301);
   assert.equal(redirect.headers.get('location'), '/changelog/');
-  assert.equal(
-    redirect.headers.get('content-type'),
-    'text/plain; charset=utf-8'
-  );
+  assert.equal(redirect.headers.get('content-type'), 'text/plain; charset=utf-8');
 
   const assetRedirect = normalizePagesResponse(
     new Response(null, {
@@ -324,10 +320,7 @@ test('the Worker recreates Pages canonical HTML redirects', async () => {
     );
 
     assert.equal(response.status, 308);
-    assert.equal(
-      response.headers.get('location'),
-      `${destination}?source=test`
-    );
+    assert.equal(response.headers.get('location'), `${destination}?source=test`);
     assert.equal(response.headers.get('content-length'), '0');
     assert.equal(response.headers.get('content-type'), null);
     assert.equal(response.headers.get('x-content-type-options'), null);
@@ -355,21 +348,11 @@ test('canonical HTML redirects never point off-site', async () => {
       throw new Error('canonical redirects must not reach the asset binding');
     },
   };
-  for (const path of [
-    '//example.com/x.html',
-    '///example.com/x.html',
-    '//example.com/index.html',
-  ]) {
-    const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`),
-      { ASSETS: assets }
-    );
+  for (const path of ['//example.com/x.html', '///example.com/x.html', '//example.com/index.html']) {
+    const response = await worker.fetch(new Request(`https://connect.minekube.com${path}`), { ASSETS: assets });
     const location = response.headers.get('location');
     assert.equal(response.status, 308);
-    assert.ok(
-      location.startsWith('/') && !location.startsWith('//'),
-      `${path} redirected to ${location}`
-    );
+    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${path} redirected to ${location}`);
   }
 });
 
@@ -431,11 +414,11 @@ test('the Worker serves the branded 404 with the Pages cache contract', async ()
   assert.deepEqual(requests, ['/missing-page', '/404']);
   assert.equal(response.status, 404);
   assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
   assert.equal(
-    response.headers.get('content-type'),
-    'text/html; charset=utf-8'
+    await response.text(),
+    '<!doctype html><h1>Page not found</h1>'
   );
-  assert.equal(await response.text(), '<!doctype html><h1>Page not found</h1>');
 });
 
 test('the branded 404 fetch ignores conditional and range request headers', async () => {
