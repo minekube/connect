@@ -109,7 +109,7 @@ Do not call a production docs fix complete from a merge alone. Check each layer:
 
 ## Front End Notes
 
-- Motion: animations always play, also with the OS reduced-motion setting on (decided during the redesign; revisit with the maintainers if needed). Home animations pause while their section is off screen.
+- Motion: the OS reduced-motion setting is honoured. `src/styles/global.css` shows every CSS animation and transition in its final state; JavaScript or SMIL motion (home hub packets, How it works loop, globe rotation) checks `prefers-reduced-motion` itself. Home animations also pause while their section is off screen.
 - Security headers for production live in `public/_headers` (`/*` block). The
   Content-Security-Policy lists every outside host the site loads from:
   YouTube (player, thumbnails), PostHog (`ph.minekube.com`),

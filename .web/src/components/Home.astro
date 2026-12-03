@@ -329,11 +329,19 @@ config:
 
 <script>
   const root = document.querySelector('.mk-home')!
-  // Animations always play, also with the OS reduced-motion setting on (decided during the redesign).
-  // They pause while their section is off screen, so the page does no animation work it cannot show.
+  // Animations pause while their section is off screen, so the page does no animation work it cannot show.
   {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-off', !e.isIntersecting)), {rootMargin: '100px'})
     root.querySelectorAll('section').forEach((s) => io.observe(s))
+  }
+  // With the OS reduced-motion setting on, CSS shows every animation in its final state (global.css)
+  // and the SVG packets on the hub diagram hold still; switching the setting applies at once.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  {
+    const hub = root.querySelector<SVGSVGElement>('.hub-lines')!
+    const applyMotion = () => (reduceMotion.matches ? hub.pauseAnimations() : hub.unpauseAnimations())
+    applyMotion()
+    reduceMotion.addEventListener('change', applyMotion)
   }
 
   // ---- How it works: platform switch, and the pipeline plays left to right ----
@@ -360,7 +368,7 @@ config:
   const playHow = () => {
     clearTimeout(howTimer)
     how.classList.remove('run'); void how.offsetWidth; how.classList.add('run')
-    howTimer = window.setTimeout(playHow, 10000)
+    if (!reduceMotion.matches) howTimer = window.setTimeout(playHow, 10000)
   }
   // the sliding highlight under the selected platform
   const pill = q('.pf-pill')
@@ -734,6 +742,14 @@ config:
   .shield-viz .out { position: relative; grid-column: 3; grid-row: 2; align-self: center; height: 2px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
   .shield-viz .out i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); animation: pkt 1.6s linear infinite; }
   .shield-viz .out i:nth-child(2) { animation-delay: -0.53s; } .shield-viz .out i:nth-child(3) { animation-delay: -1.07s; }
+  /* reduced motion: the same picture, held still (attacks piled up at the edge, clean packets on the way out) */
+  @media (prefers-reduced-motion: reduce) {
+    .shield-viz .lane i, .shield-viz .out i { animation: none !important; opacity: 1; }
+    .shield-viz .lane i:nth-child(1) { left: 14%; } .shield-viz .lane i:nth-child(2) { left: 38%; }
+    .shield-viz .lane i:nth-child(3) { left: 62%; } .shield-viz .lane i:nth-child(4) { left: 86%; }
+    .shield-viz .lane:nth-child(2) i { translate: 10% 0; }
+    .shield-viz .out i:nth-child(1) { left: 18%; } .shield-viz .out i:nth-child(2) { left: 50%; } .shield-viz .out i:nth-child(3) { left: 82%; }
+  }
   .shield-viz .edge small { font-size: 0.6875rem; color: #ff7a7e; font-weight: 600; }
   /* narrow cards: a slimmer edge box so the incoming lanes keep room for their packets */
   @media (max-width: 30rem) {

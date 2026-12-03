@@ -68,8 +68,8 @@ onMounted(async () => {
     // Disable zooming
     instance.controls().enableZoom = false;
 
-    // Auto-rotate
-    instance.controls().autoRotate = true;
+    // Auto-rotate, unless the visitor asks the OS for reduced motion
+    instance.controls().autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     instance.controls().autoRotateSpeed = 0.5;
 
     // Locations from fly platform regions --json

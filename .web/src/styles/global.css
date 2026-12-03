@@ -600,6 +600,18 @@ a:not(.sl-link-button):hover { text-decoration: none !important; }
 
 html { scroll-behavior: smooth; }
 
+/* Reduced motion (OS setting): every animation and transition jumps to its final state, so
+   nothing moves but nothing is left half-drawn either, and anchor links jump instead of scrolling.
+   The ::details-content rule stands alone so browsers without it keep the rest. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important;
+  }
+  ::details-content { transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+
 /* Docs menu on phones (Starlight's sidebar popover): slides down from under the header and
    back up, fast, no fade. Matches the menu on the landing pages. */
 @media (max-width: 49.99rem) {
