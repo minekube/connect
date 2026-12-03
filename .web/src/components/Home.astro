@@ -707,6 +707,11 @@ config:
     .how.run .tunnel::after { animation-name: fill-y !important; }
     .frag { height: auto; min-height: 12rem; }
   }
+  /* wide screens: each point on one line, the columns as wide as their text */
+  @media (min-width: 84rem) {
+    .values { grid-template-columns: repeat(4, auto); }
+    .values a { white-space: nowrap; }
+  }
   /* tablets: the four points as two by two */
   @media (max-width: 72rem) {
     .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -900,7 +900,12 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a) { margin-left: 1.25rem; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a)::after { display: block; }
   .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child::before, .mk-tree > ul > li > ul > li > ul > li:has(> a):first-child:last-child::before { display: block; top: calc(-0.75rem - 1px); bottom: auto; height: calc(0.75rem + var(--tree-y) + 1px); }
-  .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; }
-  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: 1.05rem; top: -0.75rem; height: 0.75rem; border-left: 1px solid var(--tree-line); }
+  /* every child of an answer hangs off the same elbow: a drop from the label, then a tick into a 1.25rem indent */
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul) { position: relative; margin-left: 1.25rem; }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::before { content: ''; position: absolute; left: -1.25rem; top: -0.75rem; height: calc(0.75rem + var(--tree-y)); border-left: 1px solid var(--tree-line); }
+  .mk-tree > ul > li > ul > li > ul > li:has(> ul)::after { content: ''; position: absolute; left: -1.25rem; width: 1.25rem; top: var(--tree-y); border-top: 1px solid var(--tree-line); }
 }
 @media (prefers-reduced-motion: reduce) { .mk-tree li:has(> a), .mk-tree li:has(> a) > a::before { transition: none; } }
+/* Phone "On this page" bar: Starlight fills the current section with JavaScript after first paint, so until then the
+   bar shows the first entry, which is always the page overview. */
+mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
