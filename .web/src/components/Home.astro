@@ -1,6 +1,7 @@
 ---
 import Team from './Team.astro'
 import {getCollection} from 'astro:content'
+import ConnectVisual from './visuals/ConnectVisual.astro'
 import {discordLink} from '../shared'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
@@ -252,6 +253,12 @@ const downloads = [
       {features.map((f) => (
         <li>
           <a href={f.link}>
+            {f.link === '/guide/protections' && <ConnectVisual kind="protect" />}
+            {f.link === '/guide/localhost' && <ConnectVisual kind="localhost" />}
+            {f.link === '/guide/domains' && <ConnectVisual kind="domain" />}
+            {f.link === '/guide/bedrock' && <ConnectVisual kind="bedrock" />}
+            {f.link === '/guide/topologies' && <ConnectVisual kind="network" />}
+            {f.link === '/guide/tunnels' && <ConnectVisual kind="tunnel" />}
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} />
             <strong>{f.title}</strong>
             <span>{f.text}</span>
@@ -642,13 +649,15 @@ config:
   .mk-home .sec-head + * { margin-top: 2.25rem !important; }
 
   /* ---------------- features: a hairline grid of cells ---------------- */
-  .cells { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
+  /* two columns, so each use-case visual gets a slot of 400px or more on desktop */
+  .cells { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
   .cells a { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; box-sizing: border-box; padding: 1.5rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
   .cells a:hover { background: var(--mk-hover); }
   .cells a:focus-visible { outline-offset: -2px !important; }
-  .cells .ico { width: 1.25rem; height: 1.25rem; margin-bottom: 1.25rem; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s ease; }
+  .cells a > :global(.cv) { margin-bottom: 1.5rem; }
+  .cells .ico { width: 1.25rem; height: 1.25rem; margin-bottom: 0.75rem; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s ease; }
   .cells a:hover .ico { stroke: var(--mk-orange-text); }
-  .cells strong { color: var(--ink); font-weight: 550; font-size: 0.9375rem; }
+  .cells strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; }
   .cells span { color: var(--muted); font-size: 0.875rem; line-height: 1.55; }
 
   /* ---------------- how it works: three windows joined by the tunnel ---------------- */
@@ -765,7 +774,6 @@ config:
 
   /* ---------------- tablet / phone ---------------- */
   @media (max-width: 72rem) {
-    .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .flow { grid-template-columns: 1fr; max-width: 40rem; }
     .tunnel { width: 2px; height: 2rem; margin: 0.75rem 0 0.75rem 1.25rem; background: repeating-linear-gradient(180deg, var(--line-2) 0 5px, transparent 5px 10px); }
     .tunnel::after { transform-origin: top; transform: scaleY(0); }
@@ -779,8 +787,7 @@ config:
   }
   @media (max-width: 40rem) {
     .cells { grid-template-columns: 1fr; }
-    .cells a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.15rem; padding: 1rem 1.1rem; }
-    .cells .ico { grid-row: span 2; margin: 0.15rem 0 0; }
+    .cells a { padding: 1.25rem; }
     .ex-grid { grid-template-columns: 1fr; }
     .ex-grid a { padding: 1.25rem; }
     .tabs button { height: 2.75rem; padding: 0 1rem; font-size: 0.875rem; }
