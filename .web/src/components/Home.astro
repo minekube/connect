@@ -1,11 +1,13 @@
 ---
 import Team from './Team.astro'
+import {getCollection} from 'astro:content'
 import {discordLink} from '../shared'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
 
 // Home page: each section answers one question for a visitor, in this order:
-// what is it (hero + video), what can I do with it, how does it work, does it fit my setup, where do players find me, who uses it, who builds it. The roadmap lives on /guide/roadmap.
+// what is it (hero), how do I start (one panel per platform), where is everything (explore), what can I do with it, how does it work,
+// see it (video), where do players find me, who uses it, who builds it. The roadmap lives on /guide/roadmap.
 // Feature icons: outlines from Lucide (ISC licence, lucide.dev).
 const icons: Record<string, string> = {
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
@@ -76,6 +78,51 @@ const trusted = [
   {name: 'Akua', href: 'https://akua.dev/', svg: akuaLogo},
 ]
 
+// Explore the docs: every entry point on one grid, grouped like a docs index (icon, title, one line each).
+// Icons: outlines from Lucide (ISC licence, lucide.dev).
+const ex: Record<string, string> = {
+  rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+  plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  tunnel: icons.tunnel, globe: icons.globe, home: icons.home, phone: icons.phone, shield: icons.shield, network: icons.network,
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  router: '<rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6"/><path d="M10.01 18H10"/><path d="M15 10v4"/><path d="M17.84 7.17a4 4 0 0 0-5.66 0"/><path d="M20.66 4.34a8 8 0 0 0-11.31 0"/>',
+  feather: '<path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/>',
+  package: icons.package,
+  tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
+}
+const explore = [
+  {label: 'Get started', text: 'What Connect is, and your server online in minutes.', items: [
+    {icon: 'globe', title: 'What is Connect', text: 'How Connect puts a server online, and what it costs.', link: '/guide/', go: 'Read the overview'},
+    {icon: 'rocket', title: 'Quick start', text: 'From a running server to a public address in minutes.', link: '/guide/quick-start', go: 'Start now'},
+    {icon: 'plug', title: 'Connectors', text: 'The Java plugin or Gate: pick the one for your server.', link: '/guide/connectors/', go: 'Choose a Connector'},
+  ]},
+  {label: 'Guides', text: 'Start from what you want to do.', items: [
+    {icon: 'tunnel', title: 'How tunnels work', text: 'Players reach your server without an open port.', link: '/guide/tunnels', go: 'Read the guide'},
+    {icon: 'home', title: 'Host from your own PC', text: 'Friends join a server that runs at home.', link: '/guide/localhost', go: 'Read the guide'},
+    {icon: 'link', title: 'Use a custom domain', text: 'Your own domain instead of play.minekube.net.', link: '/guide/domains', go: 'Read the guide'},
+    {icon: 'phone', title: 'Bedrock players', text: 'Let Bedrock players join your Connect endpoint.', link: '/guide/bedrock', go: 'Read the guide'},
+    {icon: 'megaphone', title: 'Browser Hub', text: 'Players find your server at minekube.net or with /browser.', link: '/guide/advertising', go: 'Read the guide'},
+    {icon: 'shield', title: 'DDoS and bot protection', text: 'Hide your IP and stop attacks at the edge.', link: '/guide/protections', go: 'Read the guide'},
+  ]},
+  {label: 'More from Minekube', text: 'The proxy, the plans and what is new.', items: [
+    {icon: 'router', title: 'Gate proxy', text: 'Minekube\'s open-source Minecraft proxy, with Connect built in.', link: 'https://gate.minekube.com/', go: 'Open the Gate docs'},
+    {icon: 'feather', title: 'Gate Lite', text: 'Gate as a lightweight router in front of your servers.', link: 'https://gate.minekube.com/guide/lite', go: 'Open the Gate Lite guide'},
+    {icon: 'package', title: 'Akua', text: 'Package your server once, hand it out as one link.', link: 'https://akua.dev/?ref=minekube', go: 'Visit akua.dev'},
+    {icon: 'tag', title: 'Plans', text: 'Free for your whole team, Plus for more control.', link: '/plans', go: 'Compare plans'},
+    {icon: 'history', title: 'Changelog', text: 'What changed in Connect, the plugin and Gate.', link: '/changelog/', go: 'View the changelog'},
+    {icon: 'pen', title: 'Blog', text: 'News and stories from the Minekube team.', link: '/blog/', go: 'Read the blog'},
+  ]},
+]
+
+// What's new: the three latest blog posts, read from the docs collection at build time.
+const posts = (await getCollection('docs', (e) => e.id.startsWith('blog/') && e.id !== 'blog' && !!e.data.date))
+  .sort((x, y) => +new Date(y.data.date!) - +new Date(x.data.date!))
+  .slice(0, 3)
+  .map((e) => ({title: e.data.title, text: e.data.description ?? '', link: `/${e.id}`, date: new Date(e.data.date!).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'})}))
+
 // One-click downloads for the hero (same files as the Downloads page).
 const rel = 'https://github.com/minekube/connect-java/releases/download/latest'
 // The latest Connect plugin version, read once at build time (visitors' browsers make no GitHub request).
@@ -95,41 +142,105 @@ const downloads = [
 ---
 
 <div class="mk-home not-content">
-  <!-- ============ Hero: name, one sentence, two actions; the video beside it ============ -->
+  <!-- ============ Hero: the name, one sentence, two actions (Cloudflare docs home) ============ -->
   <section class="hero wrap" aria-labelledby="_top">
-    <div class="hero-copy">
-      <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
-      <p class="lead">Give any Minecraft server a public address and DDoS protection, even one running on your own PC. No port forwarding, no exposed IP.</p>
-      <div class="actions">
-        <a class="btn primary" href="/guide/quick-start">Get started</a>
-        <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
-      </div>
-      <div class="dl">
-        <p class="dl-label" id="dl-label">Get the Connector{latest && <span class="dl-ver">v{latest}</span>}</p>
-        <ul class="dl-grid" aria-labelledby="dl-label">
-          {downloads.map((d) => (
-            <li>
-              <a class="dl-item" href={d.href} {...(d.file ? {download: ''} : {target: '_blank', rel: 'noreferrer'})} aria-label={d.cta}>
-                <img src={d.icon} alt="" width="20" height="20" />
-                <span class="dl-txt"><span class="nm">{d.name}</span><span class="hint">{d.hint}</span></span>
-                <span class="dl-ico" set:html={d.file ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>`} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <h1 id="_top">Minekube Connect</h1>
+    <p class="lead">Put any Minecraft server online: a public address and DDoS protection, even on your own PC. No open port, no IP to share.</p>
+    <div class="actions">
+      <a class="btn primary" href="/guide/quick-start">Get started</a>
+      <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
     </div>
-
-    <figure class="hero-video">
-      <div class="video-frame">
-        <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
-          <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 42vw, 100vw" alt="" width="1280" height="720" fetchpriority="high" />
-          <span class="play" aria-hidden="true"></span>
-        </button>
-      </div>
-      <figcaption>Self-host a Minecraft server without port forwarding. Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>.</figcaption>
-    </figure>
   </section>
+
+  <!-- ============ Start: one tab per platform, where the Connector goes and the one thing to do ============ -->
+  <section class="start wrap" aria-labelledby="start-title">
+    <span id="software-title" aria-hidden="true"></span>
+    <div class="start-head">
+      <h2 id="start-title">Online in one step</h2>
+      <p class="dl-label" id="dl-label">Connector{latest && <span class="dl-ver">v{latest}</span>}</p>
+    </div>
+    <div class="panel" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Your server platform">
+        {downloads.map((d, i) => (
+          <button type="button" role="tab" id={`st-tab-${i}`} aria-controls={`st-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <img src={d.icon} alt="" width="18" height="18" />{d.name}
+          </button>
+        ))}
+      </div>
+      {downloads.map((d, i) => (
+        <div class="tabpanel" role="tabpanel" id={`st-panel-${i}`} aria-labelledby={`st-tab-${i}`} hidden={i !== 0}>
+          <h3><span class="ti" aria-hidden="true"><img src={d.icon} alt="" width="20" height="20" /></span>{d.file ? `Add the Connect plugin to ${d.name}` : 'Switch on Connect in Gate'}</h3>
+          <p class="tp">{d.file ? `Drop ${d.hint} into the plugins folder and start the server. The console prints your public address, the only thing to share.` : 'Gate has Connect built in. Set it in config.yml and start Gate. The console prints your public address, the only thing to share.'}</p>
+          {d.file ? (
+            <div class="cmd">
+              <code>plugins/{d.hint}</code>
+              <a class="cmd-btn" href={d.href} download aria-label={d.cta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg><span>Download</span></a>
+            </div>
+          ) : (
+            <div class="cmd">
+              <code>connect:<br />&nbsp;&nbsp;enabled: true</code>
+              <a class="cmd-btn" href={d.href} target="_blank" rel="noreferrer" aria-label={d.cta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg><span>Gate guide</span></a>
+            </div>
+          )}
+          <div class="tp-foot">
+            <a class="btn" href="/guide/quick-start">Follow the quick start<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+            <ul class="tp-links">
+              {(d.file ? [['Java plugin connector', '/guide/connectors/plugin'], ['Downloads', '/guide/downloads'], ['Join your server', '/guide/joining']] : [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]).map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ Explore the docs: every entry point, grouped ============ -->
+  <section class="explore wrap" aria-labelledby="explore-title">
+    <div class="sec-head row">
+      <div><h2 id="explore-title">Explore the docs</h2><p>Every guide starts from something you want to do.</p></div>
+      <a class="head-link" href="/guide/">All guides</a>
+    </div>
+    <div class="ex-groups">
+      {explore.map((g) => (
+        <div class="ex-group">
+          <h3 class="ex-label">{g.label}</h3>
+          <ul class="ex-grid">
+            {g.items.map((it) => (
+              <li>
+                <a href={it.link}>
+                  <span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ex[it.icon]} /></span>
+                  <strong>{it.title}</strong>
+                  <span class="ex-text">{it.text}</span>
+                  <span class="go">{it.go}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ What's new: the latest posts ============ -->
+  {posts.length > 0 && (
+    <section class="news-sec wrap" aria-labelledby="news-title">
+      <div class="sec-head row">
+        <div><h2 id="news-title">What's new</h2><p>The latest from the Minekube blog.</p></div>
+        <a class="head-link" href="/changelog/">View the changelog</a>
+      </div>
+      <ul class="ex-grid posts">
+        {posts.map((p) => (
+          <li>
+            <a href={p.link}>
+              <span class="meta"><time>{p.date}</time><span class="kind">Blog</span></span>
+              <strong>{p.title}</strong>
+              <span class="ex-text">{p.text}</span>
+              <span class="go">Read more</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <!-- ============ What you can do ============ -->
   <section class="glance wrap" aria-labelledby="features-title">
@@ -218,30 +329,20 @@ config:
     <script type="application/json" id="how-data" set:html={JSON.stringify(platforms)}></script>
   </section>
 
-  <!-- ============ Works with your setup ============ -->
-  <section class="software wrap" aria-labelledby="software-title">
-    <div>
-      <h2 id="software-title">Works with your setup</h2>
-      <p>Paper, Spigot, Velocity and BungeeCord use the Connect plugin. Gate has Connect built in: switch it on in the config and you are done. Every Connector links your server to the same Connect edge.</p>
-      <div class="actions">
-        <a class="btn primary" href="/guide/connectors/">Choose a Connector</a>
-        <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
-      </div>
+  <!-- ============ Watch: a creator's walkthrough ============ -->
+  <section class="watch wrap" aria-labelledby="watch-title">
+    <div class="sec-head">
+      <h2 id="watch-title">See it in action</h2>
+      <p>Self-host a Minecraft server without port forwarding, from download to the first player.</p>
     </div>
-    <figure class="hub" aria-label="Minekube Connect links Gate, Velocity, Paper and Spigot servers">
-      <svg class="hub-lines" viewBox="0 0 520 440" aria-hidden="true" preserveAspectRatio="none">
-        <path id="l-gate" d="M260 176 C 260 262, 72.8 256, 72.8 340" />
-        <path id="l-velocity" d="M260 176 C 260 280, 197.6 284, 197.6 384" />
-        <path id="l-paper" d="M260 176 C 260 280, 322.4 284, 322.4 384" />
-        <path id="l-spigot" d="M260 176 C 260 262, 447.2 256, 447.2 340" />
-      </svg>
-      <a class="hub-core" href="/guide/" aria-label="What is Minekube Connect">
-        <img src="/images/logos/minekube-400.webp" width="396" height="400" alt="" loading="lazy" />
-      </a>
-      <a class="node high" href="/guide/connectors/gate" style="left:14%"><img src="/images/logos/minekube-96.webp" alt="" width="20" height="20" /><span>Gate</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:38%"><img src="/images/logos/velocity-96.webp" alt="" width="20" height="20" /><span>Velocity</span></a>
-      <a class="node low" href="/guide/connectors/plugin" style="left:62%"><img src="/images/logos/paper-96.webp" alt="" width="20" height="20" /><span>Paper</span></a>
-      <a class="node high" href="/guide/connectors/plugin" style="left:86%"><img src="/images/logos/spigot-96.webp" alt="" width="20" height="20" /><span>Spigot</span></a>
+    <figure class="hero-video">
+      <div class="video-frame">
+        <button class="video-play" type="button" data-video="jcN9Dvt1zLk" aria-label="Play video: Self-host a Minecraft server without port forwarding using Minekube Connect">
+          <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 48rem, 100vw" alt="" width="1280" height="720" loading="lazy" />
+          <span class="play" aria-hidden="true"></span>
+        </button>
+      </div>
+      <figcaption>Video by <a href="https://www.youtube.com/@KasaiSora">KasaiSora</a>.</figcaption>
     </figure>
   </section>
 
@@ -343,6 +444,30 @@ config:
   fillPlatform('paper')
   new IntersectionObserver((e) => { if (e[0].isIntersecting) playHow() }, {threshold: 0.35}).observe(how)
 
+  // ---- Start panel: platform tabs (ARIA tabs pattern, arrow keys move between them) ----
+  {
+    const list = root.querySelector<HTMLElement>('.start [role="tablist"]')!
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
+        root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!.hidden = !on
+      }
+      if (focus) tab.focus()
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t))
+      t.addEventListener('keydown', (e) => {
+        const next = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[e.key]
+        if (next === undefined) return
+        e.preventDefault()
+        select(tabs[(next + tabs.length) % tabs.length], true)
+      })
+    })
+  }
+
   // ---- Click-to-play video ----
   const play = root.querySelector<HTMLButtonElement>('.video-play')!
   const figure = play.closest<HTMLElement>('.hero-video')!
@@ -413,7 +538,7 @@ config:
   .mk-home :where(a) { color: inherit; }
   .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
   .mk-home section + section { margin-top: var(--gap); }
-  .mk-home h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+  .mk-home h2 { font-weight: 500; font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
   .mk-home h3 { font-size: 1rem; font-weight: 550; line-height: 1.4; color: var(--ink); }
   .mk-home code { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 
@@ -429,31 +554,74 @@ config:
   .btn:focus-visible, .mk-home a:focus-visible, .mk-home button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 
-  /* ---------------- hero ---------------- */
-  .hero {
-    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
-    padding-top: clamp(3.5rem, 7vw, 6.5rem);
-  }
-  .hero-copy { min-width: 0; }
-  .hero h1 { font-weight: 500; font-size: clamp(2.375rem, 1.5rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
-  .h1-sub { display: block; color: var(--muted); }
-  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 32rem; text-wrap: pretty; }
+  /* ---------------- hero: a large left-aligned name, one sentence, two actions ---------------- */
+  .hero { padding-top: clamp(3.5rem, 8vw, 7rem); }
+  .hero h1 { font-weight: 500; font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--muted); max-width: 36rem; text-wrap: pretty; }
 
-  /* downloads: one hairline grid, each cell a direct download (Gate links to its guide) */
-  .dl { margin-top: 2.75rem; max-width: 34rem; }
-  .dl-label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  /* ---------------- start: one framed panel, a tab per platform ---------------- */
+  .mk-home .start { margin-top: clamp(4rem, 8vw, 6rem); }
+  .start-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .dl-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .dl-ver { padding: 0.15rem 0.4rem; border: 1px solid var(--line-2); border-radius: 0.3rem; font-family: var(--sl-font-mono); letter-spacing: 0; text-transform: none; }
-  .dl-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .dl-item { display: flex; align-items: center; gap: 0.75rem; height: 100%; box-sizing: border-box; padding: 0.75rem 0.875rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
-  .dl-item:hover { background: var(--mk-hover); }
-  .dl-item:focus-visible { outline-offset: -2px !important; }
-  .dl-item img { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
-  .dl-txt { display: grid; min-width: 0; margin-right: auto; }
-  .dl-txt .nm { font-size: 0.875rem; font-weight: 500; color: var(--ink); line-height: 1.35; }
-  .dl-txt .hint { font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-ico { display: grid; place-items: center; flex: none; color: var(--muted); transition: color 0.15s ease; }
-  .dl-ico :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-  .dl-item:hover .dl-ico { color: var(--mk-orange-text); }
+  .panel { margin-top: 1.75rem; border: 1px solid var(--line); border-radius: var(--mk-radius); background: var(--card); overflow: hidden; }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); background: var(--sl-color-gray-6); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 0.5rem; flex: none;
+    height: 3rem; padding: 0 1.25rem; font-size: 0.9375rem; font-weight: 500; color: var(--muted); white-space: nowrap;
+    border-right: 1px solid var(--line); transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .tabs button img { width: 1.125rem; height: 1.125rem; object-fit: contain; filter: grayscale(1); opacity: 0.7; transition: filter 0.15s ease, opacity 0.15s ease; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { color: var(--ink); background: var(--card); }
+  .tabs button[aria-selected='true'] img { filter: none; opacity: 1; }
+  .tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tabpanel { padding: clamp(1.5rem, 3vw, 2.25rem); }
+  .tabpanel h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
+  .ti { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid var(--line-2); border-radius: 0.5rem; }
+  .ti img { width: 1.25rem; height: 1.25rem; object-fit: contain; }
+  .tp { margin-top: 1rem !important; max-width: 44rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+  .cmd { display: flex; align-items: stretch; margin-top: 1.5rem; max-width: 44rem; border: 1px solid var(--line-2); border-radius: 0.5rem; overflow: hidden; }
+  .cmd code { flex: 1; min-width: 0; padding: 0.875rem 1rem; font-family: var(--sl-font-mono); font-size: 0.9375rem; line-height: 1.5; color: var(--ink); background: transparent; border-radius: 0; overflow-x: auto; white-space: nowrap; }
+  .cmd-btn { display: inline-flex; align-items: center; gap: 0.45rem; flex: none; padding: 0 1rem; border-left: 1px solid var(--line-2); font-size: 0.875rem; font-weight: 500; color: var(--soft); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease; }
+  .cmd-btn:hover { color: var(--ink); background: var(--mk-hover); }
+  .cmd-btn:focus-visible { outline-offset: -2px !important; }
+  .cmd-btn svg, .tp-foot .btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .tp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+  .tp-foot .btn { gap: 0.4rem; }
+  .tp-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0; }
+  .tp-links li + li::before { content: '·'; margin: 0 0.6rem; color: var(--sl-color-gray-4); }
+  .tp-links a { font-size: 0.9375rem; color: var(--soft); text-decoration: none; }
+  .tp-links a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; }
+
+  /* ---------------- explore + what's new: hairline card grids (icon, title, one line, action) ---------------- */
+  .sec-head.row { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; max-width: none; flex-wrap: wrap; }
+  .sec-head.row > div { display: grid; gap: 0.6rem; max-width: 40rem; }
+  .head-link, .go { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-orange-text) !important; text-decoration: none; white-space: nowrap; }
+  .head-link::after, .go::after { content: ''; width: 0.4rem; height: 0.4rem; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.15s ease; }
+  .head-link:hover::after, .ex-grid a:hover .go::after { transform: translateX(2px) rotate(45deg); }
+  .ex-groups { display: grid; gap: 2.5rem; }
+  .mk-home .ex-label { font-family: var(--sl-font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .ex-grid { list-style: none; padding: 0; margin-top: 0.875rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }
+  .ex-grid li { display: flex; }
+  .ex-grid a { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; width: 100%; box-sizing: border-box; padding: 1.5rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
+  .ex-grid a:hover { background: var(--mk-hover); }
+  .ex-grid a:focus-visible { outline-offset: -2px !important; }
+  .ex-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.6rem; border: 1px solid var(--line-2); border-radius: 0.5rem; color: var(--soft); transition: color 0.15s ease; }
+  .ex-ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ex-grid a:hover .ex-ico { color: var(--ink); }
+  .ex-grid strong { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); line-height: 1.35; }
+  .ex-text { font-size: 0.875rem; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .go { margin-top: auto; padding-top: 0.9rem; }
+  .meta { display: flex; justify-content: space-between; width: 100%; margin-bottom: 0.6rem; font-family: var(--sl-font-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .meta .kind { color: var(--mk-orange-text); }
+  .posts { margin-top: 0; }
+  .mk-home .sec-head + .posts { margin-top: 2.25rem !important; }
+
+  /* ---------------- watch ---------------- */
+  .watch .hero-video { max-width: 48rem; }
 
   /* the video: a plain framed player, no glow */
   .hero-video { min-width: 0; }
@@ -558,25 +726,6 @@ config:
   @keyframes ln-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @keyframes ping-on { from { background: #3a3a3a; } to { background: #55ff55; } }
 
-  /* ---------------- works with your setup ---------------- */
-  .software { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
-  .software p { margin-top: 1rem !important; color: var(--muted); font-size: 1.0625rem; max-width: 34rem; }
-  .hub { position: relative; aspect-ratio: 520 / 440; width: 100%; max-width: 34rem; justify-self: end; }
-  .hub-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .hub-lines path { fill: none; stroke: var(--line-2); stroke-width: 1.25; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-  .hub-core { position: absolute; left: 50%; top: 20%; width: 30%; transform: translate(-50%, -50%); display: block; }
-  .hub-core img { width: 100%; height: auto; display: block; }
-  .node {
-    position: absolute; top: 80%; width: 22%; box-sizing: border-box; transform: translate(-50%, 0);
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-    height: 2.5rem; padding: 0 0.6rem; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink);
-    font-weight: 500; font-size: 0.875rem; text-decoration: none; white-space: nowrap; transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .node img { width: 20px; height: 20px; object-fit: contain; }
-  .node.high { top: 77.3%; }
-  .node.low { top: 87.3%; }
-  .node:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
-
   /* ---------------- discover ---------------- */
   .discover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
   .discover img { width: 100%; height: auto; display: block; border-radius: 0.75rem; box-shadow: 0 0 0 1px var(--line); }
@@ -624,19 +773,19 @@ config:
     .frag { height: auto; min-height: 12rem; }
   }
   @media (max-width: 56rem) {
-    .hero, .software, .discover { grid-template-columns: 1fr; }
-    .hero { padding-top: 2.5rem; gap: 2.5rem; }
-    .dl { max-width: none; }
-    .hub { max-width: 30rem; justify-self: center; }
+    .discover { grid-template-columns: 1fr; }
+    .hero { padding-top: 2.5rem; }
+    .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 40rem) {
     .cells { grid-template-columns: 1fr; }
     .cells a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; row-gap: 0.15rem; padding: 1rem 1.1rem; }
     .cells .ico { grid-row: span 2; margin: 0.15rem 0 0; }
-    .dl-grid { grid-template-columns: 1fr; }
-    /* phone: logo-only nodes so the outer ones never touch the screen edge */
-    .node { padding: 0; width: 2.75rem; height: 2.75rem; }
-    .node span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ex-grid { grid-template-columns: 1fr; }
+    .ex-grid a { padding: 1.25rem; }
+    .tabs button { height: 2.75rem; padding: 0 1rem; font-size: 0.875rem; }
+    .cmd { flex-direction: column; }
+    .cmd-btn { justify-content: center; height: 2.75rem; border-left: 0; border-top: 1px solid var(--line-2); }
     .actions .btn { flex: 1 1 auto; }
   }
 </style>
