@@ -25,7 +25,7 @@ export const benefits = [
 export const build = {
   id: 'games',
   title: 'Build your network',
-  text: 'Create a cluster and add a free trial server or your own Linux server. You and your coding agent work on it with kubectl as cluster admin. Install your servers and join them from Minecraft.',
+  text: 'Create a Cluster and add a free trial server or your own Linux server. You and your coding agent work on it with kubectl as cluster admin. Install your servers and join them from Minecraft.',
   link: {text: 'Build your network', href: '/games/network'},
 }
 

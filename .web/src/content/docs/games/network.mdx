@@ -1,12 +1,12 @@
 ---
 title: Build your network
-description: Create a Kubernetes cluster with Akua, work on it as cluster admin with kubectl and your coding agent, install your servers and join them through Minekube Connect.
+description: Create a hosted Cluster with Akua, work on it as cluster admin with kubectl and your coding agent, install your servers and join them through Minekube Connect.
 sidebar: {order: 2}
 ---
 
-Your network runs on a Kubernetes cluster you control. Akua runs the control plane, you add the servers, and you and your coding agent work on the cluster as cluster admin. Players join through Minekube Connect, so no server needs an open port.
+Your network runs on a Kubernetes cluster you control. Akua runs the control plane, you add the servers, and you and your coding agent work on it as cluster admin. Players join through Minekube Connect, so no server needs an open port.
 
-## Create the cluster
+## Create the Cluster
 
 In the [Clusters dashboard](https://akua.dev/clusters), click **New cluster**, keep **Hosted by Akua**, and choose a name and a Region. With the [Akua CLI](https://docs.akua.dev/cli):
 
@@ -34,7 +34,7 @@ akua clusters create-join-token \
   CLUSTER_ID --ttl-seconds 3600
 ```
 
-The cluster is ready once its first server has joined. [Where your game runs](/games/hosting) compares these options with attaching a Kubernetes cluster you already operate.
+The Cluster is ready once its first server has joined. [Where your game runs](/games/hosting) compares these options with attaching a Kubernetes cluster you already operate.
 
 ## Work on it as cluster admin
 
@@ -44,13 +44,13 @@ akua clusters get-credentials \
 kubectl get nodes
 ```
 
-The first command adds the cluster to your kubeconfig and switches kubectl to it. kubectl, Helm and every tool that reads your kubeconfig now work with cluster-admin rights. No credential is written to the file: kubectl asks the Akua CLI for a short-lived token whenever it needs one. See [Connect with kubectl](https://docs.akua.dev/clusters/kubectl).
+The first command adds the Cluster to your kubeconfig and switches kubectl to it. kubectl, Helm and every tool that reads your kubeconfig now work with cluster-admin rights. No credential is written to the file: kubectl asks the Akua CLI for a short-lived token whenever it needs one. See [Connect with kubectl](https://docs.akua.dev/clusters/kubectl).
 
 Your coding agent works the same way. Set it up with the [Akua quickstart prompt](https://docs.akua.dev/quickstart), or give a script an API token for your Workspace in `AKUA_API_TOKEN`; it gets the same kubectl access.
 
 ## Install your servers
 
-Package each part of your network, such as a lobby, a game server or a proxy, as described in [Package your game](/games/packaging). Then install it on the cluster from the dashboard with **Install an app**, or with one command:
+Package each part of your network, such as a lobby, a game server or a proxy, as described in [Package your game](/games/packaging). Then install it on the Cluster from the dashboard with **Install an app**, or with one command:
 
 ```sh
 akua commands \
@@ -60,7 +60,7 @@ akua installs create \
   --input install.json
 ```
 
-The first command prints the request shape: the Package, its version, the cluster and the settings for this server. Each Install keeps its own settings and, with a volume in the Package, its own world, and you update it when you choose.
+The first command prints the request shape: the Package, its version, the Cluster and the settings for this server. Each Install keeps its own settings and, with a volume in the Package, its own world, and you update it when you choose.
 
 Because you are cluster admin, you can also run anything else next to your Installs with kubectl or Helm, such as [Gate on Kubernetes](https://gate.minekube.com/guide/install/kubernetes).
 
