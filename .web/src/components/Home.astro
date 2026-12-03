@@ -712,7 +712,7 @@ config:
     .values { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .values li { grid-column: span 2; }
     .values li:nth-child(-n + 2) { grid-column: span 3; border-bottom: 1px solid var(--line); }
-    .values li:nth-child(3) { border-left: 0; }
+    .values li + li:nth-child(3) { border-left: 0; }
     .values li:nth-child(3) a { padding-left: 0; }
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -726,9 +726,9 @@ config:
     .hero { display: contents; }
     .hero-copy { order: 1; }
     .values { order: 2; }
-    .hero-video { order: 3; margin-top: 2.5rem; }
+    .hero-video { order: 3; }
     .hero-video figcaption { position: static; }
-    .values { margin-top: 2rem !important; grid-template-columns: 1fr; border-bottom: 0; }
+    .values { margin: 2rem 0 2.5rem !important; grid-template-columns: 1fr; border-bottom: 0; }
     .values li, .values li:nth-child(-n + 2) { grid-column: auto; border-bottom: 1px solid var(--line); }
     .values li + li { border-left: 0; }
     .values a { padding: 0.75rem 0; font-size: 0.875rem; }

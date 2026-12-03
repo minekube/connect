@@ -670,7 +670,7 @@ html { scroll-behavior: smooth; }
 @keyframes mk-arch-flow-y { to { background-position: 0 14px; } }
 /* Longer chains (four nodes) do not fit side by side in a docs column: they are always stacked. */
 .mk-arch-wrap.stack .mk-arch { grid-template-columns: 1fr; justify-items: center; }
-.mk-arch-wrap.stack .mk-arch .a-link { width: 2px; height: 2.25rem; margin: 0.35rem 0; }
+.mk-arch-wrap.stack .mk-arch .a-link { width: 2px; height: 1.75rem; margin: 0.25rem 0; }
 .mk-arch-wrap.stack .mk-arch .a-link::after { right: auto; top: auto; left: 50%; bottom: 0; transform: translateX(-50%) rotate(135deg); }
 .mk-arch-wrap.stack .mk-arch .a-link span { bottom: auto; top: 50%; left: 0.75rem; transform: translateY(-50%); }
 .mk-arch-wrap.stack .mk-arch .a-tunnel { background: repeating-linear-gradient(180deg, var(--mk-orange) 0 8px, transparent 8px 14px); background-size: 2px 14px; animation-name: mk-arch-flow-y; }
