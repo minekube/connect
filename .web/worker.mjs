@@ -109,6 +109,15 @@ const normalizeMarkdownResponse = (response, url) => {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // interim until minekube/website#116 routes /browser to the directory; remove then
+    if (url.pathname === '/browser' || url.pathname.startsWith('/browser/')) {
+      return createPagesRedirect(
+        request,
+        { status: 302, destination: '/guide/advertising#browser-hub' },
+        ''
+      );
+    }
+
     const redirect = redirects.get(url.pathname);
 
     if (redirect) {
