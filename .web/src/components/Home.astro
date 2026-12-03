@@ -103,6 +103,7 @@ const downloads = [
   <section class="hero-band wrap" aria-labelledby="_top">
     <div class="hero">
       <div class="hero-copy">
+        <a class="news" href="/blog/minekube-and-akua"><span class="news-tag">New</span><span class="news-txt">Minekube and Akua: back to the roots</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         <h1 id="_top"><span class="h1-kicker">Minekube Connect</span> Put your server online</h1>
         <p class="lead">Java and Bedrock players join at one public address, with no Geyser setup and no port forwarding.</p>
         <div class="actions">
@@ -448,6 +449,18 @@ config:
     padding-top: clamp(3.5rem, 7vw, 6rem);
   }
   .hero-copy { min-width: 0; }
+  /* announcement pill above the hero title, links the latest post */
+  .news {
+    display: inline-flex; align-items: center; gap: 0.6rem; max-width: 100%; box-sizing: border-box; margin-bottom: 1.5rem; padding: 0.3rem 0.75rem 0.3rem 0.3rem; border-radius: 999px;
+    background: color-mix(in srgb, var(--field) 80%, transparent); box-shadow: inset 0 0 0 1px var(--sl-color-hairline); font-size: 0.875rem; font-weight: 600; line-height: 1.3;
+    color: var(--soft); text-decoration: none; transition: color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .news:hover { color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .news-tag { flex: none; padding: 0.15rem 0.55rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.8125rem; }
+  .news-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .news svg { flex: none; width: 0.9rem; height: 0.9rem; transition: transform 0.15s ease; }
+  .news:hover svg { transform: translateX(2px); }
+  @media (max-width: 30rem) { .news { gap: 0.5rem; font-size: 0.8125rem; padding-right: 0.6rem; } .news-tag { font-size: 0.75rem; } }
   .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
   /* the product name is a small label over the value line */
   .h1-kicker { display: block; margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--mk-orange-text); }

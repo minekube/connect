@@ -26,7 +26,11 @@ const stripTags = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&
 function flattenHtml(src: string) {
   return src
     // architecture diagrams: their description
-    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label}`)
+    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
+    // timelines: one list item per dated stop
+    .replace(/<ol class="mk-timeline[^"]*"[^>]*aria-label="([^"]+)"[^>]*>\n([\s\S]*?)\n<\/ol>/g, (_, label: string, stops: string) =>
+      `> Timeline: ${label}\n\n` + [...stops.matchAll(/<time[^>]*>([^<]+)<\/time><strong>([\s\S]*?)<\/strong><span class="t-note">([\s\S]*?)<\/span>/g)]
+        .map((m) => `- ${m[1]}: ${stripTags(m[2])}. ${stripTags(m[3])}`.replace(/[“”]/g, '"').replace(/’/g, "'")).join('\n'))
     // download cards: a list of links
     .replace(/<div class="mk-dl-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map((m) => `- [${m[2]}: ${m[3]}](${m[1]})`).join('\n'))
@@ -54,6 +58,8 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
       `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
     // details keep their title as a bold line; code-group wrappers disappear
     .replace(/^:{3,4}details\[([^\]]+)\]$/gm, '**$1**')
+    // agent prompts keep their title; the prompt itself stays a fenced block
+    .replace(/^:{3,4}agent-prompt(?:\[([^\]]*)\])?$/gm, (_, title: string | undefined) => `**${title || 'Give this to your coding agent'}**\n`)
     .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
     // layout-only wrappers (the quick start's numbered steps) carry no content
     .replace(/<div class="mk-qs-steps">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
