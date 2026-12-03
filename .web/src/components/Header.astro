@@ -6,8 +6,10 @@ import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
 
+const topics = Astro.locals.starlightSidebarTopics.topics
+const product = topics.find((topic) => topic.isCurrent) ?? topics[0]
 const nav = [
-  {text: 'Docs', link: '/guide/', match: /^\/guide(?!\/connectors|\/downloads)(\/|\.html|$)/},
+  {text: 'Docs', link: product.link, match: /^\/(?:games|guide(?!\/connectors|\/downloads))(\/|\.html|$)/},
   {text: 'Connectors', link: '/guide/connectors/', match: /^\/guide\/connectors/},
   {text: 'Downloads', link: '/guide/downloads', match: /^\/guide\/downloads/},
   {text: 'Plans', link: '/plans', match: /^\/plans/},
@@ -31,8 +33,15 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     <a href="/" class="site-title mk-brand" aria-label="Minekube Connect home">
       <img src={logo.src} width="24" height="24" alt="" />
       <span class="mk-word" translate="no">Minekube</span>
-      <span class="mk-badge-product" translate="no">Connect</span>
     </a>
+    <details class="product-picker">
+      <summary aria-label={`Switch product: ${product.label}`}>
+        <span class="mk-badge-product" translate="no">{product.label.replace(/^Minekube /, '')}<span aria-hidden="true">⌄</span></span>
+      </summary>
+      <nav aria-label="Products">
+        {topics.map((topic) => <a href={topic.link} aria-current={topic.isCurrent ? 'true' : undefined}>{topic.label}</a>)}
+      </nav>
+    </details>
   </div>
   <nav class="mk-nav" aria-label="Main">
     {nav.map((n) => <a href={n.link} aria-current={n.match.test(path) ? 'page' : undefined}>{n.text}</a>)}
@@ -176,14 +185,29 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     .search :global(.mk-search-label), .search :global(.mk-search-kbd) { display: none !important; }
     .search :global(button[data-open-modal]) { width: 2.25rem !important; min-width: 0 !important; padding: 0 !important; justify-content: center; }
   }
-  /* the narrowest phones: the badge steps aside so the wordmark never gets cut */
-  @media (max-width: 22rem) { .mk-badge-product { display: none; } }
+  .product-picker { position: relative; margin-left: 0.5rem; }
+  .product-picker summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; list-style: none; }
+  .product-picker summary::-webkit-details-marker { display: none; }
+  .mk-badge-product span { margin-left: 0.25rem; }
+  .product-picker nav { position: absolute; top: 100%; left: -0.5rem; width: max-content; padding: 0.35rem; background: var(--sl-color-black); border: 1px solid var(--sl-color-hairline-light); border-radius: 0.5rem; }
+  .product-picker a { display: block; padding: 0.5rem 0.75rem; border-radius: 0.3rem; text-decoration: none; color: var(--sl-color-white); font-size: 0.875rem; }
+  .product-picker a:is(:hover, [aria-current]) { background: var(--mk-hover); }
+  @media (max-width: 22rem) { .mk-word { display: none; } }
 </style>
 
 <script is:inline>
   // Mobile menu. Inline, so the button works as soon as it is on screen without waiting for other scripts.
   // The button swaps burger and X; Escape, a link click or a tap outside closes it.
   ;(() => {
+    const picker = document.querySelector('.product-picker')
+    document.addEventListener('click', (e) => { if (!picker.contains(e.target)) picker.open = false })
+    picker.addEventListener('focusout', (e) => { if (!picker.contains(e.relatedTarget)) picker.open = false })
+    picker.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picker.open) {
+        picker.open = false
+        picker.querySelector('summary').focus()
+      }
+    })
     const wrap = document.querySelector('.mk-mobile-nav')
     if (!wrap) return
     const btn = wrap.querySelector('.mm-btn')

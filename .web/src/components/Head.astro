@@ -27,7 +27,7 @@ const author = typeof d.author === 'string' ? {name: d.author, href: undefined} 
 const image = d.imageUrl ? new URL(d.imageUrl, site).href : `${site}/og-image.png`
 const description = d.description ?? 'The ingress tunnel for Minecraft servers: a public address and DDoS protection for any server, even on localhost.'
 const home = path === '/'
-const docs = id.startsWith('guide/') || id === 'guide'
+const docs = /^(guide|games)(\/|$)/.test(id)
 
 const org = {'@type': 'Organization', '@id': `${site}/#org`, name: 'Minekube', url: 'https://minekube.com', logo: `${site}/minekube-logo.png`,
   sameAs: ['https://github.com/minekube', 'https://x.com/minekube', 'https://minekube.com/discord']}
@@ -89,7 +89,7 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 {home && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 <link rel="alternate" type="text/plain" title="LLM index" href={`${site}/llms.txt`} />
-{isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}
+{!d.draft && isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}
 {post && (
   <>
     <meta property="og:image:width" content={String(d.imageWidth ?? 1200)} />
