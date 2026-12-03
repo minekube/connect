@@ -159,8 +159,14 @@ function vitepressHeadingIds(tree) {
 
 let promptId = 0
 
-// A prompt to paste into a coding agent: the title, an optional note, the fence's text verbatim and a
-// Copy button. The copy script in astro.config.mjs listens on the document, so it needs no per-page setup.
+// A prompt to paste into a coding agent, after the Akua dashboard prompt: a window titled with what the prompt
+// does, the prompt text collapsed to a few lines with a fade, a "Show all"/"Less" toggle and a "Copy prompt" button,
+// then the optional note under the window. The script in astro.config.mjs listens on the document, so it needs no
+// per-page setup and keeps working across page navigations.
+const chevronSvg = '<svg class="ap-chev" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+const copySvg = '<svg class="ap-ico ap-ico-copy" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
+const doneSvg = '<svg class="ap-ico ap-ico-done" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.75" pathLength="1"/><path d="m5.25 8.25 1.9 1.9 3.6-3.9" pathLength="1"/></svg>'
+
 function agentPrompt(node) {
   const id = `ap-${++promptId}`
   const label = node.children[0]?.data?.directiveLabel ? node.children.shift() : null
@@ -173,13 +179,16 @@ function agentPrompt(node) {
   node.children = [
     {
       type: 'html',
-      value: `<div class="ap-head"><span class="ap-title" id="${id}-title">${esc(label ? text(label) : 'Give this to your coding agent')}</span>` +
-        `<button type="button" class="ap-copy" data-agent-prompt-copy aria-describedby="${id}-title"><span class="ap-label">Copy prompt</span><span class="ap-done" aria-hidden="true">Copied</span></button></div>`,
+      value:
+        `<div class="ap-window"><div class="ap-bar"><span class="ap-lights" aria-hidden="true"><i></i><i></i><i></i></span>` +
+        `<span class="ap-title" id="${id}-title">${esc(label ? text(label) : 'Give this to your coding agent')}</span></div>` +
+        `<div class="ap-body"><pre class="ap-text" id="${id}-text" tabindex="0" aria-label="Prompt text"><code>${esc(code.value)}</code></pre>` +
+        `<div class="ap-tools"><button type="button" class="ap-more" data-agent-prompt-more aria-expanded="false" aria-controls="${id}-text">` +
+        `<span class="ap-show">Show all</span><span class="ap-less">Less</span>${chevronSvg}</button>` +
+        `<button type="button" class="ap-copy" data-agent-prompt-copy aria-describedby="${id}-title">` +
+        `${copySvg}${doneSvg}<span class="ap-label">Copy prompt</span><span class="ap-done">Copied</span></button></div></div></div>`,
     },
     ...(note.length ? [{type: 'agentPromptNote', data: {hName: 'div', hProperties: {className: ['ap-note']}}, children: note}] : []),
-    {
-      type: 'html',
-      value: `<pre class="ap-text" tabindex="0" aria-label="Prompt text"><code>${esc(code.value)}</code></pre><span class="ap-status sr-only" role="status" aria-live="polite"></span>`,
-    },
+    {type: 'html', value: '<span class="ap-status sr-only" role="status" aria-live="polite"></span>'},
   ]
 }
