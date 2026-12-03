@@ -1,0 +1,74 @@
+---
+title: Build your network
+description: Create a Kubernetes cluster with Akua, work on it as cluster admin with kubectl and your coding agent, install your servers and join them through Minekube Connect.
+sidebar: {order: 2}
+---
+
+Your network runs on a Kubernetes cluster you control. Akua runs the control plane, you add the servers, and you and your coding agent work on the cluster as cluster admin. Players join through Minekube Connect, so no server needs an open port.
+
+## Create the cluster
+
+In the [Clusters dashboard](https://akua.dev/clusters), click **New cluster**, keep **Hosted by Akua**, and choose a name and a Region. With the [Akua CLI](https://docs.akua.dev/cli):
+
+```sh
+akua auth login
+akua regions list
+akua clusters create --kind hosted --name my-network --region-id REGION_ID
+```
+
+Then add a server. Either let Akua start the free trial server (2 CPU, 4 GiB, runs for 7 days):
+
+```sh
+akua node-pools create CLUSTER_ID --node-pool-id server-1 --machine-type cx23 --node-count 1
+```
+
+Or join a Linux server you already have. Create a join command and run it on the server as root:
+
+```sh
+akua clusters create-join-token CLUSTER_ID --ttl-seconds 3600
+```
+
+The cluster is ready once its first server has joined. [Where your game runs](/games/hosting) compares these options with attaching a Kubernetes cluster you already operate.
+
+## Work on it as cluster admin
+
+```sh
+akua clusters get-credentials CLUSTER_ID --workspace WORKSPACE
+kubectl get nodes
+```
+
+The first command adds the cluster to your kubeconfig and switches kubectl to it. kubectl, Helm and every tool that reads your kubeconfig now work with cluster-admin rights. No credential is written to the file: kubectl asks the Akua CLI for a short-lived token whenever it needs one. See [Connect with kubectl](https://docs.akua.dev/clusters/kubectl).
+
+Your coding agent works the same way. Set it up with the [Akua quickstart prompt](https://docs.akua.dev/quickstart), or give a script a Workspace API token in `AKUA_API_TOKEN`.
+
+## Install your servers
+
+Package each part of your network, such as a lobby, a game server or a proxy, as described in [Package your game](/games/packaging). Then install it on the cluster from the dashboard with **Install an app**, or with one command:
+
+```sh
+akua commands --operation-id installs.create --json
+akua installs create --input install.json
+```
+
+The first command prints the request shape: the Package, its version, the cluster and the settings for this server. Each Install keeps its own settings and its own world, and you update it when you choose.
+
+Because you are cluster admin, you can also run anything else next to your Installs with kubectl or Helm, such as [Gate on Kubernetes](https://gate.minekube.com/guide/install/kubernetes).
+
+## Put one address in front
+
+For a network of several servers, put a proxy in front of them and connect only the proxy:
+
+- **Gate:** turn on its [built-in Connect connector](/guide/connectors/gate) and point Gate's routes at your servers.
+- **Velocity or BungeeCord:** install the [Connect plugin](/guide/connectors/plugin) on the proxy, not on the backend servers.
+
+For a single server, install the Connect plugin on the server itself. [Forwarding and topologies](/guide/topologies) shows each setup.
+
+## Join your network
+
+When the proxy or server starts, its console prints the public address. Read it with kubectl:
+
+```sh
+kubectl logs -n NAMESPACE deploy/DEPLOYMENT | grep play.minekube.net
+```
+
+Join `<endpoint>.play.minekube.net` in Minecraft. Players use the same address, with no open port and no IP address to share. [Get players](/games/get-players) covers custom domains and the in-game Browser Hub.

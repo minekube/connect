@@ -1,28 +1,40 @@
 ---
 title: Package your game
-description: Turn a Minecraft server image into a versioned Akua Package with settings owners can change.
-sidebar: {order: 3}
+description: Turn your Minecraft server image into a versioned Package you install with one command and share with one link, with settings owners can change and updates that never break a running world.
+sidebar: {order: 6}
 ---
 
-## Separate the server from the world
+Package your game once and install it anywhere: on your own network, or for every server owner you share it with. A Package holds your server image, the settings owners may change, and a version number. Akua turns the settings into an install form, and a running world changes only when its owner updates it.
 
-Build a container image with the server software and plugins your game needs. Pin the image version in your Package and mount world data on persistent storage. Replacing the image should update the software without replacing the save.
+## Build the server image
 
-## Describe the Install
+Build a container image with the server software and plugins your game needs, and push it to your registry. Include the [Connect plugin](/guide/connectors/plugin) so every copy gets a public address without an open port. Keep world data on a mounted volume, so replacing the image updates the software and keeps the save. For a private registry, see [Private images](https://docs.akua.dev/private-images).
 
-Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) alongside the game. Declare owner-configurable fields in the typed `Input` schema. For example, expose the message of the day as a string and the game mode as a fixed set of choices. Use those inputs when building the workload and volume resources. The [Package format](https://docs.akua.dev/akua/package-format) shows how inputs become fields in the install form.
+## Describe the settings
+
+Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) next to the game; `akua pkg init` creates both. Declare what owners may change in the typed `Input` schema, for example the message of the day as a string and the game mode as a fixed set of choices. Use those inputs when building the workload and its volume, and pin the image version. The [Package format](https://docs.akua.dev/akua/package-format) shows how inputs become fields in the install form. If you already have a Helm chart, [Packages](https://docs.akua.dev/packages) shows how to publish it instead.
 
 ## Check and publish
 
-From the Package directory in your publisher Workspace, run:
+From the Package directory, in the Workspace that owns the game, run:
 
 ```sh
 akua pkg check
 akua pkg publish
 ```
 
-Install the published version on a test Cluster. Join the game, change a setting and check that the world survives an update. See [Publish a Package privately](https://docs.akua.dev/packages#publish-a-package-privately) for repository and release settings.
+Each version number is published once and never changes. Install the new version on your own cluster, join the game, change a setting and check that the world survives an update. See [Publish a Package privately](https://docs.akua.dev/packages#publish-a-package-privately) for repository and release settings.
 
-## Check releases in CI
+## Publish from your CI
 
-Run `akua pkg check` on changes to the Package. Build and push the game image before publishing the Package version that references it. Keep publication as an authenticated release step in the publisher Workspace.
+The same commands run in any CI system, such as GitHub Actions. Give the job a Workspace API token in `AKUA_API_TOKEN` and the Workspace in `AKUA_WORKSPACE`, then on each release:
+
+1. Build and push the game image.
+2. Run `akua pkg check` and `akua pkg publish` for the Package version that references it.
+3. Optionally move your own test or production Install to the new version with `akua installs update`.
+
+See [CLI](https://docs.akua.dev/cli) for installing and authenticating the CLI in automation.
+
+## Update a running world
+
+Publishing never changes a running Install. Its owner moves it to a newer version when they are ready, with `akua installs update`; the Install keeps its address, its settings and its world volumes. Keep volume names and data formats compatible between versions, because Akua does not migrate the data inside a volume. [Update an installation](https://docs.akua.dev/installs/lifecycle#update-an-installation) shows the exact command.
