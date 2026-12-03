@@ -52,7 +52,11 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     // asides (:::note[Title] ... :::) become quotes; code-group / details wrappers disappear
     .replace(/^:{3,4}(note|tip|caution|danger|important|warning)(?:\[([^\]]*)\])?\n([\s\S]*?)^:{3,4}$/gm, (_, kind: string, title: string | undefined, inner: string) =>
       `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
+    // details keep their title as a bold line; code-group wrappers disappear
+    .replace(/^:{3,4}details\[([^\]]+)\]$/gm, '**$1**')
     .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
+    // layout-only wrappers (the quick start's numbered steps) carry no content
+    .replace(/<div class="mk-qs-steps">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
     .replace(/^:{3,4}$/gm, '')
     // site-relative links become absolute, so a page still works when read on its own
     .replace(/\]\(\//g, `](${site}/`)
