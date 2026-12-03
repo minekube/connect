@@ -51,7 +51,6 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     },
   };
 
-  assert.equal(packageJson.packageManager, 'yarn@4.17.1');
   assert.equal(packageJson.devDependencies.wrangler, '4.115.0');
   assert.equal(
     packageJson.scripts['test:worker'],

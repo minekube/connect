@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import process from 'node:process'
+import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 
 const host = '127.0.0.1'
@@ -36,10 +37,11 @@ async function serverReady() {
 async function startServer() {
   if (await serverReady()) return
 
-  const yarnPath = process.env.npm_execpath
-  assert(yarnPath, 'Run this check through Yarn so the Astro preview command can be resolved.')
-
-  server = spawn(yarnPath, ['serve', '--host', host, '--port', String(port)], {
+  // The local Astro binary runs on Node, whichever package manager started this check.
+  // --ignore-lock keeps this one-off server in the foreground (Astro backgrounds preview
+  // servers it thinks an agent started), so the check owns and stops it.
+  const astro = fileURLToPath(new URL('node_modules/.bin/astro', root))
+  server = spawn(astro, ['preview', '--ignore-lock', '--host', host, '--port', String(port)], {
     cwd: root,
     env: {...process.env, NO_COLOR: '1'},
     stdio: ['ignore', 'pipe', 'pipe'],

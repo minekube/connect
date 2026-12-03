@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "check:docs": "node scripts/check-docs.mjs",
-    "check:changelog-layout": "yarn build && node scripts/check-changelog-layout.mjs",
+    "check:changelog-layout": "bun run build && node scripts/check-changelog-layout.mjs",
     "check:llms": "node scripts/check-llms.mjs",
     "check:plugin-download": "node scripts/check-plugin-download.mjs",
     "build": "astro build && node scripts/check-llms.mjs",
@@ -38,6 +38,5 @@
     "globe.gl": "^2.46.1",
     "posthog-js": "^1.413.3",
     "three": "^0.185.1"
-  },
-  "packageManager": "yarn@4.17.1"
+  }
 }

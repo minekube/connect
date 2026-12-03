@@ -72,14 +72,15 @@ replace that browser check with source-string or screenshot-only assertions.
 
 ## Build And Verification
 
-Use the Node version managed by the repository tooling:
+Bun installs and runs the scripts; Astro itself runs on Node 24 (never `--bun`):
 
 ```sh
 cd .web
-mise exec node@24 -- corepack yarn check:docs
-mise exec node@24 -- corepack yarn build
-mise exec node@24 -- corepack yarn test:worker
-mise exec node@24 -- corepack yarn check:changelog-layout
+bun install --frozen-lockfile
+bun run check:docs
+bun run build
+bun run test:worker
+bun run check:changelog-layout
 ```
 
 ## LLM Routes
@@ -89,7 +90,7 @@ mise exec node@24 -- corepack yarn check:changelog-layout
 component-only pages. Do not edit generated Markdown in `dist`; `scripts/check-llms.mjs` validates the routes after every
 build.
 
-For browser verification of built docs, serve `dist` (`yarn serve` runs
+For browser verification of built docs, serve `dist` (`bun run serve` runs
 `astro preview`) and test the generated site rather than source files. Do not serve it in
 single-page-app fallback mode (for example `serve -s`): every clean URL then
 returns the home page HTML, and the hydrated result looks like a broken page.

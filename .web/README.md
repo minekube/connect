@@ -5,16 +5,17 @@ a documentation framework on top of [Astro](https://astro.build/).
 
 ## Setup
 
-Use Node.js 24 and the repository's pinned Yarn release. With [mise](https://mise.jdx.dev/):
+Use [Bun](https://bun.sh/) for dependencies and scripts, and Node.js 24 to run
+Astro (`bun run` starts the Astro CLI on Node; do not pass `--bun`):
 
 ```sh
-$ mise exec node@24 -- corepack yarn install
+$ bun install --frozen-lockfile
 ```
 
 ### Local Development
 
 ```sh
-$ mise exec node@24 -- corepack yarn dev
+$ bun run dev
 ```
 
 This starts a local development server at http://localhost:4321. Most changes
@@ -39,7 +40,7 @@ are reflected live without having to restart the server.
 Search is a custom dialog (`src/components/Search.astro`, Ctrl/⌘ K or `/`) on
 top of Pagefind, which `astro build` indexes. When Pagefind is not available
 (the dev server), it searches `/search-index.json` instead, so search works in
-`yarn dev` too.
+`bun run dev` too.
 
 Asides use Starlight syntax: `:::note`, `:::tip`, `:::caution`, `:::danger`,
 with an optional title in brackets (`:::tip[Title]`).
@@ -64,9 +65,10 @@ a page must be renamed, keep the old URL working.
 ### Build
 
 ```sh
-$ mise exec node@24 -- corepack yarn check:docs
-$ mise exec node@24 -- corepack yarn build
-$ mise exec node@24 -- corepack yarn check:changelog-layout
+$ bun run check:docs
+$ bun run build
+$ bun run test:worker
+$ bun run check:changelog-layout
 ```
 
 The build generates the site into `dist/` with a Pagefind search index,
@@ -86,8 +88,8 @@ canary, then deploy the production
 Worker only when the custom hostname is authorized to move:
 
 ```sh
-$ yarn build
-$ yarn deploy:worker:canary
+$ bun run build
+$ bun run deploy:worker:canary
 # validate https://connect-docs-canary.minekube.com
-$ yarn deploy:worker
+$ bun run deploy:worker
 ```
