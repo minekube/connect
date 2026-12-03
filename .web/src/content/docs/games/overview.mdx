@@ -7,31 +7,32 @@ sidebar: {label: Overview, order: 1}
 import {LinkButton} from '@astrojs/starlight/components'
 import GamesFlow from '../../../components/GamesFlow.astro'
 
-Start an Akua cluster on a free trial server or your own Linux server, install your game servers with one command, let players join through Minekube Connect, and give other server owners their own copy with one link.
+Your Minecraft network on your own Kubernetes cluster, hosted by Akua. Start on a free trial server or your own Linux server. Install your game servers with one command. Players join through Minekube Connect, and other server owners get their own copy by link.
 
 <div class="mk-ctas"><LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton></div>
 
 <GamesFlow />
 
-- **Full admin for you and your agent.** `akua clusters get-credentials` gives cluster-admin kubectl with short-lived tokens. On a hosted cluster, Akua runs the control plane.
+- **Full admin for you and your agent.** `akua clusters get-credentials` gives cluster-admin kubectl with short-lived tokens. On a hosted Cluster, Akua runs the control plane.
 - **No surprise updates.** Publish from your terminal or your own CI. A running world changes only when its owner updates it.
-- **No port forwarding.** Add the Connect plugin and players join at `<name>.play.minekube.net` or find you in the in-game Browser Hub.
+- **No port forwarding.** Add the Connect plugin and players join at `<endpoint>.play.minekube.net` or find you in the in-game Browser Hub.
 
 ## Build your network <a id="games"></a>
 
-Create a cluster in the [Akua dashboard](https://akua.dev/clusters) or with `akua clusters create`, then add a server to it. `akua clusters get-credentials` adds the cluster to your kubeconfig, so kubectl, Helm and your [coding agent](https://docs.akua.dev/agent-setup) work on it as cluster admin. Access uses short-lived tokens from your Akua sign-in, or an API token for agents and scripts.
+Create a Cluster in the [Akua dashboard](https://akua.dev/clusters) or with `akua clusters create`, then add a server to it. `akua clusters get-credentials` adds the Cluster to your kubeconfig, so kubectl, Helm and your [coding agent](https://docs.akua.dev/agent-setup) work on it as cluster admin. Access uses short-lived tokens from your Akua sign-in, or an API token for agents and scripts.
 
-Package your lobby, game servers and proxy, then install each one on the cluster with `akua installs create` or **Install an app** in the dashboard. Add the [Connect plugin](/guide/connectors/plugin) to your servers, or turn on Connect in [Gate](/guide/connectors/gate) in front of them, and join your network from Minecraft. [Build your network](/games/network) has every command.
+Package your lobby, game servers and proxy, then install each one on the Cluster with `akua installs create` or **Install an app** in the dashboard. Add the [Connect plugin](/guide/connectors/plugin) to your servers, or turn on Connect in [Gate](/guide/connectors/gate) in front of them, and join your network from Minecraft. [Build your network](/games/network) has every command.
 
 ## Run it where you want <a id="get-started"></a>
 
-| Start with | What you do | Who runs Kubernetes |
+| Level | What you do | Who runs Kubernetes |
 | --- | --- | --- |
-| A free trial server | Add it to a new cluster (2 CPU, 4 GiB, one per person). It runs 7 days, then pauses. | Akua runs the control plane and the server. |
-| Your own Linux server | Run one join command on the server as root. | Akua runs the control plane. You run the server. |
-| Your Kubernetes cluster | Attach it with one Helm command, for every namespace or only the ones you choose. | You run all of it. |
+| **1: Free trial server** | Add it to a new Cluster (2 vCPU, 4 GiB, one per person). It runs 7 days, then pauses. | Akua runs the control plane and the server. |
+| **2: Your Linux server** | Run one join command on the server as root. | Akua runs the control plane. You run the server. |
+| **3: Your Kubernetes cluster** | Attach it with one Helm command and **All namespaces**. | You run all of it. |
+| **4: Raw control** | Attach your cluster with **Selected namespaces**. Run everything else with kubectl and Helm. | You run all of it. |
 
-You have admin access to the cluster in every case. [Where your game runs](/games/hosting) compares the options, and [Run on your own Kubernetes](/games/kubernetes) covers attaching a cluster and putting Gate in front of several servers.
+You have admin access at every level. [Where your game runs](/games/hosting) compares the levels, and [Run on your own Kubernetes](/games/kubernetes) covers attaching your cluster and putting Gate in front of several servers.
 
 ## Ship your game <a id="choose-how-far-your-game-goes"></a>
 
@@ -43,4 +44,4 @@ Turn a published version into an invite link. Choose who may use it and how many
 
 ## Bring the players
 
-With the Connect plugin, players join each server at its `<name>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in-game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.
+With the Connect plugin, players join each server at its `<endpoint>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in-game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.

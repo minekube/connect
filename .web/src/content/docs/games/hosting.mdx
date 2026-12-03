@@ -1,34 +1,34 @@
 ---
 title: Where your game runs
 description: Four levels of control, from a free trial server to your own Kubernetes cluster. Admin access in every one, and the same Package installs on all of them.
-sidebar: {order: 4}
+sidebar: {order: 3}
 ---
 
-Pick how much of the stack you want to run yourself. You have admin access to the cluster at every level, and the same Package installs on all of them, so you can try your game on a trial server and install it on your own hardware later.
+Pick how much of the stack you want to run yourself. You have admin access at every level, and the same Package installs on all of them, so you can try your game on a trial server and install it on your own hardware later.
 
-| Level | Runs on | What you do | What Akua does |
-| --- | --- | --- | --- |
-| **4: Hands off** | A free trial server | Add an Akua server to a [hosted Cluster](https://docs.akua.dev/clusters/create). | Orders the server (2 CPU, 4 GiB) and runs the control plane. |
-| **3: One command** | Your Linux server | Run one [join command](https://docs.akua.dev/clusters/add-workers) on the server as root. | Installs Kubernetes on the server and runs the control plane. |
-| **2: Your cluster** | Your Kubernetes cluster | [Attach the cluster](/games/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
-| **1: Raw control** | Your Kubernetes cluster | Attach it with **Selected namespaces**, and run everything else with kubectl and Helm. | Installs only into the namespaces you list. |
+| Level | What you do | What Akua does |
+| --- | --- | --- |
+| **1: Free trial server** | Add an Akua server to a [hosted Cluster](https://docs.akua.dev/clusters/create). | Orders the server (2 vCPU, 4 GiB) and runs the control plane. |
+| **2: Your Linux server** | Run one [join command](https://docs.akua.dev/clusters/add-workers) on the server as root. | Installs Kubernetes on the server and runs the control plane. |
+| **3: Your Kubernetes cluster** | [Attach your cluster](/games/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
+| **4: Raw control** | Attach your cluster with **Selected namespaces**, and run everything else with kubectl and Helm. | Installs only into the namespaces you list. |
 
 ## Admin access at every level
 
-On a hosted Cluster (levels 4 and 3), `akua clusters get-credentials` gives you and your coding agent cluster-admin kubectl, as shown in [Build your network](/games/network#work-on-it-as-cluster-admin). On an attached cluster (levels 2 and 1), you keep the kubeconfig you already have.
+On a hosted Cluster (levels 1 and 2), `akua clusters get-credentials` gives you and your coding agent cluster-admin kubectl, as shown in [Build your network](/games/network#work-on-it-as-cluster-admin). On an attached Cluster (levels 3 and 4), you keep the kubeconfig you already have.
 
-## Level 4: a free trial server
+## Level 1: a free trial server
 
 Akua orders the server and joins it to your Cluster. Each person can start one trial server, with a card that Akua verifies and does not charge. It runs for 7 days, then pauses, and Akua keeps a snapshot of its disk for 90 days. See [Akua servers](https://docs.akua.dev/compute/overview).
 
-## Level 3: your Linux server
+## Level 2: your Linux server
 
 The join command installs Kubernetes on the server and joins it to your hosted Cluster. The server needs Linux with systemd, x86-64 or ARM64, 2 CPUs, 4 GB of memory, root access and outbound internet. Akua charges no fee for servers you bring. [Akua and Hetzner](https://docs.akua.dev/hetzner) shows how to pick and join a Hetzner server, and [Supported setups](https://docs.akua.dev/trust/supported-setups) lists the setups Akua tests.
 
-## Levels 2 and 1: your Kubernetes cluster
+## Levels 3 and 4: your Kubernetes cluster
 
-You keep the control plane, the nodes, storage and upgrades. The Akua agent keeps one outbound connection, so the cluster needs no inbound access. With **All namespaces** the agent can install anywhere; with **Selected namespaces** it only touches the namespaces you created for it. [Run on your own Kubernetes](/games/kubernetes) walks through it.
+You keep the control plane, the nodes, storage and upgrades. The Akua agent keeps one outbound connection, so your cluster needs no inbound access. With **All namespaces** the agent can install in every namespace; with **Selected namespaces** it only touches the namespaces you created for it. [Run on your own Kubernetes](/games/kubernetes) walks through it.
 
 ## Test locally with Docker
 
-Before you package the game, run its container image on your own machine, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](https://gate.minekube.com/guide/install/docker). Then install the published Package on a cluster and join it from Minecraft, the way an owner will.
+Before you package the game, run its container image on your own machine, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](https://gate.minekube.com/guide/install/docker). Then install the published Package on a Cluster and join it from Minecraft, the way an owner will.
