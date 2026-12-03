@@ -242,7 +242,7 @@ mobile-starlight-toc nav h2 {
 }
 h1 .mk-badge, h2 .mk-badge, h3 .mk-badge, h4 .mk-badge { font-size: 0.8rem; vertical-align: 0.3em; }
 .mk-badge-tip { color: #1a0c02; background: var(--mk-orange); }
-.mk-badge-note { color: #04122b; background: #8ab4f8; }
+.mk-badge-note { color: var(--sl-color-white); background: var(--sl-color-gray-5); }
 .mk-badge-caution { color: #2a1d00; background: #f5c542; }
 .mk-badge-danger { color: #fff; background: #d64541; }
 
@@ -260,6 +260,15 @@ h1 .mk-badge, h2 .mk-badge, h3 .mk-badge, h4 .mk-badge { font-size: 0.8rem; vert
   padding: 0.3rem 0.4rem 0;
   background: var(--sl-color-gray-6);
 }
+/* On a narrow screen the tab row scrolls; its right edge fades while more tabs wait past it. */
+@property --mk-tab-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.code-group-tabs {
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--mk-tab-fade)), transparent);
+  animation: mk-tab-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+@keyframes mk-tab-fade { from { --mk-tab-fade: 2.5rem; } 85% { --mk-tab-fade: 2.5rem; } to { --mk-tab-fade: 0px; } }
 .code-group-tabs button {
   all: unset;
   cursor: pointer;
@@ -809,7 +818,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 }
 
 /* the footer bar's content uses the header's edge spacing */
-@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: 0.75rem; } }
+@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: var(--sl-nav-pad-x); } }
 
 /* A local fallback sized like Inter, so lines do not re-wrap (layout shift) when Inter finishes loading */
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
