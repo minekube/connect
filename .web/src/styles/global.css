@@ -778,8 +778,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 }
 
 /* ===== Audit round 2 ===== */
-/* Code tabs wrap onto a second line instead of hiding the last platform */
-.code-group-tabs { flex-wrap: wrap; row-gap: 0; }
+/* Code tabs stay on one row; on a narrow screen the row scrolls and fades at its right edge (see Code groups above) */
 /* Tables: header cells wrap like body cells; a soft shadow at the edge shows when a wide table scrolls sideways */
 .sl-markdown-content th { white-space: normal; }
 .sl-markdown-content table {
