@@ -43,7 +43,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     <span class="mk-slash" aria-hidden="true"></span>
     <details class="product-picker">
       <summary aria-label={`${product.label}, switch product`}>
-        <span class="pp-trigger" translate="no">{info(product).name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></span>
+        <span class="pp-trigger" translate="no">{info(product).name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
       </summary>
       <div class="pp-menu">
         <p class="pp-head" aria-hidden="true">Products</p>
@@ -200,20 +200,20 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   /* Product switcher, as in Vercel's and Cloudflare's: "Minekube / Connect" with the product name as a quiet ghost
      button and up-down chevrons. The menu lists one row per product (icon, name, one line); the current one carries
      a check and an orange icon, and only hover and keyboard focus fill a row. */
-  .mk-slash { width: 1px; height: 1.125rem; margin: 0 0.25rem 0 0.625rem; background: var(--sl-color-gray-4); transform: rotate(20deg); flex: none; opacity: 0.6; }
+  .mk-slash { width: 1px; height: 1.125rem; margin: 0 0.375rem 0 0.75rem; background: var(--sl-color-gray-4); transform: rotate(20deg); flex: none; opacity: 0.6; }
   .product-picker { position: relative; }
   .product-picker summary { display: flex; align-items: center; min-height: 2.75rem; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
   .product-picker summary::-webkit-details-marker { display: none; }
   .product-picker summary:focus-visible { outline: none; }
   .pp-trigger {
-    display: inline-flex; align-items: center; gap: 0.25rem; height: 2rem; padding: 0 0.375rem 0 0.5rem; box-sizing: border-box; border-radius: 0.5rem;
+    display: inline-flex; align-items: center; gap: 0.375rem; height: 2rem; padding: 0 0.4rem 0 0.5rem; box-sizing: border-box; border-radius: 0.5rem;
     font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--sl-color-gray-2); white-space: nowrap;
     transition: color 0.15s ease, background-color 0.15s ease;
   }
-  .pp-trigger svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--sl-color-gray-3); }
+  .pp-trigger svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.15s ease; }
+  .product-picker[open] .pp-trigger svg { rotate: 180deg; }
   .product-picker summary:hover .pp-trigger { color: var(--sl-color-white); background: var(--mk-hover); }
-  .product-picker summary:hover .pp-trigger svg, .product-picker[open] .pp-trigger svg { color: var(--sl-color-white); }
-  .product-picker summary:focus-visible .pp-trigger { outline: 2px solid var(--mk-orange-text); outline-offset: 1px; }
+  .product-picker summary:focus-visible .pp-trigger { color: var(--sl-color-white); outline: 2px solid var(--mk-orange-text); outline-offset: -2px; }
   .product-picker[open] .pp-trigger { color: var(--sl-color-white); background: var(--mk-active); }
   .pp-menu {
     position: absolute; z-index: 20; top: calc(100% - 0.25rem); left: 0; width: 21rem; box-sizing: border-box; padding: 0.375rem;
@@ -243,7 +243,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     .pp-menu { position: fixed; top: calc(var(--sl-nav-height) - 0.375rem); left: var(--mk-gutter); right: var(--mk-gutter); width: auto; }
     .pp-menu a { padding-block: 0.625rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .pp-menu, .pp-trigger { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .pp-menu, .pp-trigger, .pp-trigger svg { transition: none; } }
   @media (max-width: 22rem) { .mk-word, .mk-slash { display: none; } }
 </style>
 
