@@ -1,0 +1,2 @@
+# The Worker bundle that astro build writes to dist/worker/ is code, not a public asset.
+/worker/

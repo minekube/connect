@@ -2,6 +2,8 @@ import {defineConfig} from 'astro/config'
 import starlight from '@astrojs/starlight'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
+import {cloudflare} from '@cloudflare/vite-plugin'
+import {workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
@@ -29,7 +31,10 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkCompat],
   },
-  vite: {plugins: [tailwindcss()]},
+  // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
+  // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;
+  // CONNECT_DOCS_TARGET=canary selects the canary Worker.
+  vite: {plugins: [tailwindcss(), cloudflare({viteEnvironment: {name: 'worker'}, config: workerConfig()})]},
   integrations: [
     // must run before Starlight so Pagefind indexes the final file layout
     indexPages(),

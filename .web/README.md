@@ -82,14 +82,23 @@ mobile layout against the built site.
 ### Deployment
 
 Our docs are deployed as [Cloudflare Workers Static
-Assets](https://developers.cloudflare.com/workers/static-assets/). Build the
-site, deploy and validate the isolated `connect-docs-canary.minekube.com`
-canary, then deploy the production
+Assets](https://developers.cloudflare.com/workers/static-assets/). There is no
+`wrangler.jsonc`: the Worker configuration lives in `worker.config.mjs`, and
+`astro.config.mjs` passes it to the [Cloudflare Vite
+plugin](https://developers.cloudflare.com/workers/vite-plugin/). `astro build`
+bundles `worker.mjs` into `dist/worker/` with a generated `wrangler.json`, and
+`wrangler deploy` deploys that build. `CONNECT_DOCS_TARGET=canary` at build
+time selects the canary Worker (`connect-docs-canary.minekube.com`) instead of
+production (`connect.minekube.com`). `bun run dev` runs the Worker's own
+routes (canonical `.html` redirects, `/discord`, `.md` content type); to test the
+build exactly as Cloudflare serves it, including `public/_redirects` and
+`public/_headers`, run `bunx wrangler dev` after `bun run build`.
+
+Deploy and validate the isolated canary first, then deploy the production
 Worker only when the custom hostname is authorized to move:
 
 ```sh
-$ bun run build
-$ bun run deploy:worker:canary
+$ bun run deploy:worker:canary   # CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy
 # validate https://connect-docs-canary.minekube.com
-$ bun run deploy:worker
+$ bun run deploy:worker          # bun run build && wrangler deploy
 ```

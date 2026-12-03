@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
+import { workerConfig } from '../worker.config.mjs';
 
 const redirectPaths = [
   '/*.html',
@@ -12,9 +13,6 @@ const redirectPaths = [
   '/discord/',
   '/.well-known/minekube-connect/*',
 ];
-
-const readConfig = async (name) =>
-  JSON.parse(await readFile(new URL(`../${name}`, import.meta.url), 'utf8'));
 
 const hasHeaderRule = (headers, path, name, value) => {
   const start = headers.indexOf(`${path}\n`);
@@ -28,8 +26,8 @@ const hasHeaderRule = (headers, path, name, value) => {
 };
 
 test('production and canary Workers preserve the Connect Pages contract', async () => {
-  const production = await readConfig('wrangler.jsonc');
-  const canary = await readConfig('wrangler.canary.jsonc');
+  const production = workerConfig('production');
+  const canary = workerConfig('canary');
   const headers = await readFile(
     new URL('../public/_headers', import.meta.url),
     'utf8'
@@ -43,24 +41,27 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   );
   const shared = {
     compatibility_date: '2026-08-07',
-    main: 'worker.mjs',
+    main: './worker.mjs',
     assets: {
-      directory: 'dist',
       binding: 'ASSETS',
       run_worker_first: redirectPaths,
     },
   };
 
-  assert.equal(packageJson.devDependencies.wrangler, '4.115.0');
+  assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
     'node --test scripts/workers-migration.test.mjs'
   );
-  assert.equal(packageJson.scripts['deploy:worker'], 'wrangler deploy');
+  assert.equal(
+    packageJson.scripts['deploy:worker'],
+    'bun run build && wrangler deploy'
+  );
   assert.equal(
     packageJson.scripts['deploy:worker:canary'],
-    'wrangler deploy --config wrangler.canary.jsonc'
+    'CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy'
   );
+  assert.throws(() => workerConfig('staging'), /CONNECT_DOCS_TARGET/);
 
   for (const config of [production, canary]) {
     assert.equal(config.compatibility_date, shared.compatibility_date);

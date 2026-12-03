@@ -11,8 +11,8 @@
     "check:plugin-download": "node scripts/check-plugin-download.mjs",
     "build": "astro build && node scripts/check-llms.mjs",
     "test:worker": "node --test scripts/workers-migration.test.mjs",
-    "deploy:worker": "wrangler deploy",
-    "deploy:worker:canary": "wrangler deploy --config wrangler.canary.jsonc",
+    "deploy:worker": "bun run build && wrangler deploy",
+    "deploy:worker:canary": "CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy",
     "preview": "astro preview",
     "serve": "astro preview"
   },
@@ -22,6 +22,7 @@
     "@astrojs/starlight": "0.43.1",
     "@astrojs/starlight-tailwind": "5.0.0",
     "@astrojs/vue": "7.1.6",
+    "@cloudflare/vite-plugin": "1.70.2",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.12",
@@ -29,7 +30,7 @@
     "playwright-core": "^1.62.1",
     "tailwindcss": "4.3.5",
     "vue": "^3.5.41",
-    "wrangler": "4.115.0"
+    "wrangler": "4.168.0"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.5",
