@@ -32,7 +32,12 @@
       // steps aside. A failed load (offline, a deploy mid-session) is retried on the next attempt.
       const css = () => (stylesheet ??= new Promise<void>((resolve) => {
         const link = Object.assign(document.createElement('link'), {rel: 'stylesheet', href: modalCss})
-        link.onload = link.onerror = () => resolve()
+        link.onload = () => resolve()
+        link.onerror = () => {
+          link.remove()
+          stylesheet = undefined
+          resolve()
+        }
         document.head.append(link)
       }))
       const load = () => (ready ??= Promise.all([import('@docsearch/js'), css()]).then(([{default: docsearch}]) => {
