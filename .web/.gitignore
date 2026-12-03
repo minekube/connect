@@ -2,6 +2,3 @@
 /.astro/
 /node_modules/
 /.wrangler/
-
-# design tool working files
-.taste-skill/
