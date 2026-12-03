@@ -5,20 +5,21 @@ sidebar: {label: Overview, order: 1}
 ---
 
 import {LinkButton} from '@astrojs/starlight/components'
+import '../../../styles/games-flow.css'
 
 Start an Akua cluster on a free trial server or your own Linux server, install your game servers with one command, let players join through Minekube Connect, and give other server owners their own copy with one link.
 
-<LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton>
+<div class="mk-ctas"><LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton></div>
 
-<div class="mk-arch-wrap stack not-content">
-<div class="mk-arch" role="img" aria-label="You build your game on your own cluster and share it with one link. You and every server owner run your own copy, and players join each one through the Connect plugin and Minekube Connect, with no open port.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><strong>Your game</strong><small>built on your cluster</small></div>
-<div class="a-link"><span>install · share</span></div>
-<div class="a-zone"><p class="a-zone-label">You and every server owner · own copy</p><div class="a-stack"><div class="a-node"><img src="/images/logos/paper-96.webp" alt="" width="28" height="28" /><strong>Your server</strong><small>your cluster or theirs</small><em class="a-chip">Connect plugin you add</em></div></div></div>
-<div class="a-link a-tunnel"><span>tunnel</span></div>
-<div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Minekube Connect</strong><small>&lt;name&gt;.play.minekube.net</small><em class="a-chip">Browser Hub</em></div>
-<div class="a-link rev"><span>browse · join</span></div>
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong></div>
+<div class="mk-flow-wrap not-content">
+<div class="mk-flow" role="img" aria-label="Your cluster runs your lobby, game servers and proxy, with the Connect plugin you add. It reaches Minekube Connect through a tunnel with no open port, and players join through Minekube Connect. You can also share your game by link, and other server owners run their own copy.">
+<div class="f-node f-cl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></svg><strong>Your cluster</strong><small>lobby, game servers and proxy</small><em class="f-chip">Connect plugin you add</em></div>
+<div class="f-link f-tn"><span>tunnel</span></div>
+<div class="f-node f-edge f-ed"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><strong>Minekube Connect</strong><code>&lt;name&gt;.<wbr />play.minekube.net</code><em class="f-chip">Browser Hub</em></div>
+<div class="f-link f-jn rev"><span>join</span></div>
+<div class="f-node f-pl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong></div>
+<div class="f-link f-br"><span>share by link</span></div>
+<div class="f-node f-cp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><strong>Other owners' copies</strong><small>their own server and world</small></div>
 </div>
 </div>
 
