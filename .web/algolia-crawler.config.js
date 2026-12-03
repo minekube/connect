@@ -44,7 +44,6 @@ new Crawler({
             lvl5: '.sl-markdown-content h5',
             lvl6: '.sl-markdown-content h6',
             content: '.sl-markdown-content p, .sl-markdown-content li',
-            lang: {selectors: '/html/@lang', type: 'xpath'},
           },
           indexHeadings: true,
           aggregateContent: true,
