@@ -144,4 +144,4 @@ Then work out with me what I want to set up, and ask me before you change anythi
 
 ---
 
-*Website design and build: [DarkZmaj](https://github.com/darkzmaj).*
+*Thanks to [DarkZmaj](https://github.com/darkzmaj), who laid the foundation for the new site at the start of the rebuild.*
