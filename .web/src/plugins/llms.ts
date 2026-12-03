@@ -26,6 +26,8 @@ const stripTags = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&
 /** The site's HTML blocks in content (diagrams, download cards, setup cards) as plain Markdown. */
 function flattenHtml(src: string) {
   return src
+    // an address kept on one line is plain inline code in Markdown
+    .replace(/<code class="mk-nowrap">([^<]+)<\/code>/g, "`$1`")
     // architecture diagrams: their description
     .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
     // timelines: one list item per dated stop
