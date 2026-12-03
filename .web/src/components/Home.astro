@@ -455,7 +455,7 @@ config:
 
   /* the value at a glance: one hairline strip of five checked points under the hero, Bedrock first */
   .values {
-    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none; padding: 0; margin: 4.5rem 0 0 !important; display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
     border-block: 1px solid var(--line);
   }
   .values li { display: flex; }
@@ -706,11 +706,7 @@ config:
     .frag { height: auto; min-height: 12rem; }
   }
   @media (max-width: 72rem) {
-    .values { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 0; }
-    .values li { border-bottom: 1px solid var(--line); }
-    .values li + li { border-left: 0; }
-    .values li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
-    .values li:nth-child(3n + 1) a { padding-left: 0; }
+    .values a { padding-inline: 1rem; font-size: 0.8125rem; }
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   /* phones and small tablets: copy first, then the video. The heading, the one sentence (Java and Bedrock) and the
@@ -719,9 +715,10 @@ config:
     .hero, .discover { grid-template-columns: 1fr; }
     .hero { padding-top: 2.5rem; gap: 2.5rem; }
     .hero-video figcaption { position: static; }
-    .values { margin-top: 2.5rem !important; grid-template-columns: 1fr; }
-    .values li:not(:nth-child(3n + 1)) { border-left: 0; }
-    .values a, .values li:nth-child(3n + 1) a { padding: 0.75rem 0; }
+    .values { margin-top: 2.5rem !important; grid-template-columns: 1fr; border-bottom: 0; }
+    .values li { border-bottom: 1px solid var(--line); }
+    .values li + li { border-left: 0; }
+    .values a { padding: 0.75rem 0; font-size: 0.875rem; }
   }
   @media (max-width: 40rem) {
     .bento li, .bento li.vis { grid-column: 1 / -1; }

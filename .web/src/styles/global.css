@@ -828,7 +828,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
    per answer, and one clickable card per setup. Wide columns put answers and cards side by side; narrow ones stack. */
 .mk-tree { --tree-line: color-mix(in srgb, var(--sl-color-gray-3) 45%, transparent); --tree-y: 1.1rem; container-type: inline-size; margin-block: 1.25rem 1.75rem; }
 .mk-tree ul { list-style: none; margin: 0; padding: 0; }
-.mk-tree li { margin: 0; }
+.mk-tree li, :root[data-has-sidebar] .mk-tree li + li { margin-block: 0; }
 .mk-tree code { font-family: var(--sl-font-mono); font-size: 0.85em; padding: 0.05em 0.3em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
 .mk-tree > ul > li > strong {
   display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.9rem 0.45rem 0.8rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 999px;
@@ -838,7 +838,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 /* answers: a trunk from the question, one tick per answer */
 .mk-tree > ul > li > ul { margin-left: 1.05rem; padding-top: 0.25rem; }
 .mk-tree > ul > li > ul > li {
-  position: relative; display: grid; grid-template-columns: 13rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem;
+  position: relative; display: grid; grid-template-columns: 14rem minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2.5rem;
   padding: 0.75rem 0 0.75rem 1.5rem;
 }
 .mk-tree > ul > li > ul > li::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--tree-line); }
