@@ -1,0 +1,77 @@
+name: docs-deploy
+
+# Builds .web (Astro Starlight) and deploys it as a Cloudflare Worker with static assets.
+# The Worker name and custom domain of each target live in .web/worker.config.mjs,
+# selected at build time by CONNECT_DOCS_TARGET.
+#   push to main        -> production (connect.minekube.com)
+#   push to docs-canary -> canary (connect-docs-canary.minekube.com)
+#   manual run          -> the chosen target; production only from main
+on:
+  push:
+    branches: [main, docs-canary]
+    paths:
+      - '.web/**'
+      - '.github/workflows/docs-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deploy target
+        type: choice
+        options: [canary, production]
+        default: canary
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-deploy-${{ inputs.target || (github.ref_name == 'main' && 'production' || 'canary') }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .web
+    steps:
+      - name: Resolve target
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          INPUT_TARGET: ${{ inputs.target }}
+        run: |
+          case "$EVENT:$REF:$INPUT_TARGET" in
+            push:refs/heads/main:) target=production ;;
+            push:refs/heads/docs-canary:) target=canary ;;
+            workflow_dispatch:refs/heads/main:production) target=production ;;
+            workflow_dispatch:*:canary) target=canary ;;
+            *) echo "::error::no deploy target for $EVENT on $REF (input '$INPUT_TARGET')"; exit 1 ;;
+          esac
+          echo "TARGET=$target" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      # Bun installs and runs the scripts; Astro itself runs on Node.
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install docs dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build for ${{ env.TARGET }}
+        run: CONNECT_DOCS_TARGET="$TARGET" bun run build
+
+      - name: Deploy to ${{ env.TARGET }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bunx wrangler deploy

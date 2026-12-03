@@ -94,14 +94,20 @@ routes (canonical `.html` redirects, `/discord`, `.md` content type); to test th
 build exactly as Cloudflare serves it, including `public/_redirects` and
 `public/_headers`, run `bunx wrangler dev` after `bun run build`.
 
-Deploy and validate the isolated canary first, then deploy the production
-Worker only when the custom hostname is authorized to move:
+GitHub Actions deploys it (`.github/workflows/docs-deploy.yml`): a push to
+`main` that touches `.web/**` deploys production, and a push to the
+`docs-canary` branch deploys the canary. Validate a change on the canary first
+by pushing it to `docs-canary`, then merge it to `main`:
 
 ```sh
-$ bun run deploy:worker:canary   # CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy
+$ git push origin HEAD:docs-canary
 # validate https://connect-docs-canary.minekube.com
-$ bun run deploy:worker          # bun run build && wrangler deploy
 ```
+
+The workflow authenticates with the `CLOUDFLARE_API_TOKEN` secret (an account
+token with only Workers Scripts Edit) and the `CLOUDFLARE_ACCOUNT_ID` variable.
+`bun run deploy:worker:canary` and `bun run deploy:worker` do the same from a
+logged-in machine.
 
 Search results come from Algolia's crawler, which reads the live production
 site with the selectors set in the Algolia dashboard (not in this repository).
