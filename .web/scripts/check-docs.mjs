@@ -138,7 +138,7 @@ assertAll('src/content/docs/guide/joining.md', [
   'What the Server Owner Configures',
 ])
 
-assertAll('src/content/docs/guide/includes/joining.md', [
+assertAll('src/content/docs/guide/includes/_joining.md', [
   '`25565` (normally omitted)',
   '`19132`',
   'cracked.minekube.net',
@@ -509,7 +509,6 @@ assertAll('astro.config.mjs', [
 
 assertAll('src/plugins/llms.ts', [
   "export const site = 'https://connect.minekube.com'",
-  String.raw`/^guide\/includes\//`,
   String.raw`/^changelog\/20/`,
 ])
 

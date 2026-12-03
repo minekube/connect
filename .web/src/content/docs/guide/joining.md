@@ -6,7 +6,7 @@ description: Addresses, ports, and authentication behavior for Java, Bedrock, an
 This page covers the address and port players use to join a Connect server, and which Java and Bedrock players are
 accepted by default.
 
-<!--@include: ./includes/joining.md-->
+<!--@include: ./includes/_joining.md-->
 
 ## Who Can Join
 

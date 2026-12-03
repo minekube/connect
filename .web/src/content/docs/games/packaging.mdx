@@ -15,14 +15,18 @@ Build a container image with the server software and plugins your game needs, an
 Keep the Package manifest (`akua.toml`) and its KCL program (`package.k`) next to the game; `akua pkg init` creates both. Declare what owners may change in the typed `Input` schema, for example the message of the day as a string and the game mode as a fixed set of choices:
 
 ```py title="package.k"
+type Mode = "survival" \
+    | "creative" | "adventure"
+
 schema Input:
-    motd: str = "A Paper server on Akua"
-    """The message players see in their server list."""
-    game_mode: "survival" | "creative" | "adventure" = "survival"
+    motd: str = "Paper on Akua"
+    """Shown in the server list."""
+    game_mode: Mode = "survival"
     max_players: int = 10
 
     check:
-        1 <= max_players <= 50, "max_players must be between 1 and 50"
+        1 <= max_players <= 50, \
+            "max_players: 1 to 50"
 ```
 
 Each field becomes a field of the install form, and `check` refuses a value outside the range. Use those inputs when building the workload and its volume, and pin the image version. The [Package format](https://docs.akua.dev/akua/package-format) has the full syntax. If you already have a Helm chart, [Packages](https://docs.akua.dev/packages) shows how to publish it instead.

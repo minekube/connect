@@ -6,10 +6,11 @@ import {platforms, releaseUrl} from '../connector'
 
 export const site = 'https://connect.minekube.com'
 
-// Same exclusions as the old vitepress-plugin-llms config: include fragments,
-// dated changelog partials, and placeholder or duplicate pages. MDX pages that
+// Same exclusions as the old vitepress-plugin-llms config: dated changelog
+// partials, and placeholder or duplicate pages (include fragments are _-prefixed,
+// so they are no pages at all). MDX pages that
 // are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^guide\/includes\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
+const ignore = [/^design\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')

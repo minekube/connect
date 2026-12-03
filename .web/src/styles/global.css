@@ -264,15 +264,6 @@ h1 .mk-badge, h2 .mk-badge, h3 .mk-badge, h4 .mk-badge { font-size: 0.8rem; vert
   padding: 0.3rem 0.4rem 0;
   background: var(--sl-color-gray-6);
 }
-/* On a narrow screen the tab row scrolls; its right edge fades while more tabs wait past it. */
-@property --mk-tab-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.code-group-tabs {
-  scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 calc(100% - var(--mk-tab-fade)), transparent);
-  animation: mk-tab-fade linear both;
-  animation-timeline: scroll(self inline);
-}
-@keyframes mk-tab-fade { from { --mk-tab-fade: 2.5rem; } 85% { --mk-tab-fade: 2.5rem; } to { --mk-tab-fade: 0px; } }
 .code-group-tabs button {
   all: unset;
   cursor: pointer;
@@ -847,7 +838,8 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 }
 
 /* ===== Audit round 2 ===== */
-/* Code tabs stay on one row; on a narrow screen the row scrolls and fades at its right edge (see Code groups above) */
+/* Code tabs wrap onto a second line instead of hiding the last platform */
+.code-group-tabs { flex-wrap: wrap; row-gap: 0; }
 /* Tables: header cells wrap like body cells; a soft shadow at the edge shows when a wide table scrolls sideways */
 .sl-markdown-content th { white-space: normal; }
 .sl-markdown-content table {

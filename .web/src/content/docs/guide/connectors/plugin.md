@@ -20,9 +20,9 @@ It supports Paper, Spigot, Velocity and BungeeCord.
 On Minecraft 1.12 and older, use the [Gate Connector](gate.md) instead.
 See [Compatibility](/guide/compatibility) for the supported server platforms.
 
-<!--@include: ../includes/downloads.md-->
+<!--@include: ../includes/_downloads.md-->
 
-<!--@include: ../includes/joining.md-->
+<!--@include: ../includes/_joining.md-->
 
 ## Example setups
 

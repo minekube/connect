@@ -20,7 +20,7 @@ for (const tag of route.head) {
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
 }
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
-const noindex = id.startsWith('guide/includes/') || /^changelog\/20\d\d-/.test(id) || id === '404'
+const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
