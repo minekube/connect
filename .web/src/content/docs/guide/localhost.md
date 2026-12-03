@@ -14,14 +14,14 @@ Running a localhost Minecraft server is awesome because it's free and quickly se
 - **Local Hosting** - Host a Minecraft server on your local PC and make it publicly joinable.
 - **Local Testing** - Test your Minecraft server with players from all over the world.
 
-## Why Connect for a localhost server?
+## Why Connect for a localhost server? <a id="why-connect-for-public-localhost-servers"></a>
 
 - You want to host a free Minecraft server without paying a provider.
 - You don't want to mess with your router settings and configure port forwarding.
 - Or, might not even have the admin password to your router.
 - You want to let players join from anywhere through the Internet.
 
-## How it works
+## How it works <a id="how-does-it-work"></a>
 
 Without help, only players on your local network can join a server running on your PC.
 Connect makes it publicly joinable: as soon as the server starts, the Connect plugin opens an outbound tunnel to the
@@ -39,6 +39,6 @@ Connect Network, and players anywhere join through it. Your router stays as it i
 
 [How tunnels work](/guide/tunnels) explains the connection in detail.
 
-## Get started
+## Get started <a id="getting-started"></a>
 
 Check out the [Quick Start guide](/guide/quick-start) to learn how to get started with Connect.

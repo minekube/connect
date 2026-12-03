@@ -35,7 +35,7 @@ We are working on many ideas to extend Connect and make it even more useful for 
 Our major goal is to keep Connect a stable and reliable service that is
 always on, always developing and the core features free to use for everyone.
 
-## Additional components for the Connect Platform
+## Additional components for the Connect Platform <a id="additional-components-for-connect-platform"></a>
 <Badge type="caution">These are drafts and not yet available</Badge>
 
 Beyond what is already available (see the [introduction](/guide/)), these are ideas for extending Connect.
@@ -74,7 +74,7 @@ The Minekube Cloud will be a hosting platform that allows players and creators t
 servers on-demand and pay only for the time they use it. Players are able to control their servers
 and resources in-game from the Connect Hub and Dashboard.
 
-## Other ideas
+## Other ideas <a id="reminders"></a>
 
 - We would like to support [Skript](https://forums.skunity.com/resources/skript.323/) with an addon
   to easily integrate Connect into your Skript scripts and manage your servers and players without needing to

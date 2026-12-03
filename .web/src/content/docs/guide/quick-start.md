@@ -12,7 +12,7 @@ This page takes you from a running Minecraft server or network to a public Conne
   endpoint that explicitly allows offline players.
 ::::
 
-## Start from the Connect Dashboard <Badge type="tip">Optional</Badge>
+## Start from the Connect Dashboard <Badge type="tip">Optional</Badge> <a id="go-to-the-connect-dashboard-optional"></a>
 
 The dashboard has its own guided quick start: https://app.minekube.com
 
@@ -25,7 +25,7 @@ Connectors are the link between your Minecraft Endpoints and the Connect Network
 
 See the [available Connectors](/guide/connectors/#available-connectors).
 
-## Step 2: Install and start your Connector
+## Step 2: Install and start your Connector <a id="step-2-launch-your-connector"></a>
 
 - **Paper, Spigot, Velocity or BungeeCord:** download the jar for your platform from [Downloads](/guide/downloads),
   put it in the server's `plugins` folder and restart the server.

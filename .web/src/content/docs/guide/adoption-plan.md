@@ -11,11 +11,11 @@ Adoption is measured by:
 - Servers **linked** to the Connect Network
 - Users playing on servers **through** the Connect Network
 
-## Step 1: Friends and localhost servers
+## Step 1: Friends and localhost servers <a id="step-1-friends-local-host-servers"></a>
 
 The first audience is friends who want to play together on servers hosted on their own computers, and server owners experimenting with Connect.
 
-## Step 2: Grow the creator and player pool
+## Step 2: Grow the creator and player pool <a id="step-2-grow-creators-players-pool"></a>
 
 The second audience is creators who want to grow their player base, and players who want to discover new servers.
 

@@ -7,7 +7,7 @@ New Minecraft servers struggle to find their first players, and players have no 
 
 If you are new to Connect, read the [introduction](/guide/) first.
 
-## Who Connect is for
+## Who Connect is for <a id="table-of-contents"></a><a id="connect-is-for-everyone"></a>
 
 Connect is for small server owners, large network operators, developers who integrate Connect into their projects, and players.
 
@@ -37,9 +37,9 @@ Players want to:
 - Make friends with other players
 - Get rewarded for doing certain tasks
 
-## Problems creators face
+## Problems creators face <a id="problems-of-creators"></a>
 
-### Getting the first players
+### Getting the first players <a id="first-steps-are-the-hardest"></a>
 
 Players tend to avoid empty servers, however good they are. This hurts most when a game mode needs a certain number of players to be fun. Advertising on social media, forums and websites is hit or miss, and paid advertising is expensive with uncertain returns.
 
@@ -47,14 +47,14 @@ Players tend to avoid empty servers, however good they are. This hurts most when
 
 Servers need players to get votes, and votes to get players. Voting server lists are not enough to launch a new project. You need a stable, daily returning player base before you can compete for more players and votes.
 
-## Problems players face
+## Problems players face <a id="problems-of-players"></a>
 
 - Finding a server means searching server lists and copying addresses by hand.
 - Discovery is not gamified, and players are not rewarded for trying and reviewing new servers.
 
 As a result, players keep returning to the same servers and miss new ones.
 
-## How Connect helps
+## How Connect helps <a id="solutions-brought-to-you-by-connect"></a><a id="organic-traffic"></a><a id="both-parties-involved"></a><a id="equal-opportunity"></a>
 
 | Benefit | What it means |
 | --- | --- |

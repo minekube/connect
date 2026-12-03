@@ -24,7 +24,7 @@ connect:
 
 > The environment variable `CONNECT_ENDPOINT` takes precedence over the configuration file.
 
-### Joining with the free public domain
+### Joining with the free public domain <a id="joining-with-free-provided-public-domain"></a>
 
 After you install the Connector and start your server, the console shows
 the [free public domain](/guide/domains) for your server, which looks like
@@ -49,7 +49,7 @@ Verified custom domains work the same way: Java and Bedrock use the same hostnam
 
 Ping requests are forwarded to your server as well.
 
-### Joining from the Browser Hub
+### Joining from the Browser Hub <a id="joining-from-browser-hub"></a>
 
 Players can also discover your server from the in-game
 [Browser Hub](/guide/advertising#browser-hub) at `minekube.net`

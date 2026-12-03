@@ -9,7 +9,7 @@
         <thead>
           <tr>
             <th scope="col" class="feat"><span class="sr">Feature</span></th>
-            <th v-for="tier in tiers" :key="tier.id" scope="col" :class="tier.mostPopular ? 'col-plus' : 'col-free'">
+            <th v-for="tier in tiers" :key="tier.id" :id="tier.id" scope="col" :class="tier.mostPopular ? 'col-plus' : 'col-free'">
               <span class="t-name">{{ tier.name }}</span>
               <span class="t-price">{{ tier.priceMonthly }}<small>/mo</small></span>
               <a :href="tier.href" class="t-cta">{{ tier.ctaText }}</a>

@@ -71,7 +71,7 @@ Connect uses two kinds of sessions:
 - **Endpoint sessions** run from your Connector to the Connect edge and wait for incoming players.
 - **Player sessions** run from the Connect edge to an endpoint with an active Connector, one per joining player.
 
-## Next steps
+## Next steps <a id="let-s-speedrun-the-quick-start"></a><a id="the-connect-plugin"></a>
 
 - [Quick start](/guide/quick-start): link your first server in a few minutes
 - [Connectors](/guide/connectors/): choose between the Java plugin and Gate

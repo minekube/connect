@@ -17,7 +17,7 @@ at the same time, their private IP addresses are translated to your public IP ad
 
 **However, your home firewall blocks inbound connections by default, including Minecraft connections on port `25565`.**
 
-## How Connect solves this
+## How Connect solves this <a id="connect-to-the-rescue"></a>
 
 Connect bypasses this whole problem by establishing outbound only tunnel connections from your server
 to publicly routable edge proxies in the [Connect Network](/guide/#the-connect-network).
