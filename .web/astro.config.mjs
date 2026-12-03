@@ -136,6 +136,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
             {label: 'Login and auth plugins', link: '/guide/login-plugins'},
             {label: 'Offline mode', link: '/guide/offline-mode'},
             {label: 'Advertise your server', link: '/guide/advertising'},
+            {label: 'Publish your game', link: '/guide/games'},
           ],
         },
         {
