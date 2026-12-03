@@ -342,9 +342,9 @@ watch(
       ref="globeContainer"
       :class="props.class"
       :style="{
-        width: globeWidth + 'px',
-        height: globeHeight + 'px',
-        maxWidth: '100%',
+        // square at any column width, so the globe and its arcs always fit inside the canvas
+        width: '100%',
+        maxWidth: globeWidth + 'px',
         marginInline: 'auto',
         aspectRatio: '1 / 1',
       }"
