@@ -419,6 +419,10 @@ config:
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2.5rem, 5vw, 5rem); align-items: center;
     padding-top: clamp(2.25rem, 5vw, 4rem);
   }
+  /* beside the picture the hero fills the first screen (up to a limit), its content centred and the scroll cue at the fold */
+  @media (min-width: 56.01rem) {
+    .hero { min-height: min(calc(100svh - var(--sl-nav-height)), 60rem); box-sizing: border-box; grid-template-rows: 1fr auto; padding-bottom: 1.5rem; }
+  }
   .hero-copy { min-width: 0; container-type: inline-size; }
   .hero h1 { font-weight: 650; font-size: clamp(2.375rem, 1.3rem + 2.7vw, 3.625rem); line-height: 1.04; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
   /* the brand name in Minekube's magenta-to-orange, as on the logo artwork; darker stops on light backgrounds */
