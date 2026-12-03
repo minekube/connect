@@ -100,6 +100,9 @@ jobs:
       - name: Check docs content
         run: bun run check:docs
 
+      - name: Check built docs links
+        run: node scripts/check-links.mjs
+
       - name: Test Worker
         run: bun run test:worker
 
