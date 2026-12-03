@@ -7,14 +7,14 @@ export const flowLabel =
 
 // the hero picture: your agent works on your cluster, the cluster runs what you installed, players join through Connect
 export const heroFlowLabel =
-  'Your coding agent runs kubectl on your cluster as cluster admin. The cluster runs the lobby, game servers and proxy you installed with akua installs create, with the Connect plugin you add. It reaches Minekube Connect through a tunnel, and players join from Minecraft at <name>.play.minekube.net. You can share your game by link, and other server owners run their own copy.'
+  'Your coding agent runs kubectl on your cluster as cluster admin. The cluster runs the lobby, game servers and proxy you installed with akua installs create, with the Connect plugin you add. It reaches Minekube Connect through a tunnel, and players join from Minecraft at <endpoint>.play.minekube.net. You can share your game by link, and other server owners run their own copy.'
 
 export const dashboard = 'https://akua.dev/clusters'
 
 export const hero = {
   eyebrow: 'Minekube Games',
   title: 'Build your Minecraft network on your own cluster',
-  lede: 'Your coding agent reaches your Kubernetes cluster directly with kubectl. Install your servers with one command, join them from Minecraft, and share your game with other server owners by link.',
+  lede: 'Akua hosts your Kubernetes cluster, on a free trial server or your own Linux server. Your coding agent gets cluster-admin kubectl. Players join from Minecraft, and other owners get your game by link.',
   primary: {text: 'Build your network', link: '/games/network'},
   secondary: {text: 'Package your game', link: '/games/packaging'},
 }
@@ -22,7 +22,7 @@ export const hero = {
 export const benefits = [
   {icon: 'terminal', title: 'Your agent runs kubectl', text: 'Full cluster-admin kubectl, with short-lived tokens from your Akua sign-in.'},
   {icon: 'box', title: 'Install with one command', text: 'Every server, lobby or proxy you package installs with `akua installs create`.'},
-  {icon: 'plug', title: 'No port forwarding', text: 'Add the Connect plugin to your server image and players join at `<name>.play.minekube.net`.'},
+  {icon: 'plug', title: 'No port forwarding', text: 'Add the Connect plugin to your server image and players join at `<endpoint>.play.minekube.net`.'},
 ]
 
 export const build = {
@@ -37,7 +37,7 @@ export const levels = {
   title: 'Where it runs',
   text: 'Pick how much you run yourself. You keep admin access at every level.',
   cards: [
-    {title: 'Free trial server', text: 'Akua runs the server and the control plane. Free for 7 days, 2 CPU and 4 GiB.'},
+    {title: 'Free trial server', text: 'Akua runs the server and the control plane. Free for 7 days, 2 vCPU and 4 GiB.'},
     {title: 'Your Linux server', text: 'One join command as root. Akua runs the control plane.'},
     {title: 'Your Kubernetes cluster', text: 'Attach it with one Helm command. You keep operating it.'},
     {title: 'Raw control', text: 'Limit Akua to the namespaces you choose. Run the rest with kubectl and Helm.'},

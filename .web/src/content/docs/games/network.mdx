@@ -16,7 +16,7 @@ akua regions list
 akua clusters create --kind hosted --name my-network --region-id REGION_ID
 ```
 
-Then add a server. Either let Akua start the free trial server (2 CPU, 4 GiB, one per person, runs for 7 days):
+Then add a server. Either let Akua start the free trial server (2 vCPU, 4 GiB, one per person, runs for 7 days), with a card that Akua verifies and does not charge:
 
 ```sh
 akua node-pools create CLUSTER_ID --node-pool-id server-1 --machine-type cx23 --node-count 1
