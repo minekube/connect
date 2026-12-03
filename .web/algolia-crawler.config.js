@@ -17,8 +17,7 @@ new Crawler({
   ignoreCanonicalTo: false,
   discoveryPatterns: ["https://connect.minekube.com/**"],
   exclusionPatterns: [
-    // partials included into other pages, and the dated changelog fragments behind /changelog/
-    "https://connect.minekube.com/guide/includes/**",
+    // the dated changelog fragments behind /changelog/
     "https://connect.minekube.com/changelog/20*",
     // Markdown twins of the HTML pages, for agents and LLM tools
     "https://connect.minekube.com/**.md",
