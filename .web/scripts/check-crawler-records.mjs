@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
+import { fromHtml } from "hast-util-from-html";
+import { select, selectAll } from "hast-util-select";
+import { toString } from "hast-util-to-string";
+
+const config = runInNewContext(
+  await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text(),
+  {
+    Crawler: function (options) {
+      return options;
+    },
+  },
+);
+const [action] = config.actions;
+assert(
+  config.initialIndexSettings[action.indexName].attributesForFaceting.includes(
+    "filterOnly(product)",
+  ),
+);
+
+const dist = new URL("../dist/", import.meta.url);
+const text = (node) => (node ? toString(node) : "");
+const pages = new Set();
+let games = 0;
+for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
+  const path = "/" + file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+  const url = new URL(path, config.startUrls[0]);
+  if (config.exclusionPatterns.some((pattern) => new Bun.Glob(pattern).match(url.href))) continue;
+  const tree = fromHtml(await Bun.file(new URL(file, dist)).text());
+  // An overview card outside the article must never become a heading or content hit.
+  tree.children.push(
+    ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
+      .children,
+  );
+  const expectedProduct = path.split("/")[1] === "games" ? "games" : "connect";
+  const title = select("main h1", tree);
+  const group = select('details:has(a[aria-current="page"]) summary span', tree);
+  const label = group && toString(group).trim();
+  const section = path.startsWith("/blog")
+    ? "Blog"
+    : path.startsWith("/changelog")
+      ? "Changelog"
+      : "Documentation";
+  const expectedGroup =
+    expectedProduct === "games"
+      ? ["Minekube Games", label].filter(Boolean).join(" / ")
+      : label || section;
+
+  // Model selection and record enrichment only; ranking and aggregation belong to Algolia.
+  const records = action.recordExtractor({
+    url,
+    $: (selector) => ({ first: () => ({ text: () => text(select(selector, tree)) }) }),
+    helpers: {
+      docsearch({ recordProps, indexHeadings }) {
+        assert(indexHeadings, path);
+        const heading = select(recordProps.lvl1, tree);
+        assert.equal(heading, title, path);
+        const hierarchy = { lvl0: recordProps.lvl0.defaultValue, lvl1: text(heading).trim() };
+        const hits = heading ? [{ hierarchy }] : [];
+        for (const [type, tag] of Object.entries({
+          lvl2: "h2",
+          lvl3: "h3",
+          lvl4: "h4",
+          lvl5: "h5",
+          lvl6: "h6",
+          content: "p,li",
+        })) {
+          const matches = selectAll(recordProps[type], tree);
+          const expected = selectAll(".sl-markdown-content", tree).flatMap((article) =>
+            selectAll(tag, article),
+          );
+          assert.deepEqual(new Set(matches), new Set(expected), `${path}: ${type}`);
+          hits.push(...matches.map((node) => ({ hierarchy, type, text: toString(node) })));
+        }
+        return hits;
+      },
+    },
+  });
+  if (expectedProduct === "games") {
+    games++;
+    assert(records.length && toString(title).trim(), `${path}: missing Games title or records`);
+  }
+  for (const record of records) {
+    assert.equal(record.product, expectedProduct, path);
+    assert.equal(record.hierarchy.lvl0, expectedGroup, path);
+    if (expectedProduct === "games") assert(record.hierarchy.lvl1, path);
+  }
+  if (records.length) pages.add(path);
+}
+for (const path of ["/games/", "/guide/quick-start", "/blog/", "/changelog/"])
+  assert(pages.has(path), path);
+console.log(`Checked ${games} Games pages; ${pages.size} pages produced crawler records.`);
