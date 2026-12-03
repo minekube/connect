@@ -36,7 +36,7 @@
     "parse5": "8.1.1",
     "playwright-core": "^1.62.1",
     "tailwindcss": "4.3.5",
-    "vue": "^3.5.41",
+    "vue": "^3.5.46",
     "wrangler": "4.168.0"
   },
   "dependencies": {
@@ -46,5 +46,9 @@
     "globe.gl": "^2.46.1",
     "posthog-js": "^1.413.3",
     "three": "^0.185.1"
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "ws": "^8.23.0"
   }
 }
