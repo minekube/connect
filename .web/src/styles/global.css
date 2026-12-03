@@ -921,7 +921,7 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-dlb .i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: rgb(22 10 1 / 0.12); flex: none; }
 .mk-dlb .i svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .mk-dlb .t { display: grid; gap: 0.15rem; min-width: 0; color: #160a01; }
-.mk-dlb strong { color: inherit; }
+.mk-dlb strong, :root[data-has-sidebar] .mk-dlb strong { color: inherit; }
 .mk-dlb strong { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
