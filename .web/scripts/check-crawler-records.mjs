@@ -22,6 +22,13 @@ assert(
 const dist = new URL("../dist/", import.meta.url);
 const text = (node) => (node ? toString(node) : "");
 const pages = new Set();
+const knownGroups = new Map([
+  ["/games/", "Minekube Games"],
+  ["/games/paper-quickstart", "Minekube Games / Games guides"],
+  ["/guide/quick-start", "Get started"],
+  ["/blog/", "Blog"],
+  ["/changelog/", "Changelog"],
+]);
 let games = 0;
 for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   const path = "/" + file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
@@ -29,7 +36,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   if (config.exclusionPatterns.some((pattern) => new Bun.Glob(pattern).match(url.href))) continue;
   const tree = fromHtml(await Bun.file(new URL(file, dist)).text());
   // An overview card outside the article must never become a heading or content hit.
-  tree.children.push(
+  select("main", tree)?.children.push(
     ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
       .children,
   );
@@ -87,15 +94,14 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   });
   if (expectedProduct === "games") {
     games++;
-    assert(records.length && toString(title).trim(), `${path}: missing Games title or records`);
+    assert(records.length && text(title).trim(), `${path}: missing Games title or records`);
   }
   for (const record of records) {
     assert.equal(record.product, expectedProduct, path);
-    assert.equal(record.hierarchy.lvl0, expectedGroup, path);
+    assert.equal(record.hierarchy.lvl0, knownGroups.get(path) ?? expectedGroup, path);
     if (expectedProduct === "games") assert(record.hierarchy.lvl1, path);
   }
   if (records.length) pages.add(path);
 }
-for (const path of ["/games/", "/guide/quick-start", "/blog/", "/changelog/"])
-  assert(pages.has(path), path);
+for (const path of knownGroups.keys()) assert(pages.has(path), path);
 console.log(`Checked ${games} Games pages; ${pages.size} pages produced crawler records.`);

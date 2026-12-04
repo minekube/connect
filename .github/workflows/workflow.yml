@@ -2,7 +2,7 @@ name: workflow
 on:
   push:
   pull_request:
-    types: [ opened, reopened, synchronize ]
+    types: [opened, reopened, synchronize]
 permissions:
   contents: read
   # Optional: allow read access to pull request. Use with `only-new-issues` option.
@@ -96,6 +96,9 @@ jobs:
 
       - name: Build docs
         run: bun run build
+
+      - name: Check crawler records
+        run: bun run check:crawler-records
 
       - name: Check docs content
         run: bun run check:docs
