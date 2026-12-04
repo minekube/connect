@@ -1,6 +1,7 @@
 name: workflow
 on:
   push:
+    branches: [main]
   pull_request:
     types: [ opened, reopened, synchronize ]
 permissions:
@@ -97,6 +98,9 @@ jobs:
       - name: Build docs
         run: bun run build
 
+      - name: Check crawler records
+        run: bun run check:crawler-records
+
       - name: Check docs content
         run: bun run check:docs
 
@@ -107,4 +111,4 @@ jobs:
         run: bun run test:worker
 
       - name: Check changelog in Chrome
-        run: bun run check:changelog-layout
+        run: node scripts/check-changelog-layout.mjs

@@ -54,7 +54,7 @@ new Crawler({
   ],
   initialIndexSettings: {
     'connect-minekube': {
-      // filterOnly(product) is for the product-filtered search that draft #205 prepares; no search UI filters on it yet
+      // Product facet for a future product-filtered search UI.
       attributesForFaceting: ['type', 'lang', 'filterOnly(product)'],
       attributesToRetrieve: ['hierarchy', 'content', 'anchor', 'url', 'url_without_anchor', 'type'],
       attributesToHighlight: ['hierarchy', 'content'],
