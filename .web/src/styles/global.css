@@ -280,9 +280,11 @@ h1 .mk-badge, h2 .mk-badge, h3 .mk-badge, h4 .mk-badge { font-size: 0.8rem; vert
 .sl-markdown-content .code-group-panel {
   margin-top: 0;
 }
+/* under the tabs the frame and its code body keep square top corners (!important: the Code rules below round every frame) */
+.code-group-panel .expressive-code .frame,
 .code-group-panel .expressive-code .frame pre {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
 }
 .code-group-panel .expressive-code .frame {
   --header-border-radius: 0;
@@ -455,6 +457,8 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 /* Code */
 .expressive-code .frame { border-radius: var(--mk-radius) !important; overflow: hidden; }
 .expressive-code .frame pre { border-radius: var(--mk-radius) !important; }
+/* under a title bar (a titled or terminal frame) the code body keeps square top corners, as Expressive Code draws it */
+.expressive-code .frame:is(.has-title, .is-terminal) pre { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 .code-group-tabs { border-radius: var(--mk-radius) var(--mk-radius) 0 0; }
 .details-block { border-radius: var(--mk-radius); }
 
