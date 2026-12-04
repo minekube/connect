@@ -29,9 +29,6 @@ Ask me before you change anything else.
 ```
 :::
 
-<!-- OPEN: run this prompt end to end on preview-3, then remove this comment and the marker. -->
-**[OPEN: verified on preview-3]**
-
 The infrastructure half grew into Akua, and the players half is Minekube Connect. I started Minekube and co-founded Akua, and this is how one led to the other.
 
 <ol class="mk-timeline not-content" role="list" aria-label="From Gate to Akua, and back to Minecraft">
