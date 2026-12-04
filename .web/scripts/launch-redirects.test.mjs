@@ -11,6 +11,18 @@ const text = await readFile(
   new URL('../public/_redirects', import.meta.url),
   'utf8'
 );
+// Requests on these paths reach worker.mjs before Static Assets, so worker.mjs alone redirects them.
+const workerFirst = workerConfig('production').assets.run_worker_first.map(
+  (glob) =>
+    new RegExp(
+      '^' +
+        glob
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*') +
+        '$'
+    )
+);
 
 function parseRules() {
   const rules = new Map();
@@ -95,22 +107,20 @@ test('internal redirects reach a source route in one hop', async () => {
   }
 });
 
+test('_redirects holds no rule for a worker-first path (worker.mjs is the one owner)', () => {
+  for (const source of parseRules().keys()) {
+    assert.ok(
+      !workerFirst.some((pattern) => pattern.test(source)),
+      `unreachable _redirects rule, the Worker runs first: ${source}`
+    );
+  }
+});
+
 test('launch paths preserve status and Location through production routing', async (t) => {
   t.mock.method(globalThis, 'fetch', () =>
     assert.fail('unexpected network fetch')
   );
   const rules = parseRules();
-  const workerFirst = workerConfig('production').assets.run_worker_first.map(
-    (glob) =>
-      new RegExp(
-        '^' +
-          glob
-            .split('*')
-            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            .join('.*') +
-          '$'
-      )
-  );
   const notFound = '<h1>Page not found</h1>';
   const assets = {
     fetch(request) {
@@ -157,11 +167,11 @@ test('launch paths preserve status and Location through production routing', asy
         assert.equal(response.headers.get('location'), location);
       };
       const asset = assets.fetch(request);
-      // Only /browser intentionally has no Static Assets redirect.
-      if (status !== 404 && path !== '/browser') check(asset);
+      const first = workerFirst.some((pattern) => pattern.test(path));
+      // Worker-first paths are redirected by worker.mjs alone, every other path by _redirects.
+      if (status !== 404 && !first) check(asset);
       const response =
-        workerFirst.some((pattern) => pattern.test(path)) ||
-        asset.status === 404
+        first || asset.status === 404
           ? await worker.fetch(request, { ASSETS: assets })
           : asset;
       check(response);

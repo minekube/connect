@@ -723,6 +723,8 @@ config:
     .ed-viz, .addr-viz { height: auto; }
     .shield-viz .you { padding-left: 0.5rem; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; }
+    /* phones: a shorter top than the shared 4rem, so every download keeps a clear margin above the fold */
+    .hero-band { padding-top: 2.5rem; }
     /* phones: one platform per row, so every name and file reads in full */
     .dl-grid { grid-template-columns: 1fr; }
     .dl-grid li:first-child .dl-item { border-radius: var(--r) var(--r) 0 0; }

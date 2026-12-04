@@ -130,9 +130,10 @@ function details(node) {
   })
 }
 
-/** `<svg data-icon="users" ...></svg>` raw HTML -> the same svg with the icon's drawing inside. */
+/** `<svg data-icon="users" ...></svg>` (or `<svg data-icon="users" ... />`) raw HTML -> the same svg with the icon's
+ * drawing inside. scripts/check-llms.mjs fails the build output if any data-icon survives (in .mdx, for example). */
 export function iconHtml(html) {
-  return html.replace(/<svg([^>]*?) data-icon="([\w-]+)"([^>]*)><\/svg>/g, (_, before, name, after) => `<svg${before}${after}>${icon(name)}</svg>`)
+  return html.replace(/<svg([^>]*?) data-icon="([\w-]+)"([^>]*?)\s*(?:\/>|><\/svg>)/g, (_, before, name, after) => `<svg${before}${after}>${icon(name)}</svg>`)
 }
 
 /** `<Badge type="tip">Text</Badge>` raw HTML (open and close tags arrive as separate nodes) -> styled span. */

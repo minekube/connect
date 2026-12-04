@@ -240,6 +240,8 @@ test('the Worker recreates Pages redirects before Static Assets routing', async 
     ['/guide/changelog', 301, '/changelog/'],
     ['/guide/changelog/', 301, '/changelog/'],
     ['/guide/changelog.html', 301, '/changelog/'],
+    ['/guide/includes/downloads', 301, '/guide/downloads'],
+    ['/guide/includes/joining.html', 301, '/guide/joining'],
   ];
 
   for (const [path, status, destination] of redirects) {

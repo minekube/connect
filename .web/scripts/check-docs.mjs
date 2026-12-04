@@ -494,8 +494,9 @@ assertAll('src/pages/changelog.rss.ts', [
   "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.'",
 ])
 
-assertAll('public/_redirects', [
-  '/guide/changelog /changelog/ 301',
+// /guide/* runs the Worker first, so worker.mjs is the one owner of this redirect
+assertAll('worker.mjs', [
+  "['/guide/changelog', { status: 301, destination: '/changelog/' }]",
 ])
 
 const astroConfig = readDoc('astro.config.mjs')

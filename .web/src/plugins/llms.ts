@@ -70,8 +70,9 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     .replace(/^<[A-Z]\w*[^>]*\/>$/gm, '')
     .replace(/<Badge(?:\s+type="\w+")?\s*>([\s\S]*?)<\/Badge>/g, '**$1**')
     .replace(/<!--[\s\S]*?-->/g, '')
-    // empty anchors that keep old #links working carry no content
-    .replace(/ ?<a id="[^"]*"><\/a>/g, '')
+    // empty anchors that keep old #links working carry no content; only the anchor goes, so `## <a id="x"></a>Title`
+    // keeps the space after the hashes, and a line that loses one loses its now doubled or trailing spaces too
+    .replace(/^.*<a id="[^"]*"><\/a>.*$/gm, (line) => line.replace(/<a id="[^"]*"><\/a>/g, '').replace(/(\S) {2,}/g, '$1 ').trimEnd())
     // asides (:::note[Title] ... :::) become quotes; code-group / details wrappers disappear
     .replace(/^:{3,4}(note|tip|caution|danger|important|warning)(?:\[([^\]]*)\])?\n([\s\S]*?)^:{3,4}$/gm, (_, kind: string, title: string | undefined, inner: string) =>
       `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
