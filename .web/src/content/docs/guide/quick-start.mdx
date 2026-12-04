@@ -7,11 +7,12 @@ head:
     content: |
       .mk-qs-steps { --qs-dot: 1.875rem; --qs-gap: 2.75rem; counter-reset: qs; position: relative; margin-top: 2rem; padding-inline-start: var(--qs-gap); }
       .mk-qs-steps::before { content: ''; position: absolute; inset-block: 0.5rem 0.25rem; inset-inline-start: calc(var(--qs-dot) / 2 - 0.5px); width: 1px; background: linear-gradient(var(--sl-color-hairline-light) 85%, transparent); }
-      .sl-markdown-content .mk-qs-steps h2 { counter-increment: qs; position: relative; margin-top: 2.75rem; font-size: var(--sl-text-h3); }
-      .sl-markdown-content .mk-qs-steps > :first-child h2, .sl-markdown-content .mk-qs-steps > h2:first-child { margin-top: 0; }
+      .sl-markdown-content .mk-qs-steps h2 { counter-increment: qs; position: relative; font-size: var(--sl-text-h3); }
+      .sl-markdown-content .mk-qs-steps > * + * { margin-top: 1.25rem; }
+      .sl-markdown-content .mk-qs-steps > * + .sl-heading-wrapper { margin-top: 2.5rem; }
       .mk-qs-steps h2::before { content: counter(qs); content: counter(qs) / ""; position: absolute; inset-inline-start: calc(-1 * var(--qs-gap)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--qs-dot); height: var(--qs-dot); border-radius: 999px; font-family: var(--sl-font-mono); font-size: 0.875rem; font-weight: 600; color: var(--sl-color-white); background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light); }
       .mk-qs-steps .sl-heading-wrapper:first-child h2::before, .mk-qs-steps > h2:first-child::before { color: #160a01; background: var(--mk-orange); box-shadow: none; }
-      .mk-qs-steps .mk-qs-dl { margin-block: 1rem 0; }
+      .mk-qs-steps .mk-qs-dl { margin-block: 1.25rem 0; }
       @media (max-width: 30rem) { .mk-qs-steps { --qs-dot: 1.5rem; --qs-gap: 2rem; } .mk-qs-steps h2::before { font-size: 0.8rem; } }
 ---
 
@@ -21,7 +22,7 @@ Install one plugin on your Paper, Spigot, Velocity or BungeeCord server, whereve
 
 <div class="mk-qs-steps">
 
-## Download the Connect plugin <a id="step-1-choose-a-connector"></a>
+## <a id="step-1-choose-a-connector"></a>Download the Connect plugin
 
 Pick your platform: the button downloads the latest stable release, and Gate has Connect built in.
 
@@ -29,28 +30,28 @@ Pick your platform: the button downloads the latest stable release, and Gate has
 
 The same jars are on [Modrinth](https://modrinth.com/plugin/minekube-connect) and [GitHub](https://github.com/minekube/connect-java/releases).
 
-## Drop it into `plugins/` <a id="step-2-install-and-start-your-connector"></a><a id="step-2-launch-your-connector"></a>
+## <a id="step-2-install-and-start-your-connector"></a><a id="step-2-launch-your-connector"></a>Drop it into `plugins/`
 
 Upload the jar to your server's `plugins` folder or fetch it with one command; on Gate, enable Connect in `config.yml` instead.
 
 :::code-group
 
 ```sh wrap=false title="Paper / Spigot"
-url=https://github.com/minekube/connect-java/releases/download/latest
+url=https://github.com/minekube/connect-java/releases
 curl -L --create-dirs -o plugins/connect-spigot.jar \
-  "$url/connect-spigot.jar"
+  "$url/download/latest/connect-spigot.jar"
 ```
 
 ```sh wrap=false title="Velocity"
-url=https://github.com/minekube/connect-java/releases/download/latest
+url=https://github.com/minekube/connect-java/releases
 curl -L --create-dirs -o plugins/connect-velocity.jar \
-  "$url/connect-velocity.jar"
+  "$url/download/latest/connect-velocity.jar"
 ```
 
 ```sh wrap=false title="BungeeCord"
-url=https://github.com/minekube/connect-java/releases/download/latest
+url=https://github.com/minekube/connect-java/releases
 curl -L --create-dirs -o plugins/connect-bungee.jar \
-  "$url/connect-bungee.jar"
+  "$url/download/latest/connect-bungee.jar"
 ```
 
 ```yaml title="Gate config.yml"
@@ -91,7 +92,7 @@ Start the server, and the console prints your public address:
 [connect] Your public address: live-beru.play.minekube.net
 ```
 
-## Join your server <a id="done"></a>
+## <a id="done"></a>Join your server
 
 Add that address in Minecraft; Java and Bedrock players use the same one.
 

@@ -259,12 +259,13 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     .ov-search { height: 3rem; }
     .ov-kbd { display: none; }
   }
-  .mk-crumbs { display: flex; gap: 0.45rem; margin-top: 0.5rem; font-size: 0.75rem; font-weight: 500; color: var(--sl-color-gray-3); }
+  /* breadcrumbs and title spaced as on the Cloudflare developer docs: crumbs 24px under the header, the title 24px below */
+  .mk-crumbs { display: flex; gap: 0.45rem; line-height: 1.5rem; font-size: 0.75rem; font-weight: 500; color: var(--sl-color-gray-3); }
   .mk-crumbs a { color: inherit; text-decoration: none; }
   .mk-crumbs a:hover { color: var(--sl-color-white); }
   .mk-crumbs span:last-child { color: var(--sl-color-white); }
   .mk-doc-title { padding-bottom: 1.25rem; border-bottom: 1px solid var(--sl-color-hairline); }
-  .mk-doc-title h1 { margin-top: 0.75rem; font-size: 2.1875rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+  .mk-doc-title h1 { margin-top: 1.5rem; font-size: 2.1875rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
   .mk-page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.85rem; font-size: 0.8125rem; }
   .mk-page-meta button, .mk-page-meta a {
     all: unset; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--sl-color-gray-3); cursor: pointer; user-select: none; transition: color 0.15s ease;

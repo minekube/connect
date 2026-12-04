@@ -18,13 +18,13 @@ Your Minecraft network on your own Kubernetes cluster, hosted by Akua. Start on 
 - **No surprise updates.** Publish from your terminal or your own CI. A running world changes only when its owner updates it.
 - **No port forwarding.** Add the Connect plugin and players join at `<endpoint>.play.minekube.net` or find you in the in‑game Browser Hub.
 
-## Build your network <a id="games"></a>
+## <a id="games"></a>Build your network
 
 Create a Cluster in the [Akua dashboard](https://akua.dev/clusters) or with `akua clusters create`, then add a server to it. `akua clusters get-credentials` adds the Cluster to your kubeconfig, so kubectl, Helm and your [coding agent](https://docs.akua.dev/agent-setup) work on it as cluster admin. Access uses short-lived tokens from your Akua sign-in, or an API token for agents and scripts.
 
 Package your lobby, game servers and proxy, then install each one on the Cluster with `akua installs create` or **Install an app** in the dashboard. Add the [Connect plugin](/guide/connectors/plugin) to your servers, or turn on Connect in [Gate](/guide/connectors/gate) in front of them, and join your network from Minecraft. [Build your network](/games/network) has every command.
 
-## Run it where you want <a id="get-started"></a>
+## <a id="get-started"></a>Run it where you want
 
 <div class="mk-levels mk-levels-who">
 
@@ -39,7 +39,7 @@ Package your lobby, game servers and proxy, then install each one on the Cluster
 
 You have admin access at every level. [Where your game runs](/games/hosting) compares the levels, and [Run on your own Kubernetes](/games/kubernetes) covers attaching your cluster and putting Gate in front of several servers.
 
-## Ship your game <a id="choose-how-far-your-game-goes"></a>
+## <a id="choose-how-far-your-game-goes"></a>Ship your game
 
 Build a container image with your server and plugins, then describe the settings owners can change, such as game mode and difficulty. Akua turns those settings into the install form. Publish each release with `akua pkg publish`, from your terminal or from your CI with an API token. Every version is fixed once published, and each running copy keeps its version and its world until its owner moves it to a newer one. [Package your game](/games/packaging) walks through it.
 

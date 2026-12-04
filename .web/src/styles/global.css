@@ -21,6 +21,9 @@
   --mk-magenta: #c84bff;
   /* content width on landing and splash pages: 80rem including the side gutters, so wide screens keep generous margins */
   --mk-page-width: 80rem;
+  /* space between the header and a landing page's first content, as on the Cloudflare developer docs (measured
+     2026-12-04): 4vw + 1.5rem (81.6px at 1440, 161.6px at 3440), 4rem on phones and tablets (56rem and below) */
+  --mk-top-space: calc(4vw + 1.5rem);
   /* orange used as text: the brand orange on dark, a darker orange that keeps 4.5:1 on light backgrounds */
   --mk-orange-text: #ff9800;
   --mk-grass: #7cbd4f;
@@ -344,13 +347,10 @@ html { -webkit-tap-highlight-color: transparent; }
 button, a, summary, [role='switch'], [role='tab'] { touch-action: manipulation; }
 
 /* ---------------------------------------------------------------------------
- * One frame for every page: the header, the home page, splash pages and the
- * footer all share the same width and the same side gutter, so left edges line up.
+ * One frame for every page: the home page, splash pages and the footer content share the same
+ * width and the same side gutter, so left edges line up; the header bar spans the full width.
  * ------------------------------------------------------------------------- */
 :root { --mk-gutter: clamp(1.25rem, 4vw, 3rem); }
-/* Spacing measured on the Cloudflare developer docs (2026-12-04): a landing page starts 4vw + 1.5rem under the
-   header (81.6px at 1440, 161.6px at 3440), 4rem on phones; the footer content stops at 1480px and is centred. */
-:root { --mk-top-space: calc(4vw + 1.5rem); --mk-footer-width: 92.5rem; }
 @media (max-width: 56rem) { :root { --mk-top-space: 4rem; } }
 header.header { padding-inline: 0 !important; }
 :root:not([data-has-sidebar]) .content-panel { padding-inline: 0 !important; }
@@ -366,14 +366,13 @@ header.header { padding-inline: 0 !important; }
 /* Embedded Vue sections never widen the page; wide tables scroll inside their own box. */
 .mk-vue { min-width: 0; max-width: 100%; overflow-x: clip; }
 
-/* The footer bar spans the full width like the header, with its content on the page grid. */
-:root:not([data-has-sidebar]) .mk-site-footer {
-  margin-inline: calc(50% - 50cqw);
-  padding-inline: var(--mk-gutter);
-}
+/* The footer bar spans the full width like the header; its content is centred on a capped width (one formula, the
+   cap per page kind). Landing pages: on the page grid, so it lines up with the .wrap content. Docs pages: the area
+   between the two sidebars, capped at 1480px like the Cloudflare developer docs footer. */
+.mk-site-footer { margin-inline: calc(50% - 50cqw); padding-inline: max(var(--mk-foot-min), (100cqw - var(--mk-foot-cap)) / 2 + var(--mk-foot-in)); }
+:root:not([data-has-sidebar]) .mk-site-footer { --mk-foot-min: var(--mk-gutter); --mk-foot-cap: var(--mk-page-width); --mk-foot-in: var(--mk-gutter); }
+:root[data-has-sidebar] .mk-site-footer { --mk-foot-min: 2rem; --mk-foot-cap: 92.5rem; --mk-foot-in: 0px; }
 :root:not([data-has-sidebar]) .content-panel:last-child { padding-bottom: 0; }
-/* Docs pages: the same bar, spanning the whole area between the two sidebars instead of only the text column */
-:root[data-has-sidebar] .mk-site-footer { margin-inline: calc(50% - 50cqw); padding-inline: max(2rem, (100cqw - var(--mk-footer-width)) / 2); }
 :root[data-has-sidebar] main > .content-panel:last-child { padding-bottom: 0; }
 :root:not([data-has-sidebar]) .mk-home { padding-bottom: 0; }
 
@@ -407,16 +406,21 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
   color: var(--mk-docs-text);
   letter-spacing: -0.003em;
 }
-:root[data-has-sidebar] .sl-markdown-content > * + * { margin-top: 1.1rem; }
+/* Vertical rhythm as on the Cloudflare developer docs (measured 2026-12-04): 20px between blocks, 40px above an h2
+   and 32px above an h3. Starlight wraps each heading in .sl-heading-wrapper, so the space goes on the wrapper. */
+:root[data-has-sidebar] .sl-markdown-content > * + * { margin-top: 1.25rem; }
+:root[data-has-sidebar] .sl-markdown-content > .sl-heading-wrapper.level-h2 { margin-top: 2.5rem; }
+:root[data-has-sidebar] .sl-markdown-content > .sl-heading-wrapper.level-h3 { margin-top: 2rem; }
+:root[data-has-sidebar] .sl-markdown-content > .sl-heading-wrapper.level-h4 { margin-top: 1.5rem; }
 :root[data-has-sidebar] .sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
   font-family: var(--sl-font);
   font-weight: 650;
   letter-spacing: -0.02em;
   color: var(--sl-color-white);
 }
-:root[data-has-sidebar] .sl-markdown-content h2:not(:where(.not-content *)) { font-size: 1.5rem; line-height: 1.3; margin-top: 2.75rem; padding-top: 0; }
-:root[data-has-sidebar] .sl-markdown-content h3:not(:where(.not-content *)) { font-size: 1.2rem; line-height: 1.4; margin-top: 2rem; }
-:root[data-has-sidebar] .sl-markdown-content h4:not(:where(.not-content *)) { font-size: 1.05rem; margin-top: 1.5rem; }
+:root[data-has-sidebar] .sl-markdown-content h2:not(:where(.not-content *)) { font-size: 1.5rem; line-height: 1.3; padding-top: 0; }
+:root[data-has-sidebar] .sl-markdown-content h3:not(:where(.not-content *)) { font-size: 1.2rem; line-height: 1.4; }
+:root[data-has-sidebar] .sl-markdown-content h4:not(:where(.not-content *)) { font-size: 1.05rem; }
 :root[data-has-sidebar] .mk-title h1 {
   font-family: var(--sl-font);
   font-weight: 700;
@@ -726,9 +730,11 @@ starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !importa
 :root:has(.mk-overview) .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 
 /* Docs pages at desktop widths: an 18rem outline column at the far right,
-   a 49rem reading column centred in the space between the two sidebars, the title block ruled off by its
+   a reading column centred in the space between the two sidebars (as on the Cloudflare developer docs: 40.5rem,
+   about 80 characters, below a 96rem viewport and 49rem from there), the title block ruled off by its
    own hairline (not one across the whole pane), 13px sidebar rows (styled in the sidebar block above). */
-:root[data-has-sidebar] { --sl-content-width: 49rem; }
+:root[data-has-sidebar] { --sl-content-width: 40.5rem; }
+@media (min-width: 96rem) { :root[data-has-sidebar] { --sl-content-width: 49rem; } }
 @media (min-width: 72rem) {
   :root[data-has-sidebar][data-has-toc] .right-sidebar-container { width: 18rem; flex: none; }
   :root[data-has-sidebar][data-has-toc] .main-pane { width: calc(100% - 18rem); --sl-content-margin-inline: auto; }
@@ -740,7 +746,7 @@ starlight-toc nav a[aria-current='true'] { color: var(--sl-color-white) !importa
 :root[data-has-sidebar] .content-panel + .content-panel { border-top: 0; padding-top: 0.25rem; }
 :root[data-has-sidebar] .sl-markdown-content { color: #d4d4d4; }
 :root[data-theme='light'][data-has-sidebar] .sl-markdown-content { color: #262626; }
-:root[data-has-sidebar] .sl-markdown-content h2 { font-size: 1.3rem; font-weight: 600; margin-top: 2.5rem; letter-spacing: -0.01em; }
+:root[data-has-sidebar] .sl-markdown-content h2 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; }
 :root[data-has-sidebar] .sl-markdown-content h3 { font-size: 1.075rem; font-weight: 600; }
 starlight-toc nav h2 { font-size: 0.875rem !important; font-weight: 600 !important; color: var(--sl-color-white) !important; }
 starlight-toc nav a { padding-block: 0.3rem !important; }
@@ -881,9 +887,6 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
   }
   .mk-header .search button[data-open-modal]:hover { background: var(--mk-hover) !important; }
 }
-
-/* the footer bar's content uses the header's edge spacing */
-@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: max(var(--sl-nav-pad-x), (100cqw - var(--mk-footer-width)) / 2); } }
 
 /* A local fallback sized like Inter, so lines do not re-wrap (layout shift) when Inter finishes loading */
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }

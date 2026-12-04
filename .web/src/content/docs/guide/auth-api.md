@@ -50,7 +50,7 @@ authenticate online-mode players from the Connect Network to your server/proxy.
 The API distributes Mojang Sessionserver's "hasJoined" requests from online mode servers/proxies possibly behind
 Minekube Connect, Minehut Network, and regular Mojang.
 
-## Using the Connect AuthSession API <a id="using-connect-authsession-api"></a>
+## <a id="using-connect-authsession-api"></a>Using the Connect AuthSession API
 
 The following examples are not active setup instructions yet. They show the type of configuration that may be needed
 once AuthSession support is released.
