@@ -6,14 +6,15 @@ import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
 import {dashboard as gamesDashboard} from '../games-landing'
+import {icon} from '../icons'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
 // a product's landing page (/games/) sits outside its docs topic but still belongs to the product
 const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
-  'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>'},
-  'Minekube Games': {name: 'Games', text: 'Package a game and run its worlds', icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'},
+  'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: icon('plug')},
+  'Minekube Games': {name: 'Games', text: 'Your network on your own cluster', icon: icon('box')},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
@@ -54,7 +55,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
 <div class="mk-header">
   <div class="title-wrapper">
     <!-- the logo, the Minekube wordmark and a small product badge, one line on one centre axis -->
-    <a href="/" class="site-title mk-brand" aria-label="Minekube Connect home">
+    <a href="/" class="site-title mk-brand" aria-label="Minekube home">
       <img src={logo.src} width="24" height="24" alt="" />
       <span class="mk-word" translate="no">Minekube</span>
     </a>
@@ -90,13 +91,12 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     </div>
     <span class="vsep dash-sep" aria-hidden="true"></span>
     <a class="mk-dash" href={own.dashboard}>Dashboard</a>
-    {(
-      <div class="mk-mobile-nav">
-        <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
-          <svg class="i-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
-          <svg class="i-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-        </button>
-        <div class="mm-clip">
+    <div class="mk-mobile-nav">
+      <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
+        <svg class="i-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+        <svg class="i-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+      <div class="mm-clip">
         <nav id="mk-mm" aria-label="Site menu">
           {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
@@ -117,9 +117,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
             </div>
           )}
         </nav>
-        </div>
       </div>
-    )}
+    </div>
   </div>
 </div>
 

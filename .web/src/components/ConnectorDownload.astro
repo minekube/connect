@@ -2,6 +2,7 @@
 // Get the Connector: pick the platform, then one orange download button with the file, version and size.
 // Used by the docs overview and the quick start; the Downloads page uses the same .mk-dlb button (global.css).
 import {fileMeta, platforms, releaseUrl} from '../connector'
+import {icon} from '../icons'
 
 interface Props {
   /** unique per page, used for the tab and panel ids */
@@ -12,9 +13,10 @@ interface Props {
   quickstart?: boolean
 }
 const {id, links = false, quickstart = true} = Astro.props
-const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
-const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
-const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>'
+const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
+const dlIco = svg('download')
+const extIco = svg('external')
+const arrowIco = svg('arrow')
 ---
 
 <div class="mk-cd" data-cd>
@@ -41,11 +43,7 @@ const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m
               <span class="t"><strong>Enable Connect in Gate</strong><small>{meta}</small></span>
             </a>
           )}
-          {quickstart && (
-            <span class="cd-more">
-              {quickstart && <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>}
-            </span>
-          )}
+          {quickstart && <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>}
         </div>
         <p class="cd-hint">
           {p.file ? <>Put it in <code>plugins/</code> and start the server. The console prints your public address.</> : <>Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.</>}
@@ -101,7 +99,6 @@ const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m
   .cd-panel { padding: 1.25rem; }
   .cd-panel[hidden] { display: none; }
   .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
-  .cd-more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
   .cd-qs { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9375rem; font-weight: 500; color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
   .cd-qs:hover { color: var(--sl-color-white); }
   .cd-qs :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
@@ -126,7 +123,6 @@ const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m
     .cd-actions { display: grid; }
     .cd-actions .mk-dlb { width: 100%; }
     .cd-links { display: grid; }
-    .cd-more { gap: 0.5rem 1rem; }
-    .cd-qs { font-size: 0.875rem; }
+    .cd-qs { justify-self: start; font-size: 0.875rem; }
   }
 </style>

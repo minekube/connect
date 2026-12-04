@@ -47,13 +47,21 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
       ? ["Minekube Games", label].filter(Boolean).join(" / ")
       : label || section;
 
+  // Cheerio's $(selector).find(child)...first().text(), as the record extractor uses it.
+  const selection = (selector) => ({
+    find: (child) => selection(`${selector} ${child}`),
+    first: () => ({ text: () => text(select(selector, tree)) }),
+  });
+
   // Model selection and record enrichment only; ranking and aggregation belong to Algolia.
   const records = action.recordExtractor({
     url,
-    $: (selector) => ({ first: () => ({ text: () => text(select(selector, tree)) }) }),
+    $: selection,
     helpers: {
       docsearch({ recordProps, indexHeadings }) {
         assert(indexHeadings, path);
+        // An XPath lang selector fails every page in the crawler; helpers.docsearch sets lang itself (#197).
+        assert(!Object.hasOwn(recordProps, "lang"), `${path}: unexpected lang selector`);
         const heading = select(recordProps.lvl1, tree);
         assert.equal(heading, title, path);
         const hierarchy = { lvl0: recordProps.lvl0.defaultValue, lvl1: text(heading).trim() };
