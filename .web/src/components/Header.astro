@@ -90,13 +90,12 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     </div>
     <span class="vsep dash-sep" aria-hidden="true"></span>
     <a class="mk-dash" href={own.dashboard}>Dashboard</a>
-    {(
-      <div class="mk-mobile-nav">
-        <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
-          <svg class="i-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
-          <svg class="i-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
-        </button>
-        <div class="mm-clip">
+    <div class="mk-mobile-nav">
+      <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
+        <svg class="i-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+        <svg class="i-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+      <div class="mm-clip">
         <nav id="mk-mm" aria-label="Site menu">
           {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
@@ -117,9 +116,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
             </div>
           )}
         </nav>
-        </div>
       </div>
-    )}
+    </div>
   </div>
 </div>
 
