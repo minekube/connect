@@ -11,7 +11,7 @@ export const platforms: Platform[] = [
   {name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']]},
 ]
 
-let version = ''
+export let version = ''
 const sizes: Record<string, number> = {}
 // Read from the public release pages rather than the GitHub API, which allows only 60 requests an hour per address:
 // the latest release redirects to its tag, and each file's download answers with its size.
