@@ -1,8 +1,9 @@
 name: workflow
 on:
   push:
+    branches: [main]
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [ opened, reopened, synchronize ]
 permissions:
   contents: read
   # Optional: allow read access to pull request. Use with `only-new-issues` option.
@@ -110,4 +111,4 @@ jobs:
         run: bun run test:worker
 
       - name: Check changelog in Chrome
-        run: bun run check:changelog-layout
+        run: node scripts/check-changelog-layout.mjs
