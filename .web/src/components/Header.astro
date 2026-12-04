@@ -6,14 +6,15 @@ import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
 import {dashboard as gamesDashboard} from '../games-landing'
+import {icon} from '../icons'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
 // a product's landing page (/games/) sits outside its docs topic but still belongs to the product
 const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
-  'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>'},
-  'Minekube Games': {name: 'Games', text: 'Package a game and run its worlds', icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'},
+  'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: icon('plug')},
+  'Minekube Games': {name: 'Games', text: 'Package a game and run its worlds', icon: icon('box')},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,

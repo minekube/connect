@@ -2,18 +2,12 @@
 import Team from './Team.astro'
 import {fileMeta, platforms as connectors, releaseUrl, version} from '../connector'
 import {discordLink} from '../shared'
+import {icon} from '../icons'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
 
 // Home page: each section answers one question for a visitor, in this order:
 // what is it (hero + video), what can I do with it, how does it work, where do players find me, who uses it, who builds it. The roadmap lives on /guide/roadmap.
-// Feature icons: outlines from Lucide (ISC licence, lucide.dev).
-const icons: Record<string, string> = {
-  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-  network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
-  package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
-  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
-}
 
 // What you can do, right under the hero, each card linking its guide: the first three carry one picture each,
 // the rest are compact cards with an icon.
@@ -76,8 +70,8 @@ const trusted = [
 
 // The Connector downloads under the hero: one tile per platform, each a direct download (Gate has it built in and
 // links to its guide). Version and sizes come from the same build-time release data as every other download button.
-const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
-const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
+const dlIco = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('download')}</svg>`
+const extIco = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('external')}</svg>`
 const downloads = connectors.map((p) => p.file
   ? {name: p.name, icon: p.icon, href: `${releaseUrl}/${p.file}`, hint: p.file, label: [`${p.name}: download ${p.file}`, fileMeta(p.file, ', ')].filter(Boolean).join(', '), file: true}
   : {name: p.name, icon: p.icon, href: '/guide/connectors/gate', hint: 'Built in, no download', label: 'Gate: built in, no download. Open the Gate guide', file: false})
@@ -159,7 +153,7 @@ const downloads = connectors.map((p) => p.file
                 <span class="row"><span>Port forwarding</span><span class="v">not needed</span></span>
               </span>
             )}
-            {f.icon && <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} />}
+            {f.icon && <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icon(f.icon)} />}
             <strong>{f.title}</strong>
             <span class="txt">{f.text}</span>
           </a>

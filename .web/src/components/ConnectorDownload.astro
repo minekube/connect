@@ -2,6 +2,7 @@
 // Get the Connector: pick the platform, then one orange download button with the file, version and size.
 // Used by the docs overview and the quick start; the Downloads page uses the same .mk-dlb button (global.css).
 import {fileMeta, platforms, releaseUrl} from '../connector'
+import {icon} from '../icons'
 
 interface Props {
   /** unique per page, used for the tab and panel ids */
@@ -12,9 +13,10 @@ interface Props {
   quickstart?: boolean
 }
 const {id, links = false, quickstart = true} = Astro.props
-const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
-const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
-const arrowIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>'
+const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
+const dlIco = svg('download')
+const extIco = svg('external')
+const arrowIco = svg('arrow')
 ---
 
 <div class="mk-cd" data-cd>

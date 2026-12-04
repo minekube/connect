@@ -3,21 +3,14 @@
 // Minekube Connect, players join through Connect, and other owners get a copy of your Package by link.
 // One picture for the Games landing hero and the Games overview guide.
 import {heroFlowLabel} from '../games-landing'
-
-// Lucide icons
-const ico: Record<string, string> = {
-  terminal: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
-  server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  copies: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
-}
+import {icon} from '../icons'
 ---
 
 <div class="stage" role="img" aria-label={heroFlowLabel}>
-  <div class="hf-node hf-agent"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.terminal}</svg>`} /><span class="hf-txt"><strong>Your agent runs kubectl</strong><small>Full cluster-admin kubectl</small></span></div>
+  <div class="hf-node hf-agent"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${icon('terminal')}</svg>`} /><span class="hf-txt"><strong>Your agent runs kubectl</strong><small>Full cluster-admin kubectl</small></span></div>
   <div class="hf-link"><span><code>kubectl</code></span></div>
   <div class="hf-node hf-cluster">
-    <span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.server}</svg>`} />
+    <span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${icon('server')}</svg>`} />
     <span class="hf-txt">
       <strong>Your cluster</strong>
       <span class="hf-chips"><span>lobby</span><span>game servers</span><span>proxy</span></span>
@@ -28,8 +21,8 @@ const ico: Record<string, string> = {
   <div class="hf-link hf-tunnel"><span>tunnel</span></div>
   <div class="hf-node hf-connect"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28" /><span class="hf-txt"><strong>Minekube Connect</strong><small><code>&lt;endpoint&gt;.play.minekube.net</code></small></span></div>
   <div class="hf-link hf-rev"><span>join</span></div>
-  <div class="hf-node hf-players"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.users}</svg>`} /><span class="hf-txt"><strong>Players</strong><small>join from Minecraft</small></span></div>
-  <div class="hf-share"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${ico.copies}</svg>`} /><span class="hf-txt"><strong>Other owners' copies</strong><small>shared by link from your Package</small></span></div>
+  <div class="hf-node hf-players"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${icon('users')}</svg>`} /><span class="hf-txt"><strong>Players</strong><small>join from Minecraft</small></span></div>
+  <div class="hf-share"><span class="hf-ico" set:html={`<svg viewBox="0 0 24 24">${icon('copy')}</svg>`} /><span class="hf-txt"><strong>Other owners' copies</strong><small>shared by link from your Package</small></span></div>
 </div>
 
 <style>

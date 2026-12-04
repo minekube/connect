@@ -1,6 +1,7 @@
 // Markdown features carried over from the VitePress site.
 import fs from 'node:fs'
 import path from 'node:path'
+import {icon} from '../icons'
 
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
 
@@ -29,7 +30,8 @@ export function expandIncludes(src, fromFile) {
 /**
  * `<!--@include: ./file.md-->` splices another markdown file in place, and
  * `:::code-group` / `:::details[Title]` containers render as tabs / <details>, and
- * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button.
+ * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button, and
+ * `<svg data-icon="name" ...></svg>` gets the drawing of that icon from src/icons.ts.
  */
 export function remarkCompat() {
   const processor = this
@@ -76,7 +78,7 @@ export function remarkCompat() {
           i += sub.children.length - 1
           continue
         }
-        if (child.type === 'html') child.value = badgeHtml(child.value)
+        if (child.type === 'html') child.value = iconHtml(badgeHtml(child.value))
         if (child.type === 'containerDirective' && child.name === 'code-group') codeGroup(child)
         else if (child.type === 'containerDirective' && child.name === 'details') details(child)
         else if (child.type === 'containerDirective' && child.name === 'agent-prompt') agentPrompt(child)
@@ -128,6 +130,11 @@ function details(node) {
   })
 }
 
+/** `<svg data-icon="users" ...></svg>` raw HTML -> the same svg with the icon's drawing inside. */
+export function iconHtml(html) {
+  return html.replace(/<svg([^>]*?) data-icon="([\w-]+)"([^>]*)><\/svg>/g, (_, before, name, after) => `<svg${before}${after}>${icon(name)}</svg>`)
+}
+
 /** `<Badge type="tip">Text</Badge>` raw HTML (open and close tags arrive as separate nodes) -> styled span. */
 export function badgeHtml(html) {
   return html
@@ -164,7 +171,7 @@ let promptId = 0
 // then the optional note under the window. The script in astro.config.mjs listens on the document, so it needs no
 // per-page setup and keeps working across page navigations.
 const chevronSvg = '<svg class="ap-chev" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
-const copySvg = '<svg class="ap-ico ap-ico-copy" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
+const copySvg = `<svg class="ap-ico ap-ico-copy" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${icon('copy')}</svg>`
 const doneSvg = '<svg class="ap-ico ap-ico-done" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.75" pathLength="1"/><path d="m5.25 8.25 1.9 1.9 3.6-3.9" pathLength="1"/></svg>'
 
 function agentPrompt(node) {
