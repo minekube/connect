@@ -49,7 +49,8 @@ test('internal redirects reach a source route in one hop', async () => {
   const rules = parseRules();
   // astro.config.mjs instantiates Vite plugins and reads the docs tree on import.
   // Assume its @astrojs/sitemap integration emits the index; only a build proves that.
-  const routes = new Set(['/sitemap-index.xml']);
+  // scripts/check-llms.mjs verifies the generated Games Markdown route after every build.
+  const routes = new Set(['/sitemap-index.xml', '/games.md']);
   const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
   const publicFiles = await readdir(publicDir, {
     recursive: true,
