@@ -348,6 +348,10 @@ button, a, summary, [role='switch'], [role='tab'] { touch-action: manipulation; 
  * footer all share the same width and the same side gutter, so left edges line up.
  * ------------------------------------------------------------------------- */
 :root { --mk-gutter: clamp(1.25rem, 4vw, 3rem); }
+/* Spacing measured on the Cloudflare developer docs (2026-12-04): a landing page starts 4vw + 1.5rem under the
+   header (81.6px at 1440, 161.6px at 3440), 4rem on phones; the footer content stops at 1480px and is centred. */
+:root { --mk-top-space: calc(4vw + 1.5rem); --mk-footer-width: 92.5rem; }
+@media (max-width: 56rem) { :root { --mk-top-space: 4rem; } }
 header.header { padding-inline: 0 !important; }
 :root:not([data-has-sidebar]) .content-panel { padding-inline: 0 !important; }
 :root:not([data-has-sidebar]) .content-panel .sl-container {
@@ -369,7 +373,7 @@ header.header { padding-inline: 0 !important; }
 }
 :root:not([data-has-sidebar]) .content-panel:last-child { padding-bottom: 0; }
 /* Docs pages: the same bar, spanning the whole area between the two sidebars instead of only the text column */
-:root[data-has-sidebar] .mk-site-footer { margin-inline: calc(50% - 50cqw); padding-inline: 2rem; }
+:root[data-has-sidebar] .mk-site-footer { margin-inline: calc(50% - 50cqw); padding-inline: max(2rem, (100cqw - var(--mk-footer-width)) / 2); }
 :root[data-has-sidebar] main > .content-panel:last-child { padding-bottom: 0; }
 :root:not([data-has-sidebar]) .mk-home { padding-bottom: 0; }
 
@@ -879,7 +883,7 @@ h1, h2, h3, .sl-markdown-content :is(h2, h3) { text-wrap: balance; }
 }
 
 /* the footer bar's content uses the header's edge spacing */
-@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: var(--sl-nav-pad-x); } }
+@media (min-width: 50rem) { :root:not([data-has-sidebar]) .mk-site-footer { padding-inline: max(var(--sl-nav-pad-x), (100cqw - var(--mk-footer-width)) / 2); } }
 
 /* A local fallback sized like Inter, so lines do not re-wrap (layout shift) when Inter finishes loading */
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
