@@ -140,7 +140,7 @@ Then work out with me what I want to set up, and ask me before you change anythi
 ```
 :::
 
-*Free trial server: one per person, 2 CPU and 4 GiB of memory, card verified but not charged. It pauses after 7 days; its data is deleted 90 days later.*
+*Free trial server: one per person, 2 vCPU and 4 GiB of memory, card verified but not charged. It pauses after 7 days; its data is deleted 90 days later.*
 
 ---
 
