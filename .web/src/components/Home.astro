@@ -1,6 +1,6 @@
 ---
 import Team from './Team.astro'
-import {fileSize, platforms as connectors, releaseUrl, version} from '../connector'
+import {fileMeta, platforms as connectors, releaseUrl, version} from '../connector'
 import {discordLink} from '../shared'
 // Partner logos are inlined as exported from each partner's site.
 import akuaLogo from '../assets/trusted/akua.svg?raw'
@@ -79,8 +79,8 @@ const trusted = [
 const dlIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>'
 const extIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>'
 const downloads = connectors.map((p) => p.file
-  ? {name: p.name, icon: p.icon, href: `${releaseUrl}/${p.file}`, hint: p.file, label: `Download ${p.file}${[version && `v${version}`, fileSize(p.file)].filter(Boolean).map((x) => `, ${x}`).join('')}`, file: true}
-  : {name: p.name, icon: p.icon, href: '/guide/connectors/gate', hint: 'Built in, no download', label: 'Gate: Connect is built in, open the Gate guide', file: false})
+  ? {name: p.name, icon: p.icon, href: `${releaseUrl}/${p.file}`, hint: p.file, label: [`${p.name}: download ${p.file}`, fileMeta(p.file, ', ')].filter(Boolean).join(', '), file: true}
+  : {name: p.name, icon: p.icon, href: '/guide/connectors/gate', hint: 'Built in, no download', label: 'Gate: built in, no download. Open the Gate guide', file: false})
 ---
 
 <div class="mk-home not-content">
@@ -352,11 +352,9 @@ config:
     const holder = document.createElement('div')
     holder.className = 'yt-holder'
     play.replaceWith(holder)
-    figure.classList.add('playing')
     const ok = await Promise.race([loadYT().then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 6000))])
     if (!ok || !(window as any).YT?.Player) {
       holder.replaceWith(play)
-      figure.classList.remove('playing')
       play.focus()
       const cap = figure.querySelector('figcaption')
       if (cap && !cap.querySelector('.yt-fallback')) cap.insertAdjacentHTML('beforeend', ` <a class="yt-fallback" href="https://www.youtube.com/watch?v=${play.dataset.video}">Watch on YouTube</a>`)
@@ -439,10 +437,17 @@ config:
     background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 0.8125rem; font-weight: 500; line-height: 1.3;
     color: var(--soft); text-decoration: none; transition: color 0.15s ease, box-shadow 0.15s ease;
   }
-  .news:hover { color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .news:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
   .news :global(.news-tag) { flex: none; padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.75rem; font-weight: 600; }
   .news :global(.news-txt) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .news :global(svg) { flex: none; width: 0.9rem; height: 0.9rem; transition: transform 0.15s ease; }
+  /* narrow phones: the announcement wraps (balanced) instead of being cut off, and the heading steps down one size so
+     "Put your server online" keeps its line and the downloads stay above the fold */
+  @media (max-width: 24rem) {
+    .hero h1 { font-size: 1.875rem; }
+    .news { border-radius: 1rem; }
+    .news :global(.news-txt) { white-space: normal; overflow: visible; text-wrap: balance; }
+  }
   .news:hover :global(svg) { transform: translateX(2px); }
 
   /* the video: a plain framed player, no glow */
@@ -467,6 +472,10 @@ config:
   .dl-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; box-sizing: border-box; padding: 0.875rem 1rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
   .dl-item:hover { background: var(--mk-hover); }
   .dl-item:focus-visible { outline-offset: -2px !important; }
+  /* the corner tiles follow the grid's rounded corners, so their focus ring (and hover) is not clipped square */
+  .dl-grid { --r: calc(0.75rem - 1px); }
+  .dl-grid li:first-child .dl-item { border-radius: var(--r) 0 0 var(--r); }
+  .dl-grid li:last-child .dl-item { border-radius: 0 var(--r) var(--r) 0; }
   .dl-item img { width: 1.5rem; height: 1.5rem; object-fit: contain; flex: none; }
   .dl-txt { display: grid; min-width: 0; margin-right: auto; }
   .dl-txt .nm { font-size: 0.9375rem; font-weight: 500; color: var(--ink); line-height: 1.35; }
@@ -690,6 +699,10 @@ config:
   /* tablets: the downloads in two rows */
   @media (max-width: 72rem) {
     .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dl-grid li:first-child .dl-item { border-radius: var(--r) 0 0 0; }
+    .dl-grid li:nth-child(2) .dl-item { border-radius: 0 var(--r) 0 0; }
+    .dl-grid li:nth-child(3) .dl-item { border-radius: 0 0 0 var(--r); }
+    .dl-grid li:last-child .dl-item { border-radius: 0 0 var(--r) 0; }
   }
   /* phones and small tablets: the copy, then the downloads, then the video, so the actions and every platform's
      download stay above the fold; the video is for whoever reads on */
@@ -713,6 +726,9 @@ config:
     .actions { display: grid; grid-template-columns: 1fr 1fr; }
     /* phones: one platform per row, so every name and file reads in full */
     .dl-grid { grid-template-columns: 1fr; }
+    .dl-grid li:first-child .dl-item { border-radius: var(--r) var(--r) 0 0; }
+    .dl-grid li:nth-child(2) .dl-item, .dl-grid li:nth-child(3) .dl-item { border-radius: 0; }
+    .dl-grid li:last-child .dl-item { border-radius: 0 0 var(--r) var(--r); }
     .dl-item { padding: 0.625rem 0.875rem; }
     .dl-ico { width: 1.75rem; height: 1.75rem; }
   }

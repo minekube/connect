@@ -1,4 +1,4 @@
-// The Connect plugin downloads, shared by the home hero, the docs overview and every other download button.
+// The Connect plugin downloads, shared by the home page downloads, the docs overview and every other download button.
 // The latest release is read once per build (visitors' browsers make no GitHub request). If GitHub cannot be
 // reached during the build, the version and the file sizes are simply left out.
 export const releaseUrl = 'https://github.com/minekube/connect-java/releases/download/latest'
@@ -36,5 +36,5 @@ if (missing.length) console.warn(`[connector] could not read the latest release 
 // "59 MB", as GitHub lists release assets (1 MB = 1024 KB); empty when the size is unknown.
 export const fileSize = (file: string) => (sizes[file] ? `${Math.round(sizes[file] / 1048576)} MB` : '')
 
-// "v0.16.0 · 59 MB" for a release file; empty parts are left out.
-export const fileMeta = (file: string) => [version && `v${version}`, fileSize(file)].filter(Boolean).join(' · ')
+// "v0.16.0 · 59 MB" for a release file (or with another separator, e.g. for a screen-reader label); empty parts are left out.
+export const fileMeta = (file: string, sep = ' · ') => [version && `v${version}`, fileSize(file)].filter(Boolean).join(sep)
