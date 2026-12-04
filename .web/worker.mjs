@@ -14,6 +14,13 @@ const redirects = new Map([
   ['/guide/changelog', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog/', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog.html', { status: 301, destination: '/changelog/' }],
+  // The shared include partials were public pages until they became _-prefixed.
+  ...['downloads', 'joining'].flatMap((page) =>
+    ['', '/', '.html'].map((suffix) => [
+      `/guide/includes/${page}${suffix}`,
+      { status: 301, destination: `/guide/${page}` },
+    ])
+  ),
 ]);
 
 const createPagesRedirect = (request, redirect, search) => {
