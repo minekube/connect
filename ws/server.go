@@ -42,7 +42,7 @@ func (o ServerOptions) TunnelHandler(ln connect.TunnelListener) http.Handler {
 			VLocalAddr:  opts.LocalAddr,
 			VRemoteAddr: opts.RemoteAddr,
 		}
-		defer conn.Close()
+		defer func() { _ = conn.Close() }()
 
 		// Add http request to ctx
 		ctx = withRequest(ctx, r)

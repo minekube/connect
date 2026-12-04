@@ -18,7 +18,7 @@ vet:
 
 # Run linters
 lint:
-	go run github.com/golangci/golangci-lint/cmd/golangci-lint@latest run
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
 
 # Serve the docs website locally and auto on changes
 dev-docs:
