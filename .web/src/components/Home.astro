@@ -88,7 +88,7 @@ const downloads = connectors.map((p) => p.file
   <section class="hero-band wrap" aria-labelledby="_top">
     <div class="hero">
       <div class="hero-copy">
-        <a class="news" href="/blog/minekube-and-akua"><span class="news-tag">New</span><span class="news-txt">Minekube and Akua: back to the roots</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+        <a class="news" href="/blog/minekube-and-akua"><span class="news-tag">New</span><span class="news-txt"><span>Minekube and Akua:</span> <span>back to the roots</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
         <p class="lead">Java and Bedrock players join at one public address, with no Geyser, no port forwarding and DDoS protection built in.</p>
         <div class="actions">
@@ -441,12 +441,17 @@ config:
   .news :global(.news-tag) { flex: none; padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.75rem; font-weight: 600; }
   .news :global(.news-txt) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .news :global(svg) { flex: none; width: 0.9rem; height: 0.9rem; transition: transform 0.15s ease; }
-  /* narrow phones: the announcement wraps (balanced) instead of being cut off, and the heading steps down one size so
-     "Put your server online" keeps its line and the downloads stay above the fold */
+  /* narrow phones: the announcement one step smaller, so it keeps its line, and the heading one size down, so "Put your
+     server online" keeps its line and the downloads stay above the fold */
   @media (max-width: 24rem) {
     .hero h1 { font-size: 1.875rem; }
+    .news { font-size: 0.75rem; }
+  }
+  /* the narrowest phones: the announcement breaks after the colon, and the pill shrinks to its longer line */
+  @media (max-width: 21.5rem) {
     .news { border-radius: 1rem; }
-    .news :global(.news-txt) { white-space: normal; overflow: visible; text-wrap: balance; }
+    .news :global(.news-txt) { white-space: normal; overflow: visible; }
+    .news :global(.news-txt > span) { display: block; }
   }
   .news:hover :global(svg) { transform: translateX(2px); }
 
