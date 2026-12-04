@@ -11,6 +11,18 @@ const text = await readFile(
   new URL('../public/_redirects', import.meta.url),
   'utf8'
 );
+// Requests on these paths reach worker.mjs before Static Assets, so worker.mjs alone redirects them.
+const workerFirst = workerConfig('production').assets.run_worker_first.map(
+  (glob) =>
+    new RegExp(
+      '^' +
+        glob
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*') +
+        '$'
+    )
+);
 
 function parseRules() {
   const rules = new Map();
@@ -49,7 +61,8 @@ test('internal redirects reach a source route in one hop', async () => {
   const rules = parseRules();
   // astro.config.mjs instantiates Vite plugins and reads the docs tree on import.
   // Assume its @astrojs/sitemap integration emits the index; only a build proves that.
-  const routes = new Set(['/sitemap-index.xml']);
+  // scripts/check-llms.mjs verifies the generated Games Markdown route after every build.
+  const routes = new Set(['/sitemap-index.xml', '/games.md']);
   const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
   const publicFiles = await readdir(publicDir, {
     recursive: true,
@@ -94,22 +107,20 @@ test('internal redirects reach a source route in one hop', async () => {
   }
 });
 
+test('_redirects holds no rule for a worker-first path (worker.mjs is the one owner)', () => {
+  for (const source of parseRules().keys()) {
+    assert.ok(
+      !workerFirst.some((pattern) => pattern.test(source)),
+      `unreachable _redirects rule, the Worker runs first: ${source}`
+    );
+  }
+});
+
 test('launch paths preserve status and Location through production routing', async (t) => {
   t.mock.method(globalThis, 'fetch', () =>
     assert.fail('unexpected network fetch')
   );
   const rules = parseRules();
-  const workerFirst = workerConfig('production').assets.run_worker_first.map(
-    (glob) =>
-      new RegExp(
-        '^' +
-          glob
-            .split('*')
-            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            .join('.*') +
-          '$'
-      )
-  );
   const notFound = '<h1>Page not found</h1>';
   const assets = {
     fetch(request) {
@@ -134,12 +145,18 @@ test('launch paths preserve status and Location through production routing', asy
     ['/guide/changelog', 301, '/changelog/'],
     ['/guide/changelog/', 301, '/changelog/'],
     ['/guide/changelog.html', 301, '/changelog/'],
+    ['/guide/includes/downloads', 301, '/guide/downloads'],
+    ['/guide/includes/downloads/', 301, '/guide/downloads'],
+    ['/guide/includes/downloads.html', 301, '/guide/downloads'],
+    ['/guide/includes/joining', 301, '/guide/joining'],
+    ['/guide/includes/joining/', 301, '/guide/joining'],
+    ['/guide/includes/joining.html', 301, '/guide/joining'],
     ['/.well-known/llms.txt', 301, '/llms.txt'],
     ['/.well-known/llms-full.txt', 301, '/llms-full.txt'],
     ['/sitemap.xml', 301, '/sitemap-index.xml'],
     ['/plans.md', 301, '/plans'],
-    ['/credits', 301, '/blog/'],
-    ['/credits.md', 301, '/blog/'],
+    ['/credits', 301, '/blog/minekube-and-akua'],
+    ['/credits.md', 301, '/blog/minekube-and-akua'],
     ['/unknown-launch-path', 404, null],
   ];
   for (const [path, status, location] of cases) {
@@ -150,11 +167,11 @@ test('launch paths preserve status and Location through production routing', asy
         assert.equal(response.headers.get('location'), location);
       };
       const asset = assets.fetch(request);
-      // Only /browser intentionally has no Static Assets redirect.
-      if (status !== 404 && path !== '/browser') check(asset);
+      const first = workerFirst.some((pattern) => pattern.test(path));
+      // Worker-first paths are redirected by worker.mjs alone, every other path by _redirects.
+      if (status !== 404 && !first) check(asset);
       const response =
-        workerFirst.some((pattern) => pattern.test(path)) ||
-        asset.status === 404
+        first || asset.status === 404
           ? await worker.fetch(request, { ASSETS: assets })
           : asset;
       check(response);

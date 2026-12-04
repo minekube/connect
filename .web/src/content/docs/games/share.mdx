@@ -1,0 +1,40 @@
+---
+title: Share your game
+description: Give every server owner their own copy of your game with one invite link, on their own server or a free trial server.
+sidebar: {order: 6}
+---
+
+Give every server owner their own copy of your game with one invite link. They install it in their own Akua account, on their own server or a free trial server, with the settings you prefilled. Their world stays theirs: you get no access to it, and they move to your new versions when they are ready.
+
+## Create the Product
+
+Open [Create a Product](https://akua.dev/products/create). Under **Package & version**, select your game and its published version, then give the Product a name and a short description. With the CLI, use `akua products create`.
+
+## Create the invite link
+
+The Akua dashboard calls the people you share with customers, so its labels read **Invite a customer** and **Copy customer link**.
+
+Click **Invite a customer**, choose the Product and set up the link:
+
+- **Who can use the link:** anyone signed in to Akua, or only the email addresses you list (up to 500).
+- **Customer Workspaces:** how many server owners may install it, from 1 to 1000.
+- **Prefilled and locked values:** set defaults such as the game mode, and lock the ones owners must not change. Leave the Minecraft EULA for each owner to accept.
+- **Expiry:** optional, the time after which nobody can use the link.
+
+Click **Create invite link**, then **Copy customer link**, and send the `https://akua.dev/i/…` link. [Offers](https://docs.akua.dev/marketplace/offers) explains each control.
+
+## What owners do
+
+An owner opens the link, signs in, chooses a Workspace and a server, fills in the install form and installs. [Install an app you received](https://docs.akua.dev/guides/install-on-your-own-server) walks them through it, on their own Linux server or a free trial server. Send them that page with the link.
+
+Every owner who installs gets a separate Install with its own world. New versions you publish reach them without a new link, and each owner decides when to update; you cannot update their Install for them.
+
+## End an owner's access
+
+List the Workspaces that installed your game, with the link each one used:
+
+```sh
+akua packages list-grants PACKAGE_ID
+```
+
+Revoke a Workspace's grant with `akua packages revoke-grant PACKAGE_ID WORKSPACE_ID`, and it can no longer install or update any version of your game. To stop new installs from a link, archive it. Installs that already exist keep running and stay their owner's. See [End a customer's access](https://docs.akua.dev/marketplace/offers#end-a-customers-access).

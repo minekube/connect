@@ -20,9 +20,9 @@ It supports Paper, Spigot, Velocity and BungeeCord.
 On Minecraft 1.12 and older, use the [Gate Connector](gate.md) instead.
 See [Compatibility](/guide/compatibility) for the supported server platforms.
 
-<!--@include: ../includes/downloads.md-->
+<!--@include: ../includes/_downloads.md-->
 
-<!--@include: ../includes/joining.md-->
+<!--@include: ../includes/_joining.md-->
 
 ## Example setups
 
@@ -34,7 +34,7 @@ Common ways to run the Connect plugin as the Connector.
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch" role="img" aria-label="Players join the Connect edge, which tunnels them to Velocity with the Connect plugin; Velocity forwards them to two Paper servers.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong><small>Java and Bedrock</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="users"></svg><strong>Players</strong><small>Java and Bedrock</small></div>
 <div class="a-link"><span>join</span></div>
 <div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Connect edge</strong><small>name.play.minekube.net</small></div>
 <div class="a-link a-tunnel"><span>tunnel</span></div>
@@ -55,7 +55,7 @@ Common ways to run the Connect plugin as the Connector.
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch" role="img" aria-label="Players join the Connect edge, which tunnels them to a Paper server with the Connect plugin.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong><small>Java and Bedrock</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="users"></svg><strong>Players</strong><small>Java and Bedrock</small></div>
 <div class="a-link"><span>join</span></div>
 <div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Connect edge</strong><small>name.play.minekube.net</small></div>
 <div class="a-link a-tunnel"><span>tunnel</span></div>
@@ -78,7 +78,7 @@ Passthrough mode and AuthSession API are <Badge type="caution">Coming soon</Badg
 
 <div class="mk-arch-wrap not-content soon">
 <div class="mk-arch" role="img" aria-label="Planned: players join the Connect edge, which passes them through Gate Lite to an online-mode backend that authenticates them with the AuthSession API.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><strong>Players</strong><small>Java and Bedrock</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="users"></svg><strong>Players</strong><small>Java and Bedrock</small></div>
 <div class="a-link"><span>join</span></div>
 <div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Connect edge</strong><small>name.play.minekube.net</small></div>
 <div class="a-link a-tunnel"><span>tunnel</span></div>

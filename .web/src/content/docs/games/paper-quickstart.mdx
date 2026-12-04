@@ -1,0 +1,37 @@
+---
+title: 'Quick start: run a Paper server'
+description: Install our Paper server on a free Akua trial server and join it from Minecraft Java Edition through Minekube Connect.
+sidebar: {label: Paper quick start, order: 8}
+---
+
+import {LinkButton} from '@astrojs/starlight/components'
+import '../../../styles/games-pages.css'
+
+We packaged a Paper server with the Minekube Connect plugin. Open the link, start a free trial server and install it. Players join at your server's own `<endpoint>.play.minekube.net` address, with no open port and no server image to build.
+
+<div class="mk-ctas"><LinkButton href="https://akua.dev/i/7Pik6vHz?ref=minekube" icon="external">Open the Paper server</LinkButton></div>
+
+## Start a server
+
+Open the link and sign in to Akua. If this is your first time, create a Workspace first. Then, under **An Akua server**, select **Start a trial server** (2 vCPU, 4 GiB). Akua verifies a card for the trial and does not charge it. See [Where your game runs](/games/hosting#level-1-a-free-trial-server) for what the trial includes.
+
+## Configure the world
+
+- Read the [Minecraft EULA](https://aka.ms/MinecraftEULA) and accept it in **Settings** if you agree. You are the server's operator, so nobody can accept it for you, and the server does not start without it.
+- Set `motd`, the message players see in their server list.
+- Choose `game_mode` (`survival`, `creative` or `adventure`) and `difficulty` (`peaceful`, `easy`, `normal` or `hard`).
+- Optionally set `max_players` (1 to 50) and `operators`, the Minecraft usernames that get operator rights.
+
+Select **Install app**. On the first start, Paper downloads the Minecraft server and generates the world, which takes a few minutes.
+
+## Join in Java Edition
+
+Open your Install's page. It shows the address players type into Minecraft: `<endpoint>.play.minekube.net`. In Minecraft choose **Multiplayer**, then **Add Server**, paste the address into **Server Address**, save and join.
+
+Your server runs in online mode, so players need a genuine Minecraft: Java Edition account. It is also listed publicly in the Connect [Browser Hub](/guide/advertising#browser-hub), where players can find it.
+
+## Let your coding agent do it
+
+Your agent can read the address too: `akua installs list` finds the Install, `akua installs get` gives its `url`, and `<url>/address.txt` returns only the address, on one line.
+
+<p class="mk-legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>

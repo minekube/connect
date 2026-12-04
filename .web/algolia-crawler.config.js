@@ -17,8 +17,7 @@ new Crawler({
   ignoreCanonicalTo: false,
   discoveryPatterns: ['https://connect.minekube.com/**'],
   exclusionPatterns: [
-    // partials included into other pages, and the dated changelog fragments behind /changelog/
-    'https://connect.minekube.com/guide/includes/**',
+    // the dated changelog fragments behind /changelog/
     'https://connect.minekube.com/changelog/20*',
     // Markdown twins of the HTML pages, for agents and LLM tools
     'https://connect.minekube.com/**.md',
@@ -30,13 +29,14 @@ new Crawler({
       recordExtractor: ({$, url, helpers}) => {
         // Sidebar group of the current page; pages outside the sidebar get their section.
         const group = $('details:has(a[aria-current="page"])').find('summary').find('span').first().text().trim()
+        const product = /^\/games(?:\/|$)/.test(url.pathname) ? 'games' : 'connect'
         const lvl0 =
           group ||
           (url.pathname.startsWith('/blog') ? 'Blog' : url.pathname.startsWith('/changelog') ? 'Changelog' : 'Documentation')
 
         return helpers.docsearch({
           recordProps: {
-            lvl0: {selectors: '', defaultValue: lvl0},
+            lvl0: {selectors: '', defaultValue: product === 'games' ? ['Minekube Games', group].filter(Boolean).join(' / ') : lvl0},
             lvl1: 'main h1',
             lvl2: '.sl-markdown-content h2',
             lvl3: '.sl-markdown-content h3',
@@ -48,13 +48,14 @@ new Crawler({
           indexHeadings: true,
           aggregateContent: true,
           recordVersion: 'v3',
-        })
+        }).map((record) => ({...record, product}))
       },
     },
   ],
   initialIndexSettings: {
     'connect-minekube': {
-      attributesForFaceting: ['type', 'lang'],
+      // filterOnly(product) is for the product-filtered search that draft #205 prepares; no search UI filters on it yet
+      attributesForFaceting: ['type', 'lang', 'filterOnly(product)'],
       attributesToRetrieve: ['hierarchy', 'content', 'anchor', 'url', 'url_without_anchor', 'type'],
       attributesToHighlight: ['hierarchy', 'content'],
       attributesToSnippet: ['content:10'],

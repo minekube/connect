@@ -7,7 +7,7 @@ import PageFeedback from './PageFeedback.astro'
 // Docs pages keep Starlight's pagination above; every page then ends with one bar
 // styled like the header: copyright left, socials centre, disclaimer right.
 const {id} = Astro.locals.starlightRoute
-const home = id === '' || id === 'index'
+const home = id === '' || id === 'index' || id === 'games'
 const route = Astro.locals.starlightRoute
 const toc = !!route.toc
 // Starlight's footer (edit link, last updated, pager) only when it has something to show; empty it is a gap
@@ -21,7 +21,8 @@ const socials = [
 
 {toc && <PageFeedback class="mk-feedback-inline" />}
 {!home && meta && <Default />}
-<footer class="mk-site-footer">
+<!-- id: the render-blocking marker Head.astro waits for (rel="expect"), so a page paints complete -->
+<footer class="mk-site-footer" id="mk-site-footer">
   <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
   <ul class="socials">
     {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}

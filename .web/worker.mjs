@@ -9,9 +9,18 @@ const redirects = new Map([
     '/discord/',
     { status: 302, destination: 'https://discord.com/invite/6vMDqWE' },
   ],
+  ...['/guide/games', '/guide/games/', '/guide/games.html', '/guide/games/index.html'].map((path) => [path, {status: 301, destination: '/games/'}]),
+  ['/guide/games.md', {status: 301, destination: '/games.md'}],
   ['/guide/changelog', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog/', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog.html', { status: 301, destination: '/changelog/' }],
+  // The shared include partials were public pages until they became _-prefixed.
+  ...['downloads', 'joining'].flatMap((page) =>
+    ['', '/', '.html'].map((suffix) => [
+      `/guide/includes/${page}${suffix}`,
+      { status: 301, destination: `/guide/${page}` },
+    ])
+  ),
 ]);
 
 const createPagesRedirect = (request, redirect, search) => {

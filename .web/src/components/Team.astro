@@ -46,17 +46,20 @@ const members: Member[] = [
 <style>
   .mk-team { margin-top: 0.5rem; }
   .lead { max-width: 40rem; color: var(--sl-color-gray-1); font-size: 1.25rem; line-height: 1.45; margin: 0 0 2.5rem; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; align-items: stretch; }
-  .member { display: grid; grid-template-columns: 4rem 1fr; column-gap: 1.1rem; align-items: start; padding: 1.5rem; border-radius: 1.25rem; background: var(--sl-color-gray-6); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: stretch; }
+  .member { display: grid; grid-template-columns: 4rem 1fr; column-gap: 1.1rem; align-items: start; padding: 1.5rem; border-radius: 0.75rem; background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--sl-color-hairline); }
   .member img { border-radius: 999px; width: 4rem; height: 4rem; object-fit: cover; }
-  /* the open seat: the same card as everyone else, marked by a dashed orange edge instead of a filled box */
-  .hiring { background: var(--sl-color-gray-6); box-shadow: none; outline: 1.5px dashed color-mix(in srgb, var(--mk-orange) 70%, transparent); outline-offset: -1.5px; }
-  .plus { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 999px; background: var(--mk-orange); color: #160a01; font-size: 2rem; font-weight: 700; line-height: 1; }
-  h3 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--sl-color-white); }
-  .role { margin: 0.25rem 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--sl-color-accent); }
+  /* the open seat: the same card as everyone else, marked by a dashed edge */
+  .hiring { box-shadow: none; outline: 1px dashed var(--sl-color-gray-4); outline-offset: -1px; }
+  /* on the team page the open seat takes its own full row, so no row ends with a lone card */
+  .mk-team:not(.compact) .hiring { grid-column: 1 / -1; }
+  .mk-team:not(.compact) .hiring .desc { max-width: 36rem; }
+  .plus { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 999px; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light); color: var(--sl-color-gray-2); font-size: 1.75rem; font-weight: 400; line-height: 1; }
+  .nm { margin: 0; font-size: 1.0625rem; font-weight: 550; letter-spacing: -0.01em; line-height: 1.3; color: var(--sl-color-white); }
+  .role { margin: 0.2rem 0 0; font-size: 0.875rem; font-weight: 450; color: var(--sl-color-gray-3); }
   .desc { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--sl-color-gray-2); }
-  .links { display: flex; gap: 1rem; margin: 0.7rem 0 0; font-size: 0.9375rem; font-weight: 600; }
-  .links a { color: var(--sl-color-white); text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 0.2em; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+  .links { display: flex; gap: 1rem; margin: 0.6rem 0 0; font-size: 0.875rem; font-weight: 500; }
+  .links a { color: var(--sl-color-white); text-decoration: underline; text-decoration-color: var(--sl-color-hairline-light); text-underline-offset: 0.2em; transition: color 0.2s ease, text-decoration-color 0.2s ease; }
   .links a:hover { color: var(--mk-orange); text-decoration-color: var(--mk-orange); }
   /* home page: one compact row per person, no empty space */
   .compact ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
@@ -64,11 +67,11 @@ const members: Member[] = [
   @media (max-width: 56rem) { .compact ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 30rem) { .compact ul { grid-template-columns: 1fr; } .compact .hiring { grid-column: auto; } }
   /* every card in a row is the same height, with its content centred, whether or not the person has links */
-  .compact .member { grid-template-columns: 3rem 1fr; align-items: center; align-content: center; column-gap: 0.9rem; min-height: 6.5rem; box-sizing: border-box; padding: 1rem 1.1rem; border-radius: 1rem; }
+  .compact .member { grid-template-columns: 3rem 1fr; align-items: center; align-content: center; column-gap: 0.9rem; min-height: 6.5rem; box-sizing: border-box; padding: 1rem 1.1rem; border-radius: 0.75rem; }
   .compact .member img, .compact .plus { width: 3rem; height: 3rem; }
-  .compact .plus { font-size: 1.5rem; }
+  .compact .plus { font-size: 1.375rem; }
   .compact .desc { display: none; }
-  .compact h3 { font-size: 1rem; }
-  .compact .role { margin-top: 0.1rem; font-size: 0.875rem; }
-  .compact .links { margin-top: 0.3rem; font-size: 0.875rem; gap: 0.8rem; }
+  .compact .nm { font-size: 0.9375rem; }
+  .compact .role { margin-top: 0.1rem; font-size: 0.8125rem; }
+  .compact .links { margin-top: 0.3rem; font-size: 0.8125rem; gap: 0.8rem; }
 </style>

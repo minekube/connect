@@ -138,14 +138,14 @@ assertAll('src/content/docs/guide/joining.md', [
   'What the Server Owner Configures',
 ])
 
-assertAll('src/content/docs/guide/includes/joining.md', [
+assertAll('src/content/docs/guide/includes/_joining.md', [
   '`25565` (normally omitted)',
   '`19132`',
   'cracked.minekube.net',
   'cracked.minekube.com',
 ])
 
-assertAll('src/content/docs/guide/quick-start.md', [
+assertAll('src/content/docs/guide/quick-start.mdx', [
   'Microsoft/Xbox-authenticated Bedrock players can join with or without a linked Java account',
   'Offline/cracked Java players require the endpoint owner to opt in',
   'Bedrock players without valid Microsoft/Xbox authentication cannot join',
@@ -154,7 +154,7 @@ assertAll('src/content/docs/guide/quick-start.md', [
 // The "Endpoint Token" tip is the support surface for Watch auth failures: it must name the token
 // file (not the config that holds the endpoint name) and the org-owned case, and it must not send
 // users to fix their organization selection or keep the old "If your get" typo.
-assertAll('src/content/docs/guide/quick-start.md', [
+assertAll('src/content/docs/guide/quick-start.mdx', [
   'Resetting the token in the',
   'invalidates the previous token immediately',
   'never in the Connector config that holds the',
@@ -164,9 +164,9 @@ assertAll('src/content/docs/guide/quick-start.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/quick-start.md'),
+  readDoc('src/content/docs/guide/quick-start.mdx'),
   'If your get',
-  'src/content/docs/guide/quick-start.md',
+  'src/content/docs/guide/quick-start.mdx',
 )
 
 assertAll('src/content/docs/guide/connectors/plugin.md', [
@@ -494,8 +494,9 @@ assertAll('src/pages/changelog.rss.ts', [
   "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.'",
 ])
 
-assertAll('public/_redirects', [
-  '/guide/changelog /changelog/ 301',
+// /guide/* runs the Worker first, so worker.mjs is the one owner of this redirect
+assertAll('worker.mjs', [
+  "['/guide/changelog', { status: 301, destination: '/changelog/' }]",
 ])
 
 const astroConfig = readDoc('astro.config.mjs')
@@ -509,7 +510,6 @@ assertAll('astro.config.mjs', [
 
 assertAll('src/plugins/llms.ts', [
   "export const site = 'https://connect.minekube.com'",
-  String.raw`/^guide\/includes\//`,
   String.raw`/^changelog\/20/`,
 ])
 

@@ -8,6 +8,7 @@ import { workerConfig } from '../worker.config.mjs';
 const redirectPaths = [
   '/*.html',
   '/guide/*',
+  '/games/*',
   '/changelog/*',
   '/browser',
   '/browser/*',
@@ -104,8 +105,8 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   for (const rule of [
     '/sitemap.xml /sitemap-index.xml 301',
     '/plans.md /plans 301',
-    '/credits /blog/ 301',
-    '/credits.md /blog/ 301',
+    '/credits /blog/minekube-and-akua 301',
+    '/credits.md /blog/minekube-and-akua 301',
   ]) {
     assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
   }
@@ -234,9 +235,13 @@ test('the Worker recreates Pages redirects before Static Assets routing', async 
   const redirects = [
     ['/discord', 302, 'https://discord.com/invite/6vMDqWE'],
     ['/discord/', 302, 'https://discord.com/invite/6vMDqWE'],
+    ['/guide/games/', 301, '/games/'],
+    ['/guide/games.md', 301, '/games.md'],
     ['/guide/changelog', 301, '/changelog/'],
     ['/guide/changelog/', 301, '/changelog/'],
     ['/guide/changelog.html', 301, '/changelog/'],
+    ['/guide/includes/downloads', 301, '/guide/downloads'],
+    ['/guide/includes/joining.html', 301, '/guide/joining'],
   ];
 
   for (const [path, status, destination] of redirects) {

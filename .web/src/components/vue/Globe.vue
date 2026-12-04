@@ -253,9 +253,10 @@ onMounted(async () => {
 
     instance
       .pointsData(props.locations || connectLocations)
-      .pointColor((d) => (d as any).color || props.pointColor || 'white')
-      .pointAltitude(props.pointAltitude || 0.01)
-      .pointRadius((d) => (d as any).size || props.pointRadius || 0.03)
+      // every edge location is one visible orange dot, in the site accent
+      .pointColor(() => props.pointColor || '#ff9800')
+      .pointAltitude(props.pointAltitude || 0.015)
+      .pointRadius(props.pointRadius || 0.7)
       .pointLabel((d) => (d as any).label || '');
 
     instance
@@ -264,7 +265,7 @@ onMounted(async () => {
         (d) => (d as any).color || props.arcColor || 'rgba(255, 255, 255, 0.5)'
       )
       .arcAltitude(props.arcAltitude === undefined ? null : props.arcAltitude) // Allow auto-scaling by default
-      .arcAltitudeAutoScale(props.arcAltitudeAutoScale || 0.5)
+      .arcAltitudeAutoScale(props.arcAltitudeAutoScale || 0.3) // low arcs stay inside the frame
       .arcStroke(props.arcStroke === undefined ? null : props.arcStroke) // Thin line by default
       .arcDashLength(props.arcDashLength || 0.9)
       .arcDashGap(props.arcDashGap || 0.2)
@@ -275,10 +276,10 @@ onMounted(async () => {
 
     // Adapt to container size
     const resizeObserver = new ResizeObserver(() => {
-      const newWidth = globeContainer.value?.clientWidth || globeWidth;
-      const newHeight = globeContainer.value?.clientHeight || globeHeight;
-      instance.width(newWidth);
-      instance.height(newHeight);
+      // the canvas is a square as wide as the column (up to its size), so the canvas never stretches the box
+      const size = Math.min(globeContainer.value?.clientWidth || globeWidth, globeWidth);
+      instance.width(size);
+      instance.height(size);
     });
     if (globeContainer.value) {
       resizeObserver.observe(globeContainer.value);
@@ -341,10 +342,12 @@ watch(
       ref="globeContainer"
       :class="props.class"
       :style="{
-        width: globeWidth + 'px',
-        height: globeHeight + 'px',
-        maxWidth: '100%',
+        // square at any column width, so the globe and its arcs always fit inside the canvas
+        width: '100%',
+        maxWidth: globeWidth + 'px',
+        marginInline: 'auto',
         aspectRatio: '1 / 1',
+        overflow: 'hidden',
       }"
     ></div>
   </ClientOnly>

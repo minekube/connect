@@ -1,7 +1,12 @@
 ---
-title: "What is Minekube Connect?"
+title: "Minekube Connect docs"
 description: "What Minekube Connect is: a DDoS-protected edge network for Minecraft with free public domains, Connectors, the Connect Dashboard and the Browser Hub."
+head:
+  - tag: title
+    content: "Minekube Connect docs: what Connect is and how to start"
 ---
+
+## What is Minekube Connect?
 
 Minekube Connect gives any Minecraft server or proxy a public address and DDoS protection, without port forwarding.
 You run a small **Connector** next to your server. Players join through the Connect edge network, which carries them to you.
@@ -15,7 +20,7 @@ The core features are free and will stay free.
 
 1. **Install a Connector.** The Connect plugin for Paper, Spigot, Velocity or BungeeCord, or Gate with Connect switched on.
 2. **Your server links to the edge.** The Connector opens an outbound tunnel to the nearest Connect edge and gets a name, for example `live-beru`.
-3. **Players join by name.** They type `live-beru.play.minekube.net` or your own domain. Connect filters attacks and routes them through the tunnel to your server.
+3. **Players join by name.** They type <code class="mk-nowrap">live-beru.play.minekube.net</code> or your own domain. Connect filters attacks and routes them through the tunnel to your server.
 
 The tunnel is outbound, so no ports need to be opened and your server's IP address is never published.
 
@@ -71,7 +76,7 @@ Connect uses two kinds of sessions:
 - **Endpoint sessions** run from your Connector to the Connect edge and wait for incoming players.
 - **Player sessions** run from the Connect edge to an endpoint with an active Connector, one per joining player.
 
-## Next steps <a id="let-s-speedrun-the-quick-start"></a><a id="the-connect-plugin"></a>
+## <a id="let-s-speedrun-the-quick-start"></a><a id="the-connect-plugin"></a>Next steps
 
 - [Quick start](/guide/quick-start): link your first server in a few minutes
 - [Connectors](/guide/connectors/): choose between the Java plugin and Gate

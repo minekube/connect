@@ -1,0 +1,21 @@
+---
+title: Get players
+description: Give every server a public address players join by name, with no open port, and let them find it in the in-game Browser Hub.
+sidebar: {order: 7}
+---
+
+Players join your server by name, from Minecraft, with no port forwarding and without ever seeing its IP address. Add a Connect connector, share one address, and players can also find the server in the in‑game Browser Hub.
+
+## Share the address for this world
+
+Install a [Connect connector](/guide/quick-start) on the running server or its proxy. When the connector is online, join its `<endpoint>.play.minekube.net` address in Minecraft and send that address to your players. A player joining this address visits your existing world; they do not need an Akua account or a separate Install.
+
+## Use your own domain
+
+If players already know your server by name, [point a custom domain at the endpoint](/guide/domains). Test the name from a Minecraft client before announcing it.
+
+## Find the game in the Browser Hub
+
+Players can join `minekube.net` or use `/browser` on the Connect Network to browse endpoints in‑game. Open the hub, find your online server and join it as a player would. See [Browser Hub](/guide/advertising#browser-hub) for discovery and fallback behavior.
+
+![The in-game Connect Browser Hub](/images/browser-hub.png)

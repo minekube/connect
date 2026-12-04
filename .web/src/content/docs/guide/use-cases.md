@@ -17,7 +17,7 @@ The Connect Network gives every connected server a public, protected address, so
 
 Connect is a public place where players browse all connected servers from in-game. Players can join your server directly by your domain, or discover it in the Connect Browser Hub.
 
-## Move players between your servers <Badge type="caution">Planned</Badge> <a id="move-players-between-your-servers-without-managing-an-own-proxy"></a>
+## <a id="move-players-between-your-servers-without-managing-an-own-proxy"></a>Move players between your servers <Badge type="caution">Planned</Badge>
 
 Today, moving players between servers is done by your own proxy (Gate, Velocity or BungeeCord) behind Connect.
 

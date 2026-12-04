@@ -1,0 +1,128 @@
+---
+// Get the Connector: pick the platform, then one orange download button with the file, version and size.
+// Used by the docs overview and the quick start; the Downloads page uses the same .mk-dlb button (global.css).
+import {fileMeta, platforms, releaseUrl} from '../connector'
+import {icon} from '../icons'
+
+interface Props {
+  /** unique per page, used for the tab and panel ids */
+  id: string
+  /** the related guides under each panel (docs overview) */
+  links?: boolean
+  /** the Follow the quick start link; off on the quick start itself */
+  quickstart?: boolean
+}
+const {id, links = false, quickstart = true} = Astro.props
+const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
+const dlIco = svg('download')
+const extIco = svg('external')
+const arrowIco = svg('arrow')
+---
+
+<div class="mk-cd" data-cd>
+  <div class="cd-tabs" role="tablist" aria-label="Your server platform">
+    {platforms.map((p, i) => (
+      <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span class="ico"><img src={p.icon} alt="" width="20" height="20" /></span><span class="nm">{p.name}</span>{!p.file && <span class="rec">Built in</span>}
+      </button>
+    ))}
+  </div>
+  {platforms.map((p, i) => {
+    const meta = p.file ? fileMeta(p.file) : 'Opens the Gate guide'
+    return (
+      <div class="cd-panel" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
+        <div class="cd-actions">
+          {p.file ? (
+            <a class="mk-dlb" href={`${releaseUrl}/${p.file}`} download>
+              <span class="i" set:html={dlIco} />
+              <span class="t"><strong>Download {p.file}</strong>{meta && <small>{meta}</small>}</span>
+            </a>
+          ) : (
+            <a class="mk-dlb" href="https://gate.minekube.com/guide/connect" target="_blank" rel="noreferrer">
+              <span class="i" set:html={extIco} />
+              <span class="t"><strong>Enable Connect in Gate</strong><small>{meta}</small></span>
+            </a>
+          )}
+          {quickstart && <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>}
+        </div>
+        <p class="cd-hint">
+          {p.file ? <>Put it in <code>plugins/</code> and start the server. The console prints your public address.</> : <>Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.</>}
+        </p>
+        {links && <p class="cd-links"><span>Next</span>{p.links.map(([t, h]) => <a href={h}>{t}</a>)}</p>}
+      </div>
+    )
+  })}
+</div>
+
+<script>
+  // Tabs: click or arrow keys pick the platform; only the chosen panel is shown.
+  document.querySelectorAll<HTMLElement>('[data-cd]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')]
+    const pick = (t: HTMLButtonElement) => tabs.forEach((x) => {
+      const on = x === t
+      x.setAttribute('aria-selected', String(on))
+      x.tabIndex = on ? 0 : -1
+      root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`)!.hidden = !on
+    })
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(t))
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (!d) return
+        e.preventDefault()
+        const n = tabs[(i + d + tabs.length) % tabs.length]
+        n.focus()
+        pick(n)
+      })
+    })
+  })
+</script>
+
+<style>
+  .mk-cd { container-type: inline-size; border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius, 0.75rem); background: var(--sl-color-black); overflow: hidden; }
+  /* the platforms: four equal tabs, logo and name; the chosen one is lit with an orange underline */
+  .cd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--sl-color-gray-5); background: var(--sl-color-gray-6); }
+  .cd-tabs button {
+    all: unset; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; height: 3rem; padding: 0 0.75rem;
+    font-size: 0.875rem; font-weight: 500; color: var(--sl-color-gray-3); cursor: pointer; white-space: nowrap; transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .cd-tabs button + button { box-shadow: inset 1px 0 0 var(--sl-color-gray-5); }
+  /* every logo on the same light tile, so the dark Velocity and BungeeCord marks read on dark tabs too */
+  .ico { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; flex: none; border-radius: 0.375rem; background: #f4f4f5; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .ico img { width: 1rem; height: 1rem; object-fit: contain; }
+  .rec { padding: 0.05rem 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--mk-orange) 16%, transparent); color: var(--mk-orange-text); font-size: 0.6875rem; font-weight: 600; }
+  .cd-tabs button:hover { color: var(--sl-color-white); background: var(--mk-hover); }
+  .cd-tabs button[aria-selected='true'] { color: var(--sl-color-white); background: var(--sl-color-black); }
+  .cd-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--mk-orange); }
+  .cd-tabs button:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: -2px; }
+
+  .cd-panel { padding: 1.25rem; }
+  .cd-panel[hidden] { display: none; }
+  .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  .cd-qs { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9375rem; font-weight: 500; color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
+  .cd-qs:hover { color: var(--sl-color-white); }
+  .cd-qs :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .cd-qs:hover :global(svg) { transform: translateX(2px); }
+  .cd-hint { margin: 0.875rem 0 0 !important; font-size: 0.8125rem; line-height: 1.5; color: var(--sl-color-gray-3); text-wrap: pretty; }
+  .cd-hint code { font-family: var(--sl-font-mono); font-size: 0.75rem; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+  /* the related guides: real links, underlined, after a quiet label */
+  .cd-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 1.25rem; margin: 1rem 0 0 !important; padding-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); font-size: 0.875rem; }
+  .cd-links span { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+  .cd-links a { color: var(--sl-color-white); text-decoration: underline; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 0.25em; }
+  .cd-links a:hover { color: var(--mk-orange-text); text-decoration-color: currentColor; }
+
+  /* narrow panels: the names under the logos; on phones the button spans the full width and the rest stacks */
+  @container (max-width: 34rem) {
+    .cd-tabs button { flex-direction: column; justify-content: flex-start; gap: 0.3rem; height: 4.75rem; padding: 0.75rem 0.5rem 0; box-sizing: border-box; font-size: 0.6875rem; letter-spacing: -0.005em; }
+    .ico { width: 1.5rem; height: 1.5rem; margin-bottom: 0.1rem; }
+    .ico img { width: 1.125rem; height: 1.125rem; }
+    .rec { margin-top: -0.15rem; padding: 0; background: none; font-size: 0.625rem; line-height: 1; }
+  }
+  @container (max-width: 26rem) {
+    .cd-panel { padding: 1rem; }
+    .cd-actions { display: grid; }
+    .cd-actions .mk-dlb { width: 100%; }
+    .cd-links { display: grid; }
+    .cd-qs { justify-self: start; font-size: 0.875rem; }
+  }
+</style>

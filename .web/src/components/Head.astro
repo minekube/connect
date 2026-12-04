@@ -1,9 +1,8 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro'
 import {isLlmsPage, mdPath} from '../plugins/llms'
-// the two fonts every page shows above the fold (body text and the wordmark), fetched before the CSS asks for them
+// the font every page shows above the fold, fetched before the CSS asks for it
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
-import archivoFont from '../assets/fonts/archivo-latin-display.woff2?url'
 
 const site = 'https://connect.minekube.com'
 const route = Astro.locals.starlightRoute
@@ -21,14 +20,14 @@ for (const tag of route.head) {
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
 }
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
-const noindex = id.startsWith('guide/includes/') || /^changelog\/20\d\d-/.test(id) || id === '404'
+const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
 const image = d.imageUrl ? new URL(d.imageUrl, site).href : `${site}/og-image.png`
 const description = d.description ?? 'The ingress tunnel for Minecraft servers: a public address and DDoS protection for any server, even on localhost.'
 const home = path === '/'
-const docs = id.startsWith('guide/') || id === 'guide'
+const docs = /^(guide|games)(\/|$)/.test(id)
 
 const org = {'@type': 'Organization', '@id': `${site}/#org`, name: 'Minekube', url: 'https://minekube.com', logo: `${site}/minekube-logo.png`,
   sameAs: ['https://github.com/minekube', 'https://x.com/minekube', 'https://minekube.com/discord']}
@@ -71,6 +70,15 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 ---
 
 <Default />
+<!-- Page to page without a white flash: native cross-document view transitions (Chrome and Edge 126+, Safari 18.2+;
+     other browsers navigate normally). The opt-in must be inline: Chrome decides it from the styles present when the
+     new page first resolves style, which can be before an external stylesheet has arrived, and then skips the
+     transition ("ViewTransition opt-in disabled"). Off with the OS reduced-motion setting. The transition itself is
+     styled in global.css. -->
+<style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<!-- Hold the first paint until the page is parsed up to its footer, so a page never appears half built: during a
+     navigation the browser keeps showing the previous page meanwhile. -->
+<link rel="expect" href="#mk-site-footer" blocking="render" />
 <!-- Chrome prerenders a page while its link is hovered, so the click shows it at once. -->
 <script type="speculationrules" set:html={'{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.rss","/*.xml","/*.txt","/*.md","/*.json"]}}]},"eagerness":"moderate"}]}'} />
 <meta property="og:image" content={image} />
@@ -78,11 +86,10 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={d.imageAlt ?? d.title} />
 <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin />
 {home && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 <link rel="alternate" type="text/plain" title="LLM index" href={`${site}/llms.txt`} />
-{isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}
+{!d.draft && isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}
 {post && (
   <>
     <meta property="og:image:width" content={String(d.imageWidth ?? 1200)} />

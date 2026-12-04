@@ -68,7 +68,7 @@ globally, effectively reducing latency and securing the data path.
 
 <div class="mk-arch-wrap not-content">
 <div class="mk-arch wide" role="img" aria-label="Alex joins the Connect edge in Ashburn; the session crosses the Connect network to the edge in Singapore, where the Connector has opened a tunnel from the server.">
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 16 0v1"/></svg><strong>Alex</strong><small>player near Ashburn</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="user"></svg><strong>Alex</strong><small>player near Ashburn</small></div>
 <div class="a-link"><span>join</span></div>
 <div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Edge</strong><small>Ashburn</small></div>
 <div class="a-link"><span>Connect network</span></div>

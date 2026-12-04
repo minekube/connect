@@ -1,10 +1,12 @@
 import {defineConfig} from 'astro/config'
 import starlight from '@astrojs/starlight'
+import sidebarTopics from 'starlight-sidebar-topics'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import {cloudflare} from '@cloudflare/vite-plugin'
 import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
+import {remarkConnectorMeta} from './src/plugins/connector-meta'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
@@ -23,6 +25,77 @@ export const site = 'https://connect.minekube.com'
 const analytics = process.env.NODE_ENV === 'production' && docsTarget() === 'production'
 const discordLink = 'https://minekube.com/discord'
 
+const connectSidebar = [
+  // Docs structure: get started, then set up a Connector, then concepts, task guides,
+  // reference, and background. New pages go in the group that matches what the reader does.
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/guide/'},
+      {label: 'Quick start', link: '/guide/quick-start'},
+      {label: 'Downloads', link: '/guide/downloads'},
+      {label: 'Join your server', link: '/guide/joining'},
+    ],
+  },
+  {
+    label: 'Connectors',
+    items: [
+      {label: 'Overview', link: '/guide/connectors/'},
+      {label: 'Gate connector', link: '/guide/connectors/gate'},
+      {label: 'Java plugin connector', link: '/guide/connectors/plugin'},
+    ],
+  },
+  {
+    label: 'Concepts',
+    items: [
+      {label: 'How tunnels work', link: '/guide/tunnels'},
+      {label: 'Edge locations', link: '/guide/locations'},
+      {label: 'DDoS and bot protection', link: '/guide/protections'},
+    ],
+  },
+  {
+    label: 'Guides',
+    items: [
+      {label: 'Host from your own PC', link: '/guide/localhost'},
+      {label: 'Use a custom domain', link: '/guide/domains'},
+      {label: 'Bedrock players', link: '/guide/bedrock'},
+      {label: 'Forwarding and topologies', link: '/guide/topologies'},
+      {label: 'Login and auth plugins', link: '/guide/login-plugins'},
+      {label: 'Offline mode', link: '/guide/offline-mode'},
+      {label: 'Advertise your server', link: '/guide/advertising'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [
+      {label: 'Compatibility matrix', link: '/guide/compatibility'},
+      {label: 'Login plugin integration', link: '/guide/login-plugin-integration'},
+      {label: 'AuthSession API', link: '/guide/auth-api', badge: {text: 'Soon', variant: 'danger'}},
+    ],
+  },
+  {
+    label: 'About Connect',
+    collapsed: true,
+    items: [
+      {label: 'Why Connect', link: '/guide/why'},
+      {label: 'Use cases', link: '/guide/use-cases'},
+      {label: 'Roadmap', link: '/guide/roadmap'},
+      {label: 'Adoption plan', link: '/guide/adoption-plan'},
+    ],
+  },
+  {
+    label: 'Minekube',
+    items: [
+      {label: 'Plans', link: '/plans'},
+      {label: 'Changelog', link: '/changelog/'},
+      {label: 'Blog', link: '/blog/'},
+      {label: 'Team', link: '/team'},
+      {label: 'Gate Proxy', link: 'https://gate.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+      {label: 'Dashboard', link: 'https://app.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+    ],
+  },
+]
+
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -32,7 +105,7 @@ export default defineConfig({
   // the same file layout VitePress produced, so every existing URL keeps resolving.
   build: {format: 'preserve'},
   markdown: {
-    remarkPlugins: [remarkCompat],
+    remarkPlugins: [remarkCompat, remarkConnectorMeta],
   },
   // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
   // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;
@@ -44,7 +117,7 @@ export default defineConfig({
     // Own sitemap (Starlight skips its built-in one when this is present): no include
     // fragments or dated changelog partials, and index pages keep their trailing slash.
     sitemap({
-      filter: (page) => !/\/(guide\/includes|changelog\/20\d\d-)/.test(page) && !page.endsWith('/404'),
+      filter: (page) => !/\/changelog\/20\d\d-/.test(page) && !page.endsWith('/404'),
       serialize: (item) => {
         const path = new URL(item.url).pathname.replace(/\/$/, '')
         if (indexDirs.has(path)) item.url = site + path + '/'
@@ -55,7 +128,7 @@ export default defineConfig({
       title: 'Minekube Connect',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'The Ingress Tunnel for Minecraft Servers',
+      description: 'Put any Minecraft server online: a public address and DDoS protection, with no open port and no IP to share.',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},
@@ -81,6 +154,9 @@ export default defineConfig({
       expressiveCode: {
         themes: ['github-dark-default', 'github-light-default'],
         styleOverrides: {borderRadius: '0.5rem', frames: {shadowColor: 'transparent'}},
+        // Code never scrolls sideways: long lines wrap at the column edge. A wrapped shell command keeps a
+        // hanging indent so its continuation reads as the same command; copy still copies the original line.
+        defaultProps: {wrap: true, overridesByLang: {'bash,sh,shell,shellscript,zsh,console,powershell,ps,ps1,cmd,bat': {hangingIndent: 4}}},
       },
       head: [
         {tag: 'link', attrs: {rel: 'alternate', type: 'application/rss+xml', title: 'The Minekube Blog RSS Feed', href: `${site}/feed.rss`}},
@@ -93,81 +169,22 @@ export default defineConfig({
 const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{api_host:'https://ph.minekube.com'});const mkIdle=()=>setTimeout(()=>('requestIdleCallback' in window?requestIdleCallback(mkPh,{timeout:6000}):mkPh()),3500);const mkStart=()=>document.readyState==='complete'?mkIdle():addEventListener('load',mkIdle,{once:true});document.prerendering?document.addEventListener('prerenderingchange',mkStart,{once:true}):mkStart()`,
         }] : []),
         {
+          // agent prompts (rendered by remarkCompat): Show all/Less opens the prompt; Copy puts it on the clipboard, or selects it where the clipboard is blocked
+          tag: 'script',
+          content: `(()=>{if(window.mkAgentPrompt)return;window.mkAgentPrompt=1;document.addEventListener('click',async e=>{const t=e.target;if(!t||!t.closest)return;const m=t.closest('[data-agent-prompt-more]');if(m){const f=m.closest('.agent-prompt'),o=!f.hasAttribute('data-open');f.toggleAttribute('data-open',o);m.setAttribute('aria-expanded',String(o));return}const b=t.closest('[data-agent-prompt-copy]');if(!b)return;const f=b.closest('.agent-prompt'),pre=f.querySelector('.ap-text'),s=f.querySelector('.ap-status');let ok=true;try{await navigator.clipboard.writeText(pre.textContent)}catch{ok=false;const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}if(ok)b.dataset.copied='';s.textContent=ok?'Prompt copied':'Prompt selected, press Ctrl+C or Command+C to copy';clearTimeout(b.mkT);b.mkT=setTimeout(()=>{delete b.dataset.copied;s.textContent=''},1800)})})()`,
+        },
+        {
           // code-group tabs (rendered by remarkCompat)
           tag: 'script',
           content: `(()=>{const pick=b=>{const g=b.closest('.code-group');g.querySelectorAll('.code-group-tabs button').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});g.querySelectorAll(':scope>.code-group-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)};document.addEventListener('click',e=>{const b=e.target.closest('.code-group-tabs button');if(b)pick(b)});document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.code-group-tabs button');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const all=[...b.parentElement.querySelectorAll('button')],i=all.indexOf(b);const n=e.key==='Home'?all[0]:e.key==='End'?all[all.length-1]:all[(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length];e.preventDefault();n.focus();pick(n)})})()`,
         },
       ],
-      sidebar: [
-        // Docs structure: get started, then set up a Connector, then concepts, task guides,
-        // reference, and background. New pages go in the group that matches what the reader does.
-        {
-          label: 'Get started',
-          items: [
-            {label: 'Overview', link: '/guide/'},
-            {label: 'Quick start', link: '/guide/quick-start'},
-            {label: 'Downloads', link: '/guide/downloads'},
-            {label: 'Join your server', link: '/guide/joining'},
-          ],
-        },
-        {
-          label: 'Connectors',
-          items: [
-            {label: 'Overview', link: '/guide/connectors/'},
-            {label: 'Gate connector', link: '/guide/connectors/gate'},
-            {label: 'Java plugin connector', link: '/guide/connectors/plugin'},
-          ],
-        },
-        {
-          label: 'Concepts',
-          items: [
-            {label: 'How tunnels work', link: '/guide/tunnels'},
-            {label: 'Edge locations', link: '/guide/locations'},
-            {label: 'DDoS and bot protection', link: '/guide/protections'},
-          ],
-        },
-        {
-          label: 'Guides',
-          items: [
-            {label: 'Host from your own PC', link: '/guide/localhost'},
-            {label: 'Use a custom domain', link: '/guide/domains'},
-            {label: 'Bedrock players', link: '/guide/bedrock'},
-            {label: 'Forwarding and topologies', link: '/guide/topologies'},
-            {label: 'Login and auth plugins', link: '/guide/login-plugins'},
-            {label: 'Offline mode', link: '/guide/offline-mode'},
-            {label: 'Advertise your server', link: '/guide/advertising'},
-          ],
-        },
-        {
-          label: 'Reference',
-          items: [
-            {label: 'Compatibility matrix', link: '/guide/compatibility'},
-            {label: 'Login plugin integration', link: '/guide/login-plugin-integration'},
-            {label: 'AuthSession API', link: '/guide/auth-api', badge: {text: 'Soon', variant: 'danger'}},
-          ],
-        },
-        {
-          label: 'About Connect',
-          collapsed: true,
-          items: [
-            {label: 'Why Connect', link: '/guide/why'},
-            {label: 'Use cases', link: '/guide/use-cases'},
-            {label: 'Roadmap', link: '/guide/roadmap'},
-            {label: 'Adoption plan', link: '/guide/adoption-plan'},
-          ],
-        },
-        {
-          label: 'Minekube',
-          items: [
-            {label: 'Plans', link: '/plans'},
-            {label: 'Changelog', link: '/changelog/'},
-            {label: 'Blog', link: '/blog/'},
-            {label: 'Team', link: '/team'},
-            {label: 'Gate Proxy', link: 'https://gate.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
-            {label: 'Dashboard', link: 'https://app.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
-          ],
-        },
-      ],
+      plugins: [sidebarTopics([
+        {id: 'connect', label: 'Minekube Connect', link: '/guide/', items: connectSidebar},
+        {id: 'games', label: 'Minekube Games', link: '/games/', items: [
+          {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
+        ]},
+      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],

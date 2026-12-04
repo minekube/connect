@@ -1,0 +1,272 @@
+---
+// The Minekube Games landing page, in the language of the Connect home: the name in Minekube's gradient, one promise,
+// the two first steps, and the product picture: your agent works on your cluster, the cluster runs what you installed,
+// players join through Minekube Connect, and other owners get a copy by link. Then the three benefits, the first
+// commands, where it runs, shipping, sharing and players, and the first steps once more.
+// The words live in ../games-landing.ts (shared with /games.md).
+import {benefits, build, hero, levels, more} from '../games-landing'
+import GamesStage from './GamesStage.astro'
+import {icon} from '../icons'
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// `code` in a line is shown as code (kept together with the punctuation after it); units, "in-game" and
+// "cluster-admin" never break across lines
+const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`).replace(/(\d) (vCPU|CPU|GiB|days)/g, '$1&nbsp;$2').replace(/(in|cluster)-(game|admin)/g, '$1&#8209;$2')
+// The first commands as the guides show them (games/network, games/packaging): real commands, no invented output.
+type Line = [cmd: string, args?: string]
+const buildSteps: Line[] = [
+  ['# a cluster on Akua (or New cluster on akua.dev/clusters)'],
+  ['akua clusters create', ' --kind hosted --name my-network --region-id REGION_ID'],
+  ['# cluster-admin kubectl, for you and your coding agent'],
+  ['akua clusters get-credentials', ' CLUSTER_ID --workspace WORKSPACE'],
+  ['kubectl get nodes'],
+  ['# your lobby, game servers and proxy'],
+  ['akua installs create', ' --input install.json'],
+]
+const shipSteps: Line[] = [
+  ['# akua.toml and package.k, next to your game'],
+  ['akua pkg init'],
+  ['akua pkg check'],
+  ['# from your terminal or your own CI'],
+  ['akua pkg publish'],
+]
+const [ship, ...pair] = more
+const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+---
+
+<div class="mk-home mk-games not-content">
+  <section class="hero wrap" aria-labelledby="_top">
+    <div class="hero-copy">
+      <h1 id="_top"><span class="brand">{hero.eyebrow}</span> <span class="h1-line">{hero.title}</span></h1>
+      <p class="lead" set:html={rich(hero.lede)} />
+      <div class="actions">
+        <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
+        <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+      </div>
+    </div>
+    <figure class="hero-visual">
+      <!-- your agent -> your cluster (what you installed) -> Minekube Connect <- players; share by link to other owners -->
+      <GamesStage />
+    </figure>
+    <a class="scroll-cue" href="#benefits"><span>See how it works</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a>
+  </section>
+
+  <section class="benefits wrap" id="benefits" aria-label="Why Minekube Games">
+    <ul>
+      {benefits.map((b) => (
+        <li>
+          <span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(b.icon)} /></span>
+          <h2>{b.title}</h2>
+          <p set:html={rich(b.text)} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="split wrap" aria-labelledby={build.id}>
+    <div class="sec-head">
+      <h2 id={build.id}>{build.title}</h2>
+      <p>{build.text}</p>
+      <a class="more" href={build.link.href}>{build.link.text}</a>
+    </div>
+    <figure class="term" aria-label="The first commands, from the Build your network guide">
+      <div class="term-bar"><span></span><span></span><span></span><em>my-network: terminal</em></div>
+      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
+    </figure>
+  </section>
+
+  <section class="levels wrap" aria-labelledby={levels.id}>
+    <div class="sec-head">
+      <h2 id={levels.id}>{levels.title}</h2>
+      <p>{levels.text}</p>
+    </div>
+    <ol class="cards">
+      {levels.cards.map((c, i) => (
+        <li>
+          <span class="lvl" aria-hidden="true">{i + 1}</span>
+          <h3>{c.title}</h3>
+          <p set:html={rich(c.text)} />
+        </li>
+      ))}
+    </ol>
+    <a class="more" href={levels.link.href}>{levels.link.text}</a>
+  </section>
+
+  <section class="split mirror wrap" aria-labelledby={ship.id}>
+    <figure class="term" aria-label="Publishing a version, from the Package your game guide">
+      <div class="term-bar"><span></span><span></span><span></span><em>my-game: terminal</em></div>
+      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
+    </figure>
+    <div class="sec-head">
+      <h2 id={ship.id}>{ship.title}</h2>
+      <p set:html={rich(ship.text)} />
+      <a class="more" href={ship.link.href}>{ship.link.text}</a>
+    </div>
+  </section>
+
+  <section class="pair wrap" aria-label="Share and bring players">
+    {pair.map((m) => (
+      <article aria-labelledby={m.id}>
+        <span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(m.icon)} /></span>
+        <h2 id={m.id}>{m.title}</h2>
+        <p set:html={rich(m.text)} />
+        <a class="more" href={m.link.href}>{m.link.text}</a>
+      </article>
+    ))}
+  </section>
+
+  <section class="closing wrap" aria-labelledby="closing-title">
+    <h2 id="closing-title">{hero.title}</h2>
+    <div class="actions">
+      <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
+      <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  /* full-width page like the Connect home (Home.astro sets the same rules for its page) */
+  .content-panel:has(.mk-games) { padding: 0 !important; border: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-games) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-games) { padding-top: 0 !important; }
+  .content-panel:has(.mk-games) .sl-markdown-content { margin: 0; }
+</style>
+
+<style>
+  /* the Connect home's system: neutral surfaces, 1px hairlines, Inter, orange only for the primary action */
+  .mk-games {
+    --ink: var(--sl-color-white);
+    --soft: var(--sl-color-gray-2);
+    --muted: var(--sl-color-gray-3);
+    --line: var(--sl-color-hairline);
+    --line-2: var(--sl-color-hairline-light);
+    --card: var(--sl-color-black);
+    --accent: var(--mk-orange);
+    --gap: clamp(5rem, 8vw, 6.5rem);
+    color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: var(--gap); overflow-x: clip;
+  }
+  .mk-games :where(h1, h2, h3, p, ul, ol, figure, pre) { margin: 0; }
+  .mk-games :where(a) { color: inherit; }
+  .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
+  .mk-games section + section { margin-top: var(--gap); }
+  .mk-games h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+  .mk-games h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .mk-games code { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+
+  /* buttons: pills, the primary one in brand orange and a little larger */
+  .mk-games .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; padding: 0 1.375rem; box-sizing: border-box;
+    font-weight: 550; font-size: 1rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
+    color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mk-games .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+  .mk-games .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .mk-games .btn.primary:hover { background: #ffa726; }
+  .btn > span { display: inline-flex; }
+  .btn :global(svg) { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .btn:hover :global(svg) { transform: translateX(2px); }
+  .mk-games a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* text links: 44px tall to tap, without taking more room */
+  .mk-games .more { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; margin-block: 0.65rem -0.6rem; font-size: 0.9375rem; font-weight: 550; color: var(--ink); text-decoration: none; }
+  .mk-games .more::after { content: '→'; transition: transform 0.15s ease; }
+  .mk-games .more:hover::after { transform: translateX(2px); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+
+  /* ---------------- hero: the promise left, the picture right ---------------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; padding-top: var(--mk-top-space); }
+  @media (min-width: 56.01rem) {
+    .hero { min-height: min(calc(100svh - var(--sl-nav-height)), 56rem); box-sizing: border-box; grid-template-rows: 1fr auto; padding-bottom: 1.5rem; }
+  }
+  .hero-copy { min-width: 0; }
+  .hero h1 { font-weight: 650; font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .hero h1 .brand {
+    display: block; width: fit-content; padding-bottom: 0.08em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    --g1: var(--mk-magenta); --g2: var(--mk-orange);
+  }
+  :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
+  .h1-line { display: block; }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
+
+  /* the picture: one column of nodes; your cluster is the lit one */
+  .hero-visual { min-width: 0; }
+  .hero-visual :global(.stage) { margin-inline: auto 0; }
+
+  .scroll-cue { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
+  .scroll-cue:hover { color: var(--ink); }
+  .scroll-cue svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .scroll-cue:hover svg { transform: translateY(2px); }
+
+  /* ---------------- the three benefits: one row of hairline cells ---------------- */
+  .mk-games .benefits { margin-top: 1.5rem; }
+  .benefits ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
+  .benefits li { display: grid; align-content: start; gap: 0.4rem; padding: 1.5rem; background: var(--card); }
+  .mk-games .benefits h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
+  .benefits p, .pair p, .cards p { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+  .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
+  .b-ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------------- sections ---------------- */
+  .sec-head { display: grid; gap: 0.75rem; max-width: 36rem; }
+  .sec-head p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+  .sec-head .more { justify-self: start; }
+
+  /* words and a terminal side by side; the ship section mirrors build */
+  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+  .split.mirror { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .term { min-width: 0; border-radius: 0.75rem; overflow: hidden; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -20px rgb(0 0 0 / 0.5); }
+  .term-bar { display: flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.875rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); background: #161618; }
+  .term-bar span { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #3a3a3e; }
+  .term-bar em { margin-left: 0.5rem; font-style: normal; font-size: 0.75rem; color: #8b8b90; }
+  .term pre { display: grid; gap: 0.2rem; padding: 1rem 1rem 1.25rem; font-family: var(--sl-font-mono); font-size: 0.78125rem; line-height: 1.6; color: #ededef; background: none; border: 0; }
+  /* long commands wrap instead of scrolling; the continuation hangs under the command, past the prompt */
+  .term pre > span { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
+  .term .c { color: #7c7c82; }
+  .term .c:not(:first-child) { margin-top: 0.6rem; }
+  .term .p { color: var(--mk-orange); }
+  .term .a { color: #a5a5ab; }
+  /* a line breaks only between words, never inside a flag such as --workspace */
+  .term .t { white-space: nowrap; }
+  .mk-games :global(.nw) { white-space: nowrap; }
+
+  /* where it runs: four levels, from most handled for you to most control */
+  .cards { list-style: none; padding: 0; margin-top: 2.25rem !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .cards li { display: grid; align-content: start; gap: 0.4rem; padding: 1.25rem 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
+  .lvl { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.5rem; border-radius: 50%; font-size: 0.8125rem; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+  /* share and players: a pair, their links on one line */
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .pair article { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
+  .mk-games .pair h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
+  .pair .more { margin-top: auto; padding-top: 1.25rem; }
+
+  /* the first steps once more */
+  .closing { display: grid; justify-items: center; gap: 0.25rem; text-align: center; }
+  .mk-games .closing h2 { max-width: 30rem; }
+  .closing .actions { justify-content: center; margin-top: 1.5rem; }
+
+  @media (max-width: 64rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 56rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .hero-visual :global(.stage) { margin-inline: auto; }
+    .scroll-cue { display: none; }
+    .split, .split.mirror { grid-template-columns: minmax(0, 1fr); }
+    .split.mirror .term { order: 2; }
+    .benefits ul, .pair { grid-template-columns: minmax(0, 1fr); }
+    /* each benefit as one line of icon and text */
+    .benefits li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
+    .benefits .b-ico { grid-row: 1 / span 2; margin: 0; }
+  }
+  @media (max-width: 30rem) {
+    .actions { display: grid; width: 100%; }
+    .closing .actions { justify-self: stretch; }
+    .mk-games .btn { width: 100%; }
+    .cards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    /* each level as its number beside its text */
+    .cards li { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; row-gap: 0.25rem; padding: 1rem 1.125rem; }
+    .lvl { grid-row: 1 / span 2; margin: 0; }
+    .benefits li, .pair article { padding: 1.25rem; }
+    .term pre { font-size: 0.75rem; }
+  }
+</style>

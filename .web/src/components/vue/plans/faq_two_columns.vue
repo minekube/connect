@@ -86,7 +86,7 @@ const faqs = [
 .head h2 { white-space: nowrap; }
 @media (max-width: 72rem) { .head h2 { white-space: normal; } }
 @media (max-width: 56rem) { .head { grid-template-columns: 1fr; } }
-.head h2 { margin: 0; font-family: var(--mk-display); font-weight: 750; font-stretch: 82%; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.02; letter-spacing: -0.02em; color: var(--sl-color-white); }
+.head h2 { margin: 0; font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--sl-color-white); }
 .head p { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--sl-color-gray-2); }
 .head a { color: var(--sl-color-white); font-weight: 650; text-decoration: underline; text-decoration-color: var(--mk-orange); text-underline-offset: 0.2em; transition: color 0.2s ease; }
 .head a:hover { color: var(--mk-orange); }
@@ -96,7 +96,7 @@ const faqs = [
 .faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.4rem; border-radius: 1.1rem; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
-.faq h3 { margin: 0; font-family: var(--sl-font); font-stretch: 100%; letter-spacing: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; color: var(--sl-color-white); text-wrap: pretty; }
+.faq h3 { margin: 0; font-family: var(--sl-font); letter-spacing: 0; font-size: 1.0625rem; font-weight: 650; line-height: 1.4; color: var(--sl-color-white); text-wrap: pretty; }
 .chev { flex: none; width: 1.25rem; height: 1.25rem; color: var(--sl-color-gray-3); transition: transform 0.3s cubic-bezier(.3,.7,.2,1), color 0.2s ease; }
 details[open] .chev { transform: rotate(180deg); color: var(--mk-orange); }
 /* the answer grows to its height where the browser supports it; elsewhere it simply appears */

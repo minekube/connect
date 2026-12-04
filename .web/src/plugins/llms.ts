@@ -1,17 +1,20 @@
 import {getCollection, type CollectionEntry} from 'astro:content'
 import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
+import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
+import {platforms, releaseUrl} from '../connector'
 
 export const site = 'https://connect.minekube.com'
 
-// Same exclusions as the old vitepress-plugin-llms config: include fragments,
-// dated changelog partials, and placeholder or duplicate pages. MDX pages that
+// Same exclusions as the old vitepress-plugin-llms config: dated changelog
+// partials, and placeholder or duplicate pages (include fragments are _-prefixed,
+// so they are no pages at all). MDX pages that
 // are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^guide\/includes\//, /^changelog\/20/, /^guide\/downloads$/, /^guide\/games$/, /^(index|plans|team|blog|404)$/]
+const ignore = [/^design\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
-  return docs.filter((e) => e.id !== '' && !ignore.some((r) => r.test(e.id)))
+  return docs.filter((e) => !e.data.draft && e.id !== '' && !ignore.some((r) => r.test(e.id)))
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
@@ -25,21 +28,41 @@ const stripTags = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&
 /** The site's HTML blocks in content (diagrams, download cards, setup cards) as plain Markdown. */
 function flattenHtml(src: string) {
   return src
+    // an address kept on one line is plain inline code in Markdown
+    .replace(/<code class="mk-nowrap">([^<]+)<\/code>/g, "`$1`")
+    // a badge written as its span (MDX pages)
+    .replace(/<span class="mk-badge[^"]*">([^<]+)<\/span>/g, '**$1**')
+    // the connector download picker: one link per platform
+    .replace(/<div class="not-content mk-qs-dl"><ConnectorDownload [^>]*\/><\/div>/g, () =>
+      platforms.map((p) => p.file ? `- [${p.name}: ${p.file}](${releaseUrl}/${p.file})` : `- [${p.name}: built in, enable Connect in Gate](https://gate.minekube.com/guide/connect)`).join('\n'))
     // architecture diagrams: their description
-    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label}`)
-    // download cards: a list of links
-    .replace(/<div class="mk-dl-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
-      [...cards.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map((m) => `- [${m[2]}: ${m[3]}](${m[1]})`).join('\n'))
+    .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
+    // timelines: one list item per dated stop
+    .replace(/<ol class="mk-timeline[^"]*"[^>]*aria-label="([^"]+)"[^>]*>\n([\s\S]*?)\n<\/ol>/g, (_, label: string, stops: string) =>
+      `> Timeline: ${label}\n\n` + [...stops.matchAll(/<time[^>]*>([^<]+)<\/time><strong>([\s\S]*?)<\/strong><span class="t-note">([\s\S]*?)<\/span>/g)]
+        .map((m) => `- ${m[1]}: ${stripTags(m[2])}. ${stripTags(m[3])}`.replace(/[“”]/g, '"').replace(/’/g, "'")).join('\n'))
+    // download rows: a list of links
+    .replace(/<div class="mk-dl-rows[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, rows: string) =>
+      [...rows.matchAll(/<span class="t"><strong>([^<]+)<\/strong><small>([\s\S]*?)<\/small><\/span><a [^>]*href="([^"]+)"/g)].map((m) => `- [${m[1]}: ${stripTags(m[2])}](${m[3]})`).join('\n'))
     // setup cards: a heading per setup with its answers as a list
     .replace(/<div class="mk-setups[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
+    // the Games picture and the call-to-action buttons
+    .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
+    .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
+      [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
+    // layout wrappers around plain markdown keep only their content
+    .replace(/<div class="mk-levels[^"]*">\n([\s\S]*?)\n<\/div>/g, '$1')
+    .replace(/<p class="mk-legal">([\s\S]*?)<\/p>/g, '$1')
     // inline images in lists (location flags) carry no information
     .replace(/<img [^>]*\/?>\s*/g, '')
 }
 
 /** Plain markdown for LLM routes: includes expanded, components flattened. */
 export function toMarkdown(e: CollectionEntry<'docs'>) {
+  // the Games landing is a component; its twin is written from the same words
+  if (e.id === 'games') return gamesLandingMarkdown(site)
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
   body = flattenHtml(body)
   body = body
@@ -47,12 +70,21 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     .replace(/^<[A-Z]\w*[^>]*\/>$/gm, '')
     .replace(/<Badge(?:\s+type="\w+")?\s*>([\s\S]*?)<\/Badge>/g, '**$1**')
     .replace(/<!--[\s\S]*?-->/g, '')
-    // empty anchors that keep old #links working carry no content
-    .replace(/ ?<a id="[^"]*"><\/a>/g, '')
+    // empty anchors that keep old #links working carry no content; only the anchor goes, so `## <a id="x"></a>Title`
+    // keeps the space after the hashes, and a line that loses one loses its now doubled or trailing spaces too
+    .replace(/^.*<a id="[^"]*"><\/a>.*$/gm, (line) => line.replace(/<a id="[^"]*"><\/a>/g, '').replace(/(\S) {2,}/g, '$1 ').trimEnd())
     // asides (:::note[Title] ... :::) become quotes; code-group / details wrappers disappear
     .replace(/^:{3,4}(note|tip|caution|danger|important|warning)(?:\[([^\]]*)\])?\n([\s\S]*?)^:{3,4}$/gm, (_, kind: string, title: string | undefined, inner: string) =>
       `> **${title || kind[0].toUpperCase() + kind.slice(1)}:**\n` + inner.trimEnd().split('\n').map((l) => (l ? `> ${l}` : '>')).join('\n'))
+    // details keep their title as a bold line; code-group wrappers disappear
+    .replace(/^:{3,4}details\[([^\]]+)\]$/gm, '**$1**')
+    // agent prompts keep their title; the prompt itself stays a fenced block
+    .replace(/^:{3,4}agent-prompt(?:\[([^\]]*)\])?$/gm, (_, title: string | undefined) => `**${title || 'Give this to your coding agent'}**\n`)
     .replace(/^:{3,4}(code-group|details)(\[[^\]]*\])?$/gm, '')
+    // layout-only wrappers (the quick start's numbered steps) carry no content
+    .replace(/<div class="mk-qs-steps">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
+    // the decision tree on Forwarding and topologies is a plain nested list inside its wrapper
+    .replace(/<div class="mk-tree[^"]*">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
     .replace(/^:{3,4}$/gm, '')
     // site-relative links become absolute, so a page still works when read on its own
     .replace(/\]\(\//g, `](${site}/`)
