@@ -423,7 +423,7 @@ config:
      count), so heading and actions sit evenly around the frame's middle at every width. The downloads run under both. */
   .hero {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center;
-    padding-top: clamp(2.75rem, 5.5vw, 4.5rem);
+    padding-top: var(--mk-top-space);
   }
   .hero-copy { min-width: 0; }
   .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
@@ -713,7 +713,7 @@ config:
      download stay above the fold; the video is for whoever reads on */
   @media (max-width: 56rem) {
     .discover { grid-template-columns: 1fr; }
-    .hero-band { display: flex; flex-direction: column; padding-top: 1.75rem; }
+    .hero-band { display: flex; flex-direction: column; padding-top: var(--mk-top-space); }
     .hero { display: contents; }
     .hero-copy { order: 1; }
     .dl { order: 2; margin-top: 2rem; }

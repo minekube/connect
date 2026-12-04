@@ -152,7 +152,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     --line-2: var(--sl-color-hairline-light);
     --card: var(--sl-color-black);
     --accent: var(--mk-orange);
-    --gap: clamp(4.5rem, 8vw, 6.5rem);
+    --gap: clamp(5rem, 8vw, 6.5rem);
     color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: var(--gap); overflow-x: clip;
   }
   .mk-games :where(h1, h2, h3, p, ul, ol, figure, pre) { margin: 0; }
@@ -183,7 +183,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
 
   /* ---------------- hero: the promise left, the picture right ---------------- */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; padding-top: clamp(2.25rem, 5vw, 4rem); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; padding-top: var(--mk-top-space); }
   @media (min-width: 56.01rem) {
     .hero { min-height: min(calc(100svh - var(--sl-nav-height)), 56rem); box-sizing: border-box; grid-template-rows: 1fr auto; padding-bottom: 1.5rem; }
   }
@@ -258,7 +258,7 @@ const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 56rem) {
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: 1.75rem; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
     .hero-visual :global(.stage) { margin-inline: auto; }
     .scroll-cue { display: none; }
     .split, .split.mirror { grid-template-columns: minmax(0, 1fr); }
