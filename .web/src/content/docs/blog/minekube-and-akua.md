@@ -123,7 +123,7 @@ You are reading this on the new Minekube website. The docs, the blog, the change
 
 Tell us what you would package first, and what you think of Akua, in the [Akua Discord](https://akua.dev/discord?ref=minekube). Three ways to start:
 
-- **Build your network.** [Run your Minecraft network](/games/network) on a Kubernetes cluster hosted by Akua, with cluster-admin kubectl for your coding agent.
+- **Build your network.** [Run your Minecraft network](/games/hosting/network) on a Kubernetes cluster hosted by Akua, with cluster-admin kubectl for your coding agent.
 - **Package your own.** The [Akua Quickstart](https://docs.akua.dev/quickstart) starts with one prompt for your coding agent, or with the `akua` CLI, and gets you to your first link.
 - **Try our Paper server.** We packaged a Paper server with the Minekube Connect plugin. [Open the link](https://akua.dev/i/7Pik6vHz?ref=minekube), start a free trial server, accept the Minecraft EULA and install. Players join at the `<endpoint>.play.minekube.net` address your install's page shows (your agent can read it from `<install url>/address.txt`).
 

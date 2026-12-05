@@ -1,10 +1,10 @@
 ---
-title: Build your network
+title: Host your network
 description: Create a hosted Cluster with Akua, work on it as cluster admin with kubectl and your coding agent, install your servers and join them through Minekube Connect.
-sidebar: {order: 2}
+sidebar: {label: Host on a cluster}
 ---
 
-Your network runs on a Kubernetes cluster you control. Akua runs the control plane, you add the servers, and you and your coding agent work on it as cluster admin. Players join through Minekube Connect, so no server needs an open port.
+Run your servers on a Kubernetes cluster you control. Akua runs the control plane, you add the servers, and you and your coding agent work on it as cluster admin. Players join through Minekube Connect, so no server needs an open port.
 
 ## Create the Cluster
 
@@ -50,7 +50,7 @@ Your coding agent works the same way. Set it up with the [Akua quickstart prompt
 
 ## Install your servers
 
-Package each part of your network, such as a lobby, a game server or a proxy, as described in [Package your game](/games/packaging). Then install it on the Cluster from the dashboard with **Install an app**, or with one command:
+Package each part of your network, such as a lobby, a game server or a proxy, as described in [Package your game](/games/hosting/packaging). Then install it on the Cluster from the dashboard with **Install an app**, or with one command:
 
 ```sh
 akua commands \
@@ -83,4 +83,4 @@ kubectl logs -n NAMESPACE \
   | grep play.minekube.net
 ```
 
-Join `<endpoint>.play.minekube.net` in Minecraft. Players use the same address, with no open port and no IP address to share. [Get players](/games/get-players) covers custom domains and the in‑game Browser Hub.
+Join `<endpoint>.play.minekube.net` in Minecraft. Players use the same address, with no open port and no IP address to share. [Get players](/games/hosting/get-players) covers custom domains and the in‑game Browser Hub.

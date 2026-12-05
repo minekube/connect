@@ -11,6 +11,11 @@ const redirects = new Map([
   ],
   ...['/guide/games', '/guide/games/', '/guide/games.html', '/guide/games/index.html'].map((path) => [path, {status: 301, destination: '/games/'}]),
   ['/guide/games.md', {status: 301, destination: '/games.md'}],
+  // The Akua hosting guides moved under /games/hosting/ when the Games docs became the TypeScript runtime's.
+  ...['network', 'kubernetes', 'packaging', 'share', 'get-players', 'paper-quickstart'].flatMap((page) => [
+    ...['', '/', '.html', '/index.html'].map((suffix) => [`/games/${page}${suffix}`, {status: 301, destination: `/games/hosting/${page}`}]),
+    [`/games/${page}.md`, {status: 301, destination: `/games/hosting/${page}.md`}],
+  ]),
   ['/guide/changelog', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog/', { status: 301, destination: '/changelog/' }],
   ['/guide/changelog.html', { status: 301, destination: '/changelog/' }],

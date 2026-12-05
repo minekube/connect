@@ -1,12 +1,12 @@
 ---
 title: Where your game runs
-description: Four levels of control, from a free trial server to your own Kubernetes cluster. Admin access in every one, and the same Package installs on all of them.
-sidebar: {order: 3}
+description: Host your Minecraft servers on a Kubernetes cluster with Akua, from a free trial server to your own cluster, and let players join through Minekube Connect.
+sidebar: {label: Overview}
 ---
 
 import '../../../styles/games-pages.css'
 
-Pick how much of the stack you want to run yourself. You have admin access at every level, and the same Package installs on all of them, so you can try your game on a trial server and install it on your own hardware later.
+You build and test your game on your own machine with `mk server`. When players should join, run your servers on a Kubernetes cluster with [Akua](https://akua.dev) and put them online with Minekube Connect: no open port, and the same Package installs on every level below.
 
 <div class="mk-levels">
 
@@ -14,14 +14,12 @@ Pick how much of the stack you want to run yourself. You have admin access at ev
 | --- | --- | --- |
 | **1: Free trial server** | Add an Akua server to a [hosted Cluster](https://docs.akua.dev/clusters/create). | Orders the server (2 vCPU, 4 GiB) and runs the control plane. |
 | **2: Your Linux server** | Run one [join command](https://docs.akua.dev/clusters/add-workers) on the server as root. | Installs Kubernetes on the server and runs the control plane. |
-| **3: Your Kubernetes cluster** | [Attach your cluster](/games/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
+| **3: Your Kubernetes cluster** | [Attach your cluster](/games/hosting/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
 | **4: Raw control** | Attach your cluster with **Selected namespaces**, and run everything else with kubectl and Helm. | Installs only into the namespaces you list. |
 
 </div>
 
-## Admin access at every level
-
-On a hosted Cluster (levels 1 and 2), `akua clusters get-credentials` gives you and your coding agent cluster-admin kubectl, as shown in [Build your network](/games/network#work-on-it-as-cluster-admin). On an attached Cluster (levels 3 and 4), you keep the kubeconfig you already have.
+You have admin access at every level. On a hosted Cluster (levels 1 and 2), `akua clusters get-credentials` gives you and your coding agent cluster-admin kubectl, as shown in [Host your network](/games/hosting/network#work-on-it-as-cluster-admin). On an attached Cluster (levels 3 and 4), you keep the kubeconfig you already have.
 
 ## Level 1: a free trial server
 
@@ -33,8 +31,15 @@ The join command installs Kubernetes on the server and joins it to your hosted C
 
 ## Levels 3 and 4: your Kubernetes cluster
 
-You keep the control plane, the nodes, storage and upgrades. The Akua agent keeps one outbound connection, so your cluster needs no inbound access. With **All namespaces** the agent can install in every namespace; with **Selected namespaces** it only touches the namespaces you created for it. [Run on your own Kubernetes](/games/kubernetes) walks through it.
+You keep the control plane, the nodes, storage and upgrades. The Akua agent keeps one outbound connection, so your cluster needs no inbound access. With **All namespaces** the agent can install in every namespace; with **Selected namespaces** it only touches the namespaces you created for it. [Run on your own Kubernetes](/games/hosting/kubernetes) walks through it.
 
-## Test locally with Docker
+## From a cluster to players
 
-Before you package the game, run its container image on your own machine, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](https://gate.minekube.com/guide/install/docker). Then install the published Package on a Cluster and join it from Minecraft, the way an owner will.
+1. [Host your network](/games/hosting/network): create the Cluster, work on it with kubectl, install your servers and join them.
+2. [Package your game](/games/hosting/packaging): your server image as a versioned Package with settings owners can change.
+3. [Share your game](/games/hosting/share): one invite link gives every server owner their own copy.
+4. [Get players](/games/hosting/get-players): a public address, your own domain and the in-game Browser Hub.
+
+Want to see it first? The [Paper quick start](/games/hosting/paper-quickstart) installs a ready Paper server on a free trial server.
+
+Before you package anything, you can run the container image on your own machine with Docker, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](https://gate.minekube.com/guide/install/docker).
