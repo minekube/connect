@@ -2,64 +2,91 @@
 // them, and its Markdown twin (/games.md, plugins/llms.ts) is written from the same text, so the two never drift.
 // Inline `code` in a line is shown as code on the page.
 
-// the hero picture: your agent works on your cluster, the cluster runs what you installed, players join through Connect
+// the hero picture (components/GamesStage.astro): you save, the dev server swaps the game, every session is recorded
 export const heroFlowLabel =
-  'Your coding agent runs kubectl on your cluster as cluster admin. The cluster runs the lobby, game servers and proxy you installed with akua installs create, with the Connect plugin you add. It reaches Minekube Connect through a tunnel, and players join from Minecraft at <endpoint>.play.minekube.net. You can share your game by link, and other server owners run their own copy.'
-
-export const dashboard = 'https://akua.dev/clusters'
+  'You or your coding agent save src/game.ts, and mk dev . installs the new bundle on the Paper dev server at localhost:25569. The Minekube runtime swaps the game on the next tick while players stay connected. Every revision is recorded: the Effect UI devtools at 127.0.0.1:4774 show it live, agents read it through MCP, and bun test replays saved recordings through your rules.'
 
 export const hero = {
   eyebrow: 'Minekube Games',
-  title: 'Build your Minecraft network on your own cluster',
-  lede: 'Akua hosts your Kubernetes cluster, on a free trial server or your own Linux server. Your coding agent gets cluster-admin kubectl. Players join from Minecraft, and other owners get your game by link.',
-  primary: {text: 'Build your network', link: '/games/network'},
-  secondary: {text: 'Package your game', link: '/games/packaging'},
+  title: 'Change your game while you play',
+  lede: "Write Minecraft games in TypeScript and Effect against Paper's real API. Save, and the server swaps your game while players stay connected. Every session is recorded, and your tests replay it.",
+  primary: {text: 'Get started', link: '/games/quick-start'},
+  secondary: {text: 'Read the overview', link: '/games/overview'},
 }
 
-export const benefits = [
-  {icon: 'terminal', title: 'Your agent runs kubectl', text: 'Full cluster-admin kubectl, with short-lived tokens from your Akua sign-in.'},
-  {icon: 'box', title: 'Install with one command', text: 'Every server, lobby or proxy you package installs with `akua installs create`.'},
-  {icon: 'plug', title: 'No port forwarding', text: 'Add the Connect plugin to your server image and players join at `<endpoint>.play.minekube.net`.'},
-]
-
-export const build = {
-  id: 'games',
-  title: 'Build your network',
-  text: 'Create a Cluster and add a free trial server or your own Linux server. You and your coding agent work on it with kubectl as cluster admin. Install your servers and join them from Minecraft.',
-  link: {text: 'Build your network', href: '/games/network'},
-}
-
-export const levels = {
-  id: 'get-started',
-  title: 'Where it runs',
-  text: 'Pick how much you run yourself. You keep admin access at every level.',
-  cards: [
-    {title: 'Free trial server', text: 'Akua runs the server and the control plane. Free for 7 days, 2 vCPU and 4 GiB.'},
-    {title: 'Your Linux server', text: 'One join command as root. Akua runs the control plane.'},
-    {title: 'Your Kubernetes cluster', text: 'Attach it with one Helm command. You keep operating it.'},
-    {title: 'Raw control', text: 'Limit Akua to the namespaces you choose. Run the rest with kubectl and Helm.'},
+// the first three commands, under the hero (the quick start's steps)
+export const start = {
+  label: 'Start in three commands',
+  steps: [
+    {cmd: 'bunx @minekube/cli init my-game', text: 'A game, its tests and the agent skill'},
+    {cmd: 'mk server --accept-eula', text: 'Paper on localhost:25569, devtools on 4774'},
+    {cmd: 'mk dev .', text: 'Install, and reinstall on every save'},
   ],
-  link: {text: 'Compare the levels', href: '/games/hosting'},
 }
 
-export const more = [
-  {id: 'choose-how-far-your-game-goes', icon: 'package', title: 'Ship your game', text: 'Put your server and plugins in an image, declare what owners may change, and publish versions from your terminal or your own CI. A running world changes only when its owner updates it.', link: {text: 'Package your game', href: '/games/packaging'}},
-  {id: 'share-your-game', icon: 'link', title: 'Share by link', text: 'Send one invite link. Every server owner who opens it gets their own copy, on their own server or a free trial server, with the settings you prefilled.', link: {text: 'Share your game', href: '/games/share'}},
-  {id: 'bring-the-players', icon: 'users', title: 'Bring the players', text: 'With the Connect plugin, players join your servers by name with no open port, and find them in the in-game Browser Hub at `minekube.net`.', link: {text: 'Get players', href: '/games/get-players'}},
+export const features = {
+  id: 'features',
+  title: 'What you get',
+  text: 'The server, the language and the tools you already know, with a loop that never makes you reconnect.',
+  cards: [
+    {key: 'swap', title: 'Swapped on save', text: 'The runtime loads each new revision in a fresh context and swaps on the next tick. Nobody disconnects.', link: '/games/quick-start#change-it-while-you-play'},
+    {key: 'types', title: "Paper's real API, typed", text: "Call Paper's classes directly, typed from the server's own jars with their names, overloads and nullability.", link: '/games/paper-api'},
+    {key: 'replay', title: 'Sessions become tests', text: 'Every revision records its messages. Copy a session into your project and `bun test` replays it.', link: '/games/testing'},
+    {key: 'devtools', icon: 'monitor', title: 'Devtools and MCP', text: 'Messages, cause chains and state, live in the browser and for agents.', link: '/games/devtools'},
+    {key: 'agents', icon: 'terminal', title: 'Ready for agents', text: 'Every project ships `AGENTS.md` and the Minekube Games skill.', link: '/games/devtools#the-skill-and-agents-md'},
+    {key: 'network', icon: 'network', title: 'Program the proxy', text: '`/lobby`, kicks and routing as a Velocity bundle.', link: '/games/network-bundles'},
+    {key: 'labels', icon: 'layers', title: 'Labels and selectors', text: 'Servers found by `stage=lobby`, like Kubernetes.', link: '/games/labels'},
+  ],
+}
+
+export const how = {
+  id: 'how-it-works',
+  title: 'How it works',
+  text: 'Edit, save and look. The three windows of the dev loop, from the quick start.',
+  steps: [
+    {title: 'Save your code', text: '`mk dev .` bundles `src/game.ts` and installs it on the dev server on every save.'},
+    {title: 'Keep playing', text: 'The runtime swaps the game on the next tick. You stay connected, and the world keeps its blocks.'},
+    {title: 'See why it happened', text: 'The devtools show each message, the Commands it issued and the Model it changed. Agents ask the same through MCP.'},
+  ],
+}
+
+export const tests = {
+  id: 'tests',
+  title: 'Every session is a test',
+  text: "The rules import no Java, so they run in Bun in milliseconds. `Story` checks each step, `Story.explore` tries every order of your messages, and every session you play on the server can be replayed through today's rules.",
+  link: {text: 'Testing and recordings', href: '/games/testing'},
+}
+
+export const networks = {
+  id: 'networks',
+  title: 'Program your network',
+  text: 'The proxy is code too. A network bundle runs in Velocity: where players land, `/lobby`, what happens after a kick. Velocity finds its servers by label selectors, so a server can restart or move hosts and stay reachable.',
+  link: {text: 'Network bundles', href: '/games/network-bundles'},
+  more: {text: 'Labels and selectors', href: '/games/labels'},
+}
+
+export const pair = [
+  {id: 'agents', icon: 'terminal', title: 'Built for coding agents', text: 'Your agent gets the same view you do: the Minekube Games skill, a strict check, and the devtools through MCP, from `list_sessions` to `get_chain`.', link: {text: 'Devtools and agents', href: '/games/devtools'}},
+  {id: 'hosting', icon: 'server', title: 'Run it for players', text: 'Host your servers on a Kubernetes cluster with Akua, from a free trial server to your own cluster, and let players join through Minekube Connect with no open port.', link: {text: 'Hosting', href: '/games/hosting'}},
 ]
+
+export const closing = {title: 'Build your first game in a few minutes', text: 'Create a project, start the dev server and change the game while you play.'}
 
 /** The landing as Markdown, for /games.md and llms-full.txt. */
 export function gamesLandingMarkdown(site: string) {
   const abs = (href: string) => (href.startsWith('/') ? site + href : href)
   const section = (s: {title: string; text: string; link: {text: string; href: string}}) => `## ${s.title}\n\n${s.text}\n\n[${s.link.text}](${abs(s.link.href)})`
   return [
-    `# ${hero.title}`,
-    `> ${hero.eyebrow}: ${hero.lede}`,
-    `[${hero.primary.text}](${abs(hero.primary.link)}) · [${hero.secondary.text}](${abs(hero.secondary.link)}) · [Akua dashboard](${dashboard})`,
+    `# ${hero.eyebrow}: ${hero.title}`,
+    `> ${hero.lede}`,
+    `[${hero.primary.text}](${abs(hero.primary.link)}) · [${hero.secondary.text}](${abs(hero.secondary.link)})`,
     `> Diagram: ${heroFlowLabel}`,
-    benefits.map((b) => `- **${b.title}.** ${b.text}`).join('\n'),
-    section(build),
-    `## ${levels.title}\n\n${levels.text}\n\n${levels.cards.map((c) => `- **${c.title}.** ${c.text}`).join('\n')}\n\n[${levels.link.text}](${abs(levels.link.href)})`,
-    ...more.map(section),
+    `## ${start.label}\n\n\`\`\`sh\n${start.steps.map((s) => `${s.cmd}   # ${s.text}`).join('\n')}\n\`\`\``,
+    `## ${features.title}\n\n${features.text}\n\n${features.cards.map((c) => `- **[${c.title}](${abs(c.link)}).** ${c.text}`).join('\n')}`,
+    `## ${how.title}\n\n${how.text}\n\n${how.steps.map((s, i) => `${i + 1}. **${s.title}.** ${s.text}`).join('\n')}`,
+    section(tests),
+    `${section(networks)} · [${networks.more.text}](${abs(networks.more.href)})`,
+    ...pair.map(section),
+    `## ${closing.title}\n\n${closing.text}\n\n[${hero.primary.text}](${abs(hero.primary.link)})`,
   ].join('\n\n') + '\n'
 }
