@@ -16,6 +16,7 @@ The connector is a Rust library with [iroh](https://iroh.computer), loaded into 
 - **One connection, a stream per player.** The connector holds one iroh connection to its relay. Each player is a stream on it: no handshake per join, and one player does not hold up another.
 - **Into the platform as a local connection.** Each stream reaches the server as a local Netty connection, through the server's own channel setup, so ViaVersion and Velocity's handlers apply, and with the player's real address.
 - **A key is its identity.** On its first start the connector creates a key in the plugin folder. The registry knows which network the key belongs to. Code addresses servers by their labels, not their keys, so setting a server up again, moving it or changing its key changes no code.
+- **No Connect plugin needed.** A server or proxy with the Minekube runtime brings its own connector, so it does not need the Connect plugin and should not load it as well. The Connect plugin stays the way online for servers without the runtime.
 - **A narrow boundary.** Bytes cross between Java and Rust through a handful of calls, with backpressure in both directions and no thread per player. No panic crosses the boundary.
 
 Why in the process and not next to it: hosting panels that run one container per server, such as Pterodactyl and Pelican, end every process in the container when Java exits. A companion process would not outlive anything there; it would only cost memory. In the process, the fixed price is one iroh connection per endpoint.
