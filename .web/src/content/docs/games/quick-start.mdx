@@ -3,6 +3,8 @@ title: Quick start
 description: Create a Minekube game, run it on a local Paper dev server, change it while you play, and watch every message in the devtools.
 ---
 
+import SwapScene from '../../../components/scenes/SwapScene.astro'
+
 Create a project, start the dev server, and play your game. Then change it and save: the server swaps it while you stay connected.
 
 You need [Bun](https://bun.sh) 1.4.4 or newer, Java 25 and Minecraft: Java Edition 26.3. A GraalVM JDK is best, because it JIT-compiles game code; on other JDKs the game runs in GraalJS's interpreter.
@@ -50,6 +52,8 @@ To see the runtime's messages in chat, prefixed `[games]`, make yourself an oper
 ## Change it while you play
 
 Open `src/game.ts`, change `NamedTextColor.GOLD` to `NamedTextColor.AQUA` and save. Within a tick or two the chat says `Reloaded my-game` with the new revision, and your next score shows in aqua. You never left the server.
+
+<SwapScene size="short" />
 
 A new revision starts with a fresh Model from `init`, so the scores start over. The world keeps its blocks. A bundle that fails to load never replaces the running one: you see `bundle rejected, keeping the previous revision` and the error.
 

@@ -4,6 +4,7 @@
 // need (Connect, Games), how do they work together, what is open source, and where do I start.
 import {Icon} from '@astrojs/starlight/components'
 import MinekubeStage from './MinekubeStage.astro'
+import SwapScene from './scenes/SwapScene.astro'
 import {discordLink} from '../shared'
 import {icon} from '../icons'
 
@@ -110,6 +111,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
       <h2 id="together-title">From your editor to players</h2>
       <p>Build the game with Games, open the server with Connect, and keep changing it while people play.</p>
     </div>
+    <SwapScene cut="short" />
     <ol class="steps">
       {steps.map((s, i) => (
         <li>
@@ -250,6 +252,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   .vrow .v.ok { color: var(--ok-text); }
 
   /* ---------------- together: three numbered steps on one line ---------------- */
+  .together :global(.scene) { margin: 0 0 3rem; }
   .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; position: relative; }
   .steps::before { content: ''; position: absolute; top: 0.9375rem; left: 1.875rem; right: 0; height: 1px; background: linear-gradient(90deg, var(--line-2) 80%, transparent); }
   .steps li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }

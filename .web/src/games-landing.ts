@@ -44,7 +44,7 @@ export const features = {
 export const how = {
   id: 'how-it-works',
   title: 'How it works',
-  text: 'Edit, save and look. The three windows of the dev loop, from the quick start.',
+  text: 'Your friend asks for a change while you both play. This is what saving does.',
   steps: [
     {title: 'Save your code', text: '`mk dev .` bundles `src/game.ts` and installs it on the dev server on every save.'},
     {title: 'Keep playing', text: 'The runtime swaps the game on the next tick. You stay connected, and the world keeps its blocks.'},

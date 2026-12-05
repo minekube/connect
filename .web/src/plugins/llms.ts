@@ -3,6 +3,10 @@ import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {platforms, releaseUrl} from '../connector'
+import {swapLabel} from '../scenes/swap'
+
+// A scene on a page is a short film; its Markdown twin says in words what it shows.
+const sceneLabels: Record<string, string> = {SwapScene: swapLabel}
 
 export const site = 'https://minekube.com'
 
@@ -50,6 +54,7 @@ function flattenHtml(src: string) {
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
     // the Games picture and the call-to-action buttons
     .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
+    .replace(/^<(\w+Scene)\b[^>]*\/>$/gm, (line, name: string) => sceneLabels[name] ? `> Scene: ${sceneLabels[name]}` : line)
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // layout wrappers around plain markdown keep only their content

@@ -5,6 +5,7 @@
 // The words live in ../games-landing.ts (shared with /games.md).
 import {closing, features, hero, how, networks, pair, start, tests} from '../games-landing'
 import GamesStage from './GamesStage.astro'
+import SwapScene from './scenes/SwapScene.astro'
 import {icon} from '../icons'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -124,55 +125,18 @@ const [swap, types, replay, ...compact] = features.cards
     </ul>
   </section>
 
-  <!-- ============ How it works: the dev loop in three windows ============ -->
+  <!-- ============ How it works: the dev loop as a scene the reader plays, then its three steps ============ -->
   <section class="how wrap" aria-labelledby={how.id}>
     <div class="sec-head">
       <h2 id={how.id}>{how.title}</h2>
       <p>{how.text}</p>
     </div>
-    <div class="flow">
-      <article class="st">
-        <div class="frag" aria-hidden="true">
-          <p class="frag-bar">my-game / src/game.ts</p>
-          <pre class="frag-body src"><span class="c">// ShowScore, the server half</span>
-player.<span class="f">sendActionBar</span>(
-  Component.<span class="f">text</span>(`Score: ${'{'}score{'}'}`,
-    <span class="typed">NamedTextColor.AQUA</span>));</pre>
-        </div>
-        <h3>{how.steps[0].title}</h3>
-        <p set:html={rich(how.steps[0].text)} />
-      </article>
-
-      <span class="tunnel" aria-hidden="true"></span>
-
-      <article class="st">
-        <div class="frag mc" aria-hidden="true">
-          <p class="frag-bar">Minecraft: localhost:25569</p>
-          <div class="frag-body">
-            <p class="chat"><span class="g">[games]</span> Reloaded my-game (3f9c2a1e)</p>
-            <p class="bar">Score: 1</p>
-          </div>
-        </div>
-        <h3>{how.steps[1].title}</h3>
-        <p set:html={rich(how.steps[1].text)} />
-      </article>
-
-      <span class="tunnel" aria-hidden="true"></span>
-
-      <article class="st">
-        <div class="frag" aria-hidden="true">
-          <p class="frag-bar">devtools: 127.0.0.1:4774</p>
-          <div class="frag-body tl">
-            <span class="ent" style="--i:0"><b>Mounted</b><span>/Minekube/Round[0]</span></span>
-            <span class="ent" style="--i:1"><b>Update</b><span>PlacedBlock</span></span>
-            <span class="ent hl" style="--i:2"><b>CommandStarted</b><span>round/ShowScore</span></span>
-            <span class="diff" style="--i:3">scores["b2fd…"]: <s>0</s> 1</span>
-          </div>
-        </div>
-        <h3>{how.steps[2].title}</h3>
-        <p set:html={rich(how.steps[2].text)} />
-      </article>
-    </div>
+    <SwapScene />
+    <ol class="how-steps">
+      {how.steps.map((step, i) => (
+        <li><span class="n" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p set:html={rich(step.text)} /></li>
+      ))}
+    </ol>
   </section>
 
   <!-- ============ Tests ============ -->
@@ -234,12 +198,9 @@ player.<span class="f">sendActionBar</span>(
 
 <script>
   const root = document.querySelector('.mk-games')!
-  // Animations pause while their section is off screen; the dev loop plays through each time it comes into view.
-  // With the OS reduced-motion setting on, CSS shows the windows in their final state (global.css).
+  // Animations pause while their section is off screen; the dev loop is a scene the reader plays (scenes/SwapScene.astro).
   const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-off', !e.isIntersecting)), {rootMargin: '100px'})
   root.querySelectorAll('section').forEach((s) => io.observe(s))
-  const how = root.querySelector<HTMLElement>('.how')!
-  new IntersectionObserver((e) => { if (e[0].isIntersecting) { how.classList.remove('run'); void how.offsetWidth; how.classList.add('run') } }, {threshold: 0.35}).observe(how)
 
   // The first commands: a click copies the command, or selects it where the clipboard is blocked.
   const status = root.querySelector<HTMLElement>('[data-copy-status]')!
@@ -339,6 +300,12 @@ player.<span class="f">sendActionBar</span>(
   .start-grid li:last-child .start-item { border-radius: 0 var(--r) var(--r) 0; }
   .n { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-family: var(--sl-font-mono); font-size: 0.75rem; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-2); }
   .start-grid li:first-child .n { color: #160a01; background: var(--accent); box-shadow: none; }
+  /* how it works: the scene, then its three steps in a row */
+  .how :global(.scene) { margin: 0 0 2.5rem; }
+  .how-steps { list-style: none; padding: 0; margin: 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .how-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; margin: 0 !important; }
+  .how-steps h3 { margin: 0 !important; font-size: 1rem; }
+  .how-steps p { grid-column: 2; margin: 0.35rem 0 0 !important; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
   .start-txt { display: grid; min-width: 0; margin-right: auto; }
   .start-txt code { padding: 0; background: none; font-size: 0.8125rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .start-txt .hint { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -400,44 +367,7 @@ player.<span class="f">sendActionBar</span>(
   .test-viz .sum b { font-weight: 500; color: var(--ok-text); margin-right: 0.5rem; }
 
   /* ---------------- how it works: three windows joined by a line ---------------- */
-  .flow { display: grid; grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr) 3rem minmax(0, 1fr); align-items: start; }
-  .st h3 { margin-top: 1.25rem !important; }
-  .st > p { margin-top: 0.35rem !important; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; max-width: 36ch; }
-  .frag { height: 12.5rem; display: flex; flex-direction: column; overflow: hidden; border-radius: 0.75rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); }
-  .frag-bar { margin: 0; flex: none; padding: 0.6rem 1rem; font-size: 0.75rem; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); font-family: var(--sl-font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .frag-body { flex: 1; min-height: 0; margin: 0; padding: 0.85rem 1rem; }
-  .src { font-family: var(--sl-font-mono); font-size: 0.78rem; line-height: 1.75; color: var(--soft); white-space: pre; background: none; border: 0; overflow: hidden; }
-  .src .c { color: var(--muted); }
-  .src .f { color: var(--ink); }
-  .typed { display: inline-block; color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 2px 0 0 var(--accent); padding-inline: 0.4rem; margin-inline: -0.4rem; border-radius: 0.3rem; }
-  /* the Minecraft window keeps Minecraft's own look: chat bottom left, the action bar above the hotbar */
-  .mc { background: #2b2b2f; box-shadow: none; }
-  .mc .frag-bar { color: #b9b9b6; background: #1f1f23; border-bottom-color: #1f1f23; }
-  .mc .frag-body { display: grid; align-content: end; gap: 1.5rem; padding-bottom: 1.25rem; }
-  .chat { justify-self: start; padding: 0.2rem 0.5rem; background: rgb(0 0 0 / 0.5); color: #fff; font-size: 0.8125rem; }
-  .chat .g { color: #aaaaaa; }
-  .bar { justify-self: center; color: #55ffff; font-size: 0.9375rem; text-shadow: 2px 2px 0 #153f3f; }
-  .tl { display: grid; align-content: start; gap: 0.4rem; font-family: var(--sl-font-mono); font-size: 0.75rem; line-height: 1.4; }
-  .ent { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0.5rem; border-radius: 0.375rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
-  .ent b { font-weight: 500; color: var(--ink); }
-  .ent span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ent.hl { box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--line); }
-  .diff { padding: 0.3rem 0.5rem; color: var(--ok-text); }
-  .diff s { color: var(--muted); margin-right: 0.35rem; }
-  .tunnel { position: relative; align-self: start; margin-top: 6.25rem; height: 2px; margin-inline: 0.5rem; background: repeating-linear-gradient(90deg, var(--line-2) 0 5px, transparent 5px 10px); }
-  .tunnel::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
-  /* the play-through: the saved line, the swap, then the devtools entries */
-  .how.run .typed { animation: drop 0.5s cubic-bezier(.2,.8,.2,1) 0.3s both; }
-  .how.run .tunnel:nth-of-type(1)::after { animation: fill 0.6s ease-in-out 1s both; }
-  .how.run .chat { animation: ln-in 0.3s ease 1.7s both; }
-  .how.run .bar { animation: ln-in 0.3s ease 2.2s both; }
-  .how.run .tunnel:nth-of-type(2)::after { animation: fill 0.6s ease-in-out 2.7s both; }
-  .how.run .tl > * { animation: ln-in 0.25s ease both; animation-delay: calc(var(--i) * 0.3s + 3.4s); }
-  @keyframes drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  @keyframes fill-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @keyframes ln-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
   /* ---------------- tests and networks: words and a window side by side ---------------- */
   .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
@@ -484,12 +414,9 @@ player.<span class="f">sendActionBar</span>(
     .bento li { grid-column: span 6; }
     .bento li.vis { grid-column: span 6; }
     .bento li.vis:nth-child(3) { grid-column: 1 / -1; }
-    .flow { grid-template-columns: 1fr; max-width: 40rem; }
-    .tunnel { width: 2px; height: 2rem; margin: 0.75rem 0 0.75rem 1.25rem; background: repeating-linear-gradient(180deg, var(--line-2) 0 5px, transparent 5px 10px); }
-    .tunnel::after { transform-origin: top; transform: scaleY(0); }
-    .how.run .tunnel::after { animation-name: fill-y !important; }
   }
   @media (max-width: 56rem) {
+    .how-steps { grid-template-columns: 1fr; gap: 1.25rem; }
     .hero-band { display: flex; flex-direction: column; padding-top: var(--mk-top-space); }
     .hero { display: contents; }
     .hero-copy { order: 1; }
