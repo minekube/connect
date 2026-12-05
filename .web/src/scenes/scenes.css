@@ -1,0 +1,167 @@
+/* The look every scene shares: the frame, its controls, windows, terminals and what the clock shows and hides.
+   Each scene component styles only what is its own. See src/scenes/SCENES.md. */
+
+.scene {
+  --sc-ink: var(--sl-color-white);
+  --sc-soft: var(--sl-color-gray-2);
+  --sc-muted: var(--sl-color-gray-3);
+  --sc-line: var(--sl-color-hairline-light);
+  --sc-card: var(--sl-color-black);
+  --sc-panel: var(--sl-color-gray-6);
+  --sc-accent: var(--mk-orange);
+  --sc-h: 22rem;
+  container-type: inline-size;
+  position: relative;
+  margin: 2rem 0 1.5rem;
+}
+.scene[data-size='short'] { --sc-h: 19rem; }
+
+/* ---- the stage: windows beside each other, the one you work in lit ---- */
+.scene-stage {
+  display: grid;
+  grid-template-columns: var(--sc-cols, minmax(0, 1fr) minmax(0, 1fr));
+  gap: 1rem;
+  height: var(--sc-h);
+  font-family: var(--sl-font-mono);
+  font-weight: 400;
+  transition: opacity 0.3s ease;
+}
+.scene[data-live][data-idle] .scene-stage { opacity: 0.55; }
+
+.win {
+  --w-bg: var(--sc-card);
+  --w-bar: var(--sc-panel);
+  --w-ink: var(--sc-ink);
+  --w-muted: var(--sc-muted);
+  --w-line: var(--sc-line);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  color: var(--w-ink);
+  background: var(--w-bg);
+  box-shadow: 0 0 0 1px var(--w-line), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.win[data-tone='dark'] { --w-bg: #141416; --w-bar: #1c1c1f; --w-ink: #e6e6e2; --w-muted: #8c8c88; --w-line: #2b2b30; }
+:root[data-theme='light'] .win[data-tone='dark'] { box-shadow: 0 0 0 1px #2b2b30, 0 18px 40px -26px rgb(0 0 0 / 0.45); }
+/* a window nobody works in steps back */
+.scene-stage .win:not([data-front]) { opacity: 0.62; }
+
+.win-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  background: var(--w-bar);
+  border-bottom: 1px solid var(--w-line);
+  font-size: 0.6875rem;
+  color: var(--w-muted);
+  white-space: nowrap;
+}
+.win-dots { display: inline-flex; gap: 0.3rem; }
+.win-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--w-line); }
+.win-title { overflow: hidden; text-overflow: ellipsis; }
+.win-body { position: relative; flex: 1; min-height: 0; overflow: hidden; font-size: 0.75rem; line-height: 1.55; }
+
+/* ---- a terminal: the newest line at the bottom, older lines leave at the top ---- */
+.term { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 0.6rem 0.85rem; box-sizing: border-box; -webkit-mask-image: linear-gradient(transparent 0.15rem, #000 1.15rem); mask-image: linear-gradient(transparent 0.15rem, #000 1.15rem); }
+.term p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .dim { color: var(--w-muted); }
+.term .ok { color: #3fb950; }
+.term .prompt::before { content: '$ '; color: var(--w-muted); }
+
+/* the docs' list spacing (li + li) stays out of the scenes */
+.scene-stage li { margin: 0 !important; }
+
+/* ---- what the clock shows: during its range an element is there, otherwise gone (or faded, with data-fade) ---- */
+.scene [data-at]:not([data-on]):not([data-fade]) { display: none; }
+.scene [data-fade][data-at] { transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s; }
+.scene [data-fade][data-at]:not([data-on]) { opacity: 0; visibility: hidden; }
+/* a caret while someone types, after what is typed so far; the rest keeps its room unseen */
+.scene .untyped { visibility: hidden; }
+.scene [data-typing] .typed { position: relative; }
+.scene [data-typing] .typed::after {
+  content: '';
+  position: absolute;
+  width: 0.55ch;
+  height: 1.1em;
+  margin-left: 1px;
+  bottom: 0;
+  background: currentColor;
+  animation: sc-caret 1s steps(1) infinite;
+}
+
+/* a stack whose newest line sits at its bottom (data-tail): laid out from the top, moved by a transform */
+.scene[data-live] [data-tail] { justify-content: flex-start; overflow: hidden; }
+.scene[data-live] [data-tail] > * { transform: translateY(var(--tail, 0px)); }
+@keyframes sc-caret { 50% { opacity: 0; } }
+
+/* ---- the play button, until the reader starts the scene ---- */
+.scene-overlay { position: absolute; inset: 0 0 2.75rem; display: none; place-items: center; }
+.scene[data-live][data-idle] .scene-overlay { display: grid; }
+.scene-haze {
+  position: absolute;
+  width: 15rem;
+  height: 13rem;
+  background: color-mix(in srgb, var(--sl-color-bg) 40%, transparent);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+}
+.scene-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--sc-soft);
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+.scene-play svg { width: 2rem; height: 2rem; fill: currentColor; }
+.scene-play:hover { color: var(--sc-ink); transform: scale(1.06); }
+.scene-play:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+
+/* ---- pause, restart and mute, small below the stage; their space is kept so nothing moves ---- */
+.scene-controls { display: flex; justify-content: center; gap: 0.25rem; height: 1.75rem; margin-top: 0.75rem; visibility: hidden; }
+.scene[data-live]:not([data-idle]) .scene-controls { visibility: visible; }
+.scene-controls button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--sc-muted);
+  cursor: pointer;
+}
+.scene-controls button:hover { color: var(--sc-ink); background: var(--sc-panel); }
+.scene-controls button:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
+.scene-controls svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scene-controls .scene-sound { margin-left: 0.5rem; }
+.scene-controls .i-play, .scene[data-paused] .i-pause, .scene[data-done] .i-pause { display: none; }
+.scene[data-paused] .i-play, .scene[data-done] .i-play, .scene[data-held] .i-play { display: block; }
+/* held while the reader points at something: the clock shows as paused */
+.scene[data-held] .i-pause { display: none; }
+.scene-controls .i-off, .scene-sound[aria-pressed='true'] .i-on { display: none; }
+.scene-sound[aria-pressed='true'] .i-off { display: block; }
+
+/* ---- on a phone the windows stack, the one in front on top and the others peeking out behind it ---- */
+@container (max-width: 40rem) {
+  .scene-stage { grid-template-columns: minmax(0, 1fr); height: calc(var(--sc-h) + 2rem); padding-top: 1.1rem; box-sizing: border-box; }
+  .scene-stage > .win { grid-area: 1 / 1; }
+  .scene-stage .win:not([data-front]) { opacity: 0.55; transform: translateY(-1.1rem) scale(0.94); }
+  .scene-stage .win[data-front] { z-index: 1; }
+}
