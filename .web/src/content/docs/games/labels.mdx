@@ -3,6 +3,8 @@ title: Labels and selectors
 description: How a Minekube network picks its servers - labels on every instance, Kubernetes-style label selectors in text and Schema form, system labels, how Velocity finds its backends by selector, and mk instances and mk claim.
 ---
 
+import RouteScene from '../../../components/scenes/RouteScene.astro'
+
 Every server and proxy in a Minekube network is an **instance** with **labels**: `stage=lobby`, `game=arena`, `mode=solo`. Where code needs a server, it names a **selector** instead of an address, the way Kubernetes picks pods. A server can restart under a new key, move to another host or sit behind NAT, and the selector still finds it.
 
 ## Instances and labels
@@ -57,7 +59,11 @@ const lobbies = Effect.gen(function* () {
 
 ## How Velocity finds its servers
 
-Velocity keeps its server names: `/server arena` still works, and so do your network bundle's `proxy.getServer("lobby")` calls. Behind each name, the proxy's connector resolves a selector. `mk server --network` writes the proxy's `plugins/minekube-network/connector.json`:
+Velocity keeps its server names: `/server arena` still works, and so do your network bundle's `proxy.getServer("lobby")` calls. Behind each name, the proxy's connector resolves a selector. A player moves between servers by their labels, over the connection they joined with:
+
+<RouteScene />
+
+`mk server --network` writes the proxy's `plugins/minekube-network/connector.json`:
 
 ```json title="velocity/plugins/minekube-network/connector.json"
 {

@@ -1,0 +1,91 @@
+---
+// Ask the agent (src/scenes/SCRIPT.md, scene 3): your coding agent reads the game through the devtools' MCP server
+// and answers Sam's question. Words in src/scenes/agent.ts, timeline in src/scenes/agent-plan.ts. The devtools are
+// drawn after the Effect UI devtools: the sessions, the timeline newest first, the selected entry's Model.
+import Scene from './Scene.astro'
+import Window from './Window.astro'
+import {agent, agentLabel} from '../../scenes/agent'
+import {agentPlan as plan} from '../../scenes/agent-plan'
+import {focusAt, holds, shown as at} from '../../scenes/engine/script'
+
+const front = focusAt(plan)
+const lit = (range: string) => ({'data-lit': range, 'data-lit-on': holds(plan, range, plan.end) ? '' : undefined})
+// What the devtools show, by phase: the live session until the agent asks for the old one, then the old one, then the
+// live one from its start.
+const phases = [
+  {range: '..state', session: 1, rows: agent.now, selected: 6, model: agent.latestModel},
+  {range: 'state..entries', session: 0, rows: agent.old, selected: 51, model: agent.oldModel},
+  {range: 'entries..', session: 1, rows: agent.now, selected: 2, model: agent.nowModel},
+]
+---
+
+<Scene
+  name="agent"
+  size="short"
+  focus={front}
+  label={agentLabel}
+>
+  <Window name="agent" title={agent.title} tone="dark" front={front === 'agent'}>
+    <div class="term ag-term" data-tail>
+      <p><span class="ag-me">&gt;</span> <span data-typed="ask">{agent.ask}</span></p>
+      {agent.calls.map((call) => (
+        <>
+          <p {...at(plan, `${call.id}..`)}><i class="ag-dot"></i> {call.tool} <span class="dim">(effect-ui){call.args && ` ${call.args}`}</span></p>
+          <p class="dim ag-result" {...at(plan, `${call.id}:result..`)}>{call.result}</p>
+        </>
+      ))}
+      <p class="ag-answer" data-hold {...at(plan, 'answer..')}><i class="ag-dot ag-said"></i> <span data-words="answer">{agent.answer}</span></p>
+      <p {...at(plan, 'answer:end..')}><span class="ag-me">&gt;</span> <span data-typed="joke">{agent.joke}</span></p>
+      <p class="ag-answer" data-hold {...at(plan, 'honest..')}><i class="ag-dot ag-said"></i> <span data-words="honest">{agent.honest}</span></p>
+    </div>
+  </Window>
+
+  <Window name="devtools" title="devtools - 127.0.0.1:4774" front={front === 'devtools'} class="ag-dev">
+    {phases.map((phase) => (
+      <div class="ag-phase" {...at(plan, phase.range)}>
+        <div class="ag-sessions" {...lit('sessions..state')}>
+          {agent.sessions.map((session, i) => <span class:list={['ag-session', {'ag-current': i === phase.session}]}>{session.id} <small>{session.state}</small></span>)}
+        </div>
+        <ol class="ag-rows">
+          {[...phase.rows].reverse().map((row) => (
+            <li class:list={{'ag-sel': row.seq === phase.selected}}><span class="ag-seq">#{row.seq}</span><b>{row.kind}</b><span class="ag-what">{row.what}</span></li>
+          ))}
+        </ol>
+        <div class="ag-model">
+          <p class="ag-label">Model at #{phase.selected}</p>
+          <pre>{phase.model.join('\n')}</pre>
+        </div>
+      </div>
+    ))}
+  </Window>
+</Scene>
+
+<script>
+  import {mountScene} from '../../scenes/engine/player'
+  import {agentPlan} from '../../scenes/agent-plan'
+  for (const root of document.querySelectorAll<HTMLElement>('.scene[data-scene="agent"]')) mountScene(root, agentPlan)
+</script>
+
+<style>
+  .ag-term { font-size: 0.6875rem; line-height: 1.5; gap: 0.15rem; }
+  .ag-me { color: var(--w-muted); }
+  .ag-dot { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.15rem; border-radius: 50%; background: #3fb950; vertical-align: 0.05rem; }
+  .ag-said { background: var(--w-ink); }
+  .ag-result { padding-left: 1.1rem; }
+  .ag-answer { margin-block: 0.25rem !important; }
+
+  .ag-phase { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; font-size: 0.6875rem; }
+  .ag-sessions { display: flex; gap: 0.35rem; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--w-line); transition: background-color 0.2s ease; }
+  .ag-sessions[data-lit-on] { background: color-mix(in srgb, var(--sc-accent) 10%, transparent); }
+  .ag-session { min-width: 0; padding: 0.15rem 0.45rem; border-radius: 0.375rem; color: var(--w-muted); box-shadow: inset 0 0 0 1px var(--w-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ag-session small { font-size: inherit; opacity: 0.8; }
+  .ag-current { color: var(--w-ink); box-shadow: inset 0 0 0 1px var(--sc-accent); }
+  .ag-rows { margin: 0; padding: 0.35rem 0; list-style: none; overflow: hidden; }
+  .ag-rows li { display: grid; grid-template-columns: 2.2rem auto minmax(0, 1fr); gap: 0.5rem; margin: 0; padding: 0.2rem 0.65rem; color: var(--w-muted); white-space: nowrap; }
+  .ag-rows b { font-weight: 400; color: var(--w-ink); }
+  .ag-what { overflow: hidden; text-overflow: ellipsis; }
+  .ag-sel { background: color-mix(in srgb, var(--sc-accent) 12%, transparent); box-shadow: inset 2px 0 0 var(--sc-accent); }
+  .ag-model { padding: 0.45rem 0.65rem 0.6rem; border-top: 1px solid var(--w-line); }
+  .ag-label { margin: 0 0 0.2rem; color: var(--w-muted); font-size: 0.625rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .ag-model pre { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--w-ink); white-space: pre-wrap; }
+</style>

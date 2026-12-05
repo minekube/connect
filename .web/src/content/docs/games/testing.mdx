@@ -3,6 +3,8 @@ title: Testing and recordings
 description: Test a Minekube game's rules with Stories and Story.explore, record every session on the server, and replay real sessions through today's rules in bun test.
 ---
 
+import ReplayScene from '../../../components/scenes/ReplayScene.astro'
+
 Because the rules import no Java, you test them in Bun, in milliseconds, without a server. And because every revision on the server records what happened as data, a session you played becomes a test.
 
 | Level | Tool | Proves | Needs |
@@ -71,7 +73,11 @@ A recording holds one instance per start of the game: `/Minekube/<Name>[0]`, and
 
 ## Replays
 
-Copy a recording that shows the behavior into your project's `recordings/` folder. From then on, `bun test` replays it through your current rules:
+Copy a recording that shows the behavior into your project's `recordings/` folder. From then on, `bun test` replays it through your current rules, message by message:
+
+<ReplayScene />
+
+The test that does it comes with every project:
 
 ```ts title="src/Round.test.ts"
 import { decodeRecording } from "@minekube/games/testing";

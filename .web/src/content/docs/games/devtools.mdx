@@ -3,6 +3,8 @@ title: Devtools and agents
 description: Watch a Minekube game's messages, cause chains and state live in the Effect UI devtools, let coding agents read them through MCP, and read what the runtime's messages mean.
 ---
 
+import AgentScene from '../../../components/scenes/AgentScene.astro'
+
 Every Minekube project is set up for you and your coding agent to work on together. You both see the same thing: the game's sessions in the Effect UI devtools, live, with every message, why it happened and what it changed.
 
 ## The devtools
@@ -17,7 +19,11 @@ The devtools are read-only: they observe the game, they do not play it. The dev 
 
 ## MCP for coding agents
 
-Agents read the same sessions through the `effect-ui` MCP server at `http://127.0.0.1:4774/mcp`. Every project has it configured in `.mcp.json`:
+Agents read the same sessions through the `effect-ui` MCP server at `http://127.0.0.1:4774/mcp`. Here, yours explains why a friend's score went back to zero after a save:
+
+<AgentScene />
+
+Every project has the server configured in `.mcp.json`:
 
 ```json title=".mcp.json"
 {

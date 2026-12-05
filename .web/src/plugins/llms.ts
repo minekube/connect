@@ -3,10 +3,13 @@ import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {platforms, releaseUrl} from '../connector'
+import {agentLabel} from '../scenes/agent'
+import {replayLabel} from '../scenes/replay'
+import {routeLabel} from '../scenes/route'
 import {swapLabel} from '../scenes/swap'
 
 // A scene on a page is a short film; its Markdown twin says in words what it shows.
-const sceneLabels: Record<string, string> = {SwapScene: swapLabel}
+const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: replayLabel, AgentScene: agentLabel, RouteScene: routeLabel}
 
 export const site = 'https://minekube.com'
 
