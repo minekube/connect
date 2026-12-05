@@ -21,6 +21,8 @@ What we chose, what we chose it over, and why. Where a decision is about somethi
 
 **Generated data over generated code.** An early generator wrote TypeScript logic as strings inside the Kotlin generator. Now it writes only Schemas and a table of conversions, and the conversion code is ordinary, typed SDK code.
 
+**Types generated on each machine over types in a package.** The Paper and Velocity types carry names from code we do not own, so no package ships them. Each runtime writes the types of its own server when it starts, again only when the jars or the runtime change, and `mk dev .` copies them into the project. They always match the server you run. [More](/games/how-it-works/real-api)
+
 **A revision named by its content over a file's modification time.** Comparing modification times restarted a game, and announced it to every player, whenever a tool rewrote the same bundle, many times a second in one case. A content hash reloads only on a real change.
 
 **Starting a failed game over from init over leaving it dead.** A failed Effect UI root unmounts for good, so one bug stopped the game until the next save while its other listeners kept running. The game now restarts from `init`; more than three failures in a minute leave it off until its next revision, so a crash in `init` cannot loop on the server thread.

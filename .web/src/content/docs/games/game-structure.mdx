@@ -12,7 +12,7 @@ A game is a project folder; its name is the game's id on the server. Inside, the
 | `src/<Name>.test.ts` | Stories and replays | No | Bun |
 | `recordings/*.ndjson` | Real sessions from the server | | Replayed by the tests |
 
-A project made with `mk init` also has `AGENTS.md`, the `minekube-games` skill in `.agents/skills/` and `.mcp.json` for your coding agent, and `vendor/`, the Minekube SDK packages it was created with. Don't edit `vendor/`.
+A project made with `mk init` also has `AGENTS.md`, the `minekube-games` skill in `.agents/skills/` and `.mcp.json` for your coding agent, and `types/paper`, the Paper types your dev server wrote from its own jars, which `mk dev .` copies in. Don't edit them.
 
 The example on this page is a launcher: right-click a sign next to spawn and you fly up, with a particle trail. Each player's launches are counted.
 

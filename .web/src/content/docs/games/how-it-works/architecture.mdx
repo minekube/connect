@@ -11,7 +11,7 @@ Minekube Games rests on one idea: your code runs inside the server process, agai
 | --- | --- | --- |
 | Runtime core | The platform's JVM | Watches a folder of bundles (`*.js`), gives each its own GraalJS context, swaps a bundle when its content changes and uninstalls it when the file goes. Owns every listener and task a bundle registers, keeps JS on one thread, and times every call into JS. It knows no platform. |
 | Platform runtime | A Paper plugin, a Velocity plugin, a Fabric mod | The platform's events, scheduler and main thread, on top of the core. On Paper that is `listen` for any event class and `schedule` on the server scheduler. |
-| Type generator | The runtime and the build | Reads the public classes of the platform's jars, with nullability and declared exceptions from the bytecode, and writes TypeScript declarations and Effect Schemas. |
+| Type generator | Each runtime, when its server starts | Reads the public classes of the platform's jars, with nullability and declared exceptions from the bytecode, and writes TypeScript declarations and Effect Schemas. |
 | SDKs | Your project | `@minekube/games` for Paper, `@minekube/network` for Velocity, `@minekube/client` for the client. A game is an Effect UI component; the SDK mounts it, records it and connects it to the platform's events. |
 | CLI | Your machine | `mk server` runs the one dev server, `mk dev` bundles your project with Bun on every save and installs it. |
 | Devtools | Your machine | The Effect UI devtools show every recording as a session; your coding agent reads the same data over MCP. |

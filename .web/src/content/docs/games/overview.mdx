@@ -24,7 +24,7 @@ Minekube Games lets you write Minecraft games in TypeScript and Effect against t
 
 ## What's in a project
 
-`mk init` creates a project with everything above:
+`mk init` creates a project with everything above. Its SDK packages, `@minekube/games` for a game and `@minekube/network` for a network, come from the Minekube distribution, like the CLI.
 
 | Path | Holds |
 | --- | --- |
@@ -35,7 +35,7 @@ Minekube Games lets you write Minecraft games in TypeScript and Effect against t
 | `network/` | A network bundle for the Velocity proxy, built the same way, if you asked for one |
 | `AGENTS.md`, `.agents/skills/minekube-games/` | Instructions and the Minekube Games skill for your coding agent |
 | `.mcp.json` | The devtools' MCP server, for your coding agent |
-| `vendor/` | The Minekube SDK packages: `@minekube/games` and `@minekube/paper` for a game, `@minekube/network` and `@minekube/velocity` for a network. Don't edit. |
+| `types/paper`, `types/velocity` | The Paper and Velocity types, `@minekube/paper` and `@minekube/velocity`, generated from your dev servers' own jars. `mk dev .` copies them in; never edit them. |
 
 ## Rules of a Minekube game
 

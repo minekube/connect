@@ -3,7 +3,7 @@ title: CLI reference
 description: Every command and flag of the Minekube CLI (minekube, or mk) - init, check, dev, server, daemon, client, share, registry, relay, claim and instances - with ports and environment variables.
 ---
 
-The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once with `bun add -g @minekube/cli`, which puts both names on your PATH. `mk <command> --help` prints the options below.
+The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once with `bun add -g @minekube/cli`, which puts both names on your PATH. It keeps the dev servers, the Java it runs them on and its downloads in `~/.minekube`; `MINEKUBE_HOME` moves it. `mk <command> --help` prints the options below.
 
 ```sh
 minekube <subcommand> [flags]
@@ -52,7 +52,7 @@ Runs the project's `check` script (`bun run check`) in the directory, by default
 mk dev [--server <dir>] [--proxy <dir>] [<directory>]
 ```
 
-Bundles the project's `src/game.ts` and installs it on the dev server as `plugins/MinekubeGames/games/<folder name>.js`, and its `network/velocity.ts` on the dev proxy as `plugins/minekube-network/bundles/<folder name>.js`. It writes each bundle atomically and reinstalls on every save. Stopping `mk dev` leaves the game installed. `bun run dev` in a project runs `mk dev .`.
+Bundles the project's `src/game.ts` and installs it on the dev server as `plugins/MinekubeGames/games/<folder name>.js`, and its `network/velocity.ts` on the dev proxy as `plugins/minekube-network/bundles/<folder name>.js`. Before that it copies the types the dev servers wrote from their own jars into the project's `types/paper` and `types/velocity`, and runs `bun install` when they changed. It writes each bundle atomically and reinstalls on every save. Stopping `mk dev` leaves the game installed. `bun run dev` in a project runs `mk dev .`.
 
 | Flag | Does |
 | --- | --- |
@@ -67,7 +67,7 @@ Bundles the project's `src/game.ts` and installs it on the dev server as `plugin
 mk server [--server <dir>] [--java <path>] [--accept-eula] [--network]
 ```
 
-Sets up and runs the one local Paper dev server in the foreground: Paper 26.3 on port 25569 (RCON 25575), a flat creative world in offline mode, with the Minekube runtime and the Effect UI devtools on `127.0.0.1:4774`. It downloads the pinned Paper build and verifies its checksum.
+Sets up and runs the one local Paper dev server in the foreground: Paper 26.3 on port 25569 (RCON 25575), a flat creative world in offline mode, with the Minekube runtime and the Effect UI devtools on `127.0.0.1:4774`. It downloads the pinned Paper build and the pinned Oracle GraalVM, and verifies their checksums. When the server starts, the runtime writes the types of its Paper API into `plugins/MinekubeGames/types` for `mk dev` to copy into projects.
 
 | Flag | Does |
 | --- | --- |
@@ -199,6 +199,7 @@ Lists a network's instances, with their labels, players and whether they are onl
 
 | Variable | Used by | What |
 | --- | --- | --- |
+| `MINEKUBE_HOME` | every command | Where the CLI keeps the dev servers, Java and its downloads. Default `~/.minekube`. |
 | `MINEKUBE_REGISTRY` | `relay`, `claim`, `instances` | The registry's URL, instead of `--registry`. Default `http://localhost:4776`. |
 | `MINEKUBE_DEV_TOKEN` | `registry`, `claim`, `instances` | The token for adding and listing instances. The local registry's by default. |
 | `MINEKUBE_RELAY_TOKEN` | `registry`, `relay` | The token a relay signs in to the registry with. The local registry's by default. |

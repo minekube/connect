@@ -7,7 +7,7 @@ import SwapScene from '../../../components/scenes/SwapScene.astro'
 
 Create a project, start the dev server, and play your game. Then change it and save: the server swaps it while you stay connected.
 
-You need [Bun](https://bun.sh) 1.4.4 or newer, Java 25 and Minecraft: Java Edition 26.3. A GraalVM JDK is best, because it JIT-compiles game code; on other JDKs the game runs in GraalJS's interpreter.
+You need [Bun](https://bun.sh) 1.4.4 or newer and Minecraft: Java Edition 26.3. The CLI downloads the Java it runs servers on, a GraalVM JDK that JIT-compiles game code, and keeps it with the dev servers and its other downloads in `~/.minekube` (`MINEKUBE_HOME` moves it).
 
 <div class="mk-qs-steps">
 
@@ -41,7 +41,7 @@ In a second terminal, in `my-game`:
 mk dev .
 ```
 
-`mk dev` bundles `src/game.ts`, installs it on the dev server and reinstalls it on every save. The server log says `Installed my-game` with the revision, the first 8 hex digits of the bundle's SHA-256.
+`mk dev` first copies the Paper types the dev server wrote from its own jars into `types/paper`; until then `bun run check` cannot find them. Then it bundles `src/game.ts`, installs it on the dev server and reinstalls it on every save. The server log says `Installed my-game` with the revision, the first 8 hex digits of the bundle's SHA-256.
 
 ## Join and play
 
