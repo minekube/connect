@@ -24,9 +24,12 @@ s.cue('save', 'left', 0.7).mark('saved').wait(0.15)
 s.mark('s3').cue('clack', 'right', 0.45).wait(0.2)
 s.mark('installed').cue('tick', 'left', 0.8)
 // The runtime swaps the game on the next tick: the chat says so, and everyone is still there.
-s.focus('game').wait(0.1).mark('reloaded').cue('resolve', 'right', 0.85).wait(1.6)
-s.mark('a2').cue('clack', 'right', 0.75).wait(0.08).mark('score1').wait(1.5)
-s.mark('nice').cue('ping', 'right', 0.8).wait(1.3).mark('shortEnd').wait(0.4)
+s.focus('game').wait(0.1).mark('reloaded').cue('resolve', 'right', 0.85).wait(1.4)
+// Sam places a block and sees his own score in aqua. The landing's cuts end here, on the swap itself.
+s.mark('s4').cue('clack', 'right', 0.5).wait(0.9)
+s.mark('nice').cue('ping', 'right', 0.8).wait(1.6).mark('shortEnd').wait(0.3)
+// The docs go on: the new revision started from init, so your next block scores 1, and Sam misses his 12.
+s.mark('a2').cue('clack', 'right', 0.75).wait(0.08).mark('score1').wait(1.4)
 s.mark('points').cue('ping', 'right', 0.9)
 
 export const swapPlan = s.plan({poster: 'ask', tail: 3})

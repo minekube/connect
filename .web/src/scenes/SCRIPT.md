@@ -58,7 +58,7 @@ times.
 ### 1. The swap (`SwapScene`, content `swap.ts`)
 
 - Where: the Games landing's "How it works", the quick start's "Change it while
-  you play", and a short cut of it on the minekube.com home.
+  you play", How it works' "Live swap", and a short cut of it on the minekube.com home.
 - On screen: your editor (`src/game.ts`, with `mk dev .` running in its
   terminal panel) beside your Minecraft window: a flat world drawn in the site's
   own lines and colours, you and Sam as two figures with name tags, the action
@@ -68,13 +68,19 @@ times.
   gold. Sam types `can my score be aqua?`. You answer `one sec`, switch to the
   editor, double-click `GOLD`, type `AQUA` and save. `mk dev` prints its
   install line; one tick later the chat says `[games] Reloaded my-game
-  (5d2e7b18)`. Sam kept building through it. You place a block: `Score: 1`, in
-  aqua. Sam: `aqua. nice`, then `wait, where did my 12 points go?`.
+  (5d2e7b18)`. Sam kept building through it. Sam places a block and sees his
+  own score in aqua: `aqua. nice`. You place a block: `Score: 1`, in aqua. Sam:
+  `wait, where did my 12 points go?`. The action bar on screen is always yours
+  (the window's title says so); Sam's 12 is on his screen.
 - Sound: a soft clack per block, a ping for Sam's messages, keys and Return
   for yours, a click per click, two keys for save, a tick for the terminal
   line, a bright rise for the reload.
 - Feel: suspense, relief, a laugh at the end.
-- The short cut starts at Sam's question and ends on the aqua score.
+- The landing cuts end on `aqua. nice`, before anyone's score starts over: next
+  to "players stay connected" the reset would read as lost state. The Games
+  landing plays from the start (`cut="swap"`), the minekube.com home from Sam's
+  question (`cut="short"`). The docs play the whole arc, which the replay and
+  agent scenes resolve.
 
 ### 2. Every session is a test (`ReplayScene`, content `replay.ts`)
 

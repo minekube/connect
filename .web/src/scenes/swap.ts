@@ -37,7 +37,8 @@ export const swap = {
   },
   /** The revision running while you play, and the one saving makes. */
   revisions: {before: 'a41f09c2', after: '5d2e7b18'},
-  /** Your score in the action bar before the change (gold) and after it (aqua): a new revision starts from `init`. */
+  /** Your score in your action bar before the change (gold) and after it (aqua): a new revision starts from `init`.
+   * Sam's own score, 12 before the change, is on his screen, not yours. */
   scores: {before: 4, after: 1},
   /** Minecraft's own colours for NamedTextColor.GOLD and AQUA, and for the runtime's `[games]` prefix and message. */
   colours: {GOLD: '#ffaa00', AQUA: '#55ffff', prefix: '#00aaaa', message: '#55ff55'},
@@ -55,6 +56,7 @@ export const swap = {
       {at: 's2', by: 'sam', x: 7, y: 4, z: 1},
       {at: 'a1', by: 'alex', x: 1, y: 3, z: 0},
       {at: 's3', by: 'sam', x: 7, y: 5, z: 0},
+      {at: 's4', by: 'sam', x: 7, y: 5, z: 1},
       {at: 'a2', by: 'alex', x: 1, y: 4, z: 0},
     ],
     players: [
@@ -72,4 +74,7 @@ export const swap = {
 } as const
 
 /** What the scene shows, in words: for screen readers, and for the page's Markdown twin. */
-export const swapLabel = `You and ${swap.friend} play on your dev server. ${swap.friend} asks for an aqua score; you change NamedTextColor.GOLD to AQUA in src/game.ts and save. mk dev installs the new bundle, the chat says "[games] ${swap.chat.reloaded.games}", nobody is disconnected, and your next score shows in aqua, starting over at 1 because a new revision starts from init.`
+export const swapLabel = `You (${swap.you}) and ${swap.friend} play on your dev server; the Minecraft window is yours. ${swap.friend} asks for an aqua score; you change NamedTextColor.GOLD to AQUA in src/game.ts and save. mk dev installs the new bundle, the chat says "[games] ${swap.chat.reloaded.games}", nobody is disconnected, and your next score shows in aqua, starting over at 1 because a new revision starts from init.`
+
+/** The landing's cuts, which end on Sam's reply before anyone's score starts over. */
+export const swapCutLabel = `You (${swap.you}) and ${swap.friend} play on your dev server. ${swap.friend} asks for an aqua score; you change NamedTextColor.GOLD to AQUA in src/game.ts and save. mk dev installs the new bundle, the chat says "[games] ${swap.chat.reloaded.games}", nobody is disconnected, and ${swap.friend} places a block and says "${swap.chat.nice.text}".`

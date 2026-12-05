@@ -95,6 +95,10 @@ describe('the swap', () => {
     expect(at(p, 'shortEnd')).toBeLessThan(at(p, 'points'))
     expect(at(p, 'shortEnd')).toBeGreaterThan(at(p, 'nice'))
   })
+  test('the landing cuts end before anyone\'s score starts over', () => {
+    expect(at(p, 'shortEnd')).toBeLessThan(at(p, 'a2'))
+    expect(at(p, 'shortEnd')).toBeLessThan(at(p, 'score1'))
+  })
 })
 
 describe('the replay', () => {

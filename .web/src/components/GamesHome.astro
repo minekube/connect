@@ -131,7 +131,7 @@ const [swap, types, replay, ...compact] = features.cards
       <h2 id={how.id}>{how.title}</h2>
       <p>{how.text}</p>
     </div>
-    <SwapScene />
+    <SwapScene cut="swap" />
     <ol class="how-steps">
       {how.steps.map((step, i) => (
         <li><span class="n" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p set:html={rich(step.text)} /></li>
@@ -307,7 +307,7 @@ const [swap, types, replay, ...compact] = features.cards
   /* how it works: the scene, then its three steps in a row */
   .how :global(.scene) { margin: 0 0 2.5rem; }
   .how-steps { list-style: none; padding: 0; margin: 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-  .how-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; margin: 0 !important; }
+  .how-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; align-content: start; margin: 0 !important; }
   .how-steps h3 { margin: 0 !important; font-size: 1rem; }
   .how-steps p { grid-column: 2; margin: 0.35rem 0 0 !important; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
   .start-txt { display: grid; min-width: 0; margin-right: auto; }
@@ -325,7 +325,7 @@ const [swap, types, replay, ...compact] = features.cards
   .sec-head { display: grid; gap: 0.6rem; max-width: 40rem; }
   .sec-head p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
   .sec-head .more { justify-self: start; margin-top: 0.65rem; }
-  .mk-games .sec-head + * { margin-top: 2.25rem !important; }
+  .mk-games .sec-head + :global(*) { margin-top: 2.25rem !important; }
 
   /* ---------------- what you get: one hairline grid, three pictures then compact cards ---------------- */
   .bento { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }

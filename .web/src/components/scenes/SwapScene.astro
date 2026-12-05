@@ -4,19 +4,20 @@
 // The world is drawn in the site's own lines and colours: no game textures, no game logos.
 import Scene from './Scene.astro'
 import Window from './Window.astro'
-import {swap, swapLabel} from '../../scenes/swap'
+import {swap, swapCutLabel, swapLabel} from '../../scenes/swap'
 import {swapPlan as plan} from '../../scenes/swap-plan'
 import {focusAt, holds} from '../../scenes/engine/script'
 import {box, depth, floor, highlight, iso, type Point} from '../../scenes/engine/draw'
 
 interface Props {
-  /** `short` starts at Sam's question and ends on the new colour, for the home page. */
-  cut?: 'full' | 'short'
+  /** `full` plays the whole arc, Sam's lost points included, for the docs. `swap` ends on Sam's `aqua. nice`, before
+   * the scores start over, for the Games landing; `short` does too, from Sam's question on, for the minekube.com home. */
+  cut?: 'full' | 'swap' | 'short'
   size?: 'wide' | 'short'
 }
 const {cut = 'full', size = 'wide'} = Astro.props
 const from = cut === 'short' ? 'ask' : undefined
-const until = cut === 'short' ? 'shortEnd' : undefined
+const until = cut === 'full' ? undefined : 'shortEnd'
 const end = until ? (plan.at[until] ?? plan.end) : plan.end
 // As the page is first drawn: the scene's end (or the cut's).
 const at = (range: string) => ({'data-at': range, 'data-on': holds(plan, range, end) ? '' : undefined})
@@ -49,7 +50,7 @@ const {chat} = swap
 
 <Scene
   name="swap"
-  label={swapLabel}
+  label={cut === 'full' ? swapLabel : swapCutLabel}
   focus={front}
   from={from}
   until={until}
@@ -79,7 +80,7 @@ const {chat} = swap
     </div>
   </Window>
 
-  <Window name="game" title={`Minecraft - ${swap.server}`} tone="dark" front={front === 'game'} class="sw-game">
+  <Window name="game" title={`Minecraft - ${swap.you} on ${swap.server}`} tone="dark" front={front === 'game'} class="sw-game">
     <svg class="sw-world" viewBox="0 0 300 210" preserveAspectRatio="xMidYMin meet">
       <polygon class="sw-floor" points={ground.outline} />
       {ground.lines.map((line) => <polyline class="sw-grid" points={line} />)}
