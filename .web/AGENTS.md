@@ -17,7 +17,7 @@ in [README.md](README.md).
   When a heading is renamed, keep its old id as an empty `<a id="old-id"></a>` at the
   end of the heading line (`src/plugins/llms.ts` strips these from the `.md` routes);
   those empty anchors are links people still use, not leftovers. Removed or renamed
-  pages need a 301 in the `worker.mjs` redirect map for Worker-first paths (`worker.config.mjs`) or in `public/_redirects` for static paths.
+  pages need a 301 in the `worker.mjs` redirect map. The Worker runs first for every request (`worker.config.mjs`), so there is no `public/_redirects`.
 - Changes outside `.web` may belong to the Connect codebase, not the docs site.
 
 ## RSS And Static File Links
@@ -27,8 +27,8 @@ When changing RSS or other static-file navigation:
 - Prefer a real browser click test over HTML inspection alone.
 - Verify local built output, the isolated Worker canary, and production when
   the task is production-facing.
-- Confirm `https://connect.minekube.com/feed.rss` and
-  `https://connect.minekube.com/changelog.rss` return
+- Confirm `https://minekube.com/feed.rss` and
+  `https://minekube.com/changelog.rss` return
   `content-type: application/rss+xml`.
 - Confirm visible RSS controls land on their corresponding `.rss` URL, not a
   `.rss.html` route.
@@ -68,7 +68,7 @@ Two things in those files are load-bearing, not style:
 
 `src/pages/changelog.rss.ts` emits a second feed at `/changelog.rss` from
 `changelog/20*.md`. The retired `/guide/changelog` route 301s from
-`public/_redirects` and `worker.mjs`. `scripts/check-docs.mjs` guards the content contract,
+`worker.mjs`. `scripts/check-docs.mjs` guards the content contract,
 and `scripts/check-changelog-layout.mjs` uses real Chrome geometry to guard the
 Cloudflare-style entry-by-entry rail, seamless segment/node alignment, sticky
 entry-date boundaries, filtering, and the rail-free mobile layout. Do not
