@@ -9,7 +9,7 @@ export const heroFlowLabel =
 export const hero = {
   eyebrow: 'Minekube Games',
   title: 'Change your game while you play',
-  lede: "Write Minecraft games in TypeScript and Effect against Paper's real API. Save, and the server swaps your game while players stay connected. Every session is recorded, and your tests replay it.",
+  lede: "Write Minecraft games and networks in TypeScript and Effect, typed from the server's own jars. Save, and the running server swaps in your change while everyone stays connected. You or your coding agent see why each thing happened, and every session you play becomes a test.",
   primary: {text: 'Get started', link: '/games/quick-start'},
   secondary: {text: 'Read the overview', link: '/games/overview'},
 }
@@ -33,7 +33,7 @@ export const features = {
     {key: 'types', title: "Paper's real API, typed", text: "Call Paper's classes directly, typed from the server's own jars with their names, overloads and nullability.", link: '/games/paper-api'},
     {key: 'replay', title: 'Sessions become tests', text: 'Every revision records its messages. Copy a session into your project and `bun test` replays it.', link: '/games/testing'},
     {key: 'devtools', icon: 'monitor', title: 'Devtools and MCP', text: 'Messages, cause chains and state, live in the browser and for agents.', link: '/games/devtools'},
-    {key: 'agents', icon: 'terminal', title: 'Ready for agents', text: 'Every project ships `AGENTS.md` and the Minekube Games skill.', link: '/games/devtools#the-skill-and-agents-md'},
+    {key: 'agents', icon: 'terminal', title: 'Ready for agents', text: 'The Minekube Games skill, `AGENTS.md` and real clients your agent can start.', link: '/games/devtools#the-skill-and-agents-md'},
     {key: 'network', icon: 'network', title: 'Program the proxy', text: '`/lobby`, kicks and routing as a Velocity bundle.', link: '/games/network-bundles'},
     {key: 'labels', icon: 'layers', title: 'Labels and selectors', text: 'Servers found by `stage=lobby`, like Kubernetes.', link: '/games/labels'},
   ],
@@ -60,13 +60,13 @@ export const tests = {
 export const networks = {
   id: 'networks',
   title: 'Program your network',
-  text: 'The proxy is code too. A network bundle runs in Velocity: where players land, `/lobby`, what happens after a kick. Velocity finds its servers by label selectors, so a server can restart or move hosts and stay reachable.',
+  text: 'The proxy is code too. A network bundle runs in Velocity: where players land, `/lobby`, what happens after a kick. Save, and it swaps while players stay connected. Velocity finds its servers by label selectors, so a server can restart or move hosts and stay reachable.',
   link: {text: 'Network bundles', href: '/games/network-bundles'},
   more: {text: 'Labels and selectors', href: '/games/labels'},
 }
 
 export const pair = [
-  {id: 'agents', icon: 'terminal', title: 'Built for coding agents', text: 'Your agent gets the same view you do: the Minekube Games skill, a strict check, and the devtools through MCP, from `list_sessions` to `get_chain`.', link: {text: 'Devtools and agents', href: '/games/devtools'}},
+  {id: 'agents', icon: 'terminal', title: 'Built for coding agents', text: 'Your agent works the same loop you do: types generated from the server, the Minekube Games skill and one strict check, the devtools through MCP, and real Minecraft clients it starts with `mk client` to play what it built.', link: {text: 'Devtools and agents', href: '/games/devtools'}},
   {id: 'hosting', icon: 'server', title: 'Run it for players', text: 'Host your servers on a Kubernetes cluster with Akua, from a free trial server to your own cluster, and let players join through Minekube Connect with no open port.', link: {text: 'Hosting', href: '/games/hosting'}},
 ]
 
