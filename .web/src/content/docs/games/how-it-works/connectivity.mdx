@@ -1,6 +1,6 @@
 ---
 title: Connector, relay and registry
-description: "How Minekube makes every server reachable without an open port: a Rust connector with iroh inside the server's process through Java's FFM API, relays that only pass bytes, a registry on Cloudflare Durable Objects, and what we measured."
+description: "How Minekube makes every server reachable without an open port: a Rust connector with iroh inside the server's process through Java's FFM API, relays that only pass bytes, a registry on Cloudflare Durable Objects that makes every network an OpenID Connect issuer, and what we measured."
 ---
 
 Every endpoint, a Paper server or a Velocity proxy, at home behind NAT or in a cluster, should be reachable for players without an open port and without Minekube running anything per server. Three parts do that.
@@ -40,10 +40,21 @@ A relay needs a few tens of megabytes of memory, so relays are small virtual ser
 
 The registry is a Worker with two kinds of Durable Objects: one directory that maps every key to its network and holds pending claim codes and the relays, and one object per network with its instances, their labels, load and home relay. A request goes from the Worker to exactly one object; no object calls another in a player's path.
 
-- **Joining a network.** A new connector prints a short code; `mk claim <code> --network <name>` adds it. Codes have 8 characters without look-alikes and expire after 15 minutes.
+- **Joining a network.** A new connector prints a short code; `mk claim <code> --network <name>` adds it. Codes have 8 characters without look-alikes and expire after 15 minutes. A server whose environment gives it a token can join with that instead, [as below](#every-network-is-an-openid-connect-issuer).
 - **System labels** such as platform and version are set by the registry, not by the connector.
 - **A signed control channel.** Each instance keeps a WebSocket to its network's object, signed with its key, and reports its load every 10 seconds. Hibernation keeps an idle channel almost free.
 - **One source for types.** The messages between Cloudflare and Rust are one Effect Schema, turned into JSON Schema and from there into Rust types; CI fails if they drift.
+
+## Every network is an OpenID Connect issuer
+
+An instance's identity should be checkable outside Minekube too, with standard tools and without asking us. So every network is an [OpenID Connect](https://openid.net/connect/) issuer, hosted by the registry:
+
+- **Its keys are public.** `https://<registry>/n/<network>/.well-known/openid-configuration` and `/jwks` list the Ed25519 keys of the network's members, each with its instance ID as `kid`. A token an instance signs with its own key can be checked anywhere with any JWT library, for as long as the instance belongs to the network.
+- **Servers join with the token their environment gives them.** Instead of a claim code, a server can show the token it already has: a Kubernetes service account token, or a CI job's OIDC token. The network keeps trust rules: the issuer, the audience, the subject (exact or by prefix) and, for an issuer the registry cannot reach, such as a private cluster's, that issuer's key set. `mk trust add`, `mk trust list` and `mk trust remove` manage them. In `connector.json`, `"join": {"network": "<network>", "token": "<file>"}` names the token file. The connector reads the file fresh on each attempt, since projected tokens rotate, and posts the token signed with its own key; the registry checks it against the issuer's published keys, and when a rule matches, the key becomes a member. No Minekube secret is stored on the server.
+- **Keep such tokens narrow.** The environment's token is not bound to the instance's key, so a rule should require an audience of its own (`minekube`) and short-lived tokens, as Kubernetes projects them.
+- **Planned:** tokens for players, so a network's website, shop or forum can offer "sign in with our server"; a signing key of the network's own for statements the network makes itself; and labels that come from a trust rule.
+
+Rights stay primitives here too: a verified token says who is calling; what a network does with that is up to its own routing.
 
 ## Measured
 

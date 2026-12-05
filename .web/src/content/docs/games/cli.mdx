@@ -1,6 +1,6 @@
 ---
 title: CLI reference
-description: Every command and flag of the Minekube CLI (minekube, or mk) - init, check, dev, server, daemon, client, share, registry, relay, claim and instances - with ports and environment variables.
+description: Every command and flag of the Minekube CLI (minekube, or mk) - init, check, dev, server, daemon, client, share, registry, relay, claim, trust and instances - with ports and environment variables.
 ---
 
 The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once with `bun add -g @minekube/cli`, which puts both names on your PATH. It keeps the dev servers, the Java it runs them on and its downloads in `~/.minekube`; `MINEKUBE_HOME` moves it. `mk <command> --help` prints the options below.
@@ -21,6 +21,7 @@ minekube <subcommand> [flags]
 | [`registry`](#mk-registry) | Run the registry locally in workerd on `http://localhost:4776`. |
 | [`relay`](#mk-relay) | Run a Minekube relay locally. |
 | [`claim`](#mk-claim) | Add a new instance to a network with the code it logs. |
+| [`trust`](#mk-trust) | Let servers join a network with the token their environment gives them, instead of a claim code. |
 | [`instances`](#mk-instances) | List a network's instances, with their labels, players and whether they are online. |
 
 ## Projects
@@ -159,6 +160,26 @@ Adds a new instance to a network with the code it logs while it belongs to no ne
 | `--network <name>` | The network's name. |
 | `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. |
 
+### `mk trust`
+
+```sh
+mk trust add --network <name> --issuer <url> --subject <sub> [--prefix] [--audience <aud>] [--jwks <file>] [--registry <url>]
+mk trust list --network <name> [--registry <url>]
+mk trust remove --network <name> --issuer <url> --subject <sub> [--registry <url>]
+```
+
+Manages which token issuers let servers join a network: a cluster's service accounts, or a CI job's OIDC tokens. A connector with `"join": {"network": "<name>", "token": "<file>"}` in its `connector.json` posts that token, signed with its key, and joins when a rule matches. Removing a rule keeps the servers that already joined. Uses `MINEKUBE_DEV_TOKEN`, by default the local registry's. See [Connector, relay and registry](/games/how-it-works/connectivity#every-network-is-an-openid-connect-issuer).
+
+| Flag | Does |
+| --- | --- |
+| `--network <name>` | The network's name. |
+| `--issuer <url>` | The token issuer, exactly as its tokens' `iss` claim says. |
+| `--subject <sub>` | The subject the rule covers (`sub` claim). |
+| `--prefix` | Cover every subject that starts with `--subject`, such as `system:serviceaccount:games:`. |
+| `--audience <aud>` | The audience the tokens are made for (`aud` claim). Default `minekube`. |
+| `--jwks <file>` | The issuer's public key set, for an issuer the registry cannot reach. Otherwise the registry reads it through the issuer's OpenID discovery. |
+| `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. |
+
 ### `mk instances`
 
 ```sh
@@ -200,8 +221,8 @@ Lists a network's instances, with their labels, players and whether they are onl
 | Variable | Used by | What |
 | --- | --- | --- |
 | `MINEKUBE_HOME` | every command | Where the CLI keeps the dev servers, Java and its downloads. Default `~/.minekube`. |
-| `MINEKUBE_REGISTRY` | `relay`, `claim`, `instances` | The registry's URL, instead of `--registry`. Default `http://localhost:4776`. |
-| `MINEKUBE_DEV_TOKEN` | `registry`, `claim`, `instances` | The token for adding and listing instances. The local registry's by default. |
+| `MINEKUBE_REGISTRY` | `relay`, `claim`, `trust`, `instances` | The registry's URL, instead of `--registry`. Default `http://localhost:4776`. |
+| `MINEKUBE_DEV_TOKEN` | `registry`, `claim`, `trust`, `instances` | The token for adding and listing instances. The local registry's by default. |
 | `MINEKUBE_RELAY_TOKEN` | `registry`, `relay` | The token a relay signs in to the registry with. The local registry's by default. |
 | `MINEKUBE_RELAY` | `share` | The relay's URL, instead of `--relay`. |
 | `MINEKUBE_PUBLISH_KEY` | `share` | The key the relay was deployed with. |

@@ -47,6 +47,8 @@ What we chose, what we chose it over, and why. Where a decision is about somethi
 
 **Mojang's check on every transfer over skipping it with a signed cookie.** Without the session check, nothing binds the encryption to the player: a relay could end the encryption itself, read the cookie and log in to the target as the player. Binding the cookie to the client's address does not help, because the relay reports that address.
 
+**A standard issuer over our own token format.** An instance's identity should be checkable without asking us, so every network is an OpenID Connect issuer that lists its members' keys, and any JWT library can check a token an instance signs. The same standard lets a server join with the token its environment already gives it, so no Minekube secret sits on the server; `mk claim` with a one-time code stays the way where there is no issuer. [More](/games/how-it-works/connectivity#every-network-is-an-openid-connect-issuer)
+
 **Labels and selectors over server names, pools and groups.** One concept, from Kubernetes, picks where a player goes, where a revision goes and what a list shows. There is no shorthand without `matchLabels`, because a free label key could collide with it, and no annotations, because what changes is status. [More](/games/how-it-works/networks).
 
 **Primitives over policy.** We do not decide who may route whom. Minekube guarantees identity, the network boundary, verified facts and a signed origin; whitelists, bans and partner networks are a few lines of each network's own routing.

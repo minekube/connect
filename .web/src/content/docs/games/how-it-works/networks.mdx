@@ -53,6 +53,7 @@ A **revision** is immutable, content-addressed code assigned to a selector. It i
 Who may route whom where is not ours to decide. Each network writes its own rules as code; Minekube only guarantees what nobody can build alone:
 
 1. **Identity.** Every instance has a key, and the registry says with authority which network it belongs to. Labels grant no rights.
+   Every network is also an OpenID Connect issuer that publishes its members' keys, so a token an instance signs can be checked anywhere with standard tools, and servers can join with their environment's own token instead of a code. See [Connector, relay and registry](/games/how-it-works/connectivity#every-network-is-an-openid-connect-issuer).
 2. **The network boundary.** A connector accepts streams only from Minekube relays and from instances of its own network. This is the one fixed rule; without it, no other rule would be safe. A transfer to a public hostname always works, like a link; whether the target takes the player is the target's decision.
 3. **Verified facts in the question.** The routing question carries only what is true: UUID and name after Mojang's check, the client address from the relay, the hostname the player typed, and where they came from.
 4. **An origin that cannot be forged.** An instance that sends a player on signs a cookie with its key; the target checks the signature through the registry. Without a valid signature, the origin is empty, never guessed. No central service hands out tickets.
