@@ -44,7 +44,13 @@ const [swap, types, replay, ...compact] = features.cards
 
     <!-- the quick start's three commands: one hairline row, each cell copies its command -->
     <div class="start">
-      <p class="start-label" id="start-label">{start.label}</p>
+      <div class="start-head">
+        <p class="start-label" id="start-label">{start.label}</p>
+        <button type="button" class="start-pre" data-copy={start.install} aria-label={`Copy: ${start.install}. Install the CLI once first`}>
+          <span>Install once</span><code>{start.install}</code>
+          <span class="cp" aria-hidden="true"><span class="i-copy" set:html={svg('copy')} /><span class="i-done" set:html={doneSvg} /></span>
+        </button>
+      </div>
       <ol class="start-grid" aria-labelledby="start-label">
         {start.steps.map((s, i) => (
           <li>
@@ -311,7 +317,16 @@ player.<span class="f">sendActionBar</span>(
   .hero-visual :global(.stage) { margin-inline: auto 0; }
 
   .start { margin-top: 4rem; }
-  .start-label { margin-bottom: 0.75rem !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .start-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
+  .start-pre { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.8125rem; color: var(--muted); cursor: pointer; }
+  .start-pre code { padding: 0; background: none; font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
+  .start-pre:hover code, .start-pre:hover .cp { color: var(--ink); }
+  .start-pre[data-copied] .cp { color: var(--ok-text); }
+  .start-pre[data-copied] .i-copy { display: none !important; }
+  .start-pre[data-copied] .i-done { display: grid !important; }
+  .start-pre .cp { width: 1.5rem; height: 1.5rem; }
+  .start-pre .cp :global(svg) { width: 0.8rem; height: 0.8rem; }
+  .start-label { margin: 0 !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .start-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; --r: calc(0.75rem - 1px); }
   .start-grid li { display: flex; }
   .start-item {

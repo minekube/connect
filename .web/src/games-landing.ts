@@ -17,8 +17,10 @@ export const hero = {
 // the first three commands, under the hero (the quick start's steps)
 export const start = {
   label: 'Start in three commands',
+  // installed once, before the three commands: it puts `mk` on your PATH
+  install: 'bun add -g @minekube/cli',
   steps: [
-    {cmd: 'bunx @minekube/cli init my-game', text: 'A game, its tests and the agent skill'},
+    {cmd: 'mk init my-game', text: 'A game, its tests and the agent skill'},
     {cmd: 'mk server --accept-eula', text: 'Paper on localhost:25569, devtools on 4774'},
     {cmd: 'mk dev .', text: 'Install, and reinstall on every save'},
   ],
@@ -81,7 +83,7 @@ export function gamesLandingMarkdown(site: string) {
     `> ${hero.lede}`,
     `[${hero.primary.text}](${abs(hero.primary.link)}) · [${hero.secondary.text}](${abs(hero.secondary.link)})`,
     `> Diagram: ${heroFlowLabel}`,
-    `## ${start.label}\n\n\`\`\`sh\n${start.steps.map((s) => `${s.cmd}   # ${s.text}`).join('\n')}\n\`\`\``,
+    `## ${start.label}\n\n\`\`\`sh\n${start.install}   # Install the CLI once\n${start.steps.map((s) => `${s.cmd}   # ${s.text}`).join('\n')}\n\`\`\``,
     `## ${features.title}\n\n${features.text}\n\n${features.cards.map((c) => `- **[${c.title}](${abs(c.link)}).** ${c.text}`).join('\n')}`,
     `## ${how.title}\n\n${how.text}\n\n${how.steps.map((s, i) => `${i + 1}. **${s.title}.** ${s.text}`).join('\n')}`,
     section(tests),

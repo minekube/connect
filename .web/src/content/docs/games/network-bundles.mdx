@@ -8,7 +8,7 @@ A network bundle is the proxy's behavior: where players land, `/lobby`, what hap
 ## Create a network project
 
 ```sh
-bunx @minekube/cli init my-network --network
+mk init my-network --network
 ```
 
 `--network` creates a lobby network: `/lobby` (and `/hub`) sends players to the lobby, and a kick from another server sends them back to it with an explanation. `--game --network` creates both halves in one project.

@@ -11,8 +11,11 @@ You need [Bun](https://bun.sh) 1.4.4 or newer, Java 25 and Minecraft: Java Editi
 
 ## Create a project
 
+Install the Minekube CLI once. It is `minekube`, `mk` for short, and this puts both on your PATH. Then create a project:
+
 ```sh
-bunx @minekube/cli init my-game
+bun add -g @minekube/cli
+mk init my-game
 cd my-game
 ```
 
@@ -20,7 +23,7 @@ cd my-game
 
 ## Start the dev server
 
-The CLI is `minekube`, `mk` for short. `bun add -g @minekube/cli` puts both on your PATH. Start the server in its own terminal and keep it running:
+Start the server in its own terminal and keep it running:
 
 ```sh
 mk server --accept-eula
