@@ -7,6 +7,7 @@ import {cloudflare} from '@cloudflare/vite-plugin'
 import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {remarkConnectorMeta} from './src/plugins/connector-meta'
+import {rehypeInlineCode} from './src/plugins/inline-code.mjs'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
@@ -149,6 +150,7 @@ export default defineConfig({
   build: {format: 'preserve'},
   markdown: {
     remarkPlugins: [remarkCompat, remarkConnectorMeta],
+    rehypePlugins: [rehypeInlineCode],
   },
   // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
   // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;

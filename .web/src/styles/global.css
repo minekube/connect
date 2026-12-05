@@ -168,8 +168,8 @@ header.header {
 }
 /* a highlighted address in a wrapping code block moves to the next line whole instead of breaking at its hyphen */
 .expressive-code .ec-line mark { white-space: nowrap; }
-/* a short address that must not break at its hyphen (live-beru.play.minekube.net) */
-.sl-markdown-content code.mk-nowrap { white-space: nowrap; }
+/* inline code never breaks inside a token (plugins/inline-code.mjs marks it): short code stays whole, long code wraps only at spaces and after a slash */
+.sl-markdown-content code.mk-nowrap, .sl-markdown-content code .mk-nowrap { white-space: nowrap; }
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;
