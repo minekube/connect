@@ -1,52 +1,63 @@
 ---
 title: Minekube Games overview
-description: "How Minekube Games fits together: your Minecraft network on a Kubernetes cluster you control, your game as a versioned package, and players through Minekube Connect."
-sidebar: {label: Overview, order: 1}
+description: "What Minekube Games is: Minecraft games and networks in TypeScript and Effect against Paper's and Velocity's real API, swapped on save while players stay connected, recorded, replayable in tests, and readable by coding agents."
+sidebar: {label: Overview}
 ---
 
 import {LinkButton} from '@astrojs/starlight/components'
 import GamesStage from '../../../components/GamesStage.astro'
 import '../../../styles/games-pages.css'
 
-Your Minecraft network on your own Kubernetes cluster, hosted by Akua. Start on a free trial server or your own Linux server. Install your game servers with one command. Players join through Minekube Connect, and other server owners get their own copy by link.
+Minekube Games lets you write Minecraft games in TypeScript and Effect against the server's real API, and change them while you play. Save, and the running Paper server swaps your game on the next tick while players stay connected. Every session is recorded as data: the devtools show it live, your coding agent reads it through MCP, and your tests replay it.
 
-<div class="mk-ctas"><LinkButton href="/games/network" icon="right-arrow">Build your network</LinkButton> <LinkButton href="/games/packaging" variant="minimal" icon="right-arrow">Package your game</LinkButton></div>
+<div class="mk-ctas"><LinkButton href="/games/quick-start" icon="right-arrow">Quick start</LinkButton> <LinkButton href="/games/game-structure" variant="minimal" icon="right-arrow">Game structure</LinkButton></div>
 
 <div class="mk-stage not-content"><GamesStage /></div>
 
-- **Full admin for you and your agent.** `akua clusters get-credentials` gives cluster‑admin kubectl with short-lived tokens. On a hosted Cluster, Akua runs the control plane.
-- **No surprise updates.** Publish from your terminal or your own CI. A running world changes only when its owner updates it.
-- **No port forwarding.** Add the Connect plugin and players join at `<endpoint>.play.minekube.net` or find you in the in‑game Browser Hub.
+## How it works
 
-## <a id="games"></a>Build your network
+- **A runtime on the server.** The Minekube runtime is a Paper plugin that hosts your game in GraalJS. It loads each new bundle in a fresh context, and swaps only once it has loaded, so a broken bundle never replaces a working one.
+- **Paper's API as it is.** Your game calls Paper's own classes, typed from the server's jars with their real names, overloads and nullability. There is no wrapper and no projection in between.
+- **Effect for the game's logic.** Listeners, timers, fibers and commands belong to the scope of one revision of your game. When it is replaced, the scope closes and everything is cleaned up.
+- **Rules apart from the server.** A game is an Effect UI component: rules that import no Java, and a server half that turns Paper events into messages and implements Commands with Paper calls. The rules run in Bun, so you test them without a server.
+- **Every session recorded.** Each revision writes its messages, Model changes and Commands to a recording. Copy one into your project, and `bun test` replays it through your current rules.
 
-Create a Cluster in the [Akua dashboard](https://akua.dev/clusters) or with `akua clusters create`, then add a server to it. `akua clusters get-credentials` adds the Cluster to your kubeconfig, so kubectl, Helm and your [coding agent](https://docs.akua.dev/agent-setup) work on it as cluster admin. Access uses short-lived tokens from your Akua sign-in, or an API token for agents and scripts.
+## What's in a project
 
-Package your lobby, game servers and proxy, then install each one on the Cluster with `akua installs create` or **Install an app** in the dashboard. Add the [Connect plugin](/guide/connectors/plugin) to your servers, or turn on Connect in [Gate](/guide/connectors/gate) in front of them, and join your network from Minecraft. [Build your network](/games/network) has every command.
+`mk init` creates a project with everything above:
 
-## <a id="get-started"></a>Run it where you want
+| Path | Holds |
+| --- | --- |
+| `src/<Name>.ts` | The rules: `Component.define(...).logic(...)` and the Command declarations |
+| `src/game.ts` | The server half: Paper events to messages, Command implementations, `export default Game.make(...)` |
+| `src/<Name>.test.ts` | Stories and recording replays |
+| `recordings/*.ndjson` | Real sessions from the server, replayed by the tests |
+| `network/` | A network bundle for the Velocity proxy, built the same way, if you asked for one |
+| `AGENTS.md`, `.agents/skills/minekube-games/` | Instructions and the Minekube Games skill for your coding agent |
+| `.mcp.json` | The devtools' MCP server, for your coding agent |
+| `vendor/` | The Minekube SDK packages: `@minekube/games` and `@minekube/paper` for a game, `@minekube/network` and `@minekube/velocity` for a network. Don't edit. |
 
-<div class="mk-levels mk-levels-who">
+## Rules of a Minekube game
 
-| Level | What you do | Who runs Kubernetes |
-| --- | --- | --- |
-| **1: Free trial server** | Add it to a new Cluster (2 vCPU, 4 GiB, one per person). It runs 7 days, then pauses. | Akua runs the control plane and the server. |
-| **2: Your Linux server** | Run one join command on the server as root. | Akua runs the control plane. You run the server. |
-| **3: Your Kubernetes cluster** | Attach it with one Helm command and **All namespaces**. | You run all of it. |
-| **4: Raw control** | Attach your cluster with **Selected namespaces**. Run everything else with kubectl and Helm. | You run all of it. |
+- **Paper's API as it is.** Use its classes, names and overloads directly. Don't wrap or rename them.
+- **Rules without the server.** The rules module imports no Java, so it runs in Bun under Stories and replays. Paper appears only in `src/game.ts`.
+- **Messages are data.** Use the generated Schemas from `@minekube/paper/schemas` for Java values such as player UUIDs and enums.
+- **No plugin code.** If something cannot be done through the server's API from TypeScript, it is a missing capability of the runtime. Report it to Minekube instead of working around it.
+- **One dev server.** Reuse the running one; your game reloads on save.
 
-</div>
+## Networks
 
-You have admin access at every level. [Where your game runs](/games/hosting) compares the levels, and [Run on your own Kubernetes](/games/kubernetes) covers attaching your cluster and putting Gate in front of several servers.
+The proxy in front of your servers is code too. A [network bundle](/games/network-bundles) runs in Velocity with the same runtime model: `/lobby`, kick fallback and routing between servers, swapped on save. Velocity finds its servers by [labels and selectors](/games/labels), so a server can restart under a new key or run on another host and stay reachable.
 
-## <a id="choose-how-far-your-game-goes"></a>Ship your game
+## <a id="games"></a><a id="get-started"></a><a id="choose-how-far-your-game-goes"></a>Run it for players
 
-Build a container image with your server and plugins, then describe the settings owners can change, such as game mode and difficulty. Akua turns those settings into the install form. Publish each release with `akua pkg publish`, from your terminal or from your CI with an API token. Every version is fixed once published, and each running copy keeps its version and its world until its owner moves it to a newer one. [Package your game](/games/packaging) walks through it.
+You develop on your own machine. To run your servers for players, [host them on a Kubernetes cluster](/games/hosting) with Akua, from a free trial server to your own cluster, [package and share](/games/hosting/packaging) them, and let players join through [Minekube Connect](/guide/) with no open port.
 
-## Share your game
+## Where to go next
 
-Turn a published version into an invite link. Choose who may use it and how many server owners, and prefill or lock settings. Everyone who opens the link gets their own copy in their own Akua account, on their own server or a free trial server, and can move to your later versions without a new link. [Share your game](/games/share) shows both sides of the link.
-
-## Bring the players
-
-With the Connect plugin, players join each server at its `<endpoint>.play.minekube.net` address or at [your own domain](/guide/domains), and can find it in the in‑game [Browser Hub](/guide/advertising#browser-hub) by joining `minekube.net`. Your server needs no open port, and its IP address stays private. [Get players](/games/get-players) shows what to share.
+- [Quick start](/games/quick-start): a running game in a few minutes, changed while you play.
+- [Game structure](/games/game-structure): the two halves of a game, Commands, events, reloads and failures.
+- [Paper from TypeScript](/games/paper-api): the rules at the Java boundary.
+- [Testing and recordings](/games/testing): Stories, `Story.explore` and replays.
+- [Devtools and agents](/games/devtools): the devtools, MCP and the skill.
+- [CLI reference](/games/cli): every `mk` command.

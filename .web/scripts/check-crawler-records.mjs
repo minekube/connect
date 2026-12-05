@@ -24,7 +24,8 @@ const text = (node) => (node ? toString(node) : "");
 const typesByPath = new Map();
 const knownGroups = new Map([
   ["/games/", "Minekube Games"],
-  ["/games/paper-quickstart", "Minekube Games / Games guides"],
+  ["/games/quick-start", "Minekube Games / Get started"],
+  ["/games/hosting/paper-quickstart", "Minekube Games / Hosting"],
   ["/guide/quick-start", "Get started"],
   ["/blog/", "Blog"],
   ["/changelog/", "Changelog"],

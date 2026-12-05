@@ -96,6 +96,49 @@ const connectSidebar = [
   },
 ]
 
+// Games docs: start, build a game, then networks, the CLI reference, and hosting for players (Akua and Connect).
+const gamesSidebar = [
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/games/overview'},
+      {label: 'Quick start', link: '/games/quick-start'},
+    ],
+  },
+  {
+    label: 'Build a game',
+    items: [
+      {label: 'Game structure', link: '/games/game-structure'},
+      {label: 'Paper from TypeScript', link: '/games/paper-api'},
+      {label: 'Testing and recordings', link: '/games/testing'},
+      {label: 'Devtools and agents', link: '/games/devtools'},
+    ],
+  },
+  {
+    label: 'Networks',
+    items: [
+      {label: 'Network bundles', link: '/games/network-bundles'},
+      {label: 'Labels and selectors', link: '/games/labels'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [{label: 'CLI', link: '/games/cli'}],
+  },
+  {
+    label: 'Hosting',
+    items: [
+      {label: 'Overview', link: '/games/hosting'},
+      {label: 'Host on a cluster', link: '/games/hosting/network'},
+      {label: 'Run on your own Kubernetes', link: '/games/hosting/kubernetes'},
+      {label: 'Package your game', link: '/games/hosting/packaging'},
+      {label: 'Share your game', link: '/games/hosting/share'},
+      {label: 'Get players', link: '/games/hosting/get-players'},
+      {label: 'Paper quick start', link: '/games/hosting/paper-quickstart'},
+    ],
+  },
+]
+
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -181,9 +224,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
       ],
       plugins: [sidebarTopics([
         {id: 'connect', label: 'Minekube Connect', link: '/guide/', items: connectSidebar},
-        {id: 'games', label: 'Minekube Games', link: '/games/', items: [
-          {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
-        ]},
+        {id: 'games', label: 'Minekube Games', link: '/games/', items: gamesSidebar},
       ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
