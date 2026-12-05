@@ -509,7 +509,7 @@ assertAll('astro.config.mjs', [
 ])
 
 assertAll('src/plugins/llms.ts', [
-  "export const site = 'https://connect.minekube.com'",
+  "export const site = 'https://minekube.com'",
   String.raw`/^changelog\/20/`,
 ])
 
@@ -519,9 +519,9 @@ assertAll('public/_headers', [
   'Content-Type: text/markdown; charset=utf-8',
 ])
 
-assertAll('public/_redirects', [
-  '/.well-known/llms.txt /llms.txt 301',
-  '/.well-known/llms-full.txt /llms-full.txt 301',
+assertAll('worker.mjs', [
+  "['/.well-known/llms.txt', { status: 301, destination: '/llms.txt' }]",
+  "['/.well-known/llms-full.txt', { status: 301, destination: '/llms-full.txt' }]",
 ])
 
 assertAll('package.json', [

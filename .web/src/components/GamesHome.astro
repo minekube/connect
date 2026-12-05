@@ -1,113 +1,183 @@
 ---
-// The Minekube Games landing page, in the language of the Connect home: the name in Minekube's gradient, one promise,
-// the two first steps, and the product picture: your agent works on your cluster, the cluster runs what you installed,
-// players join through Minekube Connect, and other owners get a copy by link. Then the three benefits, the first
-// commands, where it runs, shipping, sharing and players, and the first steps once more.
+// The Minekube Games landing page, in the language of the Connect home (Home.astro): the name and one promise, the
+// dev loop as a picture, the first three commands, what you get, how the loop works in three real windows, tests,
+// networks, agents and hosting, and the first step once more. Each section answers one question for a visitor.
 // The words live in ../games-landing.ts (shared with /games.md).
-import {benefits, build, hero, levels, more} from '../games-landing'
+import {closing, features, hero, how, networks, pair, start, tests} from '../games-landing'
 import GamesStage from './GamesStage.astro'
+import SwapScene from './scenes/SwapScene.astro'
 import {icon} from '../icons'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-// `code` in a line is shown as code (kept together with the punctuation after it); units, "in-game" and
-// "cluster-admin" never break across lines
-const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`).replace(/(\d) (vCPU|CPU|GiB|days)/g, '$1&nbsp;$2').replace(/(in|cluster)-(game|admin)/g, '$1&#8209;$2')
-// The first commands as the guides show them (games/network, games/packaging): real commands, no invented output.
+// `code` in a line is shown as code (kept together with the punctuation after it)
+const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`)
+const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
+const doneSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>'
+const arrow = svg('arrow')
+// The network terminal: the commands from the Network bundles and Labels guides; no invented output.
 type Line = [cmd: string, args?: string]
-const buildSteps: Line[] = [
-  ['# a cluster on Akua (or New cluster on akua.dev/clusters)'],
-  ['akua clusters create', ' --kind hosted --name my-network --region-id REGION_ID'],
-  ['# cluster-admin kubectl, for you and your coding agent'],
-  ['akua clusters get-credentials', ' CLUSTER_ID --workspace WORKSPACE'],
-  ['kubectl get nodes'],
-  ['# your lobby, game servers and proxy'],
-  ['akua installs create', ' --input install.json'],
+const networkSteps: Line[] = [
+  ['# a lobby with /lobby and kick fallback'],
+  ['mk init', ' my-network --network'],
+  ['# relay on 25577, Velocity, lobby and arena'],
+  ['mk server', ' --network --accept-eula'],
+  ['mk dev', ' .'],
+  ['# instances by label, as kubectl -l'],
+  ['mk instances', ' --network dev -l stage=lobby'],
 ]
-const shipSteps: Line[] = [
-  ['# akua.toml and package.k, next to your game'],
-  ['akua pkg init'],
-  ['akua pkg check'],
-  ['# from your terminal or your own CI'],
-  ['akua pkg publish'],
-]
-const [ship, ...pair] = more
-const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const [swap, types, replay, ...compact] = features.cards
 ---
 
 <div class="mk-home mk-games not-content">
-  <section class="hero wrap" aria-labelledby="_top">
-    <div class="hero-copy">
-      <h1 id="_top"><span class="brand">{hero.eyebrow}</span> <span class="h1-line">{hero.title}</span></h1>
-      <p class="lead" set:html={rich(hero.lede)} />
-      <div class="actions">
-        <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
-        <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+  <!-- ============ Hero: name, one promise, two actions; the dev loop beside it, the first commands under it ============ -->
+  <section class="hero-band wrap" aria-labelledby="_top">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 id="_top">{hero.eyebrow} <span class="h1-sub">{hero.title}</span></h1>
+        <p class="lead" set:html={rich(hero.lede)} />
+        <div class="actions">
+          <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
+          <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+        </div>
       </div>
+      <figure class="hero-visual"><GamesStage /></figure>
     </div>
-    <figure class="hero-visual">
-      <!-- your agent -> your cluster (what you installed) -> Minekube Connect <- players; share by link to other owners -->
-      <GamesStage />
-    </figure>
-    <a class="scroll-cue" href="#benefits"><span>See how it works</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a>
+
+    <!-- the quick start's three commands: one hairline row, each cell copies its command -->
+    <div class="start">
+      <div class="start-head">
+        <p class="start-label" id="start-label">{start.label}</p>
+        <button type="button" class="start-pre" data-copy={start.install} aria-label={`Copy: ${start.install}. Install the CLI once first`}>
+          <span class="pre-label">Install once</span><code>{start.install.split(/(?<=\/)/).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
+          <span class="cp" aria-hidden="true"><span class="i-copy" set:html={svg('copy')} /><span class="i-done" set:html={doneSvg} /></span>
+        </button>
+      </div>
+      <ol class="start-grid" aria-labelledby="start-label">
+        {start.steps.map((s, i) => (
+          <li>
+            <button type="button" class="start-item" data-copy={s.cmd} aria-label={`Copy: ${s.cmd}. ${s.text}`}>
+              <span class="n" aria-hidden="true">{i + 1}</span>
+              <span class="start-txt"><code>{s.cmd}</code><span class="hint">{s.text}</span></span>
+              <span class="cp" aria-hidden="true"><span class="i-copy" set:html={svg('copy')} /><span class="i-done" set:html={doneSvg} /></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+    </div>
   </section>
 
-  <section class="benefits wrap" id="benefits" aria-label="Why Minekube Games">
-    <ul>
-      {benefits.map((b) => (
+  <!-- ============ What you get ============ -->
+  <section class="glance wrap" aria-labelledby={features.id}>
+    <div class="sec-head">
+      <h2 id={features.id}>{features.title}</h2>
+      <p>{features.text}</p>
+    </div>
+    <ul class="bento">
+      <li class="vis">
+        <a href={swap.link}>
+          <span class="viz swap-viz" aria-hidden="true">
+            <span class="revs">
+              <span class="rev old"><small>running</small><b>a1b2c3d4</b></span>
+              <span class="to"></span>
+              <span class="rev new"><small>saved</small><b>3f9c2a1e</b></span>
+            </span>
+            <span class="vrow"><span>Swapped</span><span class="v">on the next tick</span></span>
+            <span class="vrow"><span>Players disconnected</span><span class="v ok">none</span></span>
+          </span>
+          <strong>{swap.title}</strong>
+          <span class="txt" set:html={rich(swap.text)} />
+        </a>
+      </li>
+      <li class="vis">
+        <a href={types.link}>
+          <span class="viz code-viz" aria-hidden="true">
+            <span class="ln"><span class="k">const</span> block = event.<span class="f">getClickedBlock</span>();</span>
+            <span class="tip">org.bukkit.block.Block | <span class="nl">null</span></span>
+            <span class="ln"><span class="k">if</span> (block === <span class="nl">null</span>) <span class="k">return</span> undefined;</span>
+            <span class="ln dim">block.<span class="f">getType</span>() <span class="c">// org.bukkit.Material</span></span>
+          </span>
+          <strong>{types.title}</strong>
+          <span class="txt" set:html={rich(types.text)} />
+        </a>
+      </li>
+      <li class="vis">
+        <a href={replay.link}>
+          <span class="viz test-viz" aria-hidden="true">
+            <span class="ln"><i>✓</i> Round rules &gt; each placed block scores a point</span>
+            <span class="ln"><i>✓</i> Round rules &gt; scores never mix up players, in any order</span>
+            <span class="ln"><i>✓</i> recorded sessions &gt; recordings/placing.ndjson</span>
+            <span class="sum"><b>3 pass</b> 0 fail</span>
+          </span>
+          <strong>{replay.title}</strong>
+          <span class="txt" set:html={rich(replay.text)} />
+        </a>
+      </li>
+      {compact.map((f) => (
         <li>
-          <span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(b.icon)} /></span>
-          <h2>{b.title}</h2>
-          <p set:html={rich(b.text)} />
+          <a href={f.link}>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icon(f.icon!)} />
+            <strong>{f.title}</strong>
+            <span class="txt" set:html={rich(f.text)} />
+          </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section class="split wrap" aria-labelledby={build.id}>
+  <!-- ============ How it works: the dev loop as a scene the reader plays, then its three steps ============ -->
+  <section class="how wrap" aria-labelledby={how.id}>
     <div class="sec-head">
-      <h2 id={build.id}>{build.title}</h2>
-      <p>{build.text}</p>
-      <a class="more" href={build.link.href}>{build.link.text}</a>
+      <h2 id={how.id}>{how.title}</h2>
+      <p>{how.text}</p>
     </div>
-    <figure class="term" aria-label="The first commands, from the Build your network guide">
-      <div class="term-bar"><span></span><span></span><span></span><em>my-network: terminal</em></div>
-      <pre>{buildSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
-    </figure>
-  </section>
-
-  <section class="levels wrap" aria-labelledby={levels.id}>
-    <div class="sec-head">
-      <h2 id={levels.id}>{levels.title}</h2>
-      <p>{levels.text}</p>
-    </div>
-    <ol class="cards">
-      {levels.cards.map((c, i) => (
-        <li>
-          <span class="lvl" aria-hidden="true">{i + 1}</span>
-          <h3>{c.title}</h3>
-          <p set:html={rich(c.text)} />
-        </li>
+    <SwapScene cut="swap" />
+    <ol class="how-steps">
+      {how.steps.map((step, i) => (
+        <li><span class="n" aria-hidden="true">{i + 1}</span><h3>{step.title}</h3><p set:html={rich(step.text)} /></li>
       ))}
     </ol>
-    <a class="more" href={levels.link.href}>{levels.link.text}</a>
   </section>
 
-  <section class="split mirror wrap" aria-labelledby={ship.id}>
-    <figure class="term" aria-label="Publishing a version, from the Package your game guide">
-      <div class="term-bar"><span></span><span></span><span></span><em>my-game: terminal</em></div>
-      <pre>{shipSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? "").split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
+  <!-- ============ Tests ============ -->
+  <section class="split wrap" aria-labelledby={tests.id}>
+    <figure class="term" aria-label="A Story test from a new project, and bun test">
+      <div class="term-bar"><span></span><span></span><span></span><em>src/Round.test.ts</em></div>
+      <pre><span class="c">// every order of two players' blocks, up to 4 steps</span>
+<span>Story.<span class="f">explore</span>(Round, {'{'}{'}'}, {'{'}</span>
+<span>  messages: [PlacedBlock(alex), PlacedBlock(sam)],</span>
+<span>  transition: ({'{'} before, after, message {'}'}) =&gt; …,</span>
+<span>  depth: 4,</span>
+<span>{'}'});</span>
+<span class="gap"><span class="p">$ </span>bun test</span>
+<span class="ok"> 6 pass</span>
+<span class="a"> 0 fail</span></pre>
     </figure>
     <div class="sec-head">
-      <h2 id={ship.id}>{ship.title}</h2>
-      <p set:html={rich(ship.text)} />
-      <a class="more" href={ship.link.href}>{ship.link.text}</a>
+      <h2 id={tests.id}>{tests.title}</h2>
+      <p set:html={rich(tests.text)} />
+      <a class="more" href={tests.link.href}>{tests.link.text}</a>
     </div>
   </section>
 
-  <section class="pair wrap" aria-label="Share and bring players">
+  <!-- ============ Networks ============ -->
+  <section class="split mirror wrap" aria-labelledby={networks.id}>
+    <div class="sec-head">
+      <h2 id={networks.id}>{networks.title}</h2>
+      <p set:html={rich(networks.text)} />
+      <span class="links"><a class="more" href={networks.link.href}>{networks.link.text}</a><a class="more" href={networks.more.href}>{networks.more.text}</a></span>
+    </div>
+    <figure class="term" aria-label="The commands of a network project, from the Network bundles guide">
+      <div class="term-bar"><span></span><span></span><span></span><em>my-network: terminal</em></div>
+      <pre>{networkSteps.map(([cmd, args]) => cmd.startsWith('#') ? <span class="c">{cmd}</span> : <span><span class="p">$ </span>{cmd}<span class="a">{(args ?? '').split(/( )/).map((t) => t.trim() ? <span class="t">{t}</span> : t)}</span></span>)}</pre>
+    </figure>
+  </section>
+
+  <!-- ============ Agents and hosting ============ -->
+  <section class="pair wrap" aria-label="Coding agents and hosting">
     {pair.map((m) => (
       <article aria-labelledby={m.id}>
-        <span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(m.icon)} /></span>
+        <span class="b-ico" set:html={svg(m.icon)} />
         <h2 id={m.id}>{m.title}</h2>
         <p set:html={rich(m.text)} />
         <a class="more" href={m.link.href}>{m.link.text}</a>
@@ -115,14 +185,38 @@ const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg
     ))}
   </section>
 
+  <!-- ============ The first step once more ============ -->
   <section class="closing wrap" aria-labelledby="closing-title">
-    <h2 id="closing-title">{hero.title}</h2>
+    <h2 id="closing-title">{closing.title}</h2>
+    <p>{closing.text}</p>
     <div class="actions">
       <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={arrow} /></a>
-      <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+      <a class="btn" href="/games/cli">CLI reference</a>
     </div>
   </section>
 </div>
+
+<script>
+  const root = document.querySelector('.mk-games')!
+  // Animations pause while their section is off screen; the dev loop is a scene the reader plays (scenes/SwapScene.astro).
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-off', !e.isIntersecting)), {rootMargin: '100px'})
+  root.querySelectorAll('section').forEach((s) => io.observe(s))
+
+  // The first commands: a click copies the command, or selects it where the clipboard is blocked.
+  const status = root.querySelector<HTMLElement>('[data-copy-status]')!
+  root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    let ok = true
+    try { await navigator.clipboard.writeText(b.dataset.copy!) } catch {
+      ok = false
+      const range = document.createRange(); range.selectNodeContents(b.querySelector('code')!)
+      const sel = getSelection()!; sel.removeAllRanges(); sel.addRange(range)
+    }
+    root.querySelectorAll('[data-copied]').forEach((x) => x.removeAttribute('data-copied'))
+    if (ok) b.setAttribute('data-copied', '')
+    status.textContent = ok ? 'Command copied' : 'Command selected, press Ctrl+C or Command+C to copy'
+    setTimeout(() => { b.removeAttribute('data-copied'); status.textContent = '' }, 1800)
+  }))
+</script>
 
 <style is:global>
   /* full-width page like the Connect home (Home.astro sets the same rules for its page) */
@@ -133,7 +227,7 @@ const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg
 </style>
 
 <style>
-  /* the Connect home's system: neutral surfaces, 1px hairlines, Inter, orange only for the primary action */
+  /* the Connect home's system: neutral surfaces, 1px hairlines, Inter at a regular weight, orange only for the primary action */
   .mk-games {
     --ink: var(--sl-color-white);
     --soft: var(--sl-color-gray-2);
@@ -142,131 +236,215 @@ const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg
     --line-2: var(--sl-color-hairline-light);
     --card: var(--sl-color-black);
     --accent: var(--mk-orange);
-    --gap: clamp(5rem, 8vw, 6.5rem);
+    --ok: #3fb950; --ok-text: #56d364;
+    --gap: clamp(5rem, 9vw, 7.5rem);
     color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: var(--gap); overflow-x: clip;
   }
+  :global(:root[data-theme='light']) .mk-games { --ok: #2da44e; --ok-text: #1a7f37; }
   .mk-games :where(h1, h2, h3, p, ul, ol, figure, pre) { margin: 0; }
   .mk-games :where(a) { color: inherit; }
   .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
   .mk-games section + section { margin-top: var(--gap); }
   .mk-games h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
-  .mk-games h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
-  .mk-games code { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+  .mk-games h3 { font-size: 1rem; font-weight: 550; line-height: 1.4; color: var(--ink); }
+  .mk-games :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; white-space: nowrap; }
+  .mk-games :global(.nw) { white-space: nowrap; }
 
-  /* buttons: pills, the primary one in brand orange and a little larger */
-  .mk-games .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; padding: 0 1.375rem; box-sizing: border-box;
-    font-weight: 550; font-size: 1rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
+  /* buttons: pills, 40px, 15px text; the primary one in brand orange, the secondary one outlined */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 2.5rem; padding: 0 1.125rem; box-sizing: border-box;
+    font-weight: 500; font-size: 0.9375rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
     color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .mk-games .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
-  .mk-games .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
-  .mk-games .btn.primary:hover { background: #ffa726; }
+  .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+  .btn.primary { background: var(--accent); color: #160a01; box-shadow: none; }
+  .btn.primary:hover { background: #ffa726; }
   .btn > span { display: inline-flex; }
-  .btn :global(svg) { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .btn :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
   .btn:hover :global(svg) { transform: translateX(2px); }
-  .mk-games a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* text links: 44px tall to tap, without taking more room */
-  .mk-games .more { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; margin-block: 0.65rem -0.6rem; font-size: 0.9375rem; font-weight: 550; color: var(--ink); text-decoration: none; }
-  .mk-games .more::after { content: '→'; transition: transform 0.15s ease; }
-  .mk-games .more:hover::after { transform: translateX(2px); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+  .btn:focus-visible, .mk-games a:focus-visible, .mk-games button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .more { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1.25rem; font-size: 0.9375rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .more::after { content: '→'; transition: transform 0.15s ease; }
+  .more:hover::after { transform: translateX(2px); }
 
-  /* ---------------- hero: the promise left, the picture right ---------------- */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2.5rem, 5vw, 5rem); align-items: center; padding-top: var(--mk-top-space); }
-  @media (min-width: 56.01rem) {
-    .hero { min-height: min(calc(100svh - var(--sl-nav-height)), 56rem); box-sizing: border-box; grid-template-rows: 1fr auto; padding-bottom: 1.5rem; }
-  }
+  /* ---------------- hero: the promise left, the dev loop right, the first commands under both ---------------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; padding-top: var(--mk-top-space); }
   .hero-copy { min-width: 0; }
-  .hero h1 { font-weight: 650; font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
-  .hero h1 .brand {
-    display: block; width: fit-content; padding-bottom: 0.08em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    --g1: var(--mk-magenta); --g2: var(--mk-orange);
-  }
-  :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
-  .h1-line { display: block; }
-  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
-
-  /* the picture: one column of nodes; your cluster is the lit one */
+  .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+  .h1-sub { display: block; color: var(--muted); }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 31rem; text-wrap: pretty; }
   .hero-visual { min-width: 0; }
   .hero-visual :global(.stage) { margin-inline: auto 0; }
 
-  .scroll-cue { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
-  .scroll-cue:hover { color: var(--ink); }
-  .scroll-cue svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
-  .scroll-cue:hover svg { transform: translateY(2px); }
+  .start { margin-top: 4rem; }
+  .start-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
+  .start-pre { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.8125rem; color: var(--muted); cursor: pointer; }
+  .start-pre { min-width: 0; max-width: 100%; align-items: baseline; text-align: left; }
+  .start-pre .pre-label { flex: none; }
+  /* the install URL is long: it may break after a slash, never inside a word */
+  .start-pre code { min-width: 0; padding: 0; background: none; font-size: 0.8125rem; color: var(--soft); }
+  .start-pre .cp { flex: none; align-self: center; }
+  .start-pre:hover code, .start-pre:hover .cp { color: var(--ink); }
+  .start-pre[data-copied] .cp { color: var(--ok-text); }
+  .start-pre[data-copied] .i-copy { display: none !important; }
+  .start-pre[data-copied] .i-done { display: grid !important; }
+  .start-pre .cp { width: 1.5rem; height: 1.5rem; }
+  .start-pre .cp :global(svg) { width: 0.8rem; height: 0.8rem; }
+  .start-label { margin: 0 !important; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .start-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; --r: calc(0.75rem - 1px); }
+  .start-grid li { display: flex; }
+  .start-item {
+    all: unset; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; width: 100%; box-sizing: border-box; padding: 0.875rem 1rem;
+    background: var(--card); transition: background-color 0.15s ease;
+  }
+  .start-item:hover { background: var(--mk-hover); }
+  .mk-games .start-item:focus-visible { outline-offset: -2px; }
+  .start-grid li:first-child .start-item { border-radius: var(--r) 0 0 var(--r); }
+  .start-grid li:last-child .start-item { border-radius: 0 var(--r) var(--r) 0; }
+  .n { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; font-family: var(--sl-font-mono); font-size: 0.75rem; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .start-grid li:first-child .n { color: #160a01; background: var(--accent); box-shadow: none; }
+  /* how it works: the scene, then its three steps in a row */
+  .how :global(.scene) { margin: 0 0 2.5rem; }
+  .how-steps { list-style: none; padding: 0; margin: 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .how-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; align-content: start; margin: 0 !important; }
+  .how-steps h3 { margin: 0 !important; font-size: 1rem; }
+  .how-steps p { grid-column: 2; margin: 0.35rem 0 0 !important; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
+  .start-txt { display: grid; min-width: 0; margin-right: auto; }
+  .start-txt code { padding: 0; background: none; font-size: 0.8125rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .start-txt .hint { font-size: 0.8125rem; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-2); transition: color 0.15s ease, background-color 0.15s ease; }
+  .cp :global(svg) { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cp > span { display: grid; }
+  .i-done, .start-item[data-copied] .i-copy { display: none !important; }
+  .start-item[data-copied] .i-done { display: grid !important; }
+  .start-item:hover .cp { color: var(--ink); }
+  .start-item[data-copied] .cp { color: var(--ok-text); }
 
-  /* ---------------- the three benefits: one row of hairline cells ---------------- */
-  .mk-games .benefits { margin-top: 1.5rem; }
-  .benefits ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .benefits li { display: grid; align-content: start; gap: 0.4rem; padding: 1.5rem; background: var(--card); }
-  .mk-games .benefits h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; }
-  .benefits p, .pair p, .cards p { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
-  .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
-  .b-ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ---------------- sections ---------------- */
-  .sec-head { display: grid; gap: 0.75rem; max-width: 36rem; }
+  /* ---------------- section heads ---------------- */
+  .sec-head { display: grid; gap: 0.6rem; max-width: 40rem; }
   .sec-head p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
-  .sec-head .more { justify-self: start; }
+  .sec-head .more { justify-self: start; margin-top: 0.65rem; }
+  .mk-games .sec-head + :global(*) { margin-top: 2.25rem !important; }
 
-  /* words and a terminal side by side; the ship section mirrors build */
-  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
-  .split.mirror { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  /* ---------------- what you get: one hairline grid, three pictures then compact cards ---------------- */
+  .bento { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }
+  .bento li { display: flex; grid-column: span 3; }
+  .bento li.vis { grid-column: span 4; }
+  .bento a { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; box-sizing: border-box; padding: 1.5rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
+  .bento li:not(.vis) a { display: grid; grid-template-columns: auto 1fr; align-content: start; column-gap: 0.75rem; row-gap: 0.3rem; padding: 1.25rem 1.5rem; }
+  .bento li:not(.vis) .txt { grid-column: 2; }
+  .bento a:hover { background: var(--mk-hover); }
+  .mk-games .bento a:focus-visible { outline-offset: -2px; }
+  .bento .ico { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s ease; }
+  .bento a:hover .ico { stroke: var(--mk-orange-text); }
+  .bento strong { color: var(--ink); font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; line-height: 1.35; }
+  .bento li.vis strong { font-size: 1.125rem; letter-spacing: -0.015em; }
+  .bento .txt { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+
+  /* the three pictures: product-like panels on the page tokens, one fixed height so the titles line up */
+  .viz { display: grid; flex: none; height: 11rem; box-sizing: border-box; margin-bottom: 1.1rem; padding: 1.25rem; border-radius: 0.625rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; align-content: center; gap: 0.75rem; }
+  .revs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.6rem; }
+  .rev { display: grid; gap: 0.1rem; padding: 0.55rem 0.6rem; border-radius: 0.5rem; text-align: center; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rev small { font-size: 0.6875rem; color: var(--muted); }
+  .rev b { font-family: var(--sl-font-mono); font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+  .rev.old b { text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .rev.new { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .rev.new b { color: var(--mk-orange-text); }
+  .to { width: 1.5rem; height: 1px; background: var(--line-2); position: relative; }
+  .to::after { content: ''; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid var(--muted); border-right: 1px solid var(--muted); transform: rotate(45deg); }
+  .vrow { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.15rem; font-size: 0.8125rem; color: var(--muted); }
+  .vrow .v { color: var(--soft); font-weight: 500; }
+  .vrow .v.ok { color: var(--ok-text); }
+  .code-viz { gap: 0.45rem; font-family: var(--sl-font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--soft); }
+  .code-viz .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .code-viz .ln.dim { color: var(--muted); }
+  .code-viz .k { color: var(--muted); }
+  .code-viz .f { color: var(--ink); }
+  .code-viz .nl { color: var(--mk-orange-text); }
+  .code-viz .c { color: var(--muted); }
+  .code-viz .tip { justify-self: start; margin-left: 4.5ch; padding: 0.3rem 0.55rem; border-radius: 0.375rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2), 0 8px 20px -12px rgb(0 0 0 / 0.5); color: var(--ink); white-space: nowrap; }
+  .test-viz { gap: 0.4rem; font-family: var(--sl-font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--soft); }
+  .test-viz .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .test-viz i { font-style: normal; color: var(--ok-text); margin-right: 0.35rem; }
+  .test-viz .sum { margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1px solid var(--line); color: var(--muted); }
+  .test-viz .sum b { font-weight: 500; color: var(--ok-text); margin-right: 0.5rem; }
+
+  /* ---------------- how it works: three windows joined by a line ---------------- */
+
+
+  /* ---------------- tests and networks: words and a window side by side ---------------- */
+  .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+  .split.mirror { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .split .sec-head + * { margin-top: 0 !important; }
+  .links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+  .links .more { margin-top: 0.65rem; }
   .term { min-width: 0; border-radius: 0.75rem; overflow: hidden; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -20px rgb(0 0 0 / 0.5); }
   .term-bar { display: flex; align-items: center; gap: 0.4rem; height: 2.25rem; padding: 0 0.875rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); background: #161618; }
   .term-bar span { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #3a3a3e; }
   .term-bar em { margin-left: 0.5rem; font-style: normal; font-size: 0.75rem; color: #8b8b90; }
   .term pre { display: grid; gap: 0.2rem; padding: 1rem 1rem 1.25rem; font-family: var(--sl-font-mono); font-size: 0.78125rem; line-height: 1.6; color: #ededef; background: none; border: 0; }
-  /* long commands wrap instead of scrolling; the continuation hangs under the command, past the prompt */
+  /* long lines wrap instead of scrolling; the continuation hangs under the command, past the prompt */
   .term pre > span { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
   .term .c { color: #7c7c82; }
   .term .c:not(:first-child) { margin-top: 0.6rem; }
+  .term .gap { margin-top: 0.9rem; }
   .term .p { color: var(--mk-orange); }
   .term .a { color: #a5a5ab; }
-  /* a line breaks only between words, never inside a flag such as --workspace */
+  .term .f { color: #ffffff; }
+  .term .ok { color: #56d364; }
   .term .t { white-space: nowrap; }
-  .mk-games :global(.nw) { white-space: nowrap; }
 
-  /* where it runs: four levels, from most handled for you to most control */
-  .cards { list-style: none; padding: 0; margin-top: 2.25rem !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-  .cards li { display: grid; align-content: start; gap: 0.4rem; padding: 1.25rem 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
-  .lvl { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-bottom: 0.5rem; border-radius: 50%; font-size: 0.8125rem; font-weight: 600; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line-2); }
-
-  /* share and players: a pair, their links on one line */
+  /* ---------------- agents and hosting: a pair ---------------- */
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .pair article { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
-  .mk-games .pair h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; }
-  .pair .more { margin-top: auto; padding-top: 1.25rem; }
+  .mk-games .pair h2 { font-size: 1.375rem; font-weight: 550; letter-spacing: -0.015em; }
+  .pair p { color: var(--muted); font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }
+  .pair .more { margin-top: auto; padding-top: 0.75rem; }
+  .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
+  .b-ico :global(svg) { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* the first steps once more */
-  .closing { display: grid; justify-items: center; gap: 0.25rem; text-align: center; }
+  /* ---------------- the first step once more ---------------- */
+  .closing { display: grid; justify-items: center; gap: 0.75rem; text-align: center; }
   .mk-games .closing h2 { max-width: 30rem; }
-  .closing .actions { justify-content: center; margin-top: 1.5rem; }
+  .closing p { color: var(--muted); font-size: 1.0625rem; }
+  .closing .actions { justify-content: center; margin-top: 1rem; }
 
-  @media (max-width: 64rem) {
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* ---------------- motion ---------------- */
+  section[data-off] *, section[data-off] *::before, section[data-off] *::after { animation-play-state: paused !important; }
+
+  /* ---------------- tablet / phone ---------------- */
+  @media (max-width: 72rem) {
+    .bento li { grid-column: span 6; }
+    .bento li.vis { grid-column: span 6; }
+    .bento li.vis:nth-child(3) { grid-column: 1 / -1; }
   }
   @media (max-width: 56rem) {
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .how-steps { grid-template-columns: 1fr; gap: 1.25rem; }
+    .hero-band { display: flex; flex-direction: column; padding-top: var(--mk-top-space); }
+    .hero { display: contents; }
+    .hero-copy { order: 1; }
+    .start { order: 2; margin-top: 2rem; }
+    .hero-band .hero-visual { order: 3; margin-top: 3rem; }
     .hero-visual :global(.stage) { margin-inline: auto; }
-    .scroll-cue { display: none; }
+    .start-grid { grid-template-columns: 1fr; }
+    .start-grid li:first-child .start-item { border-radius: var(--r) var(--r) 0 0; }
+    .start-grid li:nth-child(2) .start-item { border-radius: 0; }
+    .start-grid li:last-child .start-item { border-radius: 0 0 var(--r) var(--r); }
     .split, .split.mirror { grid-template-columns: minmax(0, 1fr); }
-    .split.mirror .term { order: 2; }
-    .benefits ul, .pair { grid-template-columns: minmax(0, 1fr); }
-    /* each benefit as one line of icon and text */
-    .benefits li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
-    .benefits .b-ico { grid-row: 1 / span 2; margin: 0; }
+    .split:not(.mirror) .term { order: 2; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 30rem) {
-    .actions { display: grid; width: 100%; }
-    .closing .actions { justify-self: stretch; }
-    .mk-games .btn { width: 100%; }
-    .cards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-    /* each level as its number beside its text */
-    .cards li { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; row-gap: 0.25rem; padding: 1rem 1.125rem; }
-    .lvl { grid-row: 1 / span 2; margin: 0; }
-    .benefits li, .pair article { padding: 1.25rem; }
+  @media (max-width: 40rem) {
+    .bento li, .bento li.vis, .bento li.vis:nth-child(3) { grid-column: 1 / -1; }
+    .bento li:not(.vis) a { padding: 1rem 1.25rem; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; }
+    .hero-band { padding-top: 2.5rem; }
+    .start-item { padding: 0.75rem 0.875rem; }
+    .pair article { padding: 1.25rem; }
     .term pre { font-size: 0.75rem; }
+    /* a phone shows the whole command and hint, wrapped, rather than cutting them off */
+    .start-txt code, .start-txt .hint { white-space: normal; overflow-wrap: anywhere; }
+    .code-viz .tip { margin-left: 0; }
   }
 </style>

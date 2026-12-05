@@ -168,8 +168,8 @@ header.header {
 }
 /* a highlighted address in a wrapping code block moves to the next line whole instead of breaking at its hyphen */
 .expressive-code .ec-line mark { white-space: nowrap; }
-/* a short address that must not break at its hyphen (live-beru.play.minekube.net) */
-.sl-markdown-content code.mk-nowrap { white-space: nowrap; }
+/* inline code never breaks inside a token (plugins/inline-code.mjs marks it): short code stays whole, long code wraps only at spaces and after a slash */
+.sl-markdown-content code.mk-nowrap, .sl-markdown-content code .mk-nowrap { white-space: nowrap; }
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;
@@ -1005,3 +1005,14 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-dlb strong { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
+
+/* Quick starts (Connect and Games): numbered steps on a rail, the first one in brand orange. */
+.mk-qs-steps { --qs-dot: 1.875rem; --qs-gap: 2.75rem; counter-reset: qs; position: relative; margin-top: 2rem; padding-inline-start: var(--qs-gap); }
+.mk-qs-steps::before { content: ''; position: absolute; inset-block: 0.5rem 0.25rem; inset-inline-start: calc(var(--qs-dot) / 2 - 0.5px); width: 1px; background: linear-gradient(var(--sl-color-hairline-light) 85%, transparent); }
+.sl-markdown-content .mk-qs-steps h2 { counter-increment: qs; position: relative; font-size: var(--sl-text-h3); }
+.sl-markdown-content .mk-qs-steps > * + * { margin-top: var(--mk-flow); }
+.sl-markdown-content .mk-qs-steps > * + .sl-heading-wrapper { margin-top: var(--mk-flow-h2); }
+.mk-qs-steps h2::before { content: counter(qs); content: counter(qs) / ""; position: absolute; inset-inline-start: calc(-1 * var(--qs-gap)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--qs-dot); height: var(--qs-dot); border-radius: 999px; font-family: var(--sl-font-mono); font-size: 0.875rem; font-weight: 600; color: var(--sl-color-white); background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light); }
+.mk-qs-steps .sl-heading-wrapper:first-child h2::before, .mk-qs-steps > h2:first-child::before { color: #160a01; background: var(--mk-orange); box-shadow: none; }
+.mk-qs-steps .mk-qs-dl { margin-block: var(--mk-flow) 0; }
+@media (max-width: 30rem) { .mk-qs-steps { --qs-dot: 1.5rem; --qs-gap: 2rem; } .mk-qs-steps h2::before { font-size: 0.8rem; } }

@@ -1,10 +1,9 @@
 ---
 import Default from '@astrojs/starlight/components/Head.astro'
-import {isLlmsPage, mdPath} from '../plugins/llms'
+import {isLlmsPage, mdPath, site} from '../plugins/llms'
 // the font every page shows above the fold, fetched before the CSS asks for it
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 
-const site = 'https://connect.minekube.com'
 const route = Astro.locals.starlightRoute
 const {entry, id} = route
 const d = entry.data
@@ -17,7 +16,7 @@ const url = site + path
 for (const tag of route.head) {
   if (tag.tag === 'link' && tag.attrs?.rel === 'canonical') tag.attrs.href = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:url') tag.attrs.content = url
-  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
+  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['connect', 'games', 'guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
 }
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
 const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
@@ -25,20 +24,22 @@ const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
 const image = d.imageUrl ? new URL(d.imageUrl, site).href : `${site}/og-image.png`
-const description = d.description ?? 'The ingress tunnel for Minecraft servers: a public address and DDoS protection for any server, even on localhost.'
+const description = d.description ?? 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while you play.'
 const home = path === '/'
+// the Connect landing (/connect/): the product page with the setup video
+const connectHome = id === 'connect'
 const docs = /^(guide|games)(\/|$)/.test(id)
 
 const org = {'@type': 'Organization', '@id': `${site}/#org`, name: 'Minekube', url: 'https://minekube.com', logo: `${site}/minekube-logo.png`,
   sameAs: ['https://github.com/minekube', 'https://x.com/minekube', 'https://minekube.com/discord']}
 const graph: Record<string, unknown>[] = [
   org,
-  {'@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'Minekube Connect', publisher: {'@id': `${site}/#org`}, inLanguage: 'en'},
+  {'@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'Minekube', publisher: {'@id': `${site}/#org`}, inLanguage: 'en'},
 ]
-if (home) {
+if (connectHome) {
   graph.push({
     '@type': 'SoftwareApplication', name: 'Minekube Connect', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux',
-    description, url: `${site}/`, publisher: {'@id': `${site}/#org`},
+    description, url: `${site}/connect/`, publisher: {'@id': `${site}/#org`},
     offers: [
       {'@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD'},
       {'@type': 'Offer', name: 'Plus', price: '10', priceCurrency: 'USD'},
@@ -60,7 +61,7 @@ if (!home) {
   graph.push({
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {'@type': 'ListItem', position: 1, name: 'Minekube Connect', item: `${site}/`},
+      {'@type': 'ListItem', position: 1, name: 'Minekube', item: `${site}/`},
       ...(parts.length > 1 ? [{'@type': 'ListItem', position: 2, name: parts[0] === 'guide' ? 'Docs' : parts[0][0].toUpperCase() + parts[0].slice(1), item: `${site}/${parts[0]}/`}] : []),
       {'@type': 'ListItem', position: parts.length > 1 ? 3 : 2, name: d.title, item: url},
     ],
@@ -86,7 +87,7 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={d.imageAlt ?? d.title} />
 <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-{home && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
+{connectHome && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 <link rel="alternate" type="text/plain" title="LLM index" href={`${site}/llms.txt`} />
 {!d.draft && isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}

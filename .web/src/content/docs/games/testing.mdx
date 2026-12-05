@@ -1,0 +1,110 @@
+---
+title: Testing and recordings
+description: Test a Minekube game's rules with Stories and Story.explore, record every session on the server, and replay real sessions through today's rules in bun test.
+---
+
+import ReplayScene from '../../../components/scenes/ReplayScene.astro'
+
+Because the rules import no Java, you test them in Bun, in milliseconds, without a server. And because every revision on the server records what happened as data, a session you played becomes a test.
+
+| Level | Tool | Proves | Needs |
+| --- | --- | --- | --- |
+| Rules | `Story`, `Story.explore` | What each message does to the Model and which Commands it issues, in every order up to a depth | Bun |
+| Recorded sessions | `Story.fromLog` over `recordings/*.ndjson` | A real session on the server still follows today's rules | Bun |
+| Play | `mk dev .` and the devtools | The game on a real server, with you or a player in it | The dev server and a Minecraft client |
+
+Run the first two with `bun test`. The examples are the tests `mk init` creates, in `src/Round.test.ts`.
+
+## Stories
+
+A Story starts a component, sends it messages, and checks the Commands each step issues:
+
+```ts title="src/Round.test.ts"
+import { Schemas } from "@minekube/paper/schemas";
+import { describe, expect, test } from "bun:test";
+import { Component } from "effect/ui";
+import { Story } from "effect/ui/testing";
+import { Round, RoundMessage, ShowScore } from "./Round.ts";
+
+const PlayerId = Schemas["java.util.UUID"];
+const alex = PlayerId.make("b2fd8387-c4d5-3f70-bdad-86ce5faea46a");
+const sam = PlayerId.make("77bfcc1c-1831-3a3c-84d6-63015aaf34af");
+
+describe("Round rules", () => {
+  test("each placed block scores a point for its player", () => {
+    const story = Story.start(Round, {})
+      .send(RoundMessage.PlacedBlock({ player: alex }))
+      .expectExact(ShowScore.make({ player: alex, score: 1 }))
+      .resolve(ShowScore, Component.noop)
+      .send(RoundMessage.PlacedBlock({ player: alex }))
+      .expectExact(ShowScore.make({ player: alex, score: 2 }))
+      .resolve(ShowScore, Component.noop);
+    expect(story.model.scores).toEqual({ [alex]: 2 });
+  });
+
+  test("scores never mix up players, in any order", () => {
+    Story.explore(Round, {}, {
+      messages: [RoundMessage.PlacedBlock({ player: alex }), RoundMessage.PlacedBlock({ player: sam })],
+      transition: ({ before, after, message }) => {
+        for (const player of [alex, sam]) {
+          const scored = message.player === player ? 1 : 0;
+          expect(after.scores[player] ?? 0).toBe((before.scores[player] ?? 0) + scored);
+        }
+      },
+      depth: 4,
+    });
+  });
+});
+```
+
+- **A Story is the full account of what the component did.** Every step throws while an earlier Command is unresolved. Resolve a silent Command with `Component.noop`, and one with `success` with the message it would return.
+- **Acknowledge `init`'s Commands first.** If `init` issues a Command, expect and resolve it before the first message: `Story.start(Launcher, {}).expectExact(PlaceSign.make()).resolve(PlaceSign, Component.noop)`.
+- **`Story.start` has no end check.** `Story.make`, which is scoped, also fails on anything left pending when the test ends.
+- **`Story.explore(component, props, { messages, transition, invariant, depth })` tries every order** of the given messages. Silent Commands settle by themselves. Use `transition: ({ before, after, message }) => …` to state a rule for every step.
+- **Build checked ids** with `Schemas["java.util.UUID"].make("…")`.
+
+## Recordings
+
+Every revision on the server writes its message log to `plugins/MinekubeGames/recordings/<game>/<start>-<revision>.ndjson`: a Wire `Hello`, then one frame per entry, encoded through the component's Schemas. The server keeps the newest 50 per game.
+
+Each entry also carries `tick`, the world's game time when it happened. Clients see the same game time, so a client's recording lines up with the server's tick for tick.
+
+A recording holds one instance per start of the game: `/Minekube/<Name>[0]`, and `[1]` after a [restart](/games/game-structure#failures).
+
+## Replays
+
+Copy a recording that shows the behavior into your project's `recordings/` folder. From then on, `bun test` replays it through your current rules, message by message:
+
+<ReplayScene />
+
+The test that does it comes with every project:
+
+```ts title="src/Round.test.ts"
+import { decodeRecording } from "@minekube/games/testing";
+import { Glob } from "bun";
+import { describe, expect, test } from "bun:test";
+import { Effect } from "effect";
+import { Story } from "effect/ui/testing";
+import { Round } from "./Round.ts";
+
+// Sessions recorded on the server, copied into recordings/, replay through today's rules.
+const root = `${import.meta.dir}/..`;
+describe("recorded sessions", () => {
+  for (const recording of new Glob("recordings/*.ndjson").scanSync(root)) {
+    test(recording, async () => {
+      const frames = await Effect.runPromise(decodeRecording(await Bun.file(`${root}/${recording}`).text()));
+      const replay = Story.fromLog(Round, frames);
+      expect(replay.divergence).toBeUndefined();
+    });
+  }
+});
+```
+
+- **Pick a recording with `Update` entries.** A revision nobody played only has `Mounted`. Check `replay.replayed` to be sure something was replayed.
+- **`Story.fromLog` replays the first instance.** Pass `{ path }` for another, such as the one after a restart.
+- **A divergence names the first message** whose `update` produced another Model or other Commands. If you changed the rule on purpose, record a new session and replace the file. Never edit a recording by hand.
+- **A divergence on an unchanged rule** means `update` read something outside its arguments: the clock, a random number, a global. Move it into a Command or into the message.
+
+## Play
+
+`mk dev .` installs the game on the dev server, and the [devtools](/games/devtools) show its session live while you play. To play without sitting at the keyboard, start a real Minecraft client with [`mk daemon` and `mk client`](/games/cli#mk-client): it joins the dev server as an offline player, and its recordings stream into the same devtools.

@@ -1,0 +1,46 @@
+---
+// A scene's frame: the stage its windows sit on, a play button over it until the reader starts it, and pause,
+// restart and the page's mute switch below it. The scene component puts its windows in the slot and mounts the
+// player (src/scenes/engine/player.ts) on this root. See src/scenes/SCENES.md.
+import '../../scenes/scenes.css'
+
+interface Props {
+  /** The scene's name, for its script to find it: `data-scene`. */
+  name: string
+  /** What the scene shows, for screen readers: the stage itself is a picture. */
+  label: string
+  /** Where the window in front is at the scene's end, as the page is first drawn. */
+  focus?: string
+  /** A cut: the named moments the clock starts and stops at. */
+  from?: string
+  until?: string
+  /** `short` for a scene in a narrow spot, such as a docs page's column. */
+  size?: 'wide' | 'short'
+}
+const {name, label, focus, from, until, size = 'wide'} = Astro.props
+const sound = '<path d="M11 5 6 9H2v6h4l5 4V5Z"/>'
+---
+
+<figure class="scene not-content" data-scene={name} data-focus={focus} data-from={from} data-until={until} data-size={size}>
+  <figcaption class="sr-only">{label}</figcaption>
+  <div class="scene-stage" aria-hidden="true"><slot /></div>
+  <div class="scene-overlay">
+    <span class="scene-haze" aria-hidden="true"></span>
+    <button type="button" class="scene-play" data-play aria-label="Play the scene">
+      <svg viewBox="3 2 19 20" aria-hidden="true"><path d="M6 4 20 12 6 20Z" /></svg>
+    </button>
+  </div>
+  <div class="scene-controls">
+    <button type="button" data-toggle aria-label="Pause">
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7Z" /></svg>
+    </button>
+    <button type="button" data-restart aria-label="Restart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+    </button>
+    <button type="button" class="scene-sound" data-mute aria-label="Mute" aria-pressed="false">
+      <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={sound} /><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" /></svg>
+      <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={sound} /><path d="m22 9-6 6M16 9l6 6" /></svg>
+    </button>
+  </div>
+</figure>

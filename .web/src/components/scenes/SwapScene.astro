@@ -1,0 +1,179 @@
+---
+// The swap (src/scenes/SCRIPT.md, scene 1): you change the game in your editor while you and Sam keep playing.
+// Words and numbers live in src/scenes/swap.ts, the timeline in src/scenes/swap-plan.ts; this only draws them.
+// The world is drawn in the site's own lines and colours: no game textures, no game logos.
+import Scene from './Scene.astro'
+import Window from './Window.astro'
+import {swap, swapCutLabel, swapLabel} from '../../scenes/swap'
+import {swapPlan as plan} from '../../scenes/swap-plan'
+import {focusAt, holds} from '../../scenes/engine/script'
+import {box, depth, floor, highlight, iso, type Point} from '../../scenes/engine/draw'
+
+interface Props {
+  /** `full` plays the whole arc, Sam's lost points included, for the docs. `swap` ends on Sam's `aqua. nice`, before
+   * the scores start over, for the Games landing; `short` does too, from Sam's question on, for the minekube.com home. */
+  cut?: 'full' | 'swap' | 'short'
+  size?: 'wide' | 'short'
+}
+const {cut = 'full', size = 'wide'} = Astro.props
+const from = cut === 'short' ? 'ask' : undefined
+const until = cut === 'full' ? undefined : 'shortEnd'
+const end = until ? (plan.at[until] ?? plan.end) : plan.end
+// As the page is first drawn: the scene's end (or the cut's).
+const at = (range: string) => ({'data-at': range, 'data-on': holds(plan, range, end) ? '' : undefined})
+const lit = (range: string) => ({'data-lit': range, 'data-lit-on': holds(plan, range, end) ? '' : undefined})
+const front = focusAt(plan, end)
+
+// ---- the world ----
+const origin: Point = [150, 62]
+const ground = floor(origin, swap.world.size)
+type Item = {key: number; kind: 'block' | 'person'; faces: ReturnType<typeof box>[]; tone: string; range?: string; tag?: {x: number; y: number; name: string}}
+const items: Item[] = [
+  ...swap.world.built.map(([x, y, z]) => ({key: depth(x, y, z), kind: 'block' as const, faces: [box(origin, x, y, z)], tone: 'built'})),
+  ...swap.world.placed.map((b) => ({key: depth(b.x, b.y, b.z), kind: 'block' as const, faces: [box(origin, b.x, b.y, b.z)], tone: b.by, range: `${b.at}..`})),
+  ...swap.world.players.map((p) => {
+    const [tx, ty] = iso(origin, p.x + 0.25, p.y + 0.18, 2.3)
+    return {
+      key: depth(p.x, p.y, 0),
+      kind: 'person' as const,
+      faces: [box(origin, p.x, p.y, 0, 0.5, 0.35, 1.25), box(origin, p.x, p.y - 0.075, 1.25, 0.5, 0.5, 0.5)],
+      tone: p.name,
+      tag: {x: tx, y: ty, name: p.name},
+    }
+  }),
+].sort((a, b) => a.key - b.key)
+
+// ---- the editor ----
+const changeLine = swap.code.findIndex((line) => line.includes(`NamedTextColor.${swap.change.from}`))
+const {chat} = swap
+---
+
+<Scene
+  name="swap"
+  label={cut === 'full' ? swapLabel : swapCutLabel}
+  focus={front}
+  from={from}
+  until={until}
+  size={size}
+>
+  <Window name="editor" title={`${swap.project} - ${swap.file}`} front={front === 'editor'} class="sw-editor">
+    <div class="sw-tabs"><span class="sw-tab">game.ts<i class="sw-dirty" data-fade {...at('aqua..saved')}></i></span><span class="sw-tab-off">Round.ts</span></div>
+    <div class="sw-code">
+      {swap.code.map((line, i) => (
+        <p class:list={['sw-line', {'sw-changed': i === changeLine}]}>
+          <span class="sw-no">{swap.firstLine + i}</span>
+          <span class="sw-src" style={`--ind:${line.length - line.trimStart().length}`}>{highlight(line.trimStart()).map((token) =>
+            i === changeLine && token.text === swap.change.from
+              ? <span class="sw-swap"><span class="sw-from" {...at('..aqua')} {...lit('select..aqua')}>{token.text}</span><span class="t" data-typed="aqua">{swap.change.to}</span></span>
+              : <span class={token.kind}>{token.text}</span>)}</span>
+        </p>
+      ))}
+    </div>
+    <div class="sw-panel">
+      <p class="sw-panel-title">Terminal</p>
+      <div class="term sw-term" data-tail>
+        <p class="prompt">{swap.dev.command}</p>
+        <p class="dim">{swap.dev.installed(swap.dev.first)}</p>
+        <p class="dim">{swap.dev.watching}</p>
+        <p {...at('installed..')}>{swap.dev.installed(swap.dev.again)}</p>
+      </div>
+    </div>
+  </Window>
+
+  <Window name="game" title={`Minecraft - ${swap.you} on ${swap.server}`} tone="dark" front={front === 'game'} class="sw-game">
+    <svg class="sw-world" viewBox="0 0 300 210" preserveAspectRatio="xMidYMin meet">
+      <polygon class="sw-floor" points={ground.outline} />
+      {ground.lines.map((line) => <polyline class="sw-grid" points={line} />)}
+      {items.map((item) => (
+        <g class:list={['sw-item', `sw-${item.kind}`, `sw-${item.tone}`]} {...(item.range ? {...at(item.range), 'data-fade': ''} : {})}>
+          {item.faces.map((f) => <><polygon class="f-top" points={f.top} /><polygon class="f-left" points={f.left} /><polygon class="f-right" points={f.right} /></>)}
+          {item.tag && <g class="sw-tag"><rect x={item.tag.x - item.tag.name.length * 2.6 - 3} y={item.tag.y - 7} width={item.tag.name.length * 5.2 + 6} height="9.5" rx="1" /><text x={item.tag.x} y={item.tag.y}>{item.tag.name}</text></g>}
+        </g>
+      ))}
+    </svg>
+    <div class="sw-hud">
+      <div class="sw-chat" data-hold data-tail>
+        <p {...at(`${chat.ask.id}..`)}>&lt;{chat.ask.from}&gt; {chat.ask.text}</p>
+        <p {...at('replied..')}>&lt;{chat.reply.from}&gt; {chat.reply.text}</p>
+        <p {...at(`${chat.reloaded.id}..`)}><span style={`color:${swap.colours.prefix}`}>[games] </span><span style={`color:${swap.colours.message}`}>{chat.reloaded.games}</span></p>
+        <p {...at(`${chat.nice.id}..`)}>&lt;{chat.nice.from}&gt; {chat.nice.text}</p>
+        <p {...at(`${chat.points.id}..`)}>&lt;{chat.points.from}&gt; {chat.points.text}</p>
+      </div>
+      <p class="sw-bar" data-fade {...at('score4..score4off')} style={`color:${swap.colours.GOLD}`}>Score: {swap.scores.before}</p>
+      <p class="sw-bar" data-fade {...at('score1..')} style={`color:${swap.colours.AQUA}`}>Score: {swap.scores.after}</p>
+      <div class="sw-hotbar">{Array.from({length: 9}, (_, i) => <span class:list={{'sw-slot-on': i === 0}}>{i === 0 && <i />}</span>)}</div>
+      <p class="sw-input" {...at('chatOpen..replied')}><span data-typed="reply">{chat.reply.text}</span></p>
+    </div>
+  </Window>
+</Scene>
+
+<script>
+  import {mountScene} from '../../scenes/engine/player'
+  import {swapPlan} from '../../scenes/swap-plan'
+  for (const root of document.querySelectorAll<HTMLElement>('.scene[data-scene="swap"]')) mountScene(root, swapPlan)
+</script>
+
+<style>
+  :global(.scene .win.sw-editor) { --sw-k: #c678dd; --sw-s: #7ee2a8; --sw-f: #79b8ff; --sw-sel: color-mix(in srgb, #79b8ff 34%, transparent); }
+  :global(:root[data-theme="light"] .scene .win.sw-editor) { --sw-k: #8a2be2; --sw-s: #1a7f37; --sw-f: #0969da; --sw-sel: color-mix(in srgb, #0969da 22%, transparent); }
+
+  /* ---- the editor: a tab, the code around the line you change, mk dev in its terminal panel ---- */
+  .sw-tabs { display: flex; height: 1.75rem; font-size: 0.6875rem; border-bottom: 1px solid var(--w-line); }
+  .sw-tab, .sw-tab-off { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.85rem; border-right: 1px solid var(--w-line); }
+  .sw-tab { color: var(--w-ink); box-shadow: inset 0 -2px 0 var(--sc-accent); }
+  .sw-tab-off { color: var(--w-muted); }
+  .sw-dirty { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--w-ink); }
+  .sw-code { display: flex; flex-direction: column; justify-content: center; height: calc(100% - 1.75rem - 6.25rem); overflow: hidden; padding: 0 0.5rem 0 0; font-size: 0.6875rem; line-height: 1.42; }
+  .sw-line { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); margin: 0; }
+  .sw-changed { background: color-mix(in srgb, var(--sc-accent) 7%, transparent); }
+  .sw-no { padding-right: 0.75rem; text-align: right; color: var(--w-muted); opacity: 0.7; user-select: none; }
+  .sw-src { padding-left: calc(var(--ind, 0) * 1ch); white-space: pre-wrap; overflow-wrap: break-word; color: var(--w-ink); }
+  .sw-src .k { color: var(--sw-k); }
+  .sw-src .s { color: var(--sw-s); }
+  .sw-src .f { color: var(--sw-f); }
+  .sw-src .n, .sw-src .p { color: var(--sc-soft); }
+  /* the old colour and the new one share one cell, so the line never rewraps while it changes */
+  .sw-swap { display: inline-grid; }
+  .sw-swap > * { grid-area: 1 / 1; }
+  :global(.scene) .sw-swap > .sw-from[data-at]:not([data-on]) { display: inline; visibility: hidden; }
+  .sw-from[data-lit-on] { background: var(--sw-sel); border-radius: 2px; }
+  .sw-panel { height: 6.25rem; border-top: 1px solid var(--w-line); display: flex; flex-direction: column; }
+  .sw-panel-title { margin: 0; padding: 0.3rem 0.85rem 0; font-size: 0.625rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--w-muted); }
+  .sw-term { -webkit-mask-image: none; mask-image: none; flex: 1; min-height: 0; padding-top: 0.2rem; font-size: 0.6875rem; line-height: 1.45; }
+  .sw-term p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- the game: the world drawn in the site's lines, the action bar, the hotbar and the chat ---- */
+  :global(.scene .sw-game .win-body) { background: radial-gradient(120% 80% at 50% 0%, #23262d 0%, #17181b 70%); }
+  .sw-world { position: absolute; inset: 0.75rem 0.75rem 4.25rem; width: calc(100% - 1.5rem); height: calc(100% - 5rem); }
+  .sw-floor { fill: #1f2422; stroke: #343a37; stroke-width: 0.6; }
+  .sw-grid { fill: none; stroke: #2a302d; stroke-width: 0.5; }
+  .sw-item polygon { stroke: rgb(0 0 0 / 0.35); stroke-width: 0.4; stroke-linejoin: round; }
+  .sw-built { --c: #8b8f8c; }
+  .sw-sam { --c: #c84bff; }
+  .sw-alex { --c: #ff9800; }
+  .sw-person { --c: #d9d8d2; }
+  .f-top { fill: var(--c); }
+  .f-left { fill: color-mix(in srgb, var(--c) 78%, #000); }
+  .f-right { fill: color-mix(in srgb, var(--c) 60%, #000); }
+  .sw-block[data-fade] { transform: translateY(0); transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.2,.8,.2,1); }
+  .sw-block[data-fade]:not([data-on]) { transform: translateY(-5px); }
+  .sw-tag rect { fill: rgb(0 0 0 / 0.5); }
+  .sw-tag text { fill: #fff; font-family: var(--sl-font-mono); font-size: 7px; text-anchor: middle; }
+
+  .sw-hud { position: absolute; inset: 0; pointer-events: none; }
+  .sw-hud [data-hold] { pointer-events: auto; }
+  .sw-chat { position: absolute; left: 0.5rem; bottom: 4.1rem; display: flex; flex-direction: column; justify-content: flex-end; max-width: calc(100% - 1rem); max-height: 6.4rem; overflow: hidden; }
+  :global(.scene[data-live]) .sw-chat { height: 6.4rem; }
+  .sw-chat p { margin: 0; padding: 0.05rem 0.4rem; background: rgb(0 0 0 / 0.5); color: #fff; font-size: 0.6875rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sw-bar { position: absolute; left: 0; right: 0; bottom: 2.6rem; margin: 0; text-align: center; font-size: 0.75rem; text-shadow: 1px 1px 0 rgb(0 0 0 / 0.75); }
+  .sw-hotbar { position: absolute; left: 50%; bottom: 0.6rem; display: flex; gap: 2px; transform: translateX(-50%); }
+  .sw-hotbar span { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; box-sizing: border-box; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(0 0 0 / 0.35); }
+  .sw-hotbar .sw-slot-on { border: 2px solid rgb(255 255 255 / 0.85); }
+  .sw-hotbar i { width: 0.6rem; height: 0.6rem; background: #ff9800; transform: rotate(45deg) skew(-8deg, -8deg); }
+  .sw-input { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.55rem; margin: 0; padding: 0.2rem 0.4rem; z-index: 1; background: rgb(20 20 22 / 0.94); color: #fff; font-size: 0.6875rem; line-height: 1.5; }
+
+  @container (max-width: 40rem) {
+    /* on a phone the code overflows its window: its clipped edges fade */
+    .sw-code { font-size: 0.625rem; -webkit-mask-image: linear-gradient(transparent, #000 0.9rem, #000 calc(100% - 0.9rem), transparent); mask-image: linear-gradient(transparent, #000 0.9rem, #000 calc(100% - 0.9rem), transparent); }
+  }
+</style>

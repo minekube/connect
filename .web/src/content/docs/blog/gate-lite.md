@@ -136,7 +136,7 @@ If you're not interested in hosting Gate Lite yourself or lack experience, don't
 
 Connect is a global edge network behind which anyone can connect their Minecraft server or network for free. Every server gets its own anycast domain. Connect uses tunnels to connect players to each server. There is no need for port forwarding.
 
-**Check out [Minekube Connect](https://connect.minekube.com/) today and get all the advantages!**
+**Check out [Minekube Connect](/connect/) today and get all the advantages!**
 
 ---
 

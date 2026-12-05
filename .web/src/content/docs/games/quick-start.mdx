@@ -1,0 +1,81 @@
+---
+title: Quick start
+description: Create a Minekube game, run it on a local Paper dev server, change it while you play, and watch every message in the devtools.
+---
+
+import SwapScene from '../../../components/scenes/SwapScene.astro'
+
+Create a project, start the dev server, and play your game. Then change it and save: the server swaps it while you stay connected.
+
+You need [Bun](https://bun.sh) 1.4.4 or newer and Minecraft: Java Edition 26.3. The CLI downloads the Java it runs servers on, a GraalVM JDK that JIT-compiles game code, and keeps it with the dev servers and its other downloads in `~/.minekube` (`MINEKUBE_HOME` moves it).
+
+<div class="mk-qs-steps">
+
+## Create a project
+
+Install the Minekube CLI once. It is `minekube`, `mk` for short, and this puts both on your PATH. Then create a project:
+
+```sh
+bun add -g https://github.com/minekube/minekube/releases/latest/download/minekube-cli.tgz
+mk init my-game
+cd my-game
+```
+
+`my-game` holds a small game (each block you place scores a point), its tests, an `AGENTS.md` and the `minekube-games` skill for your coding agent. The folder name is the game's id on the server. [Game structure](/games/game-structure) explains every file.
+
+## Start the dev server
+
+Start the server in its own terminal and keep it running:
+
+```sh
+mk server --accept-eula
+```
+
+It runs Paper on `localhost:25569` with the Minekube runtime: a flat creative world in offline mode, and the Effect UI devtools on `127.0.0.1:4774`. `--accept-eula` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for the new server, so pass it only if you agree. Use one dev server for all your games.
+
+## Install your game
+
+In a second terminal, in `my-game`:
+
+```sh
+mk dev .
+```
+
+`mk dev` first copies the Paper types the dev server wrote from its own jars into `types/paper`; until then `bun run check` cannot find them. Then it bundles `src/game.ts`, installs it on the dev server and reinstalls it on every save. The server log says `Installed my-game` with the revision, the first 8 hex digits of the bundle's SHA-256.
+
+## Join and play
+
+In Minecraft, choose **Multiplayer**, then **Direct Connection**, and join `localhost:25569`. Place a block: the action bar shows `Score: 1`, then `Score: 2`.
+
+To see the runtime's messages in chat, prefixed `[games]`, make yourself an operator: type `op <your name>` in the `mk server` terminal.
+
+## Change it while you play
+
+Open `src/game.ts`, change `NamedTextColor.GOLD` to `NamedTextColor.AQUA` and save. Within a tick or two the chat says `Reloaded my-game` with the new revision, and your next score shows in aqua. You never left the server.
+
+<SwapScene size="short" />
+
+A new revision starts with a fresh Model from `init`, so the scores start over. The world keeps its blocks. A bundle that fails to load never replaces the running one: you see `bundle rejected, keeping the previous revision` and the error.
+
+## Watch it in the devtools
+
+Open [http://127.0.0.1:4774](http://127.0.0.1:4774). It shows the running session live: every message, the Commands it issued, why it happened and how the Model changed. Your coding agent reads the same through MCP, configured in the project's `.mcp.json`. See [Devtools and agents](/games/devtools).
+
+## Keep the session as a test
+
+Every revision records its messages on the server, in `plugins/MinekubeGames/recordings/my-game/`. Copy one into your project's `recordings/` folder, then run:
+
+```sh
+bun test
+bun run check
+```
+
+`bun test` runs the rules' Stories and replays every recording through your current rules. `bun run check` type-checks and lints with Effect's strict rules. [Testing and recordings](/games/testing) covers both.
+
+</div>
+
+## Next steps
+
+- [Game structure](/games/game-structure): the rules and the server half, Commands, events, and what survives a reload.
+- [Paper from TypeScript](/games/paper-api): classes, null, numbers, exceptions and threads at the Java boundary.
+- [Network bundles](/games/network-bundles): program the Velocity proxy in front of your servers the same way.

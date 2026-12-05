@@ -23,19 +23,22 @@ are reflected live without having to restart the server.
 
 ### Where things live
 
-- `src/content/docs/` - every page: `guide/`, `blog/`, `changelog/`, plus the
-  home page (`index.mdx`), `plans.mdx` and `team.mdx`. Paths map
-  1:1 to URLs.
+- `src/content/docs/` - every page: `guide/` (Connect docs), `games/` (Games
+  landing and docs), `blog/`, `changelog/`, plus the Minekube home page
+  (`index.mdx`), the Connect landing (`connect/index.mdx`), `plans.mdx` and
+  `team.mdx`. Paths map 1:1 to URLs.
 - `src/components/` - Starlight overrides (`Header`, `Head`, `PageTitle`,
-  `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the home page
-  (`Home.astro`), changelog shell, blog list, team and the Vue components for
+  `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the landing pages
+  (`MinekubeHome.astro` for `/`, `Home.astro` for `/connect/`, `GamesHome.astro`
+  for `/games/`), changelog shell, blog list, team and the Vue components for
   plans, positions and the globe (`vue/`).
 - `src/plugins/markdown.mjs` - the markdown features kept from the VitePress
   site: `<!--@include: ./file.md-->`, `:::code-group`, `:::details[Title]`,
   `<Badge type="tip|note|caution|danger">` and VitePress-compatible heading ids.
 - `src/pages/` - `feed.rss`, `changelog.rss`, `llms.txt`, `llms-full.txt`, the
   per-page `.md` routes.
-- `public/` - static files served as-is (`_headers`, `_redirects`, images).
+- `public/` - static files served as-is (`_headers`, images). Redirects live in
+  `worker.mjs`.
 
 Search is [Algolia DocSearch](https://docsearch.algolia.com/) (index
 `connect-minekube`), opened from `src/components/Search.astro` or with Ctrl/⌘ K
@@ -89,10 +92,15 @@ plugin](https://developers.cloudflare.com/workers/vite-plugin/). `astro build`
 bundles `worker.mjs` into `dist/worker/` with a generated `wrangler.json`, and
 `wrangler deploy` deploys that build. `CONNECT_DOCS_TARGET=canary` at build
 time selects the canary Worker (`connect-docs-canary.minekube.com`) instead of
-production (`connect.minekube.com`). `bun run dev` runs the Worker's own
-routes (canonical `.html` redirects, `/discord`, `.md` content type); to test the
-build exactly as Cloudflare serves it, including `public/_redirects` and
-`public/_headers`, run `bunx wrangler dev` after `bun run build`.
+production (`minekube.com`). Production also answers on the site's old host,
+`connect.minekube.com`, and redirects every path there to the same page on
+`minekube.com` (its `/` to the Connect landing, `/connect/`); only the Bedrock
+verifier metadata under `/.well-known/minekube-connect/` stays served there,
+because the Connect plugin pins that origin. The Worker runs first for every
+request, so it owns every redirect (there is no `public/_redirects`).
+`bun run dev` runs the Worker's own routes (redirects, canonical `.html`
+redirects, `.md` content type); to test the build exactly as Cloudflare serves
+it, including `public/_headers`, run `bunx wrangler dev` after `bun run build`.
 
 GitHub Actions deploys it (`.github/workflows/docs-deploy.yml`): a push to
 `main` that touches `.web/**` deploys production, and a push to the

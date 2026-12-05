@@ -3,14 +3,21 @@ import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {platforms, releaseUrl} from '../connector'
+import {agentLabel} from '../scenes/agent'
+import {replayLabel} from '../scenes/replay'
+import {routeLabel} from '../scenes/route'
+import {swapLabel} from '../scenes/swap'
 
-export const site = 'https://connect.minekube.com'
+// A scene on a page is a short film; its Markdown twin says in words what it shows.
+const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: replayLabel, AgentScene: agentLabel, RouteScene: routeLabel}
+
+export const site = 'https://minekube.com'
 
 // Same exclusions as the old vitepress-plugin-llms config: dated changelog
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
-// are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
+// are only components (the two home pages, plans, team, blog index) carry no prose.
+const ignore = [/^design\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|connect|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
@@ -50,6 +57,7 @@ function flattenHtml(src: string) {
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
     // the Games picture and the call-to-action buttons
     .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
+    .replace(/^<(\w+Scene)\b[^>]*\/>$/gm, (line, name: string) => sceneLabels[name] ? `> Scene: ${sceneLabels[name]}` : line)
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // layout wrappers around plain markdown keep only their content

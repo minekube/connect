@@ -7,6 +7,7 @@ import {cloudflare} from '@cloudflare/vite-plugin'
 import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {remarkConnectorMeta} from './src/plugins/connector-meta'
+import {rehypeInlineCode} from './src/plugins/inline-code.mjs'
 import {indexPages} from './src/plugins/index-pages.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
@@ -19,7 +20,7 @@ const indexDirs = new Set(
     .map((f) => '/' + f.replace(/\/index\.mdx?$/, '')),
 )
 
-export const site = 'https://connect.minekube.com'
+export const site = 'https://minekube.com'
 // PostHog only on the production site: `astro build` for the production target. Canary builds
 // and `astro dev` send nothing to Minekube's analytics. Astro sets NODE_ENV before loading this file.
 const analytics = process.env.NODE_ENV === 'production' && docsTarget() === 'production'
@@ -96,6 +97,62 @@ const connectSidebar = [
   },
 ]
 
+// Games docs: start, build a game, then networks, the CLI reference, and hosting for players (Akua and Connect).
+const gamesSidebar = [
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/games/overview'},
+      {label: 'Quick start', link: '/games/quick-start'},
+    ],
+  },
+  {
+    label: 'Build a game',
+    items: [
+      {label: 'Game structure', link: '/games/game-structure'},
+      {label: 'Paper from TypeScript', link: '/games/paper-api'},
+      {label: 'Testing and recordings', link: '/games/testing'},
+      {label: 'Devtools and agents', link: '/games/devtools'},
+    ],
+  },
+  {
+    label: 'Networks',
+    items: [
+      {label: 'Network bundles', link: '/games/network-bundles'},
+      {label: 'Labels and selectors', link: '/games/labels'},
+    ],
+  },
+  {
+    label: 'How it works',
+    items: [
+      {label: 'Architecture', link: '/games/how-it-works/architecture'},
+      {label: 'The real API', link: '/games/how-it-works/real-api'},
+      {label: 'TypeScript and Effect', link: '/games/how-it-works/typescript-and-effect'},
+      {label: 'Live swap and lifetime', link: '/games/how-it-works/live-swap'},
+      {label: 'Networks by design', link: '/games/how-it-works/networks'},
+      {label: 'Connector, relay and registry', link: '/games/how-it-works/connectivity'},
+      {label: 'Platforms', link: '/games/platforms'},
+      {label: 'Decisions', link: '/games/how-it-works/decisions'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [{label: 'CLI', link: '/games/cli'}],
+  },
+  {
+    label: 'Hosting',
+    items: [
+      {label: 'Overview', link: '/games/hosting'},
+      {label: 'Host on a cluster', link: '/games/hosting/network'},
+      {label: 'Run on your own Kubernetes', link: '/games/hosting/kubernetes'},
+      {label: 'Package your game', link: '/games/hosting/packaging'},
+      {label: 'Share your game', link: '/games/hosting/share'},
+      {label: 'Get players', link: '/games/hosting/get-players'},
+      {label: 'Paper quick start', link: '/games/hosting/paper-quickstart'},
+    ],
+  },
+]
+
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -106,6 +163,7 @@ export default defineConfig({
   build: {format: 'preserve'},
   markdown: {
     remarkPlugins: [remarkCompat, remarkConnectorMeta],
+    rehypePlugins: [rehypeInlineCode],
   },
   // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
   // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;
@@ -125,10 +183,10 @@ export default defineConfig({
       },
     }),
     starlight({
-      title: 'Minekube Connect',
+      title: 'Minekube',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'Put any Minecraft server online: a public address and DDoS protection, with no open port and no IP to share.',
+      description: 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while you play.',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},
@@ -180,11 +238,9 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
         },
       ],
       plugins: [sidebarTopics([
-        {id: 'connect', label: 'Minekube Connect', link: '/guide/', items: connectSidebar},
-        {id: 'games', label: 'Minekube Games', link: '/games/', items: [
-          {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
-        ]},
-      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
+        {id: 'connect', label: 'Minekube Connect', link: '/connect/', items: connectSidebar},
+        {id: 'games', label: 'Minekube Games', link: '/games/', items: gamesSidebar},
+      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/connect/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],

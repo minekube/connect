@@ -17,7 +17,7 @@ Connect runs our open source Gate proxy as an edge network for Minecraft. It is 
 | Product | Status | What it does |
 | --- | --- | --- |
 | Minekube Connect | Live now | You run the Connector, we run the edge network behind it. |
-| [Minekube Games](/games/) | Available | Package a game with Akua and connect players to each running copy. |
+| [Minekube Games](/games/) | Available | Build Minecraft games and networks in TypeScript, changed live while you play. |
 | Minekube Analytics | Coming soon | Learn who your players are and what they want to play next. |
 | Minekube Developer Platform | Coming soon | Server search, reviews and votes, a marketplace and ads. |
 
@@ -64,7 +64,7 @@ to capture the spirit of your games and advertise your server to new players.
 
 ### Games
 
-[Minekube Games](/games/) shows how to package a game, run it on a Cluster and give players a Connect address.
+[Minekube Games](/games/) lets you write games and networks in TypeScript and Effect against Paper's and Velocity's real API, swap them on save while players stay connected, and replay recorded sessions in tests. Its [hosting guides](/games/hosting) run your servers on a Cluster with Akua and give players a Connect address.
 
 ### Cloud
 

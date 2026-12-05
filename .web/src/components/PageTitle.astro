@@ -30,13 +30,13 @@ const findGroup = (items: SbEntry[], group?: string): string | undefined => {
 const crumb = docs ? findGroup(Astro.locals.starlightRoute.sidebar as SbEntry[]) : undefined
 // the first crumb opens the product's start: Connect's docs, or the Games landing page
 const crumbTopic = Astro.locals.starlightSidebarTopics.topics.find((topic) => topic.isCurrent)
-const crumbHome = crumbTopic?.label === 'Minekube Games' ? {text: 'Minekube Games', link: '/games/'} : {text: 'Docs', link: crumbTopic?.link ?? '/guide/'}
+const crumbHome = crumbTopic?.label === 'Minekube Games' ? {text: 'Minekube Games', link: '/games/'} : {text: 'Docs', link: '/guide/'}
 const md = docs && !data.draft && isLlmsPage(id) ? mdPath(id) : undefined
 // The paths into the docs, one per sidebar section.
 const paths = [
   {icon: 'rocket', title: 'Quick start', text: 'A running server to a public address in minutes.', link: '/guide/quick-start'},
   {icon: 'compass', title: 'Guides', text: 'Host at home, custom domains, Bedrock, networks.', link: '/guide/localhost'},
-  {icon: 'box', title: 'Games', text: 'Publish your game once, Connect brings the players.', link: '/games/'},
+  {icon: 'box', title: 'Games', text: 'Minecraft games in TypeScript, changed while you play.', link: '/games/'},
   {icon: 'layers', title: 'Concepts', text: 'Tunnels, edge locations and protection.', link: '/guide/tunnels'},
   {icon: 'book', title: 'Reference', text: 'Compatibility and login plugin integration.', link: '/guide/compatibility'},
 ]

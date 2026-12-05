@@ -1,0 +1,300 @@
+---
+// The Minekube home page (/): both products on one page, in the language of the Connect and Games landings. Each
+// section answers one question: what is Minekube (hero and the path from your editor to players), which product do I
+// need (Connect, Games), how do they work together, what is open source, and where do I start.
+import {Icon} from '@astrojs/starlight/components'
+import MinekubeStage from './MinekubeStage.astro'
+import SwapScene from './scenes/SwapScene.astro'
+import {discordLink} from '../shared'
+import {icon} from '../icons'
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// `code` in a line is shown as code (kept together with the punctuation after it)
+const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`)
+const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
+const arrow = svg('arrow')
+
+const products = [
+  {
+    id: 'connect', icon: 'plug', name: 'Minekube Connect', title: 'Put your server online',
+    text: 'Java and Bedrock players join at one public address, with no Geyser, no port forwarding and DDoS protection built in.',
+    points: ['A free `play.minekube.net` address, or your own domain', 'Bedrock players on the same address, no Geyser needed', 'Your IP stays hidden, floods stop at the edge'],
+    start: '/guide/quick-start', more: {text: 'About Connect', href: '/connect/'},
+  },
+  {
+    id: 'games', icon: 'box', name: 'Minekube Games', title: 'Change your game while you play',
+    text: 'Write Minecraft games and networks in TypeScript and Effect, typed from the server\'s own jars. Save, and the running server swaps in your change while everyone stays connected.',
+    points: ["Paper's and Velocity's real API, typed", 'Every session recorded, replayed by `bun test`', 'Devtools and MCP for your coding agent'],
+    start: '/games/quick-start', more: {text: 'About Games', href: '/games/'},
+  },
+]
+
+// From your editor to players: the order the two products meet in.
+const steps = [
+  {title: 'Build it', text: 'Create a project with `mk init`, and `mk dev .` swaps every save into your server while you play.', link: {text: 'Games quick start', href: '/games/quick-start'}},
+  {title: 'Put it online', text: 'Minekube Connect gives your server a public address through an outbound tunnel, with no open port.', link: {text: 'Connect quick start', href: '/guide/quick-start'}},
+  {title: 'Players join', text: 'Java and Bedrock players add the address like any server. You keep changing the game while they play.', link: {text: 'Run it for players', href: '/games/hosting'}},
+]
+
+const open = [
+  {icon: 'network', title: 'Gate', text: 'Our open source Minecraft proxy, with Connect built in. Connect runs it as its edge network.', href: 'https://gate.minekube.com', label: 'gate.minekube.com'},
+  {starlight: 'github', title: 'GitHub', text: 'The Connect plugins, Gate and our other open source projects.', href: 'https://github.com/minekube', label: 'github.com/minekube'},
+  {starlight: 'discord', title: 'Discord', text: 'Ask questions, share what you build and talk to the team.', href: discordLink, label: 'Join the community'},
+] as const
+
+// Anchors of the Connect landing, which was this page until it moved to /connect/: old links follow it there.
+const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-title', 'mission-title', 'dl-label']
+---
+
+<script is:inline define:vars={{connectAnchors}}>
+  if (connectAnchors.includes(location.hash.slice(1))) location.replace('/connect/' + location.hash)
+</script>
+
+<div class="mk-home mk-umbrella not-content">
+  <!-- ============ Hero: one promise for both products, two first steps; the path from your editor to players beside it ============ -->
+  <section class="hero-band wrap" aria-labelledby="_top">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 id="_top">Minekube <span class="h1-sub">Minecraft, online and programmable</span></h1>
+        <p class="lead">Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Minekube Games lets you and your coding agent write its games and network in TypeScript, and change them while everyone plays.</p>
+        <div class="actions">
+          <a class="btn primary" href="/guide/quick-start">Put your server online<span set:html={arrow} /></a>
+          <a class="btn" href="/games/quick-start">Build a game</a>
+        </div>
+      </div>
+      <figure class="hero-visual"><MinekubeStage /></figure>
+    </div>
+  </section>
+
+  <!-- ============ The two products ============ -->
+  <section class="products wrap" aria-labelledby="products-title">
+    <div class="sec-head">
+      <h2 id="products-title">Two products, one server</h2>
+      <p>Use one of them or both. Each works on its own, and they meet on your server.</p>
+    </div>
+    <div class="prod-grid">
+      {products.map((p) => (
+        <article class="prod" aria-labelledby={`${p.id}-name`}>
+          {p.id === 'connect' ? (
+            <span class="viz addr-viz" aria-hidden="true">
+              <span class="bar"><span class="live"></span><span><span class="nm">steve</span>.play.minekube.net</span><span class="tag">Online</span></span>
+              <span class="vrow"><span>Port forwarding</span><span class="v">not needed</span></span>
+              <span class="vrow"><span>Bedrock on port 19132</span><span class="v ok">same address</span></span>
+            </span>
+          ) : (
+            <span class="viz swap-viz" aria-hidden="true">
+              <span class="revs">
+                <span class="rev old"><small>running</small><b>a1b2c3d4</b></span>
+                <span class="to"></span>
+                <span class="rev new"><small>saved</small><b>3f9c2a1e</b></span>
+              </span>
+              <span class="vrow"><span>Swapped</span><span class="v">on the next tick</span></span>
+              <span class="vrow"><span>Players disconnected</span><span class="v ok">none</span></span>
+            </span>
+          )}
+          <p class="eyebrow"><span class="p-ico" set:html={svg(p.icon)} /><span id={`${p.id}-name`}>{p.name}</span></p>
+          <h3>{p.title}</h3>
+          <p class="txt" set:html={rich(p.text)} />
+          <ul class="points">{p.points.map((t) => <li set:html={rich(t)} />)}</ul>
+          <div class="prod-actions">
+            <a class="btn primary" href={p.start}>Get started<span set:html={arrow} /></a>
+            <a class="more" href={p.more.href}>{p.more.text}</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- ============ Together: from your editor to players ============ -->
+  <section class="together wrap" aria-labelledby="together-title">
+    <div class="sec-head">
+      <h2 id="together-title">From your editor to players</h2>
+      <p>Build the game with Games, open the server with Connect, and keep changing it while people play.</p>
+    </div>
+    <SwapScene cut="short" />
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li>
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p set:html={rich(s.text)} />
+          <a class="more" href={s.link.href}>{s.link.text}</a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- ============ Open source ============ -->
+  <section class="open wrap" aria-labelledby="open-title">
+    <div class="sec-head">
+      <h2 id="open-title">Built in the open</h2>
+      <p>An international group of contributors and a core team build Minekube's open source projects and services.</p>
+    </div>
+    <ul class="open-grid">
+      {open.map((o) => (
+        <li>
+          <a href={o.href}>
+            <span class="o-ico">{'starlight' in o ? <Icon name={o.starlight} size="1.125rem" /> : <Fragment set:html={svg(o.icon)} />}</span>
+            <strong>{o.title}</strong>
+            <span class="txt">{o.text}</span>
+            <span class="lnk">{o.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- ============ Where to start ============ -->
+  <section class="closing wrap" aria-labelledby="closing-title">
+    <h2 id="closing-title">Start with the server you have</h2>
+    <p>Put it online in a few minutes, or create a game and change it while you play.</p>
+    <div class="actions">
+      <a class="btn primary" href="/guide/quick-start">Put your server online<span set:html={arrow} /></a>
+      <a class="btn" href="/games/quick-start">Build a game</a>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  /* full-width page like the Connect and Games landings */
+  .content-panel:has(.mk-umbrella) { padding: 0 !important; border: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-umbrella) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-umbrella) { padding-top: 0 !important; }
+  .content-panel:has(.mk-umbrella) .sl-markdown-content { margin: 0; }
+</style>
+
+<style>
+  /* the same system as the Connect and Games landings: neutral surfaces, 1px hairlines, orange for primary actions */
+  .mk-umbrella {
+    --ink: var(--sl-color-white);
+    --soft: var(--sl-color-gray-2);
+    --muted: var(--sl-color-gray-3);
+    --line: var(--sl-color-hairline);
+    --line-2: var(--sl-color-hairline-light);
+    --card: var(--sl-color-black);
+    --accent: var(--mk-orange);
+    --ok-text: #56d364;
+    --gap: clamp(5rem, 9vw, 7.5rem);
+    color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: var(--gap); overflow-x: clip;
+  }
+  :global(:root[data-theme='light']) .mk-umbrella { --ok-text: #1a7f37; }
+  .mk-umbrella :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+  .mk-umbrella :where(a) { color: inherit; }
+  .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
+  .mk-umbrella section + section { margin-top: var(--gap); }
+  .mk-umbrella h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+  .mk-umbrella h3 { font-size: 1rem; font-weight: 550; line-height: 1.4; color: var(--ink); }
+  .mk-umbrella :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; white-space: nowrap; }
+  .mk-umbrella :global(.nw) { white-space: nowrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 2.5rem; padding: 0 1.125rem; box-sizing: border-box;
+    font-weight: 500; font-size: 0.9375rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
+    color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+  .btn.primary { background: var(--accent); color: #160a01; box-shadow: none; }
+  .btn.primary:hover { background: #ffa726; }
+  .btn > span { display: inline-flex; }
+  .btn :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .btn:hover :global(svg) { transform: translateX(2px); }
+  .btn:focus-visible, .mk-umbrella a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .more { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9375rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .more::after { content: '→'; transition: transform 0.15s ease; }
+  .more:hover::after { transform: translateX(2px); }
+
+  /* ---------------- hero ---------------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; padding-top: var(--mk-top-space); }
+  .hero-copy { min-width: 0; }
+  .hero h1 { font-weight: 500; font-size: clamp(2.125rem, 1.25rem + 2.4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--ink); text-wrap: balance; }
+  .h1-sub { display: block; color: var(--muted); }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.6; color: var(--muted); max-width: 31rem; text-wrap: pretty; }
+  .hero-visual { min-width: 0; }
+  .hero-visual :global(.stage) { margin-inline: auto 0; }
+
+  /* ---------------- section heads ---------------- */
+  .sec-head { display: grid; gap: 0.6rem; max-width: 40rem; }
+  .sec-head p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+  .mk-umbrella .sec-head + * { margin-top: 2.25rem !important; }
+
+  /* ---------------- the two products: one hairline grid, a picture on top of each ---------------- */
+  .prod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--mk-radius); overflow: hidden; }
+  .prod { display: flex; flex-direction: column; padding: 1.75rem; background: var(--card); }
+  .eyebrow { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--soft); }
+  .p-ico { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.4rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
+  .p-ico :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .mk-umbrella .prod h3 { margin-top: 0.75rem; font-size: 1.375rem; font-weight: 550; letter-spacing: -0.015em; line-height: 1.25; }
+  .prod .txt { margin-top: 0.5rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }
+  .points { list-style: none; padding: 0; display: grid; gap: 0.45rem; margin-top: 1.1rem !important; font-size: 0.9375rem; color: var(--soft); }
+  .points li { position: relative; padding-left: 1.5rem; }
+  .points li::before { content: ''; position: absolute; left: 0.2rem; top: 0.45em; width: 0.7rem; height: 0.35rem; border-left: 2px solid var(--ok-text); border-bottom: 2px solid var(--ok-text); transform: rotate(-45deg); }
+  .prod-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: auto; padding-top: 1.75rem; }
+
+  /* product pictures, on the page tokens, one fixed height so the names line up */
+  .viz { display: grid; flex: none; height: 9.5rem; box-sizing: border-box; margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 0.625rem; background: var(--sl-color-gray-6); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; align-content: center; gap: 0.7rem; }
+  .bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 0.5rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-family: var(--sl-font-mono); font-size: 0.8125rem; color: var(--soft); min-width: 0; }
+  .bar > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .nm { color: var(--mk-orange-text); }
+  .live { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-text) 20%, transparent); }
+  .tag { margin-left: auto; flex: none; padding: 0.05rem 0.45rem; border-radius: 999px; font-family: var(--sl-font-sans); font-size: 0.6875rem; font-weight: 600; color: var(--ok-text); background: color-mix(in srgb, var(--ok-text) 14%, transparent); }
+  .revs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.6rem; }
+  .rev { display: grid; gap: 0.1rem; padding: 0.45rem 0.6rem; border-radius: 0.5rem; text-align: center; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .rev small { font-size: 0.6875rem; color: var(--muted); }
+  .rev b { font-family: var(--sl-font-mono); font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+  .rev.old b { text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .rev.new { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .rev.new b { color: var(--mk-orange-text); }
+  .to { width: 1.5rem; height: 1px; background: var(--line-2); position: relative; }
+  .to::after { content: ''; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid var(--muted); border-right: 1px solid var(--muted); transform: rotate(45deg); }
+  .vrow { display: flex; justify-content: space-between; gap: 1rem; padding-inline: 0.15rem; font-size: 0.8125rem; color: var(--muted); }
+  .vrow .v { color: var(--soft); font-weight: 500; text-align: right; }
+  .vrow .v.ok { color: var(--ok-text); }
+
+  /* ---------------- together: three numbered steps on one line ---------------- */
+  .together :global(.scene) { margin: 0 0 3rem; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; position: relative; }
+  .steps::before { content: ''; position: absolute; top: 0.9375rem; left: 1.875rem; right: 0; height: 1px; background: linear-gradient(90deg, var(--line-2) 80%, transparent); }
+  .steps li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+  .n { position: relative; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; margin-bottom: 0.6rem; border-radius: 50%; font-family: var(--sl-font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--soft); background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .steps li:first-child .n { color: #160a01; background: var(--accent); box-shadow: none; }
+  .steps p { color: var(--muted); font-size: 0.9375rem; line-height: 1.6; max-width: 34ch; text-wrap: pretty; }
+  .steps .more { margin-top: 0.5rem; }
+
+  /* ---------------- open source: three link cards ---------------- */
+  .open-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .open-grid li { display: flex; }
+  .open-grid a { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; width: 100%; box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); text-decoration: none; transition: background-color 0.15s ease; }
+  .open-grid a:hover { background: var(--mk-hover); }
+  .o-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--soft); background: var(--sl-color-gray-6); }
+  .o-ico :global(svg) { width: 1.125rem; height: 1.125rem; }
+  .o-ico :global(svg:not([fill])) { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .open-grid strong { font-weight: 500; font-size: 1.0625rem; color: var(--ink); }
+  .open-grid .txt { color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+  .open-grid .lnk { margin-top: auto; padding-top: 0.6rem; font-size: 0.875rem; font-weight: 500; color: var(--mk-orange-text); }
+
+  /* ---------------- where to start ---------------- */
+  .closing { display: grid; justify-items: center; gap: 0.75rem; text-align: center; }
+  .mk-umbrella .closing h2 { max-width: 30rem; }
+  .closing p { color: var(--muted); font-size: 1.0625rem; }
+  .closing .actions { justify-content: center; margin-top: 1rem; }
+
+  /* ---------------- tablet / phone ---------------- */
+  @media (max-width: 56rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero-visual { margin-top: 1rem; }
+    .hero-visual :global(.stage) { margin-inline: auto; }
+    .prod-grid { grid-template-columns: minmax(0, 1fr); }
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-left: 3rem; }
+    .steps::before { top: 0.5rem; bottom: 0; left: 0.9375rem; right: auto; width: 1px; height: auto; background: linear-gradient(var(--line-2) 85%, transparent); }
+    .n { position: absolute; left: -3rem; top: -0.2rem; margin: 0; }
+    .open-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    .hero { padding-top: 2.5rem; }
+    .actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .prod { padding: 1.25rem; }
+    .viz { padding: 1rem; }
+    .prod-actions .btn { flex: 1; }
+  }
+</style>

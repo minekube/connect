@@ -1,0 +1,234 @@
+---
+title: CLI reference
+description: Every command and flag of the Minekube CLI (minekube, or mk) - init, check, dev, server, daemon, client, share, registry, relay, claim, trust and instances - with ports and environment variables.
+---
+
+The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once from the Minekube distribution, which puts both names on your PATH:
+
+```sh
+bun add -g https://github.com/minekube/minekube/releases/latest/download/minekube-cli.tgz
+```
+
+It keeps the dev servers, the Java it runs them on and its downloads in `~/.minekube`; `MINEKUBE_HOME` moves it. `mk <command> --help` prints the options below.
+
+```sh
+minekube <subcommand> [flags]
+```
+
+| Command | Does |
+| --- | --- |
+| [`init`](#mk-init) | Create a standalone Effect project in a new directory: a game, a network, or both. |
+| [`check`](#mk-check) | Run the project's Bun check script. |
+| [`dev`](#mk-dev) | Build a game and a network bundle, install them on the dev server and the dev proxy, and reinstall on every change. |
+| [`server`](#mk-server) | Set up and run the local Paper dev server, or the dev network, with the Minekube runtimes and the Effect UI devtools. |
+| [`daemon`](#mk-daemon) | Run the Minekube daemon: an HTTP API that starts Minecraft clients, installs their bundles and streams what happens in them. |
+| [`client`](#mk-client) | Run a Minecraft client with Fabric and the Minekube client runtime in the daemon. |
+| [`share`](#mk-share) | Share a client's world stream on the relay, so a browser anywhere can watch it. |
+| [`registry`](#mk-registry) | Run the registry locally in workerd on `http://localhost:4776`. |
+| [`relay`](#mk-relay) | Run a Minekube relay locally. |
+| [`claim`](#mk-claim) | Add a new instance to a network with the code it logs. |
+| [`trust`](#mk-trust) | Let servers join a network with the token their environment gives them, instead of a claim code. |
+| [`instances`](#mk-instances) | List a network's instances, with their labels, players and whether they are online. |
+
+## Projects
+
+### `mk init`
+
+```sh
+mk init [--game] [--network] <directory>
+```
+
+Creates a standalone project in a new directory; it never replaces an existing path. Every project gets the strict check, an `AGENTS.md`, the `minekube-games` skill and an `.mcp.json` for the devtools, and its dependencies are installed.
+
+| Flag | Does |
+| --- | --- |
+| `--game` | A game for the Paper server, in `src/`. The default when neither part is named. |
+| `--network` | A network bundle for the Velocity proxy, in `network/`: a lobby with `/lobby` and kick fallback. |
+
+### `mk check`
+
+```sh
+mk check [<directory>]
+```
+
+Runs the project's `check` script (`bun run check`) in the directory, by default the current one: Oxlint with Effect's strict preset and type checking in one invocation. Exits with the script's exit code.
+
+### `mk dev`
+
+```sh
+mk dev [--server <dir>] [--proxy <dir>] [<directory>]
+```
+
+Bundles the project's `src/game.ts` and installs it on the dev server as `plugins/MinekubeGames/games/<folder name>.js`, and its `network/velocity.ts` on the dev proxy as `plugins/minekube-network/bundles/<folder name>.js`. Before that it copies the types the dev servers wrote from their own jars into the project's `types/paper` and `types/velocity`, and runs `bun install` when they changed. It writes each bundle atomically and reinstalls on every save. Stopping `mk dev` leaves the game installed. `bun run dev` in a project runs `mk dev .`.
+
+| Flag | Does |
+| --- | --- |
+| `--server <dir>` | Server directory to install a game into. Defaults to the dev server of `mk server`. |
+| `--proxy <dir>` | Velocity directory to install a network bundle into. Defaults to the dev network's proxy (`mk server --network`). |
+
+## Servers
+
+### `mk server`
+
+```sh
+mk server [--server <dir>] [--java <path>] [--accept-eula] [--network]
+```
+
+Sets up and runs the one local Paper dev server in the foreground: Paper 26.3 on port 25569 (RCON 25575), a flat creative world in offline mode, with the Minekube runtime and the Effect UI devtools on `127.0.0.1:4774`. It downloads the pinned Paper build and the pinned Oracle GraalVM, and verifies their checksums. When the server starts, the runtime writes the types of its Paper API into `plugins/MinekubeGames/types` for `mk dev` to copy into projects.
+
+| Flag | Does |
+| --- | --- |
+| `--server <dir>` | Server directory. |
+| `--java <path>` | Java executable. GraalVM JDKs JIT-compile game code. |
+| `--accept-eula` | Accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) for a new server. |
+| `--network` | Run the dev network instead: players join the relay on port 25577, which passes them over iroh to Velocity with the Minekube network runtime, in front of `lobby` (25580) and `arena` (25581), Paper servers that only accept players through it (modern forwarding). Everything listens on loopback only; the registry runs in workerd. See [Network bundles](/games/network-bundles#run-the-dev-network). |
+
+## Clients
+
+### `mk daemon`
+
+```sh
+mk daemon [--port <port>] [--java <path>]
+```
+
+Runs the Minekube daemon on `127.0.0.1:4775`: an HTTP API that starts Minecraft clients, installs their bundles and streams what happens in them. Its OpenAPI document is at `/openapi.json` and a reference page at `/docs`. It listens on loopback only.
+
+| Flag | Does |
+| --- | --- |
+| `--port <port>` | Port on 127.0.0.1. |
+| `--java <path>` | Java executable for the clients (Java 25 for Minecraft 26). |
+
+### `mk client`
+
+```sh
+mk client [--name <name>] [--server <address>] [--show-window] [--minecraft <version>] [--daemon <url>]
+```
+
+Runs a Minecraft client with Fabric and the Minekube client runtime in the daemon. It joins the dev server as an offline player, and its log and recordings stream to your terminal until you stop it, which stops the client.
+
+| Flag | Does |
+| --- | --- |
+| `--name <name>` | Offline player name, `Bot` by default; also the client's directory. |
+| `--server <address>` | Server to join on start, `localhost:25569` by default. |
+| `--show-window` | Show the client's window. Hidden by default; the client plays the same. |
+| `--minecraft <version>` | Run this Minecraft version as Mojang ships it instead: no Fabric, no client runtime, no bundles, its window shown. |
+| `--daemon <url>` | The Minekube daemon (`mk daemon`) that runs the client. |
+
+### `mk share`
+
+```sh
+mk share [--relay <url>] [--daemon <url>] <client>
+```
+
+Shares a client's world stream on the relay, so a browser anywhere can watch it. Needs `MINEKUBE_PUBLISH_KEY`, the key the relay was deployed with.
+
+| Flag | Does |
+| --- | --- |
+| `<client>` | The client in the daemon whose world stream to share. |
+| `--relay <url>` | The relay's URL; or `MINEKUBE_RELAY`. |
+| `--daemon <url>` | The Minekube daemon (`mk daemon`) that runs the client. |
+
+## Networks
+
+### `mk registry`
+
+```sh
+mk registry
+```
+
+Runs the registry locally in workerd on `http://localhost:4776`, with the development tokens (`MINEKUBE_RELAY_TOKEN`, `MINEKUBE_DEV_TOKEN`), until Ctrl-C. `mk server --network` starts it when it is not running.
+
+### `mk relay`
+
+```sh
+mk relay [--listen <address>] [--registry <url>] [--default-network <name>]
+```
+
+Runs a Minekube relay locally: Java players connect to it, and it passes them over iroh to the instances the registry names. Uses `MINEKUBE_RELAY_TOKEN`, by default the local registry's.
+
+| Flag | Does |
+| --- | --- |
+| `--listen <address>` | Where Java players connect, `127.0.0.1:25565` by default. |
+| `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. Start the local one with `mk registry`. |
+| `--default-network <name>` | Development: players who type a host that names no network (`localhost`, an IP) join this network. |
+
+### `mk claim`
+
+```sh
+mk claim --network <name> [--registry <url>] <code>
+```
+
+Adds a new instance to a network with the code it logs while it belongs to no network. Uses `MINEKUBE_DEV_TOKEN`, by default the local registry's. See [Labels and selectors](/games/labels#add-an-instance-to-a-network).
+
+| Flag | Does |
+| --- | --- |
+| `<code>` | The code the instance logs while it belongs to no network. |
+| `--network <name>` | The network's name. |
+| `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. |
+
+### `mk trust`
+
+```sh
+mk trust add --network <name> --issuer <url> --subject <sub> [--prefix] [--audience <aud>] [--jwks <file>] [--registry <url>]
+mk trust list --network <name> [--registry <url>]
+mk trust remove --network <name> --issuer <url> --subject <sub> [--registry <url>]
+```
+
+Manages which token issuers let servers join a network: a cluster's service accounts, or a CI job's OIDC tokens. A connector with `"join": {"network": "<name>", "token": "<file>"}` in its `connector.json` posts that token, signed with its key, and joins when a rule matches. Removing a rule keeps the servers that already joined. Uses `MINEKUBE_DEV_TOKEN`, by default the local registry's. See [Connector, relay and registry](/games/how-it-works/connectivity#every-network-is-an-openid-connect-issuer).
+
+| Flag | Does |
+| --- | --- |
+| `--network <name>` | The network's name. |
+| `--issuer <url>` | The token issuer, exactly as its tokens' `iss` claim says. |
+| `--subject <sub>` | The subject the rule covers (`sub` claim). |
+| `--prefix` | Cover every subject that starts with `--subject`, such as `system:serviceaccount:games:`. |
+| `--audience <aud>` | The audience the tokens are made for (`aud` claim). Default `minekube`. |
+| `--jwks <file>` | The issuer's public key set, for an issuer the registry cannot reach. Otherwise the registry reads it through the issuer's OpenID discovery. |
+| `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. |
+
+### `mk instances`
+
+```sh
+mk instances --network <name> [-l <selector>] [--registry <url>]
+```
+
+Lists a network's instances, with their labels, players and whether they are online. Uses `MINEKUBE_DEV_TOKEN`, by default the local registry's.
+
+| Flag | Does |
+| --- | --- |
+| `--network <name>` | The network's name. |
+| `--selector`, `-l <selector>` | A [label selector](/games/labels#selectors), as kubectl's `-l`: `stage=lobby,region in (eu,us)`. |
+| `--registry <url>` | The registry's URL; or `MINEKUBE_REGISTRY`. |
+
+## Global flags
+
+| Flag | Does |
+| --- | --- |
+| `--help`, `-h` | Show help information. |
+| `--version`, `-v` | Show version information. |
+| `--wizard` | Start wizard mode for a command. |
+| `--completions <shell>` | Print a shell completion script: `bash`, `zsh`, `fish`, `powershell`, `sh` or `pwsh`. |
+| `--log-level <level>` | The minimum log level: `all`, `trace`, `debug`, `info`, `warn`, `warning`, `error`, `fatal` or `none`. |
+
+## Ports
+
+| Port | What |
+| --- | --- |
+| 25569 | The dev server (`mk server`), RCON on 25575 |
+| 4774 | The Effect UI devtools and their MCP server at `/mcp` |
+| 4775 | The Minekube daemon (`mk daemon`) |
+| 4776 | The local registry (`mk registry`) |
+| 25577 | The dev network's relay, where players join (`mk server --network`) |
+| 25578 | The dev network's Velocity |
+| 25580, 25581 | The dev network's `lobby` and `arena`, RCON on 25590 and 25591 |
+
+## Environment variables
+
+| Variable | Used by | What |
+| --- | --- | --- |
+| `MINEKUBE_HOME` | every command | Where the CLI keeps the dev servers, Java and its downloads. Default `~/.minekube`. |
+| `MINEKUBE_REGISTRY` | `relay`, `claim`, `trust`, `instances` | The registry's URL, instead of `--registry`. Default `http://localhost:4776`. |
+| `MINEKUBE_DEV_TOKEN` | `registry`, `claim`, `trust`, `instances` | The token for adding and listing instances. The local registry's by default. |
+| `MINEKUBE_RELAY_TOKEN` | `registry`, `relay` | The token a relay signs in to the registry with. The local registry's by default. |
+| `MINEKUBE_RELAY` | `share` | The relay's URL, instead of `--relay`. |
+| `MINEKUBE_PUBLISH_KEY` | `share` | The key the relay was deployed with. |
