@@ -3,7 +3,13 @@ title: CLI reference
 description: Every command and flag of the Minekube CLI (minekube, or mk) - init, check, dev, server, daemon, client, share, registry, relay, claim, trust and instances - with ports and environment variables.
 ---
 
-The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once with `bun add -g @minekube/cli`, which puts both names on your PATH. It keeps the dev servers, the Java it runs them on and its downloads in `~/.minekube`; `MINEKUBE_HOME` moves it. `mk <command> --help` prints the options below.
+The Minekube CLI is `minekube`, and `mk` for short; use `minekube` if `mk` already means something else in your shell. Install it once from the Minekube distribution, which puts both names on your PATH:
+
+```sh
+bun add -g https://github.com/minekube/minekube/releases/latest/download/minekube-cli.tgz
+```
+
+It keeps the dev servers, the Java it runs them on and its downloads in `~/.minekube`; `MINEKUBE_HOME` moves it. `mk <command> --help` prints the options below.
 
 ```sh
 minekube <subcommand> [flags]

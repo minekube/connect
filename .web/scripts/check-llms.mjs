@@ -35,7 +35,7 @@ for (const [file, content, required] of [
   ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
-  ['games.md', read('games.md'), ['# Minekube Games: Change your game while you play', '## Start in three commands', 'bun add -g @minekube/cli', 'mk init my-game', '## How it works']],
+  ['games.md', read('games.md'), ['# Minekube Games: Change your game while you play', '## Start in three commands', 'bun add -g https://github.com/minekube/minekube/releases/latest/download/minekube-cli.tgz', 'mk init my-game', '## How it works']],
   ['games/overview.md', read('games/overview.md'), ['# Minekube Games overview', '> Diagram: You or your coding agent save src/game.ts', '[Quick start](https://minekube.com/games/quick-start)']],
   ['games/hosting/network.md', read('games/hosting/network.md'), ['# Host your network', 'akua clusters get-credentials']],
 ]) {

@@ -48,7 +48,7 @@ const [swap, types, replay, ...compact] = features.cards
       <div class="start-head">
         <p class="start-label" id="start-label">{start.label}</p>
         <button type="button" class="start-pre" data-copy={start.install} aria-label={`Copy: ${start.install}. Install the CLI once first`}>
-          <span>Install once</span><code>{start.install}</code>
+          <span class="pre-label">Install once</span><code>{start.install.split(/(?<=\/)/).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
           <span class="cp" aria-hidden="true"><span class="i-copy" set:html={svg('copy')} /><span class="i-done" set:html={doneSvg} /></span>
         </button>
       </div>
@@ -280,7 +280,11 @@ const [swap, types, replay, ...compact] = features.cards
   .start { margin-top: 4rem; }
   .start-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
   .start-pre { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.8125rem; color: var(--muted); cursor: pointer; }
-  .start-pre code { padding: 0; background: none; font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
+  .start-pre { min-width: 0; max-width: 100%; align-items: baseline; text-align: left; }
+  .start-pre .pre-label { flex: none; }
+  /* the install URL is long: it may break after a slash, never inside a word */
+  .start-pre code { min-width: 0; padding: 0; background: none; font-size: 0.8125rem; color: var(--soft); }
+  .start-pre .cp { flex: none; align-self: center; }
   .start-pre:hover code, .start-pre:hover .cp { color: var(--ink); }
   .start-pre[data-copied] .cp { color: var(--ok-text); }
   .start-pre[data-copied] .i-copy { display: none !important; }

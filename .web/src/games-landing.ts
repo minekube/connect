@@ -18,7 +18,7 @@ export const hero = {
 export const start = {
   label: 'Start in three commands',
   // installed once, before the three commands: it puts `mk` on your PATH
-  install: 'bun add -g @minekube/cli',
+  install: 'bun add -g https://github.com/minekube/minekube/releases/latest/download/minekube-cli.tgz',
   steps: [
     {cmd: 'mk init my-game', text: 'A game, its tests and the agent skill'},
     {cmd: 'mk server --accept-eula', text: 'Paper on localhost:25569, devtools on 4774'},
