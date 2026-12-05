@@ -280,7 +280,7 @@ player.<span class="f">sendActionBar</span>(
   .mk-games section + section { margin-top: var(--gap); }
   .mk-games h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
   .mk-games h3 { font-size: 1rem; font-weight: 550; line-height: 1.4; color: var(--ink); }
-  .mk-games code { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+  .mk-games :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; white-space: nowrap; }
   .mk-games :global(.nw) { white-space: nowrap; }
 
   /* buttons: pills, 40px, 15px text; the primary one in brand orange, the secondary one outlined */
