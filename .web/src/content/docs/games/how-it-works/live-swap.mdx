@@ -1,0 +1,36 @@
+---
+title: Live swap and lifetime
+description: "Why a Minekube game changes on save while players stay connected, and how it works: one dev server, a new revision per content hash, swaps that never replace a working game with a broken one, a fresh Model per revision, and restarts after a bug."
+---
+
+import SwapScene from '../../../../components/scenes/SwapScene.astro'
+
+The moment Minekube Games is built around: someone has an idea while playing and tries it right where they play. A rule changes; the server, the proxy and every player's connection stay up.
+
+<SwapScene size="short" />
+
+## Why swap instead of restart
+
+- **One dev server.** Changes go onto the running server, on the same connection you play on. There is no second server to keep in step and no restart for a game change: a save reaches the server you are standing on, and nobody reconnects.
+- **Others keep playing.** A restart throws everyone out. A swap changes the rules under them; your friend keeps building while the new revision installs.
+- **The same move in production.** Publishing a revision to servers that match a selector is planned to swap the same way `mk dev` does: at once when a server is empty, or at a point the game says is safe, such as the end of a round.
+
+## A revision is its content
+
+A revision is named by the hash of the bundle's content: `Reloaded my-game (5d2e7b18)` names the first 8 hex digits of its SHA-256. The runtime reloads only when that hash changes, so a tool that rewrites the same bundle many times a second does not restart your game and announce it to every player. The same name appears in the server's messages, in each recording's file name and in the devtools, so a session always says which code it ran.
+
+## A broken bundle never replaces a working one
+
+The runtime evaluates the new bundle in a fresh context before it touches the running one. If evaluation fails, the old revision keeps running and the server says so: `my-game: bundle rejected, keeping the previous revision.` A typo while you play costs you a message in chat, not the game.
+
+## What survives a swap
+
+- **The world does.** Blocks and entities belong to the server, so a new revision finds them where the old one left them. Make `init` idempotent: the launcher example places its sign only if it is not there.
+- **The game's Model does not.** A new revision starts with a fresh Model from `init`. The previous session stays in its recording: the [agent scene on Devtools](/games/devtools#mcp-for-coding-agents) finds a friend's points there after a save.
+- **What the old revision registered does not.** Its scope closes: listeners, tasks, fibers and long-running Commands end. Things it created in the world, such as boss bars or teams, are its own to remove; pair them with their removal in `Effect.acquireRelease`.
+
+## When a game fails
+
+A bug in a running game, such as a Java exception in a Command, fails the component. Left alone, a failed root would stay dead until the next save while its other listeners kept running. Instead the game starts over from `init`, like a reload, and the runtime reports what failed. A game that fails more than three times in a minute stays off until its next revision, so a crash in `init` cannot loop on the server thread. Every child component is its own failure boundary: give each player or arena its own child, and one player's bug does not restart everyone's round.
+
+The details, with every runtime message, are in [Game structure](/games/game-structure#lifetime) and [Devtools and agents](/games/devtools#runtime-messages).

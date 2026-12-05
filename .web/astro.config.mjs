@@ -123,6 +123,18 @@ const gamesSidebar = [
     ],
   },
   {
+    label: 'How it works',
+    items: [
+      {label: 'Architecture', link: '/games/how-it-works/architecture'},
+      {label: 'The real API', link: '/games/how-it-works/real-api'},
+      {label: 'TypeScript and Effect', link: '/games/how-it-works/typescript-and-effect'},
+      {label: 'Live swap and lifetime', link: '/games/how-it-works/live-swap'},
+      {label: 'Networks by design', link: '/games/how-it-works/networks'},
+      {label: 'Connector, relay and registry', link: '/games/how-it-works/connectivity'},
+      {label: 'Platforms', link: '/games/platforms'},
+    ],
+  },
+  {
     label: 'Reference',
     items: [{label: 'CLI', link: '/games/cli'}],
   },
