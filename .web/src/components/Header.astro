@@ -8,16 +8,18 @@ import {discordLink} from '../shared'
 import {icon} from '../icons'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
-// a product's landing page (/games/) sits outside its docs topic but still belongs to the product
-const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
+// The Minekube home page (/) presents both products and belongs to neither: the switcher reads "Products".
+const umbrella = ['/', '/index.html'].includes(Astro.url.pathname)
+// a product's landing page (/connect/, /games/) sits outside its docs topic but still belongs to the product
+const product = umbrella ? undefined : topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
   'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: icon('plug')},
   'Minekube Games': {name: 'Games', text: 'Minecraft games in TypeScript, live', icon: icon('box')},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
-// The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
-// changelog, plans) count as the first one, Connect.
+// The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (blog,
+// changelog, plans, team) count as the first one, Connect. The home page links both products.
 // - Connect: Docs (its docs), its own pages, the shared Changelog and Blog, Gate, and the Connect dashboard.
 // - Games: its docs, networks, the CLI reference, hosting and the shared Blog; its first action is the quick start.
 // The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
@@ -35,12 +37,18 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
     cta: {text: 'Get started', link: '/games/quick-start'},
   },
 }
-const own = productNav[product.label] ?? Object.values(productNav)[0]
+const home = {
+  links: [{text: 'Connect', link: '/connect/'}, {text: 'Games', link: '/games/'}, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}],
+  docs: false,
+  ext: productNav['Minekube Connect'].ext,
+  cta: {text: 'Dashboard', link: 'https://app.minekube.com'},
+}
+const own = product ? productNav[product.label] ?? Object.values(productNav)[0] : home
 const nav = own.links
 const path = Astro.url.pathname
 const norm = (p: string) => p.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
 const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
-const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product.isCurrent ? nav[0] : undefined)
+const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product?.isCurrent ? nav[0] : undefined)
 // One menu on every page. On docs pages it also lists the docs sections (phones only; wider screens show the sidebar),
 // so Starlight's own sidebar button is not used.
 const route = Astro.locals.starlightRoute
@@ -60,14 +68,14 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     </a>
     <span class="mk-slash" aria-hidden="true"></span>
     <details class="product-picker">
-      <summary aria-label={`${product.label}, switch product`}>
-        <span class="pp-trigger" translate="no">{info(product).name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+      <summary aria-label={product ? `${product.label}, switch product` : 'Minekube products'}>
+        <span class="pp-trigger" translate="no">{product ? info(product).name : 'Products'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
       </summary>
       <div class="pp-menu">
         <p class="pp-head" aria-hidden="true">Products</p>
         <nav aria-label="Products">
           {topics.map((topic) => (
-            <a href={topic.link} aria-current={topic === product ? 'true' : undefined}>
+            <a href={topic.link.replace(/\/?$/, '/')} aria-current={topic === product ? 'true' : undefined}>
               <span class="pp-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={info(topic).icon} /></span>
               <span class="pp-txt"><strong translate="no">{topic.label}</strong>{info(topic).text && <small>{info(topic).text}</small>}</span>
               <svg class="pp-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>

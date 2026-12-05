@@ -19,7 +19,7 @@ const indexDirs = new Set(
     .map((f) => '/' + f.replace(/\/index\.mdx?$/, '')),
 )
 
-export const site = 'https://connect.minekube.com'
+export const site = 'https://minekube.com'
 // PostHog only on the production site: `astro build` for the production target. Canary builds
 // and `astro dev` send nothing to Minekube's analytics. Astro sets NODE_ENV before loading this file.
 const analytics = process.env.NODE_ENV === 'production' && docsTarget() === 'production'
@@ -168,10 +168,10 @@ export default defineConfig({
       },
     }),
     starlight({
-      title: 'Minekube Connect',
+      title: 'Minekube',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'Put any Minecraft server online: a public address and DDoS protection, with no open port and no IP to share.',
+      description: 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while you play.',
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},
@@ -223,9 +223,9 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
         },
       ],
       plugins: [sidebarTopics([
-        {id: 'connect', label: 'Minekube Connect', link: '/guide/', items: connectSidebar},
+        {id: 'connect', label: 'Minekube Connect', link: '/connect/', items: connectSidebar},
         {id: 'games', label: 'Minekube Games', link: '/games/', items: gamesSidebar},
-      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
+      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/connect/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],
