@@ -132,6 +132,7 @@ const gamesSidebar = [
       {label: 'Networks by design', link: '/games/how-it-works/networks'},
       {label: 'Connector, relay and registry', link: '/games/how-it-works/connectivity'},
       {label: 'Platforms', link: '/games/platforms'},
+      {label: 'Decisions', link: '/games/how-it-works/decisions'},
     ],
   },
   {
