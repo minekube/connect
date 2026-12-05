@@ -69,7 +69,7 @@ export const networks = {
 
 export const pair = [
   {id: 'agents', icon: 'terminal', title: 'Built for coding agents', text: 'Your agent works the same loop you do: types generated from the server, the Minekube Games skill and one strict check, the devtools through MCP, and real Minecraft clients it starts with `mk client` to play what it built.', link: {text: 'Devtools and agents', href: '/games/devtools'}},
-  {id: 'hosting', icon: 'server', title: 'Run it for players', text: 'Host your servers on a Kubernetes cluster with Akua, from a free trial server to your own cluster, and let players join through Minekube Connect with no open port.', link: {text: 'Hosting', href: '/games/hosting'}},
+  {id: 'hosting', icon: 'server', title: 'Run it for players', text: "Host your servers on a Kubernetes cluster with Akua, from a free trial server to your own cluster, and let players join at your network's address through Minekube's relays, with no open port.", link: {text: 'Hosting', href: '/games/hosting'}},
 ]
 
 export const closing = {title: 'Build your first game in a few minutes', text: 'Create a project, start the dev server and change the game while you play.'}
