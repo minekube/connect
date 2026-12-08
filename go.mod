@@ -1,15 +1,15 @@
 module go.minekube.com/connect
 
-go 1.25.0
+go 1.26.0
 
 require (
 	buf.build/gen/go/minekube/connect/protocolbuffers/go v1.32.0-20230517110945-04c17e7d2fd9.1
 	github.com/coder/websocket v1.8.12
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.8.1
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb
 	google.golang.org/grpc v1.83.2
-	google.golang.org/protobuf v1.36.11
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
