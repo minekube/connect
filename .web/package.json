@@ -29,7 +29,7 @@
   "devDependencies": {
     "@astrojs/markdown-remark": "^7.3.9",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.3",
     "@astrojs/starlight-tailwind": "5.0.0",
     "@astrojs/vue": "7.1.6",
     "@cloudflare/vite-plugin": "1.70.2",
