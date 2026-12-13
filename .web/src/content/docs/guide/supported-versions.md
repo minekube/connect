@@ -3,7 +3,7 @@ title: "Supported client versions"
 description: "The Minecraft Java and Bedrock client versions each Connect endpoint advertises right now, generated from live server-list pings."
 ---
 
-> Generated 2026-12-13T20:30:36Z by `connect-supported-versions` from live server-list pings — do not edit by hand. Each row was measured on the endpoint named in it; an endpoint that did not answer is listed as unmeasured instead of showing an old number.
+> Generated 2026-12-13T20:37:30Z by `connect-supported-versions` from live server-list pings — do not edit by hand. Each row was measured on the endpoint named in it; an endpoint that did not answer is listed as unmeasured instead of showing an old number.
 
 ## Can my players join?
 
@@ -29,7 +29,7 @@ That is newer than what the edge advertises (26.60, protocol 2225), so a player 
 | --- | --- | --- | --- |
 | `testing69.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.3 | 765 | 1.7.2 … 26.3 |
 | `evilsmp.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.3 | 765 | 1.7.2 … 26.3 |
-| `funcrafts.play.minekube.net:25565` | Paper 26.3 | 777 | server's own advertised version (not a Connect-wide range) |
+| `funcrafts.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.3 | 765 | 1.7.2 … 26.3 |
 
 Newest released Java client: **26.4** (piston-meta version_manifest_v2.json latest.release).
 That is newer than the highest advertised Java range (26.3), so a player on the newest client is above what Connect advertises today.
@@ -42,7 +42,7 @@ That is newer than the highest advertised Java range (26.3), so a player on the 
 
 ## Sources
 
-- live pings at 2026-12-13T20:30:36Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
+- live pings at 2026-12-13T20:37:30Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
 - bedrock upstream: GeyserMC/Geyser@master core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java (newest registered codec)
 - java upstream: piston-meta version_manifest_v2.json latest.release (newest released Java client)
 - Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.7 -> minekube/geyserlite@v0.7.7 build/geyser.version -> GeyserMC/Geyser@d515a97e3da3 core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
