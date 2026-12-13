@@ -1,0 +1,77 @@
+name: docs-supported-versions-generated
+
+# The "Supported client versions" page is GENERATED (connect-supported-versions.py in
+# the Minekube Hermes runtime). Two things must never slip through review:
+#   1. a hand-edited page (no machine marker / no probe timestamp),
+#   2. a page nobody has refreshed for a month — the refresh job is dead.
+# A page that is merely some hours old is NOT a failure: its timestamp is the moment
+# the data last CHANGED, and the refresh job only rewrites it when the advertised
+# versions actually move. Liveness of that job is watched on the pod side
+# (cron -> #production-alerts), because only the pod can send a RakNet ping.
+on:
+  pull_request:
+    paths:
+      - '.web/src/content/docs/guide/supported-versions.md'
+      - '.github/workflows/docs-supported-versions-generated.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generated-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check the page is machine generated
+        env:
+          PAGE: .web/src/content/docs/guide/supported-versions.md
+          FAIL_AFTER_DAYS: '30'
+          WARN_AFTER_HOURS: '26'
+        run: |
+          set -euo pipefail
+          if [ ! -f "$PAGE" ]; then
+            echo "::error::$PAGE is missing. Generate it with: python3 connect-supported-versions.py --page <path> --front-matter"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os, re, sys
+          from datetime import datetime, timezone
+
+          page = os.environ["PAGE"]
+          fail_days = float(os.environ["FAIL_AFTER_DAYS"])
+          warn_hours = float(os.environ["WARN_AFTER_HOURS"])
+          text = open(page, encoding="utf-8").read()
+
+          problems = []
+          if "connect-supported-versions" not in text:
+              problems.append("the generator name is gone — this page must be produced by "
+                              "connect-supported-versions.py")
+          if "do not edit by hand" not in text:
+              problems.append("the 'do not edit by hand' marker is gone")
+          if not text.startswith("---\n"):
+              problems.append("missing site frontmatter (use --front-matter)")
+
+          match = re.search(r"Generated (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)", text)
+          if not match:
+              problems.append("no 'Generated <ISO8601>' stamp, so nothing proves this page "
+                              "was produced by a probe")
+          if problems:
+              for problem in problems:
+                  print(f"::error file={page}::{problem}")
+              sys.exit(1)
+
+          stamp = datetime.strptime(match.group(1), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+          age_hours = (datetime.now(timezone.utc) - stamp).total_seconds() / 3600
+          print(f"page data last changed {match.group(1)} — {age_hours:.1f}h ago")
+          if age_hours < -1:
+              sys.exit(f"::error file={page}::the page's stamp ({match.group(1)}) is in the future, "
+                       "so a hand edit was made to look freshly generated")
+          if age_hours > fail_days * 24:
+              sys.exit(f"::error file={page}::the supported-versions page has not changed for "
+                       f"{age_hours / 24:.0f} days; the refresh job is almost certainly dead")
+          if age_hours > warn_hours:
+              print(f"::warning file={page}::the page has not changed for {age_hours:.0f}h. "
+                    "That is normal when the edge serves the newest release; if a Minecraft "
+                    "release is newer than this table, the refresh job is not running.")
+          PY
