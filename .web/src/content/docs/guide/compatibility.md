@@ -147,6 +147,25 @@ If a Bedrock player can ping but cannot join:
 - Avoid recommending backend Geyser, Floodgate, UDP port opening, or `bedrock: true` unless the user wants direct
   Bedrock clients to hit their own standard Gate instance.
 
+### "Outdated Geyser proxy" and "Outdated Bedrock client" kicks
+
+Connect's edge translates Bedrock itself, so a version complaint from the edge is about the Connect Bedrock layer, not
+about the operator's backend. Both messages name the range the edge accepts at that moment:
+
+| Kick text | What it means | Whose move |
+| --- | --- | --- |
+| `Outdated Geyser proxy! This server supports the following Bedrock versions: …` | The player's Bedrock client is newer than every version the Connect edge registers. The listed versions are the range it accepts right now. | Ours. The range widens only when the edge's Bedrock layer is updated. Nothing on the operator's server causes or fixes it. |
+| `Outdated Bedrock client! This server supports the following Bedrock versions: …` | The player's Bedrock client is older than the edge's oldest accepted version. | The player's. Updating the client resolves it. |
+
+What to tell the operator:
+
+- The player can join with any client version inside the listed range.
+- A newer Minecraft release is served only after the edge itself is updated; there is nothing to change in the connector, backend, or firewall.
+- To answer "can my players on that version join?" without attempting a join, check [Supported client versions](/guide/supported-versions), which is regenerated from the server-list ping every Connect endpoint answers, or ask support for a per-endpoint answer (the same probe, one host).
+
+Do not answer these kicks with backend Geyser, Floodgate, `bedrock: true`, an extra UDP port, or a connector setting: the
+version decision is made at the edge, before traffic reaches the connector.
+
 For backend Floodgate API issues, use the [Bedrock support matrix](/guide/bedrock#support-behavior-matrix) and collect
 plugin versions before recommending topology changes.
 

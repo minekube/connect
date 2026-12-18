@@ -210,6 +210,18 @@ assertNotIncludes(
   'src/content/docs/guide/compatibility.md',
 )
 
+// The two Bedrock version kicks seen in Discord support (2026-12-13: three reports in one
+// day, Bedrock 26.70 x2 and Java 26.4). The section says whose move a kick is and points at
+// the generated version page, so neither the "ours, not yours" split nor the page link can be
+// dropped in a later rewrite. Generated page: src/content/docs/guide/supported-versions.md.
+assertAll('src/content/docs/guide/compatibility.md', [
+  'Outdated Geyser proxy',
+  'Outdated Bedrock client',
+  'The player can join with any client version inside the listed range',
+  'there is nothing to change in the connector, backend, or firewall',
+  '/guide/supported-versions',
+])
+
 assertAll('src/content/docs/guide/login-plugins.md', [
   'Connect v0.13.1 or newer',
   'premium autologin stays enabled',

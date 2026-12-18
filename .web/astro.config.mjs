@@ -69,6 +69,7 @@ const connectSidebar = [
     label: 'Reference',
     items: [
       {label: 'Compatibility matrix', link: '/guide/compatibility'},
+      {label: 'Supported client versions', link: '/guide/supported-versions'},
       {label: 'Login plugin integration', link: '/guide/login-plugin-integration'},
       {label: 'AuthSession API', link: '/guide/auth-api', badge: {text: 'Soon', variant: 'danger'}},
     ],
