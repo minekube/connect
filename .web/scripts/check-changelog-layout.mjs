@@ -82,7 +82,7 @@ async function readGeometry(page) {
       return {
         date: date.textContent.trim(),
         product: entry.querySelector('.mk-badge')?.textContent?.trim(),
-        titleHref: entry.querySelector('.changelog-entry-body > strong a.changelog-entry-title-link')?.getAttribute('href') ?? null,
+        titleHref: entry.querySelector('.changelog-entry-body .changelog-entry-title-link')?.getAttribute('href') ?? null,
         entryTop: entryRect.top,
         entryBottom: entryRect.bottom,
         entryLeft: entryRect.left,
