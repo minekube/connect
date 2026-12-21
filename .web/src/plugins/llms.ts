@@ -10,7 +10,7 @@ export const site = 'https://connect.minekube.com'
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
 // are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^changelog\/20/, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
+const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')

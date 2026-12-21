@@ -104,6 +104,9 @@ jobs:
       - name: Check docs content
         run: bun run check:docs
 
+      - name: Check changelog post pages
+        run: bun run check:changelog-posts
+
       - name: Check built docs links
         run: node scripts/check-links.mjs
 

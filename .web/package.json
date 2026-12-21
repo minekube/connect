@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:changelog-posts": "node scripts/check-changelog-posts.mjs",
     "check:crawler-records": "bun scripts/check-crawler-records.mjs",
     "check:changelog-layout": "bun run build && node scripts/check-changelog-layout.mjs",
     "check:links": "bun run build && node scripts/check-links.mjs",

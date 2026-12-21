@@ -8,6 +8,7 @@ import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {remarkConnectorMeta} from './src/plugins/connector-meta'
 import {indexPages} from './src/plugins/index-pages.mjs'
+import {changelogPosts} from './src/plugins/changelog-posts.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
 
@@ -115,13 +116,16 @@ export default defineConfig({
   integrations: [
     // moves guide/connectors.html back to guide/connectors/index.html (the VitePress layout)
     indexPages(),
+    // per-entry changelog pages: /changelog/post/<date>-<slug>.html -> .../index.html
+    // (and fails the build when the page count or slugs disagree with the entries)
+    changelogPosts(),
     // Own sitemap (Starlight skips its built-in one when this is present): no include
     // fragments or dated changelog partials, and index pages keep their trailing slash.
     sitemap({
       filter: (page) => !/\/changelog\/20\d\d-/.test(page) && !page.endsWith('/404'),
       serialize: (item) => {
         const path = new URL(item.url).pathname.replace(/\/$/, '')
-        if (indexDirs.has(path)) item.url = site + path + '/'
+        if (indexDirs.has(path) || path.startsWith('/changelog/post/')) item.url = site + path + '/'
         return item
       },
     }),

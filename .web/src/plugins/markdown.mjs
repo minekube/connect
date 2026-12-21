@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {icon} from '../icons'
+import {loadChangelog} from './changelog-entries.mjs'
 
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
 
@@ -39,6 +40,7 @@ export function remarkCompat() {
     expand(tree, vfile.path)
     vitepressHeadingIds(tree)
     arrows(tree)
+    changelogEntryLinks(tree, vfile.path)
     const docsDir = (() => {
       const f = String(vfile.path || '').replace(/\\/g, '/')
       const i = f.indexOf('/src/content/docs/')
@@ -85,6 +87,61 @@ export function remarkCompat() {
         expand(child, fromFile)
       }
     }
+  }
+}
+
+/** Visible text of an mdast subtree. */
+function nodeText(node) {
+  return (node.value ?? '') + (node.children ?? []).map(nodeText).join('')
+}
+
+/** Links inside a headline would nest inside the permalink anchor; keep their text only. */
+function withoutLinks(nodes) {
+  return nodes.flatMap((node) => {
+    if (node.type === 'link') return withoutLinks(node.children ?? [])
+    if (!node.children) return [node]
+    return [{...node, children: withoutLinks(node.children)}]
+  })
+}
+
+/**
+ * On /changelog/, make every entry headline a permalink to its post page
+ * (/changelog/post/<date>-<slug>/). Entries are paired with the source files in
+ * order and the count must match, so a lost or extra entry fails the build.
+ */
+function changelogEntryLinks(tree, file) {
+  if (!/\/changelog\/index\.md$/.test(String(file ?? '').replace(/\\/g, '/'))) return
+  const {entries} = loadChangelog()
+  let currentDate = null
+  let index = 0
+  for (const node of tree.children ?? []) {
+    if (node.type === 'heading' && node.depth === 2) {
+      currentDate = nodeText(node).trim()
+      continue
+    }
+    if (node.type !== 'list') continue
+    for (const item of node.children ?? []) {
+      const entry = entries[index]
+      if (!entry) throw new Error('changelog: the changelog page has more entries than the source files')
+      if (currentDate !== entry.dateLabel) {
+        throw new Error(`changelog: page date "${currentDate}" does not match ${entry.file}:${entry.lineNumber} (${entry.dateLabel})`)
+      }
+      if (item.type !== 'listItem') throw new Error(`changelog: ${entry.file}:${entry.lineNumber}: entry is not a list item`)
+      // A single-item loose list wraps the inline content in a paragraph; a tight list does not.
+      const container = item.children?.length === 1 && item.children[0].type === 'paragraph' ? item.children[0] : item
+      const title = (container.children ?? []).find((child) => child.type === 'strong')
+      if (!title) throw new Error(`changelog: ${entry.file}:${entry.lineNumber}: entry has no **headline** (${container.type}: ${(container.children ?? []).map((c) => c.type).join(',')})`)
+      title.children = [{
+        type: 'link',
+        url: entry.url,
+        data: {hProperties: {class: 'changelog-entry-title-link'}},
+        children: withoutLinks(title.children ?? []),
+      }]
+      index += 1
+    }
+  }
+  if (index !== entries.length) {
+    throw new Error(`changelog: the changelog page has ${index} entries, the source files have ${entries.length}`)
   }
 }
 

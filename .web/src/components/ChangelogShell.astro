@@ -484,6 +484,19 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "GeyserLi
   text-wrap: balance;
 }
 
+/* The headline is the entry's permalink to /changelog/post/<date>-<slug>/. */
+.changelog-content .changelog-entry-body > strong .changelog-entry-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.changelog-content .changelog-entry-body > strong .changelog-entry-title-link:hover,
+.changelog-content .changelog-entry-body > strong .changelog-entry-title-link:focus-visible {
+  color: var(--mk-orange);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .changelog-content .changelog-entry-pills {
   display: flex;
   flex-wrap: wrap;
