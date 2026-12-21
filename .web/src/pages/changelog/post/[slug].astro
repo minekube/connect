@@ -1,0 +1,34 @@
+---
+// One page per changelog entry, at /changelog/post/<YYYY-MM-DD>-<slug>/.
+// The entry list (and slug rules) live in src/plugins/changelog-entries.mjs, the
+// same source the /changelog/ page and /changelog.rss are built from.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import {createMarkdownProcessor} from '@astrojs/markdown-remark'
+import ChangelogPost from '../../../components/ChangelogPost.astro'
+import {remarkCompat} from '../../../plugins/markdown.mjs'
+import {loadChangelog} from '../../../plugins/changelog-entries.mjs'
+
+export async function getStaticPaths() {
+  const {entries} = loadChangelog()
+  const processor = await createMarkdownProcessor({remarkPlugins: [remarkCompat]})
+  return Promise.all(entries.map(async (entry) => {
+    const body = await processor.render(entry.bodyMarkdown)
+    return {params: {slug: entry.slugPath}, props: {entry, bodyHtml: body.code}}
+  }))
+}
+
+const {entry, bodyHtml} = Astro.props
+---
+
+<StarlightPage
+  frontmatter={{
+    title: entry.headlineText,
+    description: entry.metaDescription,
+    date: entry.date,
+    tableOfContents: false,
+  }}
+  hasSidebar={false}
+  sidebar={[]}
+>
+  <ChangelogPost entry={entry} bodyHtml={bodyHtml} />
+</StarlightPage>

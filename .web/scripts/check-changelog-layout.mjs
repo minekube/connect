@@ -82,6 +82,7 @@ async function readGeometry(page) {
       return {
         date: date.textContent.trim(),
         product: entry.querySelector('.mk-badge')?.textContent?.trim(),
+        titleHref: entry.querySelector('.changelog-entry-body .changelog-entry-title-link')?.getAttribute('href') ?? null,
         entryTop: entryRect.top,
         entryBottom: entryRect.bottom,
         entryLeft: entryRect.left,
@@ -176,6 +177,17 @@ try {
   assert.equal(geometry.columnWidth, 768, 'desktop: Cloudflare reading column is 768px')
   close(geometry.columnLeft, geometry.feedLeft, 'desktop: feed shares the column left edge')
   assert.equal(geometry.entries.length, 106, 'desktop: every update becomes exactly one timeline entry')
+  // Every entry headline permalinks its own page at /changelog/post/<date>-<slug>/.
+  assert.equal(
+    geometry.entries.every(entry => /^\/changelog\/post\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/.test(entry.titleHref ?? '')),
+    true,
+    'desktop: every entry headline links its permanent post page',
+  )
+  assert.equal(
+    new Set(geometry.entries.map(entry => entry.titleHref)).size,
+    geometry.entries.length,
+    'desktop: every entry headline links a distinct post page',
+  )
   assertCloudflareRail(geometry, 'desktop')
   assert.deepEqual(
     geometry.entries.slice(0, 3).map(entry => entry.date),

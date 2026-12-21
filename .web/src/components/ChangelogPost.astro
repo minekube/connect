@@ -1,0 +1,128 @@
+---
+// One changelog entry as its own page (/changelog/post/<date>-<slug>/).
+// The markup mirrors a .changelog-entry on /changelog/: the same .mk-badge pills,
+// the same headline and body treatment, so an entry reads the same in both places.
+interface Props {
+  entry: {
+    badges: {type: string; text: string}[]
+    dateLabel: string
+    dateISO: string
+    releaseUrls: string[]
+    url: string
+  }
+  bodyHtml: string
+}
+
+const {entry, bodyHtml} = Astro.props
+const releaseLabel = (url: string) => url.split('/releases/tag/')[1] ?? 'View release'
+---
+
+<article class="changelog-post">
+  <p class="changelog-post-meta">
+    <span class="changelog-post-pills">
+      {entry.badges.map((badge) => <span class={`mk-badge mk-badge-${badge.type}`}>{badge.text}</span>)}
+    </span>
+    <time class="changelog-post-date" datetime={entry.dateISO}>{entry.dateLabel}</time>
+  </p>
+
+  <div class="changelog-post-body" set:html={bodyHtml} />
+
+  <footer class="changelog-post-links">
+    {entry.releaseUrls.length > 0 ? (
+      <p class="changelog-post-release">
+        <span>Release:</span>
+        {entry.releaseUrls.map((url, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <a href={url}>{releaseLabel(url)}</a>
+          </>
+        ))}
+      </p>
+    ) : (
+      <p class="changelog-post-release changelog-post-internal">Internal repository, no public link.</p>
+    )}
+    <p class="changelog-post-back"><a href="/changelog/">← Back to the changelog</a></p>
+  </footer>
+</article>
+
+<style>
+  .changelog-post {
+    max-width: 40rem;
+    padding-top: 0.5rem;
+  }
+
+  .changelog-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .changelog-post-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .changelog-post-date {
+    color: var(--sl-color-gray-3);
+    font-family: var(--sl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .changelog-post-body {
+    color: var(--sl-color-gray-2);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .changelog-post-body :global(p) {
+    margin: 0 0 1rem;
+  }
+
+  .changelog-post-body :global(a) {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+    text-decoration-color: var(--mk-orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .changelog-post-body :global(a:hover) {
+    color: var(--mk-orange);
+  }
+
+  .changelog-post-body :global(code) {
+    font-size: 0.9em;
+  }
+
+  .changelog-post-links {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+    color: var(--sl-color-gray-3);
+    font-size: 0.9375rem;
+  }
+
+  .changelog-post-links p {
+    margin: 0 0 0.5rem;
+  }
+
+  .changelog-post-release a,
+  .changelog-post-back a {
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--mk-orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .changelog-post-release a:hover,
+  .changelog-post-back a:hover {
+    color: var(--mk-orange);
+  }
+</style>

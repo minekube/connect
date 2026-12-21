@@ -44,6 +44,7 @@ for (const [file, content, required] of [
 
 for (const excluded of [
   '/changelog/2026-',
+  '/changelog/post/',
   '/guide/downloads.md',
   '/guide/includes/',
 ]) {

@@ -511,7 +511,11 @@ assertAll('src/content/docs/changelog/2026-07-27.md', [
 ])
 
 assertAll('src/pages/changelog.rss.ts', [
-  String.raw`/^changelog\/20/.test(e.id)`,
+  // One item per entry, pointing at the entry's permanent post page - the
+  // mapping Discord announcements and other consumers read after deploy.
+  "from '../plugins/changelog-entries.mjs'",
+  'const {entries} = loadChangelog()',
+  'link: `${site}${entry.url}`',
   // Feed readers strip unknown elements, which would drop the badge marker.
   'const flatten',
   "<strong>$1</strong>",
@@ -519,6 +523,47 @@ assertAll('src/pages/changelog.rss.ts', [
   // description sets their expectation once and permanently, so it has to
   // carry the same scope statement. Page and feed ship together or neither.
   "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.'",
+])
+
+// Per-entry changelog pages: every entry has its own permanent URL at
+// /changelog/post/<YYYY-MM-DD>-<slug>/. The headline text defines the slug, so
+// renaming a headline changes its URL and needs a 301 in worker.mjs (AGENTS.md).
+assertAll('src/plugins/changelog-entries.mjs', [
+  "export const POST_PREFIX = '/changelog/post/'",
+  'export const SLUG_MAX = 60',
+  'duplicate changelog post slug',
+  'not included in index.md',
+  'isoDateFromLabel',
+])
+assertAll('src/plugins/changelog-posts.mjs', [
+  "name: 'changelog-posts'",
+  'changelog-posts:',
+  "path.join(out, slug, 'index.html')",
+])
+assertAll('src/plugins/markdown.mjs', [
+  'changelogEntryLinks',
+  'changelog-entry-title-link',
+])
+assertAll('src/components/ChangelogPost.astro', [
+  'class="changelog-post"',
+  'Back to the changelog',
+  'Internal repository, no public link.',
+])
+assertAll('src/pages/changelog/post/[slug].astro', [
+  'getStaticPaths',
+  'StarlightPage',
+  'ChangelogPost',
+])
+assertAll('src/components/ChangelogShell.astro', [
+  'changelog-entry-title-link',
+])
+// NOTE: .web/AGENTS.md is a protected file; its permalink wording (see PR body)
+// is applied by Robin, so it is deliberately not asserted here.
+assertAll('package.json', [
+  'node scripts/check-changelog-posts.mjs',
+])
+assertAll('../.github/workflows/workflow.yml', [
+  'bun run check:changelog-posts',
 ])
 
 // /guide/* runs the Worker first, so worker.mjs is the one owner of this redirect
