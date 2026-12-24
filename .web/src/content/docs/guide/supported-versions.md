@@ -3,7 +3,7 @@ title: "Supported client versions"
 description: "The Minecraft Java and Bedrock client versions each Connect endpoint advertises right now, and the Minecraft server versions the connector plugin declares support for — generated from live server-list pings and the plugin's published release listing."
 ---
 
-> Generated 2026-12-18T13:24:56Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
+> Generated 2026-12-24T20:50:30Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
 
 ## Can my players join?
 
@@ -17,8 +17,7 @@ description: "The Minecraft Java and Bedrock client versions each Connect endpoi
 
 | Your server | Answer |
 | --- | --- |
-| Paper/Spigot 1.13 – 26.3 | inside what connector 0.16.0 declares |
-| Paper/Spigot 26.4.1 | **outside** what connector 0.16.0 declares (published 2026-11-30) — that server version needs a connector release before the plugin covers it |
+| Paper/Spigot 1.13 – 26.4.1 | inside what connector 0.16.1 declares |
 
 ## Bedrock
 
@@ -46,11 +45,11 @@ The connector is the plugin you install on your Paper/Spigot, Velocity or Bungee
 
 | Connector release | Paper/Spigot server versions | Newest released server |
 | --- | --- | --- |
-| 0.16.0 (published 2026-11-30) | 1.13 … 26.3 (51 releases) | 26.4.1 |
+| 0.16.1 (published 2026-12-24) | 1.13 … 26.4.1 (53 releases) | 26.4.1 |
 
-That window is the platform listing Hangar holds for connector 0.16.0 (`platformDependencies.PAPER`), whose floor is the `api-version: 1.13` line the shipped `plugin.yml` declares.
-The newest released server (26.4.1) is newer than what connector 0.16.0 declares (26.3), so that combination is outside the declared window until a connector release covers it.
-The same release also declares: Velocity 3.0 … 4.3.1, Waterfall 1.11 … 1.21.
+That window is the platform listing Hangar holds for connector 0.16.1 (`platformDependencies.PAPER`), whose floor is the `api-version: 1.13` line the shipped `plugin.yml` declares.
+The newest released server (26.4.1) is inside what connector 0.16.1 declares.
+The same release also declares: Velocity 3.0 … 4.4.1, Waterfall 1.11 … 1.21.
 
 This page cannot see which connector version your server runs — check the jar you installed (its `plugin.yml` version, or the plugin list in-game) and update it when you update your server.
 
@@ -71,9 +70,9 @@ This page cannot see which connector version your server runs — check the jar 
 
 ## Sources
 
-- live pings at 2026-12-18T13:24:56Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
+- live pings at 2026-12-24T20:50:30Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
 - bedrock upstream: GeyserMC/Geyser@master core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java (newest registered codec)
 - java upstream: piston-meta version_manifest_v2.json latest.release (newest released Java client)
-- Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.12 -> minekube/geyserlite@v0.7.12 build/geyser.version -> GeyserMC/Geyser@45481d2d5a43 core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
-- Connector plugin server-version window: minekube/connect-java releases (newest published, non-prerelease) -> minekube/connect-java@0.16.0 spigot/src/main/resources/plugin.yml api-version=1.13 -> hangar.papermc.io minekube/Connect 0.16.0 platformDependencies.PAPER
+- Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.15 -> minekube/geyserlite@v0.7.15 build/geyser.version -> GeyserMC/Geyser@58c6313e8fab core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
+- Connector plugin server-version window: minekube/connect-java releases (newest published, non-prerelease) -> minekube/connect-java@0.16.1 spigot/src/main/resources/plugin.yml api-version=1.13 -> hangar.papermc.io minekube/Connect 0.16.1 platformDependencies.PAPER
 - one endpoint on demand: the same probe measures a single `<host>[:<port>]` at the moment you ask, so that answer is never a quote of this snapshot.
