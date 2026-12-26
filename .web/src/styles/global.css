@@ -1005,3 +1005,23 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-dlb strong { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
+
+/* The chart of `<!--@benchmark: ...-->` (src/plugins/benchmark.mjs): one bar per system, true to scale. */
+.mk-bench { margin: 1.75rem 0; padding: 1.25rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); display: grid; gap: 1rem; }
+.mk-bench figcaption { margin-bottom: 0.25rem; color: var(--sl-color-white); font-weight: 600; line-height: 1.4; }
+.mk-bench .b-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 6rem; align-items: center; gap: 0.9rem; font-size: 0.9375rem; line-height: 1.4; }
+.mk-bench .b-name { color: var(--sl-color-gray-2); }
+.mk-bench .b-bar { height: 1.5rem; border-radius: 0.3rem; background: var(--sl-color-gray-6); overflow: hidden; }
+.mk-bench .b-bar i { display: block; height: 100%; min-width: 3px; border-radius: 0.3rem; background: var(--sl-color-gray-4); }
+.mk-bench .b-geyserite .b-bar i { background: var(--mk-orange); }
+.mk-bench strong { color: var(--sl-color-white); font-weight: 650; font-variant-numeric: tabular-nums; }
+.mk-bench.b-missing .b-row { grid-template-columns: 7.5rem minmax(0, 1fr) auto; }
+.mk-bench.b-missing .b-bar { background: repeating-linear-gradient(135deg, var(--sl-color-gray-6) 0 8px, var(--sl-color-gray-5) 8px 16px); }
+.mk-bench.b-missing strong { padding: 0.15rem 0.45rem; border-radius: 0.25rem; background: #f5c542; color: #2a1d00; font-size: 0.75rem; }
+@media (max-width: 40rem) {
+  .mk-bench .b-row, .mk-bench.b-missing .b-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; }
+  .mk-bench .b-bar { grid-area: 2 / 1 / auto / span 2; }
+}
+/* Where a video goes that isn't published yet */
+.mk-video-missing { margin: 1.75rem 0; aspect-ratio: 16 / 9; display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 1rem; box-sizing: border-box; border: 2px dashed #f5c542; border-radius: var(--mk-radius); text-align: center; color: var(--sl-color-gray-2); }
+.mk-video-missing strong { padding: 0.25rem 0.6rem; border-radius: 0.25rem; background: #f5c542; color: #2a1d00; font-weight: 650; }

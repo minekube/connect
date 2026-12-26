@@ -116,6 +116,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     '/blog/',
     '/blog/gate-api',
     '/blog/gate-lite',
+    '/blog/geyserite',
     '/blog/managed-bedrock-support',
     '/blog/minekube-ai-support-loop',
     '/blog/minekube-browser-apis-agents',

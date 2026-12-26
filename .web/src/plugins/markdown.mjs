@@ -3,19 +3,26 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {icon} from '../icons'
 import {loadChangelog} from './changelog-entries.mjs'
+import {benchmarkMarkdown} from './benchmark.mjs'
 
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
+const benchmarkRe = /^<!--\s*@benchmark:\s*(.+?)\s*-->$/
 
 /** Reads an included markdown file without its frontmatter, expanding nested includes. */
 // the build always runs from the .web folder (Astro project root)
 const docsRoot = path.resolve(process.cwd(), 'src/content/docs')
 
-export function readInclude(fromFile, rel) {
+function resolveInclude(fromFile, rel) {
   const file = path.resolve(path.dirname(fromFile), rel)
   // Includes may only pull in files from the docs content folder.
   if (path.relative(docsRoot, file).startsWith('..') || path.isAbsolute(path.relative(docsRoot, file))) {
     throw new Error(`@include outside src/content/docs: ${rel} (from ${fromFile})`)
   }
+  return file
+}
+
+export function readInclude(fromFile, rel) {
+  const file = resolveInclude(fromFile, rel)
   const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '')
   return {file, src}
 }
@@ -25,11 +32,12 @@ export function expandIncludes(src, fromFile) {
   return src.replace(/^<!--\s*@include:\s*(.+?)\s*-->$/gm, (_, rel) => {
     const inc = readInclude(fromFile, rel)
     return expandIncludes(inc.src, inc.file)
-  })
+  }).replace(/^<!--\s*@benchmark:\s*(.+?)\s*-->$/gm, (_, rel) => benchmarkMarkdown(resolveInclude(fromFile, rel), {withChart: false}))
 }
 
 /**
- * `<!--@include: ./file.md-->` splices another markdown file in place, and
+ * `<!--@include: ./file.md-->` splices another markdown file in place, `<!--@benchmark: ./file.json-->` the
+ * numbers of a results file (benchmark.mjs), and
  * `:::code-group` / `:::details[Title]` containers render as tabs / <details>, and
  * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button, and
  * `<svg data-icon="name" ...></svg>` gets the drawing of that icon from src/icons.ts.
@@ -76,6 +84,14 @@ export function remarkCompat() {
           const inc = readInclude(fromFile, m[1])
           const sub = processor.parse(inc.src)
           expand(sub, inc.file)
+          node.children.splice(i, 1, ...sub.children)
+          i += sub.children.length - 1
+          continue
+        }
+        const benchmark = child.type === 'html' && child.value.trim().match(benchmarkRe)
+        if (benchmark) {
+          const sub = processor.parse(benchmarkMarkdown(resolveInclude(fromFile, benchmark[1]), {withChart: true}))
+          expand(sub, fromFile)
           node.children.splice(i, 1, ...sub.children)
           i += sub.children.length - 1
           continue
