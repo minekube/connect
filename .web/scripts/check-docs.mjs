@@ -395,7 +395,7 @@ assertAll('src/content/docs/guide/auth-api.md', [
 assertAll('src/content/docs/changelog/index.md', [
   'template: splash',
   'title: Changelog',
-  'latestBatch: December 22 – December 24, 2026',
+  'latestBatch: December 25 – December 27, 2026',
   '<details class="changelog-policy">',
   // The raw anchor is load-bearing: it opens the feed in a new tab instead of
   // navigating the docs app to a static .rss file.
@@ -410,6 +410,7 @@ assertAll('src/content/docs/changelog/index.md', [
   // page cannot back. Do not restore a blanket "every change" claim.
   'For the Connect plugin, GeyserLite and Craftless it is complete from June 4, 2026',
   'For Gate and the hosted Connect service it is selective',
+  '<!--@include: ./2026-12-27.md-->',
   '<!--@include: ./2026-12-24.md-->',
   '<!--@include: ./2026-12-21.md-->',
   '<!--@include: ./2026-12-03.md-->',
@@ -441,6 +442,12 @@ assertAll('src/components/ChangelogShell.astro', [
 
 assertAll('src/components/Header.astro', [
   "{text: 'Changelog', link: '/changelog/'",
+])
+
+assertAll('src/content/docs/changelog/2026-12-27.md', [
+  'date: 2026-12-27',
+  // Every product in the batch links a release that has downloadable assets.
+  'gate/releases/tag/v0.84.18',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-24.md', [
