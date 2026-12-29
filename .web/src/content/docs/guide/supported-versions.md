@@ -3,15 +3,14 @@ title: "Supported client versions"
 description: "The Minecraft Java and Bedrock client versions each Connect endpoint advertises right now, and the Minecraft server versions the connector plugin declares support for — generated from live server-list pings and the plugin's published release listing."
 ---
 
-> Generated 2026-12-24T20:50:30Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
+> Generated 2026-12-29T11:20:20Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
 
 ## Can my players join?
 
 | Player's client | Answer |
 | --- | --- |
 | Bedrock 26.71 or older (protocol ≤ 2259) | inside the advertised version |
-| Java 26.4 or older | inside the advertised range |
-| Java 26.4.1 | **not advertised yet** — newer than what Connect announces (26.4) |
+| Java 26.4.1 or older | inside the advertised range |
 
 ## Is my server version supported?
 
@@ -32,12 +31,11 @@ The edge advertises 26.71, which is not behind upstream.
 
 | Endpoint | Advertised name | Protocol | Accepted range |
 | --- | --- | --- | --- |
-| `testing69.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4 | 765 | 1.7.2 … 26.4 |
-| `evilsmp.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4 | 765 | 1.7.2 … 26.4 |
-| `funcrafts.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4 | 765 | 1.7.2 … 26.4 |
+| `testing69.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4.1 | 765 | 1.7.2 … 26.4.1 |
+| `evilsmp.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4.1 | 765 | 1.7.2 … 26.4.1 |
+| `funcrafts.play.minekube.net:25565` | Gate 1.7.2-1.7.5-26.4.1 | 765 | 1.7.2 … 26.4.1 |
 
 Newest released Java client: **26.4.1** (piston-meta version_manifest_v2.json latest.release).
-That is newer than the highest advertised Java range (26.4), so a player on the newest client is above what Connect advertises today.
 
 ## Connector plugin (on your own server)
 
@@ -70,7 +68,7 @@ This page cannot see which connector version your server runs — check the jar 
 
 ## Sources
 
-- live pings at 2026-12-24T20:50:30Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
+- live pings at 2026-12-29T11:20:20Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
 - bedrock upstream: GeyserMC/Geyser@master core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java (newest registered codec)
 - java upstream: piston-meta version_manifest_v2.json latest.release (newest released Java client)
 - Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.15 -> minekube/geyserlite@v0.7.15 build/geyser.version -> GeyserMC/Geyser@58c6313e8fab core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
