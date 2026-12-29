@@ -1,111 +1,83 @@
 // The measured numbers of a blog post, from a results file next to it: `<!--@benchmark: ./geyserite-results.json-->`.
-// The file has the format of benchmarks/results/<date>-<machine>.json in the Geyserite repository, so new numbers
-// are one copied file. Until its status is "final", every number is shown as NOT MEASURED YET.
+// The file is benchmarks/results/<date>-<machine>.json of the Geyserite repository without its `runs`, so new numbers
+// are one file: jq '{schema,status,date,machine,systems,summary,notes}'.
 // Astro keeps rendered pages: after a change of only that file, build locally with `bunx astro build --force`.
 import fs from 'node:fs'
 
+/** Those of Java run with the settings that were best for them, which is the harder comparison */
 const systems = [
   {id: 'geyserite', name: 'Geyserite'},
-  {id: 'java', name: 'Geyser'},
-  {id: 'java-tuned', name: 'Geyser, tuned'},
+  {id: 'geyserlite-tuned', name: 'geyserlite'},
+  {id: 'java-tuned', name: 'Geyser'},
 ]
-const missing = 'NOT MEASURED YET'
-/** What the scene ends with, for the labels as long as there are no results */
-const plannedPlayers = 100
+const [ours, , original] = systems
+const players = 100
 
-const format = (digits) => new Intl.NumberFormat('en-US', {maximumFractionDigits: digits})
-const number = (value) => format(value < 10 ? 1 : 0).format(value)
-/** "12 MB", and with a range "12 MB (11 to 14)". The spaces don't break, except the one before the range. */
-function show({median, min, max, unit}, withRange = false) {
-  const [divisor, name] = unit === 'ms' && median >= 1000 ? [1000, 's'] : [1, unit]
-  const [middle, low, high] = [median, min, max].map((it) => number(it / divisor))
-  return `${middle}\u00a0${name}` + (withRange && low !== high ? ` (${low}\u00a0to\u00a0${high})` : '')
+const number = (value) => new Intl.NumberFormat('en-US', {maximumFractionDigits: value < 10 ? 1 : 0}).format(value)
+/** "12 MB" with a space that doesn't break, and seconds from 1,000 ms */
+const show = ({median, unit}) => (unit === 'ms' && median >= 995 ? `${number(median / 1000)}\u00a0s` : `${number(median)}\u00a0${unit}`)
+
+function reader({status, summary}, file) {
+  if (status !== 'final') throw new Error(`benchmark: ${file} is not final`)
+  const find = (metric, {id, name}, more = {}) => {
+    const found = summary.find((it) => it.metric === metric && it.system === id && Object.entries(more).every(([key, value]) => it[key] === value))
+    // A post must not lose a number without anybody noticing. Only geyserlite may lack some, it lost the players.
+    if (!found && id !== 'geyserlite-tuned') throw new Error(`benchmark: ${file} has no ${metric} of ${name}`)
+    if (found?.runs < 3 && metric !== 'program') throw new Error(`benchmark: ${metric} of ${name} was measured ${found.runs} times, 3 are needed`)
+    return found
+  }
+  return (metric, more) => systems.map((system) => find(metric, system, more))
 }
 
-const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-/** The most players that every measured system played with, over the transport that has more of them */
-function scene(summary) {
-  const playing = summary.filter((it) => it.metric === 'memory_playing')
-  const measured = systems.filter(({id}) => playing.some((it) => it.system === id))
-  const most = (transport) => Math.max(0, ...playing
-    .filter((it) => it.transport === transport)
-    .map((it) => it.players)
-    .filter((players) => measured.every(({id}) => playing.some((it) => it.system === id && it.transport === transport && it.players === players))))
-  const transport = most('raknet') > most('nethernet') ? 'raknet' : 'nethernet'
-  return {measured, transport, players: most(transport)}
+/** Two squares, true to scale: as many times as much memory is as many times the area */
+function squares([mine, , theirs]) {
+  const side = Math.sqrt(mine.median / theirs.median)
+  const square = (system, value, width) =>
+    `<div class="s-one"><i class="s-${system.id}" style="--of:${width.toFixed(4)}"></i><p><strong>${show(value)}</strong><span>${system.name}</span></p></div>`
+  return `<figure class="mk-scale not-content"><figcaption>The smallest container that keeps ${players} players<small>The areas are true to scale</small></figcaption><div class="s-both">${square(original, theirs, 1)}${square(ours, mine, side)}<p class="s-fact"><strong>${Math.floor(theirs.median / mine.median)}x</strong><span>less memory for the same ${players} players</span></p></div></figure>`
 }
 
-/** Final results that would mislead stop the build. */
-function check({summary}, {measured, transport, players}, file) {
-  const problem = (text) => { throw new Error(`benchmark: ${file}: ${text}`) }
-  for (const id of ['geyserite', 'java']) if (!measured.some((it) => it.id === id)) problem(`has no memory_playing of ${id}`)
-  if (!players) problem('no number of players was measured with every system')
-  const few = summary.find((it) => it.metric === 'memory_playing' && it.transport === transport && it.players === players && it.runs < 3)
-  if (few) problem(`${few.system} was measured ${few.runs} times with ${players} players, 3 are needed`)
-}
-
-/** Bars that are true to scale. Empty ones as long as nothing is measured. */
-function chart(columns, values, title) {
+/** One bar for each system, true to scale */
+function bars(title, values) {
   const largest = Math.max(...values.map((it) => it?.median ?? 0))
-  const rows = columns.map(({id, name}, i) => {
+  const rows = systems.map(({id, name}, i) => {
     const value = values[i]
-    const bar = value ? `<i style="width:${(value.median / largest) * 100}%"></i>` : ''
-    return `<div class="b-row b-${id}"><span class="b-name">${name}</span><span class="b-bar">${bar}</span><strong>${value ? show(value) : missing}</strong></div>`
+    return `<div class="b-row b-${id}"><span class="b-name">${name}</span><strong>${value ? show(value) : 'lost players'}</strong><span class="b-bar">${value ? `<i style="width:${(value.median / largest) * 100}%"></i>` : ''}</span></div>`
   })
-  return `<figure class="mk-bench not-content${largest ? '' : ' b-missing'}"><figcaption>${title}</figcaption>${rows.join('')}</figure>`
+  return `<div class="b-chart"><p>${title}</p>${rows.join('')}</div>`
 }
 
 /** The section as Markdown. `withChart` is for pages, plain Markdown has the same numbers in its table. */
 export function benchmarkMarkdown(file, {withChart}) {
   const results = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const isFinal = results.status === 'final'
-  const summary = isFinal ? results.summary : []
-  const {measured, transport, players} = isFinal ? scene(summary) : {measured: systems, transport: '', players: plannedPlayers}
-  if (isFinal) check(results, {measured, transport, players}, file)
-
-  const select = (metric, more = {}) => measured.map(({id}) => summary.find((it) =>
-    it.metric === metric && it.system === id && (it.transport ?? transport) === transport &&
-    Object.entries(more).every(([key, value]) => it[key] === value)))
-  const memory = select('memory_playing', {players})
+  const read = reader(results, file)
+  const limit = read('smallest_limit', {players})
+  const memory = read('memory_playing', {players})
+  const slowest = read('round_trip_p99', {players})
+  const first = read('first_player', {start: 'later'})
   const rows = [
-    ['Memory before anybody plays', select('memory_idle')],
+    ['Smallest container for 20 players', read('smallest_limit', {players: 20})],
+    [`Smallest container for ${players} players`, limit, 'not with 2,048\u00a0MB'],
+    ['Memory before anybody plays', read('memory_idle')],
     [`Memory with ${players} players`, memory],
-    [`Smallest memory limit that is enough for ${players} players`, select('smallest_limit', {players})],
-    [`Processor time for one player in one second, with ${players} players`, select('cpu_per_player_second', {players})],
-    ['From the start until it answers a ping', select('ready', {start: 'later'})],
-    ['Image to download', select('image_download')],
-  ].filter(([, values]) => !isFinal || values.some(Boolean))
-  const cell = (value) => !isFinal ? `<Badge type="caution">${missing}</Badge>`
-    : value ? show(value, true) : '-'
+    [`Processor time per player and second, ${players} players`, read('cpu_per_player_second', {players})],
+    [`Round trip through the proxy, ${players} players`, read('round_trip_median', {players})],
+    ['The slowest 1% of them', slowest],
+    ['From a restart until somebody plays', first],
+    ['Size of the program', read('program')],
+  ]
   const table = [
-    `| | ${measured.map((it) => it.name).join(' | ')} |`,
-    `| --- |${' --- |'.repeat(measured.length)}`,
-    ...rows.map(([title, values]) => `| ${title} | ${values.map(cell).join(' | ')} |`),
+    `| | ${systems.map((it) => it.name).join(' | ')} |`,
+    `| --- |${' ---: |'.repeat(systems.length)}`,
+    ...rows.map(([title, values, without = 'lost players']) => `| ${title} | ${values.map((it, i) => (it ? (i ? show(it) : `**${show(it)}**`) : without)).join(' | ')} |`),
   ].join('\n')
-
-  const parts = [table]
-  if (withChart) parts.unshift(chart(measured, memory, `Memory of the container with ${players} players who walk around`))
-  if (isFinal) {
-    const {machine} = results
-    parts.push(
-      `The median of all runs, with the lowest and the highest. Less is better in every row. Measured on ${results.date.slice(0, 10)} over ${transport === 'raknet' ? 'RakNet' : 'NetherNet'}, on a machine with ${machine.processor}, ${machine.cores} cores and ${machine.memory_gb} GB.`,
-      [
-        ':::details[What was started]',
-        ...measured.map(({id, name}) => {
-          const {version, command} = results.systems.find((it) => it.id === id)
-          return `- ${name}: ${version}, \`${command.join(' ')}\``
-        }),
-        // Who lost players needed less for the wrong reason
-        ...measured.flatMap(({id, name}) => {
-          const scenes = results.runs.filter((run) => run.kind === 'scene' && run.system === id)
-          const lost = scenes.filter((run) => !run.survived)
-          return lost.length ? [`- ${name} lost players in ${lost.length} of ${scenes.length} runs`] : []
-        }),
-        ...results.notes.map((note) => `- ${escape(note)}`),
-        ':::',
-      ].join('\n'),
-    )
-  }
-  return parts.join('\n\n')
+  const charts = [
+    squares(limit),
+    `<div class="mk-bench not-content">${[
+      bars(`Memory with ${players} players`, memory),
+      bars('The slowest 1% of the round trips', slowest),
+      bars('From a restart until somebody plays', first),
+    ].join('')}</div>`,
+  ]
+  return [...(withChart ? charts : []), table].join('\n\n')
 }

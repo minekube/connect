@@ -1,8 +1,8 @@
 ---
-title: 'Geyserite: we ported Geyser to Rust'
-description: "Geyserite is our Rust port of GeyserMC's Geyser Standalone. It lets Bedrock players join Java servers. How we ported it, how we check it, and where the memory went."
+title: 'Geyserite: 100 Bedrock players in 40 MB'
+description: "Geyserite is GeyserMC's Geyser, ported to Rust. Phones, consoles and Windows PCs join your Java server through one small program that needs no Java. How we ported it, how we prove it is the same, and where the memory went."
 category: Engineering
-date: 2026-12-26
+date: 2026-12-29
 imageUrl: '/blog/geyserite/preview.jpeg'
 imageAlt: 'Two islands of blocks, a blue one with a phone and a purple one with servers. A player crosses the orange bridge between them.'
 imageWidth: 1600
@@ -16,11 +16,11 @@ author:
 
 Somebody on your server has a friend who plays on a phone. It is the same game with the same blocks, but the friend can't join, because the phone runs Bedrock Edition and your server speaks Java Edition. [Geyser](https://geysermc.org/), made by the people of GeyserMC, is the program that solves this.
 
-Geyserite is our port of Geyser Standalone to Rust. It reads the same configuration, aims for the same behavior, and is one program that needs no Java. This post is about what a port means to us, how we check it, and what we found when we looked at where the memory goes.
+**Geyserite is Geyser, ported to Rust.** The same config and the same game, in one 36 MB file that needs no Java. A container with 40 MB of memory is enough for 100 players in our benchmark. Geyser needs 1,536 MB for them, with the best settings we found. It is free, it is open source, and you can [start it today](#try-it).
 
 <!-- more -->
 
-<div class="mk-video-missing not-content"><strong>VIDEO NOT PUBLISHED YET</strong><span>The launch video goes here.</span></div>
+<video class="mk-video not-content" src="/blog/geyserite/launch.mp4" poster="/blog/geyserite/launch.jpeg" controls playsinline preload="none"></video>
 
 ## Two games that were never meant to talk
 
@@ -30,9 +30,9 @@ Geyser stands in between. To the phone it looks like a Bedrock server, to your s
 
 ## Why port it?
 
-For most servers there is no reason to. Geyser runs well as a plugin inside a server that already runs Java, and that is the easiest way to use it.
+Letting Bedrock players in shouldn't cost you a bigger server.
 
-We care about the other case: Geyser Standalone as a process of its own, next to a proxy, in a container where memory is what you pay for. In June we wrote about [geyserlite](/blog/managed-bedrock-support), which compiles the original Geyser into a native binary. That removes the JVM. What Geyser remembers about the world is still decided by its code, and we wanted to work on exactly that.
+Geyser needs a Java machine of its own, with a heap that has to be large enough for the worst evening. That hurts most where you pay for memory: in a container, on a small rented server, or in our case, on every edge of a network. In June we wrote about [Bedrock support in Connect and Gate](/blog/managed-bedrock-support), which runs on geyserlite, our build of the original Geyser as a native program. That removed the Java machine. What Geyser remembers about the world is still decided by its code, and we wanted to work on exactly that.
 
 So we wrote the standalone program again, in a language where we decide how each byte is laid out, and tried to stay so close to the original that every step can be checked against it.
 
@@ -40,9 +40,9 @@ So we wrote the standalone program again, in a language where we decide how each
 
 Geyserite is not "a proxy inspired by Geyser". The Java source is the truth. Whoever ports a class reads the whole class first, and not a wiki or what they remember of a packet. The files keep their names, so `JavaLoginTranslator.java` is `login.rs`, and each Rust file says at the top which Java file it comes from.
 
-A tool lists every Java file of Geyser that has no counterpart yet. That tells us what is missing. It can't tell us what is wrong, so there are two more checks.
+A tool goes through all 1,304 Java files of Geyser. 1,239 have a counterpart in Rust, and for the other 65 it knows the reason why not, such as a plugin platform we don't build for. That proves nothing is missing. To prove that it is right, there is more.
 
-**The same bytes.** Geyser builds on two libraries that read and write the packets, CloudburstMC's Protocol and MCProtocolLib. We take packets that those libraries wrote, read them, write them again, and expect the same bytes.
+**The same bytes.** Geyser builds on two libraries that read and write the packets, CloudburstMC's Protocol and MCProtocolLib. We take packets that those libraries wrote, read them, write them again, and expect the same bytes. And we asked Geyser's own classes hundreds of thousands of random questions, to which Geyserite has to give the same answers.
 
 **The same game.** We start the original Geyser and Geyserite next to each other, on the same Paper server. Simulated players join through both and do the same things: they look at every block there is, meet every entity, get every item, open containers, hear every sound.
 
@@ -51,6 +51,8 @@ A tool lists every Java file of Geyser that has no counterpart yet. That tells u
 Then every packet they got is compared, field by field. This finds things that nobody would think of writing a test for. Our warden had a calm heartbeat where Java sends 0. Our crafter sent its grid after the player's inventory instead of before it. Our spectators had a flying speed in a place where Java sends none.
 
 Not every difference is a mistake. The pitch of thunder is random, for example. Those few are in a list with a reason next to each, and everything else counts as a bug until it is gone.
+
+**Whole evenings.** Simulated players also just play: they trade, enchant, ride, craft, fall, die, read books, come home from the End and hit the dragon until it dies. Geyserite passes 116 of 116 such scenes on a real Paper server. With more than 3,500 tests next to them, they run again before every release.
 
 ## Where the memory went
 
@@ -92,42 +94,62 @@ So we wrote a small queue that only keeps room for what waits, plus four. It has
 
 ## The numbers
 
-We compare with the original in the same container, with the same simulated players and real chunks. Geyser runs twice: with the command from its documentation, and with the settings that were best for it in our tries. The second one is the fairer comparison.
+All three run in the same container, with the same simulated players who walk through real chunks, and 40 mobs around each of them. geyserlite and Geyser run with the settings that were best for them, because the defaults would make it too easy for us.
 
 <!--@benchmark: ./geyserite-results.json-->
 
-What this can't tell you: the players are simulated and only walk, the servers are simulated as well, and everything runs on one machine. And a JVM takes the memory it is given before it cleans up, so the smallest limit says more than the memory in use.
+The median of at least three runs, on a Hetzner CCX43 with 4 processors for each proxy and, except in the first two rows, 2,048 MB. geyserlite lost players in every run with 100 of them. Geyser had to wait for a processor in up to 54% of the time there, which is a part of its slowest round trips. The size of Geyser is without the Java that it needs. Real players on your server will give other numbers, so here are [all results](https://github.com/minekube/geyserite/blob/main/benchmarks/RESULTS.md), and one script that [measures it on your machine](https://github.com/minekube/geyserite/blob/main/benchmarks/README.md).
 
-## What works, and what doesn't yet
+## What works
 
-You can join, build, fight, trade, craft, ride and chat. Skins, maps, scoreboards, resource packs, [Floodgate](https://geysermc.org/wiki/floodgate/), and custom items and blocks with Geyser's mapping files are ported too. It speaks to Java 26.4 servers and takes Bedrock 26.40 to 26.71. For other Java versions, put [ViaVersion](https://github.com/ViaVersion/ViaVersion) or ViaBackwards on the server.
+You can join, build, fight, trade, craft, ride and chat, from Bedrock 26.40 to 26.71. Skins, maps, scoreboards, forms, resource packs, [Floodgate](https://geysermc.org/wiki/floodgate/), and custom items and blocks with Geyser's mapping files work as you know them. It speaks to Java 26.4 servers. For other Java versions, put [ViaVersion](https://github.com/ViaVersion/ViaVersion) or ViaBackwards on the server.
 
-And this is what you should know before you try it:
+There are two good reasons to stay with Geyser:
 
-- **It is new.** Geyser has been played by a great many people for years. Geyserite has not. Start with a test server.
-- **We haven't tried every device.** We played with the real game on Android. Consoles, iOS and Windows are still to come.
-- **We haven't tried every corner of the game.** The comparison covers what a server sends, and much less of what players do. As far as we know, nobody has fought the ender dragon through Geyserite yet.
-- **Extensions of Geyser don't run.** They are Java programs. Extensions for Geyserite are written in Rust and compiled in.
-- **It is only the standalone program.** There is no plugin for Paper, Velocity or Fabric. If you want one, use Geyser.
+- **You use extensions.** Those `.jar` files need Java. Much of what they do has [another way](https://github.com/minekube/geyserite/blob/main/docs/extensions.md) in Geyserite.
+- **You want a plugin** for Paper, Velocity or Fabric. Geyserite runs as its own program beside your server or proxy.
 
 ## Try it
 
-<p><span class="mk-badge mk-badge-caution">REPOSITORY NOT PUBLIC YET</span></p>
+It is one file for Linux, macOS or Windows, from the [latest release](https://github.com/minekube/geyserite/releases/latest):
 
-There is no release yet, so you build it with [Rust](https://rustup.rs):
-
-```bash
-git clone https://example.com/geyserite-not-public-yet geyserite
-cd geyserite
-cargo build --release
-./target/release/geyserite
+:::code-group
+```bash title="Linux"
+curl -fLo geyserite https://github.com/minekube/geyserite/releases/latest/download/geyserite-linux-amd64
+chmod +x geyserite
+./geyserite
 ```
 
-The first start writes a `config.yml`. Set `java.address` to your server, open port 19132 for both TCP and UDP, and add the server in Bedrock by its address.
+```bash title="Alpine"
+curl -fLo geyserite https://github.com/minekube/geyserite/releases/latest/download/geyserite-linux-amd64-musl
+chmod +x geyserite
+./geyserite
+```
 
-If you already run Geyser Standalone, start Geyserite in the same folder. It reads your `config.yml`, your Floodgate key, your packs and your custom mappings. Keep a copy of the folder first, because an older config gets updated.
+```bash title="macOS"
+curl -fLo geyserite https://github.com/minekube/geyserite/releases/latest/download/geyserite-darwin-arm64
+chmod +x geyserite
+./geyserite
+```
 
-If something behaves differently than it does with Geyser, that is a bug in Geyserite. Please tell [us](https://example.com/geyserite-not-public-yet) and not GeyserMC.
+```bash title="Docker"
+docker run -d --name geyserite -p 19132:19132/tcp -p 19132:19132/udp -v geyserite:/data \
+  -e GEYSER_JAVA_ADDRESS=java.example.com \
+  -e GEYSER_BEDROCK_SIGNALING_ADVERTISE_ADDRESSES=203.0.113.7 ghcr.io/minekube/geyserite
+```
+:::
+
+The first start writes a `config.yml`. Set `java.address` in it to your server, open port 19132 for both TCP and UDP, and add the server in Bedrock by its address.
+
+**Do you run Geyser Standalone?** Make a copy of its folder and start Geyserite in it. It takes over your config, your Floodgate key, your packs, your mappings and the saved logins.
+
+**Do you run [Gate](https://gate.minekube.com/guide/bedrock)?** Then it is one line. Gate downloads Geyserite and starts it:
+
+```yaml
+bedrock: true
+```
+
+If something is different than it is with Geyser, that is a bug in Geyserite. Please [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.
 
 ## Thank you, GeyserMC
 
@@ -137,4 +159,4 @@ Our thanks also go to [CloudburstMC](https://github.com/CloudburstMC) for the Be
 
 Geyserite is made by Minekube. It is not affiliated with or endorsed by GeyserMC, Mojang or Microsoft.
 
-The code is on [GitHub](https://example.com/geyserite-not-public-yet), and we are on [Discord](https://minekube.com/discord) if you have questions.
+The code is on [GitHub](https://github.com/minekube/geyserite), and we are on [Discord](https://minekube.com/discord) if you have questions.
