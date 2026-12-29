@@ -448,7 +448,7 @@ assertAll('src/components/Header.astro', [
 assertAll('src/content/docs/changelog/2026-12-29.md', [
   'date: 2026-12-29',
   // Every product in the batch links a release that has downloadable assets.
-  'gate/releases/tag/v0.85.1',
+  'gate/releases/tag/v0.85.2',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-27.md', [
