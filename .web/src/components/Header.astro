@@ -20,14 +20,14 @@ const products: Record<string, {name: string; text: string; icon: string}> = {
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
 // changelog, plans) count as the first one, Connect.
-// - Connect: Docs (its docs), its own pages, the shared Changelog and Blog, Gate, and the Connect dashboard.
+// - Connect: Docs (its docs), its own pages, its part of the Changelog, the shared Blog, Gate, and the Connect dashboard.
 // - Games: its guides by name, the shared Blog, and the Akua dashboard, where its clusters live.
-// - Geyserite: its guides by name and the shared Blog. It has no dashboard, so the button is its download.
+// - Geyserite: its guides by name, its part of the Changelog and the shared Blog. It has no dashboard, so the button is its download.
 // The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
 type NavLink = {text: string; link: string}
 const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: string; menu: string; href: string}; dashboard: string; button?: string; github?: string}> = {
   'Minekube Connect': {
-    links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}],
+    links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/?product=connect'}, {text: 'Blog', link: '/blog/'}],
     docs: true,
     ext: {text: 'Gate', menu: 'Gate Proxy', href: 'https://gate.minekube.com'},
     dashboard: 'https://app.minekube.com',
@@ -38,9 +38,8 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
     dashboard: gamesDashboard,
   },
   Geyserite: {
-    links: [{text: 'Docs', link: '/geyserite/overview'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Blog', link: '/blog/'}],
+    links: [{text: 'Docs', link: '/geyserite/overview'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Changelog', link: '/changelog/?product=geyserite'}, {text: 'Blog', link: '/blog/'}],
     docs: true,
-    ext: {text: 'Releases', menu: 'Releases', href: 'https://github.com/minekube/geyserite/releases'},
     dashboard: '/geyserite/downloads',
     button: 'Download',
     github: 'https://github.com/minekube/geyserite',
@@ -49,7 +48,7 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
 const own = productNav[product.label] ?? Object.values(productNav)[0]
 const nav = own.links
 const path = Astro.url.pathname
-const norm = (p: string) => p.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
+const norm = (p: string) => p.replace(/\?.*$/, '').replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
 const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
 // the landing page of a product is none of its docs pages
 const landing = norm(path) === '/geyserite'
@@ -205,8 +204,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     .mk-mobile-nav nav { border-radius: 0 0 0.75rem 0.75rem; border: 1px solid var(--sl-color-hairline); border-top: 0; padding-inline: 0.5rem; }
     .mk-mobile-nav nav .mobile-theme, .mk-mobile-nav nav a.dash { display: none; }
   }
-  /* page links need about 1100px next to the search field, icons and Dashboard; below that they move into the menu */
-  @media (min-width: 68rem) { .mk-nav { display: flex; } .mk-mobile-nav { display: none; } }
+  /* page links need about 1120px next to the search field, icons and Dashboard; below that they move into the menu */
+  @media (min-width: 70rem) { .mk-nav { display: flex; } .mk-mobile-nav { display: none; } }
   /* Docs pages, as in Cloudflare's docs: the logo cell is exactly as wide as the sidebar, and the divider after it
      sits on the sidebar's right border (same token, same 1px), so header and sidebar share one column line.
      Phones and tablets have no sidebar column, so the divider stays with the page links there. */
