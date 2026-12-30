@@ -1,0 +1,8 @@
+---
+title: "Plugin downloads (shared section)"
+---
+<div class="mk-dl-rows not-content">
+<div class="mk-dl-row"><img src="/images/logos/paper-96.webp" alt="" width="32" height="32"><span class="t"><strong>Paper / Folia</strong><small>1.20.6 and newer, goes in <code>plugins/</code></small></span><a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Download geyserite-paper.jar</strong><small data-geyserite-meta="geyserite-paper.jar"></small></span></a></div>
+<div class="mk-dl-row"><img src="/images/logos/velocity-96.webp" alt="" width="32" height="32"><span class="t"><strong>Velocity</strong><small>3.4 and newer, goes in <code>plugins/</code></small></span><a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-velocity.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Download geyserite-velocity.jar</strong><small data-geyserite-meta="geyserite-velocity.jar"></small></span></a></div>
+<div class="mk-dl-row"><img src="/images/logos/fabric.png" alt="" width="32" height="32"><span class="t"><strong>Fabric</strong><small>26.4.1 and newer, goes in <code>mods/</code></small></span><a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-fabric.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Download geyserite-fabric.jar</strong><small data-geyserite-meta="geyserite-fabric.jar"></small></span></a></div>
+</div>

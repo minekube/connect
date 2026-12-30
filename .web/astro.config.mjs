@@ -98,6 +98,57 @@ const connectSidebar = [
   },
 ]
 
+// Geyserite: get it, then switch from Geyser or geyserlite, then its settings, then what to do when something is off.
+const newTab = {target: '_blank', rel: 'noopener noreferrer'}
+const geyseriteSidebar = [
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/geyserite/'},
+      {label: 'Downloads', link: '/geyserite/downloads'},
+      {label: 'Plugin', link: '/geyserite/plugin'},
+      {label: 'Standalone', link: '/geyserite/standalone'},
+      {label: 'Docker and Kubernetes', link: '/geyserite/containers'},
+      {label: 'With Gate', link: 'https://gate.minekube.com/guide/bedrock', attrs: newTab},
+    ],
+  },
+  {
+    label: 'Switch to Geyserite',
+    items: [
+      {label: 'From Geyser', link: '/geyserite/from-geyser'},
+      {label: 'From geyserlite', link: '/geyserite/from-geyserlite'},
+    ],
+  },
+  {
+    label: 'Guides',
+    items: [
+      {label: 'Ports and addresses', link: '/geyserite/network'},
+      {label: 'Accounts and Floodgate', link: '/geyserite/accounts'},
+      {label: 'Packs, items and extensions', link: '/geyserite/custom-content'},
+      {label: 'Memory', link: '/geyserite/memory'},
+      {label: 'Monitoring', link: '/geyserite/monitoring'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [
+      {label: 'Configuration', link: '/geyserite/configuration'},
+      {label: 'Commands', link: '/geyserite/commands'},
+      {label: 'Supported versions', link: '/geyserite/versions'},
+      {label: 'Troubleshooting', link: '/geyserite/troubleshooting'},
+    ],
+  },
+  {
+    label: 'About Geyserite',
+    items: [
+      {label: 'How it stays the same as Geyser', link: '/geyserite/how-it-works'},
+      {label: 'The story of the port', link: '/blog/geyserite'},
+      {label: 'Benchmarks', link: 'https://github.com/minekube/geyserite/blob/main/benchmarks/RESULTS.md', attrs: newTab},
+      {label: 'Source code', link: 'https://github.com/minekube/geyserite', attrs: newTab},
+    ],
+  },
+]
+
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -189,6 +240,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
         {id: 'games', label: 'Minekube Games', link: '/games/', items: [
           {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
         ]},
+        {id: 'geyserite', label: 'Geyserite', link: '/geyserite/', items: geyseriteSidebar},
       ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),

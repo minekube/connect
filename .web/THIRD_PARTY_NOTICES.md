@@ -42,3 +42,9 @@ The feature icons on the home page (`src/components/Home.astro`) are outlines
 from [Lucide](https://lucide.dev) (ISC License, Copyright (c) for portions of
 Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
 copyright (c) for Lucide are held by Lucide Contributors 2022).
+
+## Simple Icons
+
+The Linux, Alpine Linux, Apple and Docker marks on the Geyserite pages
+(`public/images/logos/*.svg`) are from [Simple Icons](https://simpleicons.org)
+(CC0 1.0). The marks belong to their owners.

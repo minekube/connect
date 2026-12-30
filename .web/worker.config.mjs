@@ -11,12 +11,13 @@ const targets = {
 }
 
 // Paths the Worker handles before Static Assets: canonical .html redirects, the
-// guide/changelog trees (Markdown content type), the interim /browser redirect,
+// docs and changelog trees (Markdown content type), the interim /browser redirect,
 // /discord and the Bedrock metadata proxy.
 const runWorkerFirst = [
   '/*.html',
   '/guide/*',
   '/games/*',
+  '/geyserite/*',
   '/changelog/*',
   '/browser',
   '/browser/*',

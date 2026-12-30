@@ -1,18 +1,22 @@
 ---
-// Get the Connector: pick the platform, then one orange download button with the file, version and size.
-// Used by the docs overview and the quick start; the Downloads page uses the same .mk-dlb button (global.css).
-import {fileMeta, platforms, releaseUrl} from '../connector'
+// Get the Connector or another product: pick the platform, then one orange download button with the file, version and size.
+// Used by the docs overviews and the quick start; the Downloads pages use the same .mk-dlb button (global.css).
+import {connector} from '../connector'
+import type {Product} from '../release'
 import {icon} from '../icons'
 
 interface Props {
+  /** what to download, Connect if not given */
+  product?: Product
   /** unique per page, used for the tab and panel ids */
   id: string
   /** the related guides under each panel (docs overview) */
   links?: boolean
-  /** the Follow the quick start link; off on the quick start itself */
+  /** the link next to the button, such as Follow the quick start; off on the quick start itself */
   quickstart?: boolean
 }
-const {id, links = false, quickstart = true} = Astro.props
+const {product = connector, id, links = false, quickstart = true} = Astro.props
+const {platforms, releaseUrl, fileMeta, next} = product
 const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
 const dlIco = svg('download')
 const extIco = svg('external')
@@ -23,12 +27,12 @@ const arrowIco = svg('arrow')
   <div class="cd-tabs" role="tablist" aria-label="Your server platform">
     {platforms.map((p, i) => (
       <button type="button" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-        <span class="ico"><img src={p.icon} alt="" width="20" height="20" /></span><span class="nm">{p.name}</span>{!p.file && <span class="rec">Built in</span>}
+        <span class="ico"><img src={p.icon} alt="" width="20" height="20" /></span><span class="nm">{p.name}</span>{p.tag && <span class="rec">{p.tag}</span>}
       </button>
     ))}
   </div>
   {platforms.map((p, i) => {
-    const meta = p.file ? fileMeta(p.file) : 'Opens the Gate guide'
+    const meta = p.file ? fileMeta(p.file) : p.action?.meta
     return (
       <div class="cd-panel" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
         <div class="cd-actions">
@@ -37,17 +41,15 @@ const arrowIco = svg('arrow')
               <span class="i" set:html={dlIco} />
               <span class="t"><strong>Download {p.file}</strong>{meta && <small>{meta}</small>}</span>
             </a>
-          ) : (
-            <a class="mk-dlb" href="https://gate.minekube.com/guide/connect" target="_blank" rel="noreferrer">
-              <span class="i" set:html={extIco} />
-              <span class="t"><strong>Enable Connect in Gate</strong><small>{meta}</small></span>
+          ) : p.action && (
+            <a class="mk-dlb" href={p.action.href} {...(p.action.external ? {target: '_blank', rel: 'noreferrer'} : {})}>
+              <span class="i" set:html={p.action.external ? extIco : arrowIco} />
+              <span class="t"><strong>{p.action.text}</strong><small>{meta}</small></span>
             </a>
           )}
-          {quickstart && <a class="cd-qs" href="/guide/quick-start">Follow the quick start<span set:html={arrowIco} /></a>}
+          {quickstart && <a class="cd-qs" href={next.href}>{next.text}<span set:html={arrowIco} /></a>}
         </div>
-        <p class="cd-hint">
-          {p.file ? <>Put it in <code>plugins/</code> and start the server. The console prints your public address.</> : <>Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.</>}
-        </p>
+        <p class="cd-hint" set:html={p.hint} />
         {links && <p class="cd-links"><span>Next</span>{p.links.map(([t, h]) => <a href={h}>{t}</a>)}</p>}
       </div>
     )
@@ -104,7 +106,7 @@ const arrowIco = svg('arrow')
   .cd-qs :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
   .cd-qs:hover :global(svg) { transform: translateX(2px); }
   .cd-hint { margin: 0.875rem 0 0 !important; font-size: 0.8125rem; line-height: 1.5; color: var(--sl-color-gray-3); text-wrap: pretty; }
-  .cd-hint code { font-family: var(--sl-font-mono); font-size: 0.75rem; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
+  .cd-hint :global(code) { font-family: var(--sl-font-mono); font-size: 0.75rem; padding: 0.1em 0.35em; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); }
   /* the related guides: real links, underlined, after a quiet label */
   .cd-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.375rem 1.25rem; margin: 1rem 0 0 !important; padding-top: 1rem; border-top: 1px solid var(--sl-color-gray-5); font-size: 0.875rem; }
   .cd-links span { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }

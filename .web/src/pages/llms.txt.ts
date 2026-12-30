@@ -11,6 +11,7 @@ export const GET: APIRoute = async () => {
   const sections: [string, (id: string) => boolean][] = [
     ['Docs', (id) => id === 'guide' || id.startsWith('guide/')],
     ['Minekube Games', (id) => id === 'games' || id.startsWith('games/')],
+    ['Geyserite (Bedrock players on any Java server, without Connect)', (id) => id === 'geyserite' || id.startsWith('geyserite/')],
     ['Changelog', (id) => id === 'changelog' || id.startsWith('changelog/')],
     ['Blog', (id) => id.startsWith('blog/')],
     ['About', () => true],

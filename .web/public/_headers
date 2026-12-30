@@ -25,6 +25,9 @@
 /blog/gate-lite
   Content-Type: text/html; charset=utf-8
 
+/blog/geyserite
+  Content-Type: text/html; charset=utf-8
+
 /blog/managed-bedrock-support
   Content-Type: text/html; charset=utf-8
 

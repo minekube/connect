@@ -15,15 +15,17 @@ const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) =
 const products: Record<string, {name: string; text: string; icon: string}> = {
   'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: icon('plug')},
   'Minekube Games': {name: 'Games', text: 'Your network on your own cluster', icon: icon('box')},
+  Geyserite: {name: 'Geyserite', text: 'Bedrock players on your Java server', icon: icon('phone')},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
 // changelog, plans) count as the first one, Connect.
 // - Connect: Docs (its docs), its own pages, the shared Changelog and Blog, Gate, and the Connect dashboard.
 // - Games: its guides by name, the shared Blog, and the Akua dashboard, where its clusters live.
+// - Geyserite: its guides by name and the shared Blog. It has no dashboard, so the button is its download.
 // The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
 type NavLink = {text: string; link: string}
-const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: string; menu: string; href: string}; dashboard: string}> = {
+const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: string; menu: string; href: string}; dashboard: string; button?: string; github?: string}> = {
   'Minekube Connect': {
     links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/'}, {text: 'Blog', link: '/blog/'}],
     docs: true,
@@ -34,6 +36,14 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
     links: [{text: 'Network', link: '/games/network'}, {text: 'Hosting', link: '/games/hosting'}, {text: 'Package', link: '/games/packaging'}, {text: 'Share', link: '/games/share'}, {text: 'Players', link: '/games/get-players'}, {text: 'Blog', link: '/blog/'}],
     docs: false,
     dashboard: gamesDashboard,
+  },
+  Geyserite: {
+    links: [{text: 'Docs', link: '/geyserite'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Blog', link: '/blog/'}],
+    docs: true,
+    ext: {text: 'Releases', menu: 'Releases', href: 'https://github.com/minekube/geyserite/releases'},
+    dashboard: '/geyserite/downloads',
+    button: 'Download',
+    github: 'https://github.com/minekube/geyserite',
   },
 }
 const own = productNav[product.label] ?? Object.values(productNav)[0]
@@ -85,12 +95,12 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   <div class="right print:hidden">
     {shouldRenderSearch && <div class="search"><Search /></div>}
     <div class="icons">
-      <a class="ico-btn" href="https://github.com/minekube/connect" aria-label="GitHub"><Icon name="github" size="1.05rem" /></a>
+      <a class="ico-btn" href={own.github ?? 'https://github.com/minekube/connect'} aria-label="GitHub"><Icon name="github" size="1.05rem" /></a>
       <a class="ico-btn" href={discordLink} aria-label="Discord"><Icon name="discord" size="1.05rem" /></a>
       <ThemeSwitch />
     </div>
     <span class="vsep dash-sep" aria-hidden="true"></span>
-    <a class="mk-dash" href={own.dashboard}>Dashboard</a>
+    <a class="mk-dash" href={own.dashboard}>{own.button ?? 'Dashboard'}</a>
     <div class="mk-mobile-nav">
       <button type="button" class="mm-btn" aria-label="Menu" aria-expanded="false" aria-controls="mk-mm">
         <svg class="i-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
@@ -102,7 +112,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
           <a href="/team">Team</a>
           {own.ext && <a href={own.ext.href}>{own.ext.menu}</a>}
           <div class="mobile-theme"><span>Theme</span><ThemeSwitch /></div>
-          <a href={own.dashboard} class="dash">Dashboard</a>
+          <a href={own.dashboard} class="dash">{own.button ?? 'Dashboard'}</a>
           {docGroups.length > 0 && (
             <div class="mm-docs">
               {docGroups.map((g) => {
