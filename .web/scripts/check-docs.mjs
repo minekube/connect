@@ -459,6 +459,7 @@ assertAll('src/content/docs/changelog/2026-12-30.md', [
   'connect-java/releases/tag/0.16.2',
   'geyserite/releases/tag/v0.3.0',
   'geyserite/releases/tag/v0.4.0',
+  'geyserite/releases/tag/v0.4.1',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-29.md', [
