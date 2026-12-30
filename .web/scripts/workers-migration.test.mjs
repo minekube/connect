@@ -84,16 +84,13 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   assert.equal(production.name, 'connect-minekube-worker');
   assert.equal(production.workers_dev, false);
   assert.equal(production.preview_urls, false);
-  assert.deepEqual(production.routes, [
-    { pattern: 'connect.minekube.com', custom_domain: true },
-  ]);
+  // The token of the deployment may only change these Workers, not their domains. Those are set up in the dashboard.
+  assert.equal(production.routes, undefined);
 
   assert.equal(canary.name, 'connect-minekube-worker-canary');
   assert.equal(canary.workers_dev, false);
   assert.equal(canary.preview_urls, false);
-  assert.deepEqual(canary.routes, [
-    { pattern: 'connect-docs-canary.minekube.com', custom_domain: true },
-  ]);
+  assert.equal(canary.routes, undefined);
 
   assert.match(
     headers,
