@@ -26,7 +26,7 @@ Somebody on your server has a friend who plays on a phone. It is the same game w
 <a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-fabric.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Fabric</strong><small data-geyserite-meta="geyserite-fabric.jar"></small></span></a>
 </div>
 
-One jar, and nothing to set up. Without a plugin, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
+One jar, and nothing to set up. In [Gate](https://gate.minekube.com/guide/bedrock) it is built in: set `bedrock: true`. For everything else, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
 
 <video class="mk-video not-content" src="/blog/geyserite/launch.mp4" poster="/blog/geyserite/launch.jpeg" controls playsinline preload="none"></video>
 

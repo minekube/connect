@@ -47,7 +47,7 @@ const arrowIco = svg('arrow')
               <span class="t"><strong>{p.action.text}</strong><small>{meta}</small></span>
             </a>
           )}
-          {quickstart && <a class="cd-qs" href={next.href}>{next.text}<span set:html={arrowIco} /></a>}
+          {quickstart && !p.guide && <a class="cd-qs" href={next.href}>{next.text}<span set:html={arrowIco} /></a>}
         </div>
         <p class="cd-hint" set:html={p.hint} />
         {links && <p class="cd-links"><span>Next</span>{p.links.map(([t, h]) => <a href={h}>{t}</a>)}</p>}
@@ -82,8 +82,8 @@ const arrowIco = svg('arrow')
 
 <style>
   .mk-cd { container-type: inline-size; border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius, 0.75rem); background: var(--sl-color-black); overflow: hidden; }
-  /* the platforms: four equal tabs, logo and name; the chosen one is lit with an orange underline */
-  .cd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--sl-color-gray-5); background: var(--sl-color-gray-6); }
+  /* the platforms: equal tabs, logo and name; the chosen one is lit with an orange underline */
+  .cd-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--sl-color-gray-5); background: var(--sl-color-gray-6); }
   .cd-tabs button {
     all: unset; position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; height: 3rem; padding: 0 0.75rem;
     font-size: 0.875rem; font-weight: 500; color: var(--sl-color-gray-3); cursor: pointer; white-space: nowrap; transition: color 0.15s ease, background-color 0.15s ease;
@@ -115,7 +115,7 @@ const arrowIco = svg('arrow')
 
   /* narrow panels: the names under the logos; on phones the button spans the full width and the rest stacks */
   @container (max-width: 34rem) {
-    .cd-tabs button { flex-direction: column; justify-content: flex-start; gap: 0.3rem; height: 4.75rem; padding: 0.75rem 0.5rem 0; box-sizing: border-box; font-size: 0.6875rem; letter-spacing: -0.005em; }
+    .cd-tabs button { flex-direction: column; justify-content: flex-start; gap: 0.3rem; height: 4.9rem; padding: 0.75rem 0.5rem 0; box-sizing: border-box; font-size: 0.6875rem; letter-spacing: -0.005em; }
     .ico { width: 1.5rem; height: 1.5rem; margin-bottom: 0.1rem; }
     .ico img { width: 1.125rem; height: 1.125rem; }
     .rec { margin-top: -0.15rem; padding: 0; background: none; font-size: 0.625rem; line-height: 1; }
@@ -126,5 +126,8 @@ const arrowIco = svg('arrow')
     .cd-actions .mk-dlb { width: 100%; }
     .cd-links { display: grid; }
     .cd-qs { justify-self: start; font-size: 0.875rem; }
+  }
+  @container (max-width: 20rem) {
+    .cd-tabs button { padding-inline: 0; font-size: 0.5625rem; }
   }
 </style>
