@@ -13,7 +13,7 @@ description: "How Bedrock players log in: with Floodgate and no Java account, wi
 
 ## Floodgate, for players without a Java account
 
-[Floodgate](https://geysermc.org/wiki/floodgate/) is a plugin by GeyserMC for your Java server. Most servers want it.
+[Floodgate](https://geysermc.org/wiki/floodgate/) is a plugin by GeyserMC for your Java server. Most servers want it. If you run Gate, [you don't need it](#with-gate-floodgate-is-built-in).
 
 **With the plugin of Geyserite:** [download Floodgate](https://geysermc.org/download?project=floodgate), put it into the same folder, and restart the server. Geyserite finds it, and there is nothing to set.
 
@@ -31,6 +31,14 @@ description: "How Bedrock players log in: with Floodgate and no Java account, wi
 :::caution
 Whoever has `key.pem` can join your server as anybody. Never send it to somebody, also not for support.
 :::
+
+## With Gate, Floodgate is built in
+
+[Gate](https://gate.minekube.com/guide/bedrock) does the job of Floodgate itself. With `bedrock: true` it makes the key, starts Geyserite with it, and logs Bedrock players in with their Xbox account. You install nothing on the servers behind it, and there is no `auth-type` to set.
+
+- **Names start with `_`**, such as `_Steve`. Change it with [`usernameFormat`](https://gate.minekube.com/guide/bedrock#username-formatting).
+- **Does a plugin on your server ask Floodgate?** Then keep Floodgate there, and [let Gate pass the data on](https://gate.minekube.com/guide/bedrock#backend-floodgate-compatibility).
+- **Did your players use Floodgate before?** Gate gives them another UUID, so their inventories and permissions stay behind. To keep the old one, pass the data on as above, with Velocity forwarding and [`unlinkedIdentity: floodgate`](https://gate.minekube.com/guide/bedrock#giving-unlinked-players-an-identity-the-backend-floodgate-can-resolve).
 
 ## Without Floodgate
 
