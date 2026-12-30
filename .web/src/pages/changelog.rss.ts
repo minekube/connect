@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
   return rss({
     title: 'Minekube Changelog',
     // Keep in sync with the scope wording in changelog/index.md.
-    description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.',
+    description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026 and for Geyserite since December 29, 2026; selective for Gate and the hosted Connect service.',
     site: `${site}/changelog/`,
     xmlns: {atom: 'http://www.w3.org/2005/Atom'},
     customData: `<atom:link href="${site}/changelog.rss" rel="self" type="application/rss+xml"/><language>en</language>`,
