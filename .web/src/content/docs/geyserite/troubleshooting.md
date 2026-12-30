@@ -51,7 +51,7 @@ Your ARM system has larger memory pages than usual, such as a Raspberry Pi 5. It
 
 ## Consoles
 
-PlayStation, Xbox and Switch can't add a server by its address in the game. The [wiki of Geyser](https://geysermc.org/wiki/geyser/using-geyser-with-consoles/) shows the ways around that, and they work for Geyserite too.
+PlayStation, Xbox and Switch can't add a server by its address in the game. Players can [join from the Friends tab](/geyserite/friends) instead. The [wiki of Geyser](https://geysermc.org/wiki/geyser/using-geyser-with-consoles/) shows more ways, and they work for Geyserite too.
 
 ## Known problems
 
