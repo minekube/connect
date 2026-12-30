@@ -37,6 +37,11 @@ function squares([mine, , theirs]) {
   return `<figure class="mk-scale not-content"><figcaption>The smallest container that keeps ${players} players<small>The areas are true to scale</small></figcaption><div class="s-both">${square(original, theirs, 1)}${square(ours, mine, side)}<p class="s-fact"><strong>${Math.floor(theirs.median / mine.median)}x</strong><span>less memory for the same ${players} players</span></p></div></figure>`
 }
 
+/** Only the squares, for a page that is no Markdown (the Geyserite landing) */
+export function memoryFigure(file) {
+  return squares(reader(JSON.parse(fs.readFileSync(file, 'utf8')), file)('smallest_limit', {players}))
+}
+
 /** One bar for each system, true to scale */
 function bars(title, values) {
   const largest = Math.max(...values.map((it) => it?.median ?? 0))

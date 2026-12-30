@@ -36,6 +36,7 @@ for (const [file, content, required] of [
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
   ['geyserite.md', read('geyserite.md'), ['# Geyserite', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', 'https://connect.minekube.com/geyserite/downloads']],
+  ['geyserite/overview.md', read('geyserite/overview.md'), ['# Geyserite overview', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', '## Which one do I need?']],
   ['geyserite/downloads.md', read('geyserite/downloads.md'), ['geyserite-windows-amd64.exe)', 'geyserite-fabric.jar)']],
   ['games.md', read('games.md'), ['# Build your Minecraft network on your own cluster', '## Build your network', '## Where it runs']],
   ['games/overview.md', read('games/overview.md'), ['# Minekube Games overview', '> Diagram: Your coding agent runs kubectl', '[Build your network](https://connect.minekube.com/games/network)']],

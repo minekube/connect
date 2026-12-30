@@ -4,6 +4,7 @@ import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {connector} from '../connector'
 import {geyserite} from '../geyserite'
+import {geyseriteLandingMarkdown} from '../geyserite-landing'
 
 export const site = 'https://connect.minekube.com'
 
@@ -67,8 +68,9 @@ function flattenHtml(src: string) {
 
 /** Plain markdown for LLM routes: includes expanded, components flattened. */
 export function toMarkdown(e: CollectionEntry<'docs'>) {
-  // the Games landing is a component; its twin is written from the same words
+  // the Games and Geyserite landings are components; their twins are written from the same words
   if (e.id === 'games') return gamesLandingMarkdown(site)
+  if (e.id === 'geyserite') return geyseriteLandingMarkdown(site)
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
   body = flattenHtml(body)
   body = body

@@ -168,7 +168,7 @@ bedrock: true
 
 **Do you run geyserlite?** It is retired, and Geyserite takes its place. [How to switch](/geyserite/from-geyserlite)
 
-The [docs](/geyserite/) have everything else. If something is different than it is with Geyser, that is a bug in Geyserite. Please [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.
+The [docs](/geyserite/overview) have everything else. If something is different than it is with Geyser, that is a bug in Geyserite. Please [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.
 
 ## Thank you, GeyserMC
 

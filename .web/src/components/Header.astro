@@ -9,7 +9,7 @@ import {dashboard as gamesDashboard} from '../games-landing'
 import {icon} from '../icons'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
-// a product's landing page (/games/) sits outside its docs topic but still belongs to the product
+// a product's landing page (/games/, /geyserite/) sits outside its docs topic but still belongs to the product
 const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
@@ -38,7 +38,7 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
     dashboard: gamesDashboard,
   },
   Geyserite: {
-    links: [{text: 'Docs', link: '/geyserite'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Blog', link: '/blog/'}],
+    links: [{text: 'Docs', link: '/geyserite/overview'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Blog', link: '/blog/'}],
     docs: true,
     ext: {text: 'Releases', menu: 'Releases', href: 'https://github.com/minekube/geyserite/releases'},
     dashboard: '/geyserite/downloads',
@@ -51,7 +51,9 @@ const nav = own.links
 const path = Astro.url.pathname
 const norm = (p: string) => p.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
 const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
-const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product.isCurrent ? nav[0] : undefined)
+// the landing page of a product is none of its docs pages
+const landing = norm(path) === '/geyserite'
+const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product.isCurrent && !landing ? nav[0] : undefined)
 // One menu on every page. On docs pages it also lists the docs sections (phones only; wider screens show the sidebar),
 // so Starlight's own sidebar button is not used.
 const route = Astro.locals.starlightRoute

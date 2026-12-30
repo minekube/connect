@@ -104,7 +104,7 @@ const geyseriteSidebar = [
   {
     label: 'Get started',
     items: [
-      {label: 'Overview', link: '/geyserite/'},
+      {label: 'Overview', link: '/geyserite/overview'},
       {label: 'Downloads', link: '/geyserite/downloads'},
       {label: 'Plugin', link: '/geyserite/plugin'},
       {label: 'Standalone', link: '/geyserite/standalone'},
@@ -241,7 +241,7 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
           {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
         ]},
         {id: 'geyserite', label: 'Geyserite', link: '/geyserite/', items: geyseriteSidebar},
-      ], {topics: {connect: ['/guide/**'], games: ['/games/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
+      ], {topics: {connect: ['/guide/**'], games: ['/games/'], geyserite: ['/geyserite/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],
