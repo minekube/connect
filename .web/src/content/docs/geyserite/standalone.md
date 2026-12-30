@@ -42,6 +42,10 @@ curl.exe -fLo geyserite.exe https://github.com/minekube/geyserite/releases/lates
 
 On ARM machines, take `geyserite-linux-arm64` or `geyserite-linux-arm64-musl`. All files are on the [downloads page](/geyserite/downloads#programs).
 
+:::note[Does it not start on Linux?]
+The file for Linux needs Debian 12, Ubuntu 24.04 or something as new (glibc 2.36). On an older system, take the file for Alpine. It runs on every Linux.
+:::
+
 ## Connect it to your server
 
 1. The first start writes a `config.yml`. Set the address of your Java server in it:
@@ -63,7 +67,7 @@ Everything is in the folder in which you start Geyserite: the config, logs, reso
 
 ## Keep it running on Linux
 
-A service of systemd starts Geyserite with the machine, and again if it ends. Put this into `/etc/systemd/system/geyserite.service`, with your folder and user:
+A service of systemd starts Geyserite with the machine, and again if it crashes. Put this into `/etc/systemd/system/geyserite.service`, with your folder and user:
 
 ```ini
 [Unit]
@@ -76,6 +80,7 @@ User=minecraft
 WorkingDirectory=/opt/geyserite
 ExecStart=/opt/geyserite/geyserite --nogui
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

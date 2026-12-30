@@ -7,7 +7,7 @@ description: "Resource packs, custom items, blocks and skulls work with the file
 
 Put packs for Bedrock, `.mcpack` or `.zip`, into the folder `packs`, and restart Geyserite. Players download them when they join. Packs of your Java server are not translated, as the two games have different formats.
 
-`gameplay.force-resource-packs` says whether players may join without them. To send packs from a web server instead, list them in `advanced.resource-pack-urls`.
+Players have to load them to join. To let them choose, set both `gameplay.force-resource-packs` and `gameplay.enable-integrated-pack` to `false`. To send packs from a web server instead, list them in `advanced.resource-pack-urls`.
 
 ## Custom items, blocks and skulls
 

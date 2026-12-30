@@ -21,7 +21,7 @@ Put [ViaVersion](https://github.com/ViaVersion/ViaVersion) on it, or on the prox
 
 ## Bedrock clients older than 26.60
 
-They connect in another way. Set `bedrock.transport` to `both` and [open one port more](/geyserite/network#older-clients).
+They connect in another way. Set `bedrock.transport` to `both`, and give the newer clients [a port of their own](/geyserite/network#older-clients).
 
 ## A new Bedrock version came out
 
@@ -33,7 +33,8 @@ Geyserite follows Geyser: when GeyserMC adds a version, we port the change, test
 
 | System | Processors |
 | --- | --- |
-| Linux and Alpine Linux | amd64 and arm64 |
+| Linux from Debian 12 or Ubuntu 24.04 on | amd64 and arm64 |
+| Alpine Linux and all older Linux, with the [file for Alpine](/geyserite/downloads#programs) | amd64 and arm64 |
 | Windows 10, Windows Server 2016 and newer | amd64 |
 | macOS | Apple processors |
 

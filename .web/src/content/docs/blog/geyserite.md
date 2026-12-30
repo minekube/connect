@@ -156,7 +156,7 @@ docker run -d --name geyserite -p 19132:19132/tcp -p 19132:19132/udp -v geyserit
 ```
 :::
 
-The first start writes a `config.yml`. Set `java.address` in it to your server, open port 19132 for both TCP and UDP, and add the server in Bedrock by its address.
+On a Linux older than Debian 12 or Ubuntu 24.04, take the file for Alpine. The first start writes a `config.yml`. Set `java.address` in it to your server, open port 19132 for both TCP and UDP, and add the server in Bedrock by its address.
 
 **Do you run Geyser Standalone?** Make a copy of its folder and start Geyserite in it. It takes over your config, your Floodgate key, your packs, your mappings and the saved logins.
 

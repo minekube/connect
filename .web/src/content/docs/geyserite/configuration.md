@@ -14,12 +14,12 @@ After a change, restart Geyserite. With the plugin, type `/geyserite restart`.
 | `java.address`, `java.port` | `127.0.0.1`, `25565` | Your Java server. The plugin knows it and ignores these |
 | `java.auth-type` | `online` | `online`, `floodgate` or `offline`, see [Accounts](/geyserite/accounts) |
 | `bedrock.port` | `19132` | The port for Bedrock players, for [TCP and UDP](/geyserite/network) |
-| `bedrock.transport` | `nethernet` | `both` also accepts clients older than 26.60 |
+| `bedrock.transport` | `nethernet` | `both` also accepts clients older than 26.60. It needs [`webrtc-port`](/geyserite/network#older-clients) as well, or newer clients can't join |
 | `bedrock.signaling.advertise-addresses` | empty | The [public addresses](/geyserite/network#the-address-that-players-use), such as in Docker |
 | `gameplay.server-name` | `Geyser` | The name in the menus of Bedrock |
 | `motd.passthrough-motd` | `true` | Shows the text of your Java server in the server list |
 | `gameplay.show-coordinates` | `true` | Whether players see their coordinates |
-| `gameplay.force-resource-packs` | `true` | Whether players have to load the [packs](/geyserite/custom-content) |
+| `gameplay.force-resource-packs` | `true` | Whether players have to load the [packs](/geyserite/custom-content#resource-packs) |
 | `gameplay.xbox-achievements-enabled` | `false` | Whether players can unlock achievements |
 | `log-player-ip-addresses` | `true` | Whether addresses of players are in the log |
 

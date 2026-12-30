@@ -10,9 +10,9 @@ In the console of the program, commands start with `geyser`. With the plugin, th
 | `geyser help` | Shows all commands |
 | `geyser list` | Shows the Bedrock players who are online |
 | `geyser version` | Shows the version, and which Java and Bedrock versions it supports |
-| `geyser connectiontest <address>` | Tests whether players can reach your server from outside |
+| `geyser connectiontest <address>` | Asks a service of GeyserMC to ping your server. It doesn't test the [UDP connection](/geyserite/network) |
 | `geyser reload` | Reads the config again. Bedrock players have to join again |
-| `geyser dump` | Collects what is needed to find a problem. Read it before you share it |
+| `geyser dump offline` | Writes what is needed to find a problem into `dump.json`. Read it before you share it. Without `offline`, it is uploaded to dump.geysermc.org at once |
 | `geyser nethernet` | Shows how signaling and NetherNet are doing |
 | `geyser profile stats` | Shows memory, processor time and what waits for players |
 | `geyser stop` | Tells the players, and stops |

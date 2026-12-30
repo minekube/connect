@@ -35,13 +35,17 @@ Stop geyserlite, put [the program of Geyserite](/geyserite/downloads#programs) i
 ```bash
 docker run -d --name geyserite \
   -p 19132:19132/tcp -p 19132:19132/udp \
-  -v geyserite:/data -v "$PWD/config.yml:/data/config.yml" \
+  -v geyserite:/data \
+  -v "$PWD/config.yml:/data/config.yml" \
+  -v "$PWD/key.pem:/data/key.pem:ro" \
+  -e GEYSER_BEDROCK_SIGNALING_ADVERTISE_ADDRESSES=203.0.113.7 \
   ghcr.io/minekube/geyserite
 ```
 
-- The files are in `/data` now, and not in `/`. The user is 65532, so it has to be able to read your `config.yml`.
+- The files are in `/data` now, and not in `/`. The user is 65532 and has to be able to read what you mount.
+- Mount the key of Floodgate under the name that `floodgate-key-file` has in your config, and your `packs` too.
 - If your config has `transport: both`, also publish the UDP port of `webrtc-port`, as before.
-- In a container, set [the address that players use](/geyserite/containers#docker).
+- Replace `203.0.113.7` with [the public address that players use](/geyserite/containers#docker).
 
 ## The Go and Rust libraries
 

@@ -28,6 +28,8 @@ bedrock:
     advertise-addresses: ["203.0.113.7"]
 ```
 
+The list replaces what Geyserite finds by itself. If somebody also plays from the same home network, add the local address: `["203.0.113.7", "192.168.1.5"]`.
+
 A name such as `play.example.com` works too, and `203.0.113.7:19133` if the UDP port outside is another one.
 
 ## Older clients
@@ -45,7 +47,7 @@ Then open TCP 19132, UDP 19132 and UDP 19133.
 
 ## On the port of the Java server
 
-Signaling uses TCP, and so does Java Edition. So Geyserite can't share the port 25565 with a Java server on the same address in its default mode. Keep 19132, which Bedrock fills in by itself.
+Signaling uses TCP, and so does Java Edition. So Geyserite can't share the port 25565 with a Java server on the same address in its default mode. Keep 19132, which Bedrock fills in by itself. If your host gives you only one port, the plugin has [a setting for that](/geyserite/plugin#if-your-host-gives-you-only-one-port).
 
 ## Behind a proxy
 

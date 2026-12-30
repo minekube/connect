@@ -17,6 +17,23 @@ For all other servers, or on a machine of its own. The [guide](/geyserite/standa
 
 <!--@include: ./includes/_programs.md-->
 
+**After a download in the browser**, Linux and macOS don't start the file yet. Allow it once, or use the [commands of the guide](/geyserite/standalone#start-it) instead:
+
+:::code-group
+
+```bash title="Linux"
+chmod +x geyserite-linux-*
+```
+
+```bash title="macOS"
+chmod +x geyserite-darwin-arm64
+xattr -d com.apple.quarantine geyserite-darwin-arm64
+```
+
+:::
+
+The files for Linux need Debian 12, Ubuntu 24.04 or something as new. Those for Alpine run on every Linux, also on older ones.
+
 If you run [Gate](https://gate.minekube.com/guide/bedrock), you need none of these: Gate downloads Geyserite itself.
 
 ## Check a download

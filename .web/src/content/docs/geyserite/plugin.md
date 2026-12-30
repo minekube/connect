@@ -59,9 +59,13 @@ A file `plugin.properties` in the same folder is only needed for two special cas
 ```properties
 # Another program than the one of this version, such as one that you have built. With / also on Windows
 program=/opt/geyserite/geyserite
-# Bedrock players join on the port of the Java server
+# Bedrock players join on the port of the Java server, see below
 clone-remote-port=true
 ```
+
+### If your host gives you only one port
+
+With `clone-remote-port=true`, Bedrock players join on the port of the Java server. TCP is taken there, so they find your server through an external signaling service, agent.warden.cloud, which your server then registers with. Without this setting, Geyserite never contacts it.
 
 Some hosts set properties of Geyser for the port. `geyserUdpPort` and `geyserUdpAddress`, or `pluginUdpPort` and `pluginUdpAddress`, work here too.
 
