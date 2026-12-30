@@ -125,6 +125,7 @@ const geyseriteSidebar = [
       {label: 'Ports and addresses', link: '/geyserite/network'},
       {label: 'Accounts and Floodgate', link: '/geyserite/accounts'},
       {label: 'Join from the Friends tab', link: '/geyserite/friends'},
+      {label: 'Extras', link: '/geyserite/extras'},
       {label: 'Packs, items and extensions', link: '/geyserite/custom-content'},
       {label: 'Memory', link: '/geyserite/memory'},
       {label: 'Monitoring', link: '/geyserite/monitoring'},

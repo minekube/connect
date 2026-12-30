@@ -50,4 +50,4 @@ System properties of Geyser, such as `-DgeyserUdpPort=19133`, work as there. Arg
 
 ## All options
 
-The file itself explains every option. They are the ones of Geyser, so its [wiki](https://geysermc.org/wiki/geyser/) and guides for it help here too. Only Geyserite has the section `telemetry`, see [Monitoring](/geyserite/monitoring).
+The file itself explains every option. They are the ones of Geyser, so its [wiki](https://geysermc.org/wiki/geyser/) and guides for it help here too. Only Geyserite has the sections `extras`, see [Extras](/geyserite/extras), and `telemetry`, see [Monitoring](/geyserite/monitoring).

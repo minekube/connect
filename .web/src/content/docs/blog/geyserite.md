@@ -120,7 +120,7 @@ You can join, build, fight, trade, craft, ride and chat, from Bedrock 26.40 to 2
 
 We use it ourselves: since December 29, everybody who joins a server through [Minekube Connect](https://connect.minekube.com) from Bedrock plays through Geyserite.
 
-There is one good reason to stay with Geyser: **you use extensions**, or plugins that talk to Geyser's Java API. They need Geyser in the same Java. Much of what extensions do has [another way](/geyserite/custom-content#extensions) in Geyserite.
+There is one good reason to stay with Geyser: **you use extensions**, or plugins that talk to Geyser's Java API. They need Geyser in the same Java. The most popular extensions are [built in](/geyserite/extras), and much of what others do has [another way](/geyserite/custom-content#extensions) in Geyserite.
 
 ## Try it
 
