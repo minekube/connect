@@ -281,7 +281,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   ;(() => {
     const picker = document.querySelector('.product-picker')
     document.addEventListener('click', (e) => { if (!picker.contains(e.target)) picker.open = false })
-    picker.addEventListener('focusout', (e) => { if (!picker.contains(e.relatedTarget)) picker.open = false })
+    // Safari doesn't focus a link on press, so the focus goes nowhere. The menu has to stay open then, or the click misses the link.
+    picker.addEventListener('focusout', (e) => { if (e.relatedTarget && !picker.contains(e.relatedTarget)) picker.open = false })
     // Escape closes and returns focus to the badge; arrow keys open the menu and move between products.
     picker.addEventListener('keydown', (e) => {
       const items = [...picker.querySelectorAll('nav a')]

@@ -1,6 +1,6 @@
 ---
 title: "Download Geyserite"
-description: "Download Geyserite as a plugin for Paper, Folia, Velocity and Fabric, or as a program for Linux, Alpine, Windows, macOS and Docker."
+description: "Download Geyserite as a plugin for Paper, Folia, Velocity and Fabric, turn it on in Gate, or get the program for Linux, Alpine, Windows, macOS and Docker."
 ---
 
 Each button downloads the latest release. With a plugin, there is nothing else to download by hand.
@@ -10,6 +10,17 @@ Each button downloads the latest release. With a plugin, there is nothing else t
 <!--@include: ./includes/_plugins.md-->
 
 Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api). The [plugin guide](/geyserite/plugin) has the next steps.
+
+## Gate
+
+[Gate](https://gate.minekube.com/guide/bedrock) has Geyserite built in, so there is nothing to download by hand. Turn it on in the `config.yml` of Gate:
+
+```yaml
+config:
+  bedrock: true
+```
+
+Gate downloads Geyserite, starts it, and keeps it running.
 
 ## Programs
 
@@ -33,8 +44,6 @@ xattr -d com.apple.quarantine geyserite-darwin-arm64
 :::
 
 The files for Linux need Debian 12, Ubuntu 24.04 or something as new. Those for Alpine run on every Linux, also on older ones.
-
-If you run [Gate](https://gate.minekube.com/guide/bedrock), you need none of these: Gate downloads Geyserite itself.
 
 ## Check a download
 

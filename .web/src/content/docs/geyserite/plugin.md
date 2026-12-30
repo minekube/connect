@@ -19,6 +19,7 @@ Some servers need one thing more:
 - **Fabric** needs [Fabric API](https://modrinth.com/mod/fabric-api). The mod is for dedicated servers.
 - **On a network**, install it on Velocity and not on the servers behind it.
 - **Servers older than 26.4.1** need [ViaVersion](https://github.com/ViaVersion/ViaVersion), and newer ones ViaBackwards as well.
+- **Gate** needs no plugin, it has [Geyserite built in](https://gate.minekube.com/guide/bedrock).
 - **Spigot and BungeeCord** have no plugin. Start [the program](/geyserite/standalone) next to them.
 
 :::tip[Do you use the plugin of Geyser?]

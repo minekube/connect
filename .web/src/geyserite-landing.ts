@@ -23,7 +23,7 @@ export const start = {
   id: 'up-and-running-in-three-steps',
   title: 'Up and running in three steps',
   steps: [
-    {title: 'Install it', text: 'Put the jar into the folder of your server, or run the program next to it.'},
+    {title: 'Install it', text: 'Put the jar into the folder of your server, or run the program next to it. In Gate it is built in.'},
     {title: 'Open port 19132', text: 'For TCP and UDP. Bedrock needs both.'},
     {title: 'Join', text: 'In Bedrock, add a server with your address and port 19132, and play.'},
   ],
@@ -64,7 +64,7 @@ export const setups = {
   cards: [
     {logo: '/images/logos/paper-96.webp', title: 'Paper, Folia or Fabric', text: 'One jar on that server. It finds your server and Floodgate by itself.', href: '/geyserite/plugin'},
     {logo: '/images/logos/velocity-96.webp', title: 'A network behind Velocity', text: 'The jar goes on Velocity, and not on the servers behind it.', href: '/geyserite/plugin'},
-    {icon: 'network', title: 'Gate', text: 'Set `bedrock: true`. Gate downloads Geyserite and starts it.', href: 'https://gate.minekube.com/guide/bedrock'},
+    {icon: 'network', title: 'Gate', text: 'Built in. Set `bedrock: true`, and Gate downloads Geyserite and starts it.', href: 'https://gate.minekube.com/guide/bedrock'},
     {logo: '/images/logos/terminal.svg', title: 'Any other Java server', text: 'Run the program next to it, on Linux, Windows or macOS.', href: '/geyserite/standalone'},
     {logo: '/images/logos/docker.svg', title: 'Docker and Kubernetes', text: 'A small image for x86 and ARM, with health checks.', href: '/geyserite/containers'},
     {logo: '/images/logos/minekube-96.webp', title: 'Minekube Connect', text: 'Nothing to install. Bedrock players already join at your Connect address.', href: '/guide/bedrock'},

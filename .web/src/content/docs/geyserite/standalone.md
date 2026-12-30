@@ -3,7 +3,7 @@ title: "Run Geyserite on its own"
 description: "Start Geyserite as one program on Linux, Alpine, Windows or macOS, next to any Java server or on another machine."
 ---
 
-Geyserite is one file and needs no Java. It works with every Java server and proxy, on the same machine or on another one. For Paper, Velocity and Fabric, the [plugin](/geyserite/plugin) does all of this for you.
+Geyserite is one file and needs no Java. It works with every Java server and proxy, on the same machine or on another one. For Paper, Velocity and Fabric, the [plugin](/geyserite/plugin) does all of this for you, and [Gate](https://gate.minekube.com/guide/bedrock) has it built in.
 
 ## Start it
 

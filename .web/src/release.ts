@@ -11,6 +11,8 @@ export type Platform = {
   file: string
   /** the button of a platform without a file */
   action?: {text: string; meta: string; href: string; external?: boolean}
+  /** its button already opens the guide, so the link of the product next to it is left out */
+  guide?: boolean
   /** a small label in the tab */
   tag?: string
   /** what to do after the download, as HTML */
