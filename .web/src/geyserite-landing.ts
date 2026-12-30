@@ -74,10 +74,11 @@ export const setups = {
 export const move = {
   id: 'do-you-run-geyser-or-geyserlite-today',
   title: 'Do you run Geyser today?',
-  text: 'Swap the jar or the program, and your settings come along. Your Geyser folder stays as it is, so you can go back at any time. Extensions for Geyser need Java, and much of what they do has another way in Geyserite.',
+  text: 'Swap the jar or the program, and your settings come along. Your Geyser folder stays as it is, so you can go back at any time. Extensions for Geyser need Java, so the most popular ones are built into Geyserite.',
   links: [
     {text: 'Switch from Geyser', href: '/geyserite/from-geyser'},
     {text: 'Switch from geyserlite', href: '/geyserite/from-geyserlite'},
+    {text: 'Extras', href: '/geyserite/extras'},
     {text: 'Extensions', href: '/geyserite/custom-content#extensions'},
   ],
 }

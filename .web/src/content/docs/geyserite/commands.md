@@ -31,3 +31,4 @@ Bedrock players can use these in the game, as with Geyser:
 | `/geyser offhand` | Puts the item in their hand into the other hand |
 | `/geyser tooltips` | Shows more about items, as F3 and H do in Java |
 | `/geyser ping` | Shows their ping |
+| `/geyser menu` | Opens a menu with most of this and more, if you [turned it on](/geyserite/extras#menu) |

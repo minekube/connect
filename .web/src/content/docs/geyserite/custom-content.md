@@ -23,10 +23,12 @@ Custom biomes work as well, with a [known problem](/geyserite/troubleshooting#kn
 
 **Extensions that were written for Geyser don't run.** They are `.jar` files and need Java, which Geyserite doesn't have. If there are some in the folder `extensions`, players can still join, and the log has a warning for each.
 
-Much of what extensions are used for needs none:
+The most popular ones are [built in as extras](/geyserite/extras), and much of what others are used for needs none:
 
 | You want | Use |
 | --- | --- |
+| An action for emotes, a menu, or capes, as with GeyserExtras, GeyserPlus or ThirdPartyCosmetics | [Extras](/geyserite/extras) |
+| No shaking far away from 0/0, as with GeyserFloatingPoints | [The extra for it](/geyserite/extras#no-jitter-far-away) |
 | Custom items, blocks, skulls, biomes and waypoint styles | Mapping files, as above |
 | Textures, models and sounds | Resource packs of Bedrock |
 | Forms for Bedrock players | A plugin on the Java server that uses the API of [Floodgate](/geyserite/accounts) |

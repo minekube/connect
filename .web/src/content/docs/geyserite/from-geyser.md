@@ -9,7 +9,7 @@ Your settings come along, and your Geyser folder stays as it is, so you can go b
 
 Two things need Geyser itself, because they run inside its Java:
 
-- **Extensions for Geyser**, the `.jar` files in its folder `extensions`. Much of what they do has [another way](/geyserite/custom-content#extensions).
+- **Extensions for Geyser**, the `.jar` files in its folder `extensions`. The most popular ones are [built in](/geyserite/extras), and much of what others do has [another way](/geyserite/custom-content#extensions).
 - **Plugins that use the Java API of Geyser.** Those that use the API of Floodgate work, also for forms.
 
 If you depend on one of these, stay with Geyser.
@@ -47,7 +47,7 @@ With `auth-type: online`, whoever joined with Geyserite has to log in once more 
 | Needs Java | 21 or newer | No |
 | As a plugin | Runs inside your server | Runs next to your server |
 | The command | `/geyser` | `/geyserite` as a plugin, `geyser` in the console of the program |
-| Extensions (`.jar`) | Yes | [No](/geyserite/custom-content#extensions) |
+| Extensions (`.jar`) | Yes | No, but the most popular ones are [built in](/geyserite/extras) |
 | Spigot, BungeeCord, NeoForge | Has plugins | [The program](/geyserite/standalone) next to the server |
 | [Monitoring](/geyserite/monitoring) with OpenTelemetry | No | Yes |
 
