@@ -1,7 +1,7 @@
 name: docs-deploy
 
 # Builds .web (Astro Starlight) and deploys it as a Cloudflare Worker with static assets.
-# The Worker name and custom domain of each target live in .web/worker.config.mjs,
+# The Worker name of each target lives in .web/worker.config.mjs,
 # selected at build time by CONNECT_DOCS_TARGET.
 #   push to main        -> production (connect.minekube.com)
 #   push to docs-canary -> canary (connect-docs-canary.minekube.com)

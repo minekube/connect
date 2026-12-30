@@ -4,10 +4,13 @@
 //
 // CONNECT_DOCS_TARGET picks the Worker: unset or "production" builds connect.minekube.com,
 // "canary" builds the isolated connect-docs-canary.minekube.com Worker.
+//
+// These custom domains are set up in the Cloudflare dashboard and not here: the token of the deployment may only change
+// the two Workers, and wrangler leaves domains as they are that the configuration doesn't name.
 
 const targets = {
-  production: {name: 'connect-minekube-worker', hostname: 'connect.minekube.com'},
-  canary: {name: 'connect-minekube-worker-canary', hostname: 'connect-docs-canary.minekube.com'},
+  production: 'connect-minekube-worker',
+  canary: 'connect-minekube-worker-canary',
 }
 
 // Paths the Worker handles before Static Assets: canonical .html redirects, the
@@ -32,14 +35,12 @@ export function docsTarget(target = process.env.CONNECT_DOCS_TARGET || 'producti
 }
 
 export function workerConfig(target) {
-  const {name, hostname} = targets[docsTarget(target)]
   return {
-    name,
+    name: targets[docsTarget(target)],
     main: './worker.mjs',
     compatibility_date: '2026-08-07',
     workers_dev: false,
     preview_urls: false,
-    routes: [{pattern: hostname, custom_domain: true}],
     assets: {binding: 'ASSETS', run_worker_first: runWorkerFirst},
     // the plugin bundles worker.mjs into one file; nothing else in dist/worker/ is a Worker module
     find_additional_modules: false,

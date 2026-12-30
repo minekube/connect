@@ -105,7 +105,9 @@ $ git push origin HEAD:docs-canary
 ```
 
 The workflow authenticates with the `CLOUDFLARE_API_TOKEN` secret (an account
-token with only Workers Scripts Edit) and the `CLOUDFLARE_ACCOUNT_ID` variable.
+token with "Individual Workers: Editor" for only these two Workers) and the
+`CLOUDFLARE_ACCOUNT_ID` variable. It can't change the custom domains, which are set
+up in the Cloudflare dashboard.
 `bun run deploy:worker:canary` and `bun run deploy:worker` do the same from a
 logged-in machine.
 
