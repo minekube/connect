@@ -23,6 +23,8 @@ export const collections = {
         imageAlt: z.string().optional(),
         imageWidth: z.number().optional(),
         imageHeight: z.number().optional(),
+        // a film shown at the top of the post in place of the image, which stays the preview in lists and on social media
+        video: z.object({src: z.string(), poster: z.string(), label: z.string()}).optional(),
         // changelog
         latestBatch: z.string().optional(),
         subtext: z.string().optional(),
