@@ -153,7 +153,10 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
         </div>
       </div>
     )}
-    {isPost && data.imageUrl && (
+    {isPost && data.video && (
+      <video class="mk-cover" src={data.video.src} poster={data.video.poster} aria-label={data.video.label} width="1600" height="900" controls playsinline preload="none"></video>
+    )}
+    {isPost && data.imageUrl && !data.video && (
       <img class="mk-cover" src={data.imageUrl} srcset={/\/preview\.(png|jpe?g)$/.test(data.imageUrl) ? `${data.imageUrl.replace(/\.(png|jpe?g)$/, '-800.webp')} 800w, ${data.imageUrl.replace(/\.(png|jpe?g)$/, '-1600.webp')} 1600w` : undefined} sizes="(min-width: 50rem) 46rem, 100vw" alt={data.imageAlt ?? ''} width={data.imageWidth ?? 1200} height={data.imageHeight ?? 630} fetchpriority="high" />
     )}
   </div>
@@ -275,4 +278,5 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .mk-page-meta svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .mk-page-meta .sep { width: 1px; height: 0.9rem; background: var(--sl-color-hairline-light); }
   .mk-cover { margin-top: 1.75rem; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 0.75rem; border: 1px solid var(--sl-color-hairline); }
+  video.mk-cover { display: block; aspect-ratio: 16 / 9; background: #17181b; }
 </style>

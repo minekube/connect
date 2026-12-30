@@ -7,6 +7,10 @@ imageUrl: '/blog/geyserite/preview.jpeg'
 imageAlt: 'Two islands of blocks, a blue one with a phone and a purple one with servers. A player crosses the orange bridge between them.'
 imageWidth: 1600
 imageHeight: 840
+video:
+  src: '/blog/geyserite/launch.mp4'
+  poster: '/blog/geyserite/launch.jpeg'
+  label: 'Film: Geyserite in one minute'
 author:
   name: Minekube
   role: Engineering
@@ -27,8 +31,6 @@ Somebody on your server has a friend who plays on a phone. It is the same game w
 </div>
 
 One jar, and nothing to set up. In [Gate](https://gate.minekube.com/guide/bedrock) it is built in: set `bedrock: true`. For everything else, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
-
-<video class="mk-video not-content" src="/blog/geyserite/launch.mp4" poster="/blog/geyserite/launch.jpeg" controls playsinline preload="none"></video>
 
 ## Two games that were never meant to talk
 
