@@ -176,7 +176,7 @@ try {
   let geometry = await readGeometry(page)
   assert.equal(geometry.columnWidth, 768, 'desktop: Cloudflare reading column is 768px')
   close(geometry.columnLeft, geometry.feedLeft, 'desktop: feed shares the column left edge')
-  assert.equal(geometry.entries.length, 121, 'desktop: every update becomes exactly one timeline entry')
+  assert.equal(geometry.entries.length, 122, 'desktop: every update becomes exactly one timeline entry')
   // Every entry headline permalinks its own page at /changelog/post/<date>-<slug>/.
   assert.equal(
     geometry.entries.every(entry => /^\/changelog\/post\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/.test(entry.titleHref ?? '')),
