@@ -409,6 +409,8 @@ assertAll('src/content/docs/changelog/index.md', [
   // complete and where it is selective, instead of claiming completeness the
   // page cannot back. Do not restore a blanket "every change" claim.
   'For the Connect plugin, GeyserLite and Craftless it is complete from June 4, 2026',
+  'and for Geyserite from its first release on December 29, 2026',
+  'GeyserLite was retired in December 2026 in favour of Geyserite',
   'For Gate and the hosted Connect service it is selective',
   '<!--@include: ./2026-12-30.md-->',
   '<!--@include: ./2026-12-29.md-->',
@@ -433,7 +435,7 @@ assertAll('src/components/ChangelogShell.astro', [
   'Filter changelog by product',
   'Subscribe to RSS',
   'View LLM docs',
-  'const products = ["All products", "Connect", "Connect plugin", "Gate", "GeyserLite", "Craftless"]',
+  'const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserite", "Craftless", "GeyserLite"]',
   'group.className = "changelog-date-group"',
   'entry.classList.add("changelog-entry")',
   'visible.at(-1)?.setAttribute("data-rail-end", "")',
@@ -452,6 +454,7 @@ assertAll('src/content/docs/changelog/2026-12-30.md', [
   'gate/releases/tag/v0.87.2',
   'gate/releases/tag/v0.87.1',
   'connect-java/releases/tag/0.16.2',
+  'geyserite/releases/tag/v0.3.0',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-29.md', [
@@ -461,6 +464,8 @@ assertAll('src/content/docs/changelog/2026-12-29.md', [
   'gate/releases/tag/v0.86.1',
   'gate/releases/tag/v0.86.0',
   'gate/releases/tag/v0.85.2',
+  'geyserite/releases/tag/v0.2.0',
+  'geyserite/releases/tag/v0.1.0',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-27.md', [
@@ -556,7 +561,7 @@ assertAll('src/pages/changelog.rss.ts', [
   // A subscriber never sees the page's scope paragraph - the channel
   // description sets their expectation once and permanently, so it has to
   // carry the same scope statement. Page and feed ship together or neither.
-  "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026; selective for Gate and the hosted Connect service.'",
+  "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026 and for Geyserite since December 29, 2026; selective for Gate and the hosted Connect service.'",
 ])
 
 // Per-entry changelog pages: every entry has its own permanent URL at
