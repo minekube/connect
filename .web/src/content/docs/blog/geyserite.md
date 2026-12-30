@@ -16,9 +16,17 @@ author:
 
 Somebody on your server has a friend who plays on a phone. It is the same game with the same blocks, but the friend can't join, because the phone runs Bedrock Edition and your server speaks Java Edition. [Geyser](https://geysermc.org/), made by the people of GeyserMC, is the program that solves this.
 
-**Geyserite is Geyser, ported to Rust.** The same config and the same game, in one 36 MB file that needs no Java. A container with 40 MB of memory is enough for 100 players in our benchmark. Geyser needs 1,536 MB for them, with the best settings we found. It is free, it is open source, and you can [start it today](#try-it).
+**Geyserite is Geyser, ported to Rust.** The same config and the same game, in one 36 MB file that needs no Java. A container with 40 MB of memory is enough for 100 players in our benchmark. Geyser needs 1,536 MB for them, with the best settings we found. It is free, it is open source, and you can [start it today](/geyserite/).
 
 <!-- more -->
+
+<div class="mk-dl-bar not-content">
+<a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Paper and Folia</strong><small data-geyserite-meta="geyserite-paper.jar"></small></span></a>
+<a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-velocity.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Velocity</strong><small data-geyserite-meta="geyserite-velocity.jar"></small></span></a>
+<a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-fabric.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Fabric</strong><small data-geyserite-meta="geyserite-fabric.jar"></small></span></a>
+</div>
+
+One jar, and nothing to set up. Without a plugin, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
 
 <video class="mk-video not-content" src="/blog/geyserite/launch.mp4" poster="/blog/geyserite/launch.jpeg" controls playsinline preload="none"></video>
 
@@ -32,7 +40,7 @@ Geyser stands in between. To the phone it looks like a Bedrock server, to your s
 
 Letting Bedrock players in shouldn't cost you a bigger server.
 
-Geyser needs a Java machine of its own, with a heap that has to be large enough for the worst evening. That hurts most where you pay for memory: in a container, on a small rented server, or in our case, on every edge of a network. In June we wrote about [Bedrock support in Connect and Gate](/blog/managed-bedrock-support), which runs on geyserlite, our build of the original Geyser as a native program. That removed the Java machine. What Geyser remembers about the world is still decided by its code, and we wanted to work on exactly that.
+Geyser needs a Java machine of its own, with a heap that has to be large enough for the worst evening. That hurts most where you pay for memory: in a container, on a small rented server, or in our case, on every edge of a network. In June we wrote about [Bedrock support in Connect and Gate](/blog/managed-bedrock-support), which ran on geyserlite, our build of the original Geyser as a native program. That removed the Java machine. What Geyser remembers about the world is still decided by its code, and we wanted to work on exactly that.
 
 So we wrote the standalone program again, in a language where we decide how each byte is laid out, and tried to stay so close to the original that every step can be checked against it.
 
@@ -46,6 +54,8 @@ A tool goes through all 1,304 Java files of Geyser. 1,239 have a counterpart in 
 
 **The same game.** We start the original Geyser and Geyserite next to each other, on the same Paper server. Simulated players join through both and do the same things: they look at every block there is, meet every entity, get every item, open containers, hear every sound.
 
+<video class="mk-video not-content" src="/blog/geyserite/same.mp4" poster="/blog/geyserite/same.jpeg" controls playsinline preload="none"></video>
+
 ![Diagram: the same players join one Paper server through Geyser and through Geyserite. Every packet they get is compared field by field, and the Java source decides who is right](/blog/geyserite/side-by-side.svg)
 
 Then every packet they got is compared, field by field. This finds things that nobody would think of writing a test for. Our warden had a calm heartbeat where Java sends 0. Our crafter sent its grid after the player's inventory instead of before it. Our spectators had a flying speed in a place where Java sends none.
@@ -57,6 +67,8 @@ Not every difference is a mistake. The pitch of thunder is random, for example. 
 ## Where the memory went
 
 The first version worked, and it needed far too much memory. So we asked it where the memory was. These are three of the answers.
+
+<video class="mk-video not-content" src="/blog/geyserite/memory.mp4" poster="/blog/geyserite/memory.jpeg" controls playsinline preload="none"></video>
 
 ### Every player had their own copy of the world
 
@@ -104,14 +116,19 @@ The median of at least three runs, on a Hetzner CCX43 with 4 processors for each
 
 You can join, build, fight, trade, craft, ride and chat, from Bedrock 26.40 to 26.71. Skins, maps, scoreboards, forms, resource packs, [Floodgate](https://geysermc.org/wiki/floodgate/), and custom items and blocks with Geyser's mapping files work as you know them. It speaks to Java 26.4 servers. For other Java versions, put [ViaVersion](https://github.com/ViaVersion/ViaVersion) or ViaBackwards on the server.
 
-There are two good reasons to stay with Geyser:
+We use it ourselves: since December 29, everybody who joins a server through [Minekube Connect](https://connect.minekube.com) from Bedrock plays through Geyserite.
 
-- **You use extensions.** Those `.jar` files need Java. Much of what they do has [another way](https://github.com/minekube/geyserite/blob/main/docs/extensions.md) in Geyserite.
-- **You want a plugin** for Paper, Velocity or Fabric. Geyserite runs as its own program beside your server or proxy.
+There is one good reason to stay with Geyser: **you use extensions**, or plugins that talk to Geyser's Java API. They need Geyser in the same Java. Much of what extensions do has [another way](/geyserite/custom-content#extensions) in Geyserite.
 
 ## Try it
 
-It is one file for Linux, macOS or Windows, from the [latest release](https://github.com/minekube/geyserite/releases/latest):
+**Do you have a Paper, Folia, Velocity or Fabric server?** Put the plugin into its folder, start the server, and open port 19132 for both TCP and UDP. There is nothing to set up:
+
+<!--@include: ../geyserite/includes/_plugins.md-->
+
+The jar has 50 KB: it downloads Geyserite once and runs it next to your server, not inside its Java. Without players that is 36 MiB in total, where the plugin of Geyser takes 127 MiB. If you had that one, [your config comes along](/geyserite/from-geyser). The [plugin guide](/geyserite/plugin) has the rest.
+
+**Or run it on its own.** It is one file for [Linux, macOS or Windows](/geyserite/downloads#programs):
 
 :::code-group
 ```bash title="Linux"
@@ -149,7 +166,9 @@ The first start writes a `config.yml`. Set `java.address` in it to your server, 
 bedrock: true
 ```
 
-If something is different than it is with Geyser, that is a bug in Geyserite. Please [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.
+**Do you run geyserlite?** It is retired, and Geyserite takes its place. [How to switch](/geyserite/from-geyserlite)
+
+The [docs](/geyserite/) have everything else. If something is different than it is with Geyser, that is a bug in Geyserite. Please [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.
 
 ## Thank you, GeyserMC
 

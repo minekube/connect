@@ -9,6 +9,7 @@ const redirectPaths = [
   '/*.html',
   '/guide/*',
   '/games/*',
+  '/geyserite/*',
   '/changelog/*',
   '/browser',
   '/browser/*',

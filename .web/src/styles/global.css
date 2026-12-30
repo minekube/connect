@@ -628,6 +628,9 @@ html { scroll-behavior: smooth; }
   .mk-dl-row { flex-wrap: wrap; }
   .mk-dl-row .mk-dlb { width: 100%; }
 }
+/* The same buttons side by side, one per platform (blog posts) */
+.mk-dl-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-block: 1.75rem; }
+@media (max-width: 40rem) { .mk-dl-bar { grid-template-columns: minmax(0, 1fr); } }
 
 /* platform logo in code-group tabs */
 .code-group-tabs button img { display: inline-block; width: 1rem; height: 1rem; object-fit: contain; margin: 0 0.45rem 0 0; vertical-align: -0.2em; border-radius: 0.2rem; }

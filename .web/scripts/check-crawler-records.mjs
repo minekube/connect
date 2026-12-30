@@ -25,6 +25,7 @@ const typesByPath = new Map();
 const knownGroups = new Map([
   ["/games/", "Minekube Games"],
   ["/games/paper-quickstart", "Minekube Games / Games guides"],
+  ["/geyserite/plugin", "Geyserite / Get started"],
   ["/guide/quick-start", "Get started"],
   ["/blog/", "Blog"],
   ["/changelog/", "Changelog"],
@@ -42,7 +43,8 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
       .children,
   );
-  const expectedProduct = path.split("/")[1] === "games" ? "games" : "connect";
+  const productName = { games: "Minekube Games", geyserite: "Geyserite" }[path.split("/")[1]];
+  const expectedProduct = productName ? path.split("/")[1] : "connect";
   const title = select("main h1", tree);
   const group = select('details:has(a[aria-current="page"]) summary span', tree);
   const label = group && toString(group).trim();
@@ -52,8 +54,8 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
       ? "Changelog"
       : "Documentation";
   const expectedGroup =
-    expectedProduct === "games"
-      ? ["Minekube Games", label].filter(Boolean).join(" / ")
+    productName
+      ? [productName, label].filter(Boolean).join(" / ")
       : label || section;
 
   // Cheerio's $(selector).find(child)...first().text(), as the record extractor uses it.

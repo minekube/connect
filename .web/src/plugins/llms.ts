@@ -2,7 +2,8 @@ import {getCollection, type CollectionEntry} from 'astro:content'
 import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
-import {platforms, releaseUrl} from '../connector'
+import {connector} from '../connector'
+import {geyserite} from '../geyserite'
 
 export const site = 'https://connect.minekube.com'
 
@@ -32,9 +33,14 @@ function flattenHtml(src: string) {
     .replace(/<code class="mk-nowrap">([^<]+)<\/code>/g, "`$1`")
     // a badge written as its span (MDX pages)
     .replace(/<span class="mk-badge[^"]*">([^<]+)<\/span>/g, '**$1**')
-    // the connector download picker: one link per platform
-    .replace(/<div class="not-content mk-qs-dl"><ConnectorDownload [^>]*\/><\/div>/g, () =>
-      platforms.map((p) => p.file ? `- [${p.name}: ${p.file}](${releaseUrl}/${p.file})` : `- [${p.name}: built in, enable Connect in Gate](https://gate.minekube.com/guide/connect)`).join('\n'))
+    // the download picker: one link per platform
+    .replace(/<div class="not-content mk-qs-dl"><ConnectorDownload ([^>]*)\/><\/div>/g, (_, props: string) => {
+      const {platforms, releaseUrl} = props.includes('product={geyserite}') ? geyserite : connector
+      return platforms.map((p) => p.file ? `- [${p.name}: ${p.file}](${releaseUrl}/${p.file})` : `- [${p.name}: ${p.action!.text}](${p.action!.href.replace(/^\//, `${site}/`)})`).join('\n')
+    })
+    // download buttons in a row: a list of links
+    .replace(/<div class="mk-dl-bar[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, buttons: string) =>
+      [...buttons.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/g)].map((m) => `- [${m[2]}](${m[1]})`).join('\n'))
     // architecture diagrams: their description
     .replace(/<div class="mk-arch-wrap[^"]*">[\s\S]*?aria-label="([^"]+)"[\s\S]*?\n<\/div>\n<\/div>/g, (_, label: string) => `> Diagram: ${label.replace(/’/g, "'")}`)
     // timelines: one list item per dated stop

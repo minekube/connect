@@ -11,6 +11,10 @@ author:
   imageUrl: 'https://github.com/robinbraemer.png'
 ---
 
+:::note[Update, December 2026]
+The engine has changed since this post: Connect and Gate now run on [Geyserite](/blog/geyserite), our port of Geyser to Rust, and geyserlite is retired. For players and server owners, everything below works as described. [How to switch from geyserlite](/geyserite/from-geyserlite)
+:::
+
 Minecraft has two huge player worlds: Java Edition on PC, and Bedrock Edition on mobile, console, and Windows. Server owners have usually had to pick one, or run extra infrastructure to bridge them.
 
 Today, Minekube Connect starts making that split feel a lot smaller.
