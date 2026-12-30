@@ -445,7 +445,8 @@ assertAll('src/components/ChangelogShell.astro', [
 ])
 
 assertAll('src/components/Header.astro', [
-  "{text: 'Changelog', link: '/changelog/'",
+  "{text: 'Changelog', link: '/changelog/?product=connect'}",
+  "{text: 'Changelog', link: '/changelog/?product=geyserite'}",
 ])
 
 assertAll('src/content/docs/changelog/2026-12-30.md', [

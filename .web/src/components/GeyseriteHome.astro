@@ -1,0 +1,270 @@
+---
+// The Geyserite landing page, in the language of the Connect home and the Games landing: one promise with the film,
+// the download for your server and the three steps, then why, the memory true to scale, how it is compared with Geyser,
+// which way fits which setup, and the way over from Geyser.
+// The words live in ../geyserite-landing.ts (shared with /geyserite.md).
+import ConnectorDownload from './ConnectorDownload.astro'
+import {geyserite} from '../geyserite'
+import {benefits, film, hero, legal, memory, move, news, same, setups, start, thanks} from '../geyserite-landing'
+import {memoryFigure} from '../plugins/benchmark.mjs'
+import {icon} from '../icons'
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+/** `code` in a line is shown as code, and a number keeps its unit */
+const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (MB|MiB)/g, '$1&nbsp;$2')
+const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const down = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('download')}</svg>`
+const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
+---
+
+<div class="mk-geyserite not-content">
+  <section class="hero wrap" aria-labelledby="_top">
+    <div class="hero-copy">
+      <a class="news" href={news.link}><span class="news-tag">New</span><span>{news.title}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+      <h1 id="_top"><span class="brand">{hero.eyebrow}</span> <span class="h1-line">{hero.title}</span></h1>
+      <p class="lead">{hero.lede}</p>
+      <div class="actions">
+        <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={down} /></a>
+        <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+      </div>
+    </div>
+    <figure class="film hero-film">
+      <button type="button" data-film={film.src} aria-label={film.label}>
+        <img src="/blog/geyserite/preview-1600.webp" srcset="/blog/geyserite/preview-800.webp 800w, /blog/geyserite/preview-1600.webp 1600w" sizes="(min-width: 56rem) 42vw, 100vw" alt={film.alt} width="1600" height="840" fetchpriority="high" />
+        <span class="play" aria-hidden="true"></span>
+      </button>
+    </figure>
+  </section>
+
+  <section class="get wrap" id="download" aria-labelledby={start.id}>
+    <div class="sec-head">
+      <h2 id={start.id}>{start.title}</h2>
+    </div>
+    <div class="get-grid">
+      <ol class="steps">
+        {start.steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+      <ConnectorDownload product={geyserite} id="geyserite" links />
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby={benefits.id}>
+    <h2 id={benefits.id}>{benefits.title}</h2>
+    <ul class="cells">
+      {benefits.items.map((b) => (
+        <li>
+          <span class="b-ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(b.icon)} /></span>
+          <h3>{b.title}</h3>
+          <p set:html={rich(b.text)} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="split wrap" aria-labelledby={memory.id}>
+    <div class="sec-head">
+      <h2 id={memory.id} set:html={rich(memory.title)} />
+      <p set:html={rich(memory.text)} />
+      <a class="more" href={memory.link.href}>{memory.link.text}</a>
+    </div>
+    <div class="chart" set:html={chart} />
+  </section>
+
+  <section class="split mirror wrap" aria-labelledby={same.id}>
+    <figure class="film">
+      <button type="button" data-film={same.film.src} aria-label={same.film.label}>
+        <img src={same.film.poster} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+        <span class="play" aria-hidden="true"></span>
+      </button>
+    </figure>
+    <div class="sec-head">
+      <h2 id={same.id}>{same.title}</h2>
+      <p>{same.text}</p>
+      <ul class="facts">
+        {same.facts.map((f) => <li><strong>{f.value}</strong><span>{f.text}</span></li>)}
+      </ul>
+      <a class="more" href={same.link.href}>{same.link.text}</a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby={setups.id}>
+    <h2 id={setups.id}>{setups.title}</h2>
+    <ul class="cards">
+      {setups.cards.map((c) => (
+        <li>
+          <a href={c.href}>
+            {c.logo ? <span class="logo"><img src={c.logo} alt="" width="24" height="24" loading="lazy" /></span> : <span class="logo line"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(c.icon!)} /></span>}
+            <h3>{c.title}</h3>
+            <p set:html={rich(c.text)} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="move wrap" aria-labelledby={move.id}>
+    <div>
+      <h2 id={move.id}>{move.title}</h2>
+      <p>{move.text}</p>
+      <div class="links">{move.links.map((l) => <a class="more" href={l.href}>{l.text}</a>)}</div>
+    </div>
+  </section>
+
+  <p class="legal wrap">{legal} {thanks.text} <a href={thanks.link.href}>{thanks.link.text}</a></p>
+</div>
+
+<script>
+  // A film loads only when somebody plays it: the picture is replaced by the player.
+  document.querySelectorAll<HTMLButtonElement>('.mk-geyserite [data-film]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const video = document.createElement('video')
+      video.src = button.dataset.film!
+      video.controls = true
+      video.playsInline = true
+      video.setAttribute('aria-label', button.getAttribute('aria-label')!.replace(/^Play video: /, ''))
+      button.replaceWith(video)
+      video.focus()
+      video.play().catch(() => {})
+    })
+  })
+</script>
+
+<style is:global>
+  /* full-width page like the Connect home (Home.astro sets the same rules for its page) */
+  .content-panel:has(.mk-geyserite) { padding: 0 !important; border: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-geyserite) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
+  .content-panel:has(.mk-geyserite) .sl-markdown-content { margin: 0; }
+</style>
+
+<style>
+  /* the Connect home's system: neutral surfaces, 1px hairlines, Inter, orange only for the primary action */
+  .mk-geyserite {
+    --ink: var(--sl-color-white);
+    --soft: var(--sl-color-gray-2);
+    --muted: var(--sl-color-gray-3);
+    --line: var(--sl-color-hairline);
+    --line-2: var(--sl-color-hairline-light);
+    --card: var(--sl-color-black);
+    --accent: var(--mk-orange);
+    --gap: clamp(5rem, 8vw, 6.5rem);
+    color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: clamp(3rem, 5vw, 4rem); overflow-x: clip;
+  }
+  .mk-geyserite :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+  .mk-geyserite :where(ul, ol) { list-style: none; padding: 0; }
+  .mk-geyserite :where(a) { color: inherit; }
+  .mk-geyserite a:focus-visible, .film button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
+  .mk-geyserite section + section { margin-top: var(--gap); }
+  .mk-geyserite h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+  .mk-geyserite h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .mk-geyserite :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+
+  /* buttons: pills, the primary one in brand orange */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; padding: 0 1.375rem; box-sizing: border-box;
+    font-weight: 550; font-size: 1rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
+    color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+  .mk-geyserite .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .mk-geyserite .btn.primary:hover { background: #ffa726; }
+  .btn > span { display: inline-flex; }
+  .btn :global(svg) { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* text links: 44px tall to tap, without taking more room */
+  .more { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; margin-block: 0.65rem -0.6rem; font-size: 0.9375rem; font-weight: 550; color: var(--ink); text-decoration: none; }
+  .more::after { content: '→'; transition: transform 0.15s ease; }
+  .more:hover::after { transform: translateX(2px); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
+
+  /* ---------------- hero: the promise left, the film right ---------------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; padding-top: var(--mk-top-space); }
+  .hero-copy { min-width: 0; }
+  .hero h1 { font-weight: 650; font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .hero h1 .brand {
+    display: block; width: fit-content; padding-bottom: 0.08em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    --g1: var(--mk-magenta); --g2: var(--mk-orange);
+  }
+  :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
+  .h1-line { display: block; }
+  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
+  .news { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; padding: 0.3125rem 0.75rem 0.3125rem 0.3125rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 0.8125rem; font-weight: 500; color: var(--soft); text-decoration: none; transition: box-shadow 0.15s ease; }
+  .news:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .news-tag { padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.75rem; font-weight: 600; }
+  .news svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* a film: its picture with a play button, replaced by the player */
+  .film { min-width: 0; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; background: #1b1b1f; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.5); }
+  .film button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
+  .film button:focus-visible { outline-offset: -2px; border-radius: 0.75rem; }
+  .film img, .film :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .film :global(video) { object-fit: contain; background: #000; }
+  .play { position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(20 20 20 / 0.72); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: background-color 0.15s ease; }
+  .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
+  .film button:hover .play { background: var(--accent); }
+  .film button:hover .play::after { border-left-color: #160a01; }
+  /* on the bridge picture the button sits in the free corner, not on the bridge */
+  .hero-film .play { left: 1.25rem; top: auto; bottom: 1.25rem; transform: none; width: 3.25rem; height: 3.25rem; }
+
+  /* ---------------- sections ---------------- */
+  .sec-head { display: grid; gap: 0.75rem; max-width: 36rem; }
+  .sec-head > p, .move p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+  .sec-head .more { justify-self: start; }
+  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+  .split.mirror { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+
+  /* the three steps beside the download */
+  .get { scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
+  .get-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; margin-top: 2.25rem; }
+  .steps { counter-reset: step; display: grid; gap: 1.5rem; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; }
+  .steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; font-size: 0.8125rem; font-weight: 600; color: var(--mk-orange-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 45%, transparent); }
+  .steps h3 { line-height: 1.75rem; }
+  .steps p, .cells p, .cards p { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+
+  /* the reasons: one row of hairline cells */
+  .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 2.25rem !important; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
+  .cells li { display: grid; align-content: start; gap: 0.4rem; padding: 1.5rem; background: var(--card); }
+  .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
+  .b-ico svg, .logo svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  .chart :global(.mk-scale) { margin: 0; }
+
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 0.75rem !important; }
+  .facts li { display: grid; align-content: start; gap: 0.25rem; }
+  .facts strong { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .facts span { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+
+  /* the setups: each card is one link */
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.25rem !important; }
+  .cards a { display: grid; align-content: start; gap: 0.4rem; height: 100%; box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .cards a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+  /* every logo on the same light tile, as in the download picker */
+  .logo { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; background: #f4f4f5; color: #18181b; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .logo img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+
+  .move > div { padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 0.75rem; background: linear-gradient(120deg, color-mix(in srgb, var(--mk-magenta) 9%, transparent), color-mix(in srgb, var(--mk-orange) 9%, transparent)), var(--card); }
+  .move p { max-width: 44rem; margin-top: 0.75rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.25rem; }
+
+  .mk-geyserite .legal { margin: 3rem auto 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
+  .legal a { text-underline-offset: 0.25em; }
+
+  @media (max-width: 64rem) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 56rem) {
+    .hero, .split, .split.mirror, .get-grid { grid-template-columns: minmax(0, 1fr); }
+    .split.mirror .film { order: 2; }
+    .cells { grid-template-columns: minmax(0, 1fr); }
+    .cells li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
+    .cells .b-ico { grid-row: 1 / span 2; margin: 0; }
+  }
+  @media (max-width: 36rem) {
+    .actions { display: grid; }
+    .btn { width: 100%; }
+    .cards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .cards a { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
+    .cards .logo { grid-row: 1 / span 2; margin: 0; }
+    .hero-film .play { left: 0.75rem; bottom: 0.75rem; }
+  }
+</style>

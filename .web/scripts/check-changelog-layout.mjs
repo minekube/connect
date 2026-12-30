@@ -234,8 +234,22 @@ try {
   assert.equal(geometry.entries.every(entry => entry.product === 'Gate'), true, 'filtered desktop: every update is Gate')
   assertCloudflareRail(geometry, 'filtered desktop')
 
+  // each product links its own changelog, so the address keeps the filter and sets it
+  assert.equal(new URL(page.url()).search, '?product=gate', 'filtered desktop: the address names the product')
+  const shown = async (query) => {
+    await page.goto(new URL(`/changelog/${query}`, page.url()).href, {waitUntil: 'networkidle'})
+    await page.waitForSelector('.changelog-entry-pills', {state: 'attached'})
+    return page.evaluate(() => ({
+      value: document.querySelector('.cl-dd-value').textContent,
+      products: [...new Set([...document.querySelectorAll('.changelog-entry:not([hidden])')].map((entry) => entry.querySelector('.mk-badge').textContent.trim()))].sort(),
+    }))
+  }
+  assert.deepEqual(await shown('?product=geyserite'), {value: 'Geyserite', products: ['Geyserite']}, 'address: only Geyserite updates')
+  assert.deepEqual(await shown('?product=connect'), {value: 'Connect', products: ['Connect', 'Connect plugin']}, 'address: Connect includes its plugin')
+  assert.equal((await shown('?product=unknown')).value, 'All products', 'address: an unknown product shows everything')
+
   await page.setViewportSize({width: 390, height: 1000})
-  await page.reload({waitUntil: 'networkidle'})
+  await page.goto(new URL('/changelog/', page.url()).href, {waitUntil: 'networkidle'})
   await page.waitForSelector('.changelog-entry')
   geometry = await readGeometry(page)
   assert.equal(geometry.viewportWidth, 390, 'mobile: browser uses the requested viewport')

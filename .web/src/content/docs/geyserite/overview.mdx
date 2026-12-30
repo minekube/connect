@@ -1,0 +1,42 @@
+---
+title: Geyserite overview
+description: "Geyserite lets phones, tablets, consoles and Windows PCs with Minecraft: Bedrock Edition join your Java server. It is GeyserMC's Geyser, ported to Rust: the same config and the same game, in one small program that needs no Java."
+---
+
+import ConnectorDownload from '../../../components/ConnectorDownload.astro'
+import {geyserite} from '../../../geyserite'
+
+Phones, tablets, consoles and Windows PCs join your Java server. Geyserite is GeyserMC's [Geyser](https://geysermc.org), ported to Rust: the same config and the same game, in one small program that needs no Java.
+
+<div class="not-content mk-qs-dl"><ConnectorDownload product={geyserite} id="geyserite" links /></div>
+
+## Up and running in three steps
+
+1. **Install it.** Put the jar into the folder of your server, or [run the program](/geyserite/standalone) next to it.
+2. **Open port 19132** for **TCP and UDP**. Bedrock needs both.
+3. **Join.** In Bedrock, add a server with your address and port 19132, and play.
+
+There is nothing to set up for the plugin: it finds your server and [Floodgate](/geyserite/accounts) by itself.
+
+## Why Geyserite
+
+- **It is small.** As a plugin it adds 36 MiB to a Paper server without players, where the plugin of Geyser adds 127 MiB. On its own, a container with 40 MB is enough for 100 players in [our benchmark](/blog/geyserite#the-numbers).
+- **It stays out of your server.** The plugin starts it as a process of its own, so it takes nothing from the Java heap. If it crashes, your server runs on and the plugin starts it again.
+- **It is still Geyser.** Your `config.yml`, Floodgate key, resource packs, mapping files and saved logins work as they are. We [compare every packet](/geyserite/how-it-works) with those of the original.
+
+## Which one do I need?
+
+| Your setup | Take |
+| --- | --- |
+| One Paper, Folia or Fabric server | The [plugin](/geyserite/plugin) on that server |
+| A network behind Velocity | The [plugin](/geyserite/plugin) on Velocity, and not on the servers behind it |
+| [Gate](https://gate.minekube.com/guide/bedrock) | Nothing: `bedrock: true` in Gate downloads and starts Geyserite |
+| Spigot, BungeeCord, Forge, vanilla or anything else | The [program](/geyserite/standalone) next to it |
+| Your server is on [Minekube Connect](/guide/) | Nothing: [Bedrock players can already join](/guide/bedrock) through your Connect address |
+| Extensions for Geyser, or plugins that use its Java API | [Geyser](https://geysermc.org), as they need Java. [What works instead](/geyserite/custom-content#extensions) |
+
+## Do you run Geyser or geyserlite today?
+
+Swap the jar or the program, and your settings come along: [from Geyser](/geyserite/from-geyser), [from geyserlite](/geyserite/from-geyserlite).
+
+Geyserite is free and [open source](https://github.com/minekube/geyserite). It is made by Minekube and is not affiliated with or endorsed by GeyserMC, Mojang or Microsoft. If something is different than it is with Geyser, [tell us](https://github.com/minekube/geyserite/issues) and not GeyserMC.

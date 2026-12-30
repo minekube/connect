@@ -118,12 +118,30 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserit
     }
   }
 
+  // `?product=gate` opens the page with that filter, so each product links its own changelog (Header.astro, the docs of
+  // Gate). A product's address is its name in lower case, with a hyphen for a space.
+  const slug = (name: string) => name.toLowerCase().replace(/ /g, "-")
+  const asked = new URLSearchParams(location.search).get("product")
+  const preset = [...select.options].find((option) => slug(option.value) === asked?.toLowerCase())
+  if (preset) select.value = preset.value
+
+  /** The address always opens what is shown */
+  function rememberProduct() {
+    const url = new URL(location.href)
+    if (select.selectedIndex === 0) url.searchParams.delete("product")
+    else url.searchParams.set("product", slug(select.value))
+    history.replaceState(history.state, "", url)
+  }
+
+  // The plugin is a part of Connect, so Connect shows its updates too
+  const matches = (selected: string, product = "") => product === selected || (selected === "Connect" && product === "Connect plugin")
+
   function applyProductFilter() {
     const selected = select.value
     const entries = [...content.querySelectorAll<HTMLLIElement>(".changelog-entry")]
     for (const entry of entries) {
       const product = entry.querySelector<HTMLElement>(".mk-badge")?.textContent?.trim()
-      entry.hidden = selected !== "All products" && product !== selected
+      entry.hidden = selected !== "All products" && !matches(selected, product)
       entry.removeAttribute("data-rail-end")
     }
     for (const group of content.querySelectorAll<HTMLElement>(".changelog-date-group")) {
@@ -137,7 +155,10 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserit
 
   createEntries()
   applyProductFilter()
-  select.addEventListener("change", applyProductFilter)
+  select.addEventListener("change", () => {
+    applyProductFilter()
+    rememberProduct()
+  })
 
   // ---- Custom product dropdown (drives the native select) ----
   {
