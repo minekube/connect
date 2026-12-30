@@ -30,6 +30,7 @@ Much of what extensions are used for needs none:
 | Custom items, blocks, skulls, biomes and waypoint styles | Mapping files, as above |
 | Textures, models and sounds | Resource packs of Bedrock |
 | Forms for Bedrock players | A plugin on the Java server that uses the API of [Floodgate](/geyserite/accounts) |
+| Your server in the Friends tab, as with MCXboxBroadcast | [Its standalone program](/geyserite/friends) next to Geyserite |
 | Anything about the game itself | A plugin on the Java server. It doesn't notice which of the two is in front of it |
 
 Only an extension can add custom entities, add commands to Geyserite itself, or move the camera of a player, for example. If your server depends on one, stay with Geyser until there is another way.
