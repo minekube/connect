@@ -562,7 +562,7 @@ assertAll('src/pages/changelog.rss.ts', [
   // A subscriber never sees the page's scope paragraph - the channel
   // description sets their expectation once and permanently, so it has to
   // carry the same scope statement. Page and feed ship together or neither.
-  "description: 'User-visible changes across the Minekube platform. Complete coverage for the Connect plugin, GeyserLite and Craftless since June 4, 2026 and for Geyserite since December 29, 2026; selective for Gate and the hosted Connect service.'",
+  "description: \"What's new in Connect, Gate, Geyserite and everything else we build. Not every change to Gate and the hosted Connect service is listed.\"",
 ])
 
 // Per-entry changelog pages: every entry has its own permanent URL at
