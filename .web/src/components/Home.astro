@@ -359,7 +359,8 @@ config:
     new (window as any).YT.Player(holder, {
       host: 'https://www.youtube-nocookie.com',
       videoId: play.dataset.video,
-      playerVars: {autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1},
+      // With sound, as somebody pressed play. A browser that wants another tap for that shows YouTube's own button
+      playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1},
       events: {onReady: (e: any) => e.target.playVideo()},
     })
   })
