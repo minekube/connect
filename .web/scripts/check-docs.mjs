@@ -222,6 +222,21 @@ assertAll('src/content/docs/guide/compatibility.md', [
   '/guide/supported-versions',
 ])
 
+// The ExploitShield netty.max_packet_bytes guard (support case 2026-12-31: Bedrock join dropped
+// ~1 s after placement, closeInitiator=local_channel, closedBy=...RawFrameSizeGuard.write). The
+// matrix row and the section are the two places a support answer starts from; keep the rule
+// (default 2097151, old configs 100000), the symptom line, and the fix from being dropped.
+assertAll('src/content/docs/guide/compatibility.md', [
+  'ExploitShield with an old `netty.max_packet_bytes`',
+  'ExploitShield packet-size guard',
+  'an existing `plugins/ExploitShield/config.yml` is never rewritten on upgrade',
+  'closeInitiator=local_channel',
+  'closedBy=dev.exploit.shield.netty.RawFrameSizeGuard.write',
+  'netty.max_packet_bytes: 2097151',
+  '`netty.close_on_violation: false` stops the disconnect but still drops the oversized packet',
+  'not a Connect or Bedrock setting',
+])
+
 assertAll('src/content/docs/guide/login-plugins.md', [
   'Connect v0.13.1 or newer',
   'premium autologin stays enabled',

@@ -37,6 +37,7 @@ Connect works best when the Minecraft ingress path is simple and each layer has 
 | Packet-level premium autologin (an auth plugin that takes the login packet over and runs its own `EncryptionRequest` and Mojang sessionserver check - for example LoginTo 4.0.x with its premium mode enabled) | High | Turn the plugin's premium/online-mode mode off. A Connect upgrade does not fix this. See [Packet-level premium autologin](#packet-level-premium-autologin) below. |
 | LibreLogin with premium autologin enabled | Version-dependent | Use Connect v0.13.1 or newer and keep premium autologin enabled. See [Login and Auth Plugins](/guide/login-plugins#librelogin-with-premium-autologin) for the default skin handling and optional profile settings. |
 | PacketEvents-based Velocity plugins (including Sonar and some nLogin builds) | Fixed in Connect Java 0.15.5 | Ask for the Connect plugin version first. Older installs need an update. See [PacketEvents-based Velocity plugins](#packetevents-based-velocity-plugins) below. |
+| ExploitShield with an old `netty.max_packet_bytes` | Medium | The plugin's Netty frame guard closes the player channel when one outbound frame exceeds that limit, and existing config files keep older values such as `100000`. Set it to the `2097151` default. See [ExploitShield packet-size guard](#exploitshield-packet-size-guard) below. |
 | Gate Lite with an online-mode backend | High | AuthSession/passthrough for Lite backend routes is not available today. Do not suggest `-Dmojang.sessionserver=` or a Gate Lite config change as a working fix. Recommend standard Gate with Connect enabled or the Connect Java Plugin on the online-mode proxy/server. |
 | MultiProxySync and profile/skin sync plugins | Medium | Check whether UUID/profile data is expected from the proxy, backend, or plugin. Compare behavior between the direct proxy path and the Connect path. |
 | TCPShield in front of Java while Connect handles Bedrock | Medium | Treat as two ingress paths. Ask which hostname the player used and whether forwarding is configured consistently on both paths. |
@@ -79,6 +80,20 @@ To handle a report:
 2. If a join still fails on 0.15.5 or newer, compare a direct Velocity join.
 3. Collect the PacketEvents/plugin versions and the exception.
 4. Open a new issue instead of following the closed ones.
+
+### ExploitShield packet-size guard
+
+ExploitShield 6.3.4 uses `netty.max_packet_bytes: 2097151` as its default, but its published example config still shows `100000`,
+and an existing `plugins/ExploitShield/config.yml` is never rewritten on upgrade. The plugin's Netty guard closes the player
+channel as soon as a single encoded outbound frame is larger than that setting. Right after spawn, the `update_advancements`
+packet can be large enough to cross a `100000` limit even after compression.
+
+Symptom: a join through Connect drops about one second after placement with no kick message, and the connector line names
+`closeInitiator=local_channel` and `closedBy=dev.exploit.shield.netty.RawFrameSizeGuard.write`.
+
+Fix: set `netty.max_packet_bytes: 2097151` in `plugins/ExploitShield/config.yml` and restart. Larger values are clamped to
+`2097151`. `netty.close_on_violation: false` stops the disconnect but still drops the oversized packet, and
+`netty.enabled: false` turns the guard off. This is a backend plugin limit, not a Connect or Bedrock setting.
 
 ## Modded and hybrid servers
 
