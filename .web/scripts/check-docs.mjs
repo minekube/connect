@@ -454,6 +454,7 @@ assertAll('src/content/docs/changelog/2026-12-31.md', [
   'date: 2026-12-31',
   // Every product in the batch links a release that has downloadable assets.
   'geyserite/releases/tag/v0.5.0',
+  'geyserite/releases/tag/v0.5.1',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-30.md', [
