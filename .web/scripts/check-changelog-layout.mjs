@@ -176,7 +176,7 @@ try {
   let geometry = await readGeometry(page)
   assert.equal(geometry.columnWidth, 768, 'desktop: Cloudflare reading column is 768px')
   close(geometry.columnLeft, geometry.feedLeft, 'desktop: feed shares the column left edge')
-  assert.equal(geometry.entries.length, 135, 'desktop: every update becomes exactly one timeline entry')
+  assert.equal(geometry.entries.length, 136, 'desktop: every update becomes exactly one timeline entry')
   // Every entry headline permalinks its own page at /changelog/post/<date>-<slug>/.
   assert.equal(
     geometry.entries.every(entry => /^\/changelog\/post\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/.test(entry.titleHref ?? '')),
@@ -228,9 +228,9 @@ try {
 
   await page.evaluate(() => scrollTo(0, 0))
   await page.locator('.changelog-filter select').selectOption('Gate')
-  await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('64 updates'))
+  await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('65 updates'))
   geometry = await readGeometry(page)
-  assert.equal(geometry.entries.length, 64, 'filtered desktop: only Gate updates remain')
+  assert.equal(geometry.entries.length, 65, 'filtered desktop: only Gate updates remain')
   assert.equal(geometry.entries.every(entry => entry.product === 'Gate'), true, 'filtered desktop: every update is Gate')
   assertCloudflareRail(geometry, 'filtered desktop')
 
