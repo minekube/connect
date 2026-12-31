@@ -453,6 +453,8 @@ assertAll('src/components/Header.astro', [
 assertAll('src/content/docs/changelog/2026-12-31.md', [
   'date: 2026-12-31',
   // Every product in the batch links a release that has downloadable assets.
+  'gate/releases/tag/v0.87.4',
+  'connect-java/releases/tag/0.16.4',
   'geyserite/releases/tag/v0.5.0',
   'geyserite/releases/tag/v0.5.1',
 ])
