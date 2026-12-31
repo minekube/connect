@@ -1,6 +1,6 @@
 ---
 title: "Extras"
-description: "Popular extensions for Geyser are built into Geyserite: actions for emotes and buttons, a menu, capes and ears, and no jitter far away from 0/0. How to turn them on."
+description: "Popular extensions for Geyser are built into Geyserite: actions for emotes and buttons, a menu, capes and ears, no jitter far away from 0/0 and tall worlds. How to turn them on."
 ---
 
 Many servers add the same few things to Geyser with extensions. Those need Java, so the most popular ones are built into Geyserite, from version 0.4.0 on. **All of them are off until you turn them on**, and until then nothing is different from Geyser.
@@ -11,6 +11,7 @@ Many servers add the same few things to Geyser with extensions. Those need Java,
 | [Menu](#menu) | `/geyser menu` with the off hand, statistics, the player list and more | `menu` |
 | [Capes and ears](#capes-and-ears) | Bedrock players see capes from OptiFine, MinecraftCapes and LabyMod | `cosmetics` |
 | [No jitter far away](#no-jitter-far-away) | At 100,000 blocks from 0/0, the world is as smooth as at the spawn | `fix-distance-jitter` |
+| [Tall worlds](#tall-worlds) | Bedrock players see and build at every height, for example at y = 1950. From version 0.5.0 on | `show-tall-worlds` |
 
 They are in the section `extras` of [`config.yml`](/geyserite/configuration). If your file doesn't have it, add it yourself. Restart Geyserite after a change.
 
@@ -26,6 +27,7 @@ extras:
     capes: true
     ears: true
   fix-distance-jitter: true
+  show-tall-worlds: true
 ```
 
 ## Actions
@@ -113,8 +115,28 @@ What players notice:
 
 If a player joins, teleports or changes the world within 8,192 blocks of 0/0, everything is as without the option. [Details for owners of servers](https://github.com/minekube/geyserite/blob/main/docs/extras.md#no-jitter-far-away), such as for resource packs that use positions.
 
+## Tall worlds
+
+A data pack can make a world up to 4,064 blocks high, but Bedrock shows at most those from -512 to 512, and in the nether 128. Bedrock players who go higher see nothing around them. With this they see and build everywhere:
+
+```yaml
+extras:
+  show-tall-worlds: true
+```
+
+The game of each player still has only a part of the world from top to bottom, but that part follows them up and down. Your Java server and its plugins don't notice. It also shows what is above the roof of the nether.
+
+What players notice:
+
+- **They see a part of the world.** From high up, the ground is missing if it is more than some 200 to 500 blocks below.
+- **Now and then the world loads again**, about once every 224 blocks up or down in a tall overworld. Nobody falls or leaves their vehicle.
+- **The coordinates are above the hotbar** while the game shows another height than the real one.
+- **Some caves are too bright** if their roof is far above, as the game calculates the light itself.
+
+In a world of a usual height, the overworld looks the same as without the option. [Details for owners of servers](https://github.com/minekube/geyserite/blob/main/docs/extras.md#tall-worlds), such as for a proxy with usual and tall worlds.
+
 ## Is something missing?
 
 Some extensions for Geyser aren't needed at all, as [resource packs, mapping files or a plugin](/geyserite/custom-content#extensions) do the same. If your server needs another one, [tell us](https://github.com/minekube/geyserite/issues) which.
 
-The actions and the menu are ported from [GeyserPlus](https://github.com/leemwood/GeyserPlus), which continues GeyserExtras by LetsGoAway, and capes and ears from [ThirdPartyCosmetics](https://github.com/GeyserMC/ThirdPartyCosmetics) by GeyserMC. Thank you! If one of them doesn't work in Geyserite, please tell us and not them.
+The actions and the menu are ported from [GeyserPlus](https://github.com/leemwood/GeyserPlus), which continues GeyserExtras by LetsGoAway, and capes and ears from [ThirdPartyCosmetics](https://github.com/GeyserMC/ThirdPartyCosmetics) by GeyserMC. The idea for the tall worlds is from [Hauteur](https://github.com/MaxLananas/MyHauteur) by MaxLananas. Thank you! If one of them doesn't work in Geyserite, please tell us and not them.

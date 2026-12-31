@@ -33,6 +33,7 @@ The jar has only about 50 KB. It starts Geyserite as a program next to your serv
 - It tells the program the address of your server, and finds [Floodgate](/geyserite/accounts).
 - It writes the lines of the program into the log of your server.
 - It starts the program again if it crashes, with longer and longer pauses. After ten crashes in a row it gives up and says so.
+- It says in that log after the start if there is a newer version, from version 0.5.0 on.
 - It stops the program with your server. Nothing stays behind and keeps the port, even if the server is killed.
 
 **The program is downloaded at the first start**, about 35 MB, from the release of the same version on GitHub. The jar has the SHA-256 checksum of that file in it and starts no other. It stays in the folder `bin` for the next starts. If you update the jar, it downloads the new program and removes the old one.

@@ -102,4 +102,6 @@ New-NetFirewallRule -DisplayName Geyserite -Direction Inbound -Action Allow -Pro
 
 ## Update it
 
+When there is a newer version, the console says so shortly after the start, with a link to the download. That is from version 0.5.0 on. To turn it off, set `notify-on-new-bedrock-update: false`.
+
 Stop Geyserite, replace the file with that of the [latest release](/geyserite/downloads#programs), and start it again. Your config is updated by itself.
