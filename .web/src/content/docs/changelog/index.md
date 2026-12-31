@@ -3,7 +3,7 @@ title: Changelog
 description: "What's new in Connect, Gate, Geyserite and everything else we build."
 template: splash
 tableOfContents: false
-latestBatch: December 30, 2026
+latestBatch: December 31, 2026
 ---
 
 
@@ -20,6 +20,8 @@ Entries link to the public release that contains the change. Parts of the platfo
 Subscribe to this page with <a href="/changelog.rss" target="_blank" rel="noreferrer">RSS</a>. Longer write-ups go on the [blog](/blog/).
 
 </details>
+
+<!--@include: ./2026-12-31.md-->
 
 <!--@include: ./2026-12-30.md-->
 
