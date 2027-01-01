@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "check:docs": "node scripts/check-docs.mjs",
+    "check:docs": "node scripts/check-docs.mjs && node scripts/check-gate-docs.mjs",
     "check:changelog-posts": "node scripts/check-changelog-posts.mjs",
     "check:crawler-records": "bun scripts/check-crawler-records.mjs",
     "check:changelog-layout": "bun run build && node scripts/check-changelog-layout.mjs",
@@ -14,6 +14,7 @@
     "check:plugin-download": "node scripts/check-plugin-download.mjs",
     "build": "astro build && node scripts/check-llms.mjs",
     "build:draft": "CONNECT_DOCS_DRAFT=1 astro build --force && CONNECT_DOCS_DRAFT=1 node scripts/check-llms.mjs",
+    "sync:gate": "bun scripts/sync-gate.ts",
     "test:worker": "node --test scripts/workers-migration.test.mjs scripts/launch-redirects.test.mjs",
     "deploy:worker": "bun run build && wrangler deploy",
     "deploy:worker:canary": "CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy",

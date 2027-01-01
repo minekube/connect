@@ -21,6 +21,8 @@ const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ico
 const dlIco = svg('download')
 const extIco = svg('external')
 const arrowIco = svg('arrow')
+const copyIco = svg('copy')
+const doneIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 ---
 
 <div class="mk-cd" data-cd>
@@ -36,7 +38,9 @@ const arrowIco = svg('arrow')
     return (
       <div class="cd-panel" role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
         <div class="cd-actions">
-          {p.file ? (
+          {p.command ? (
+            <div class="cd-cmd"><code tabindex="0" aria-label={`Command for ${p.name}`}>{p.command}</code><button type="button" data-cd-copy={p.command} aria-label="Copy the command"><span class="c" set:html={copyIco} /><span class="d" set:html={doneIco} /></button></div>
+          ) : p.file ? (
             <a class="mk-dlb" href={`${releaseUrl}/${p.file}`} download>
               <span class="i" set:html={dlIco} />
               <span class="t"><strong>Download {p.file}</strong>{meta && <small>{meta}</small>}</span>
@@ -47,7 +51,7 @@ const arrowIco = svg('arrow')
               <span class="t"><strong>{p.action.text}</strong><small>{meta}</small></span>
             </a>
           )}
-          {quickstart && !p.guide && <a class="cd-qs" href={next.href}>{next.text}<span set:html={arrowIco} /></a>}
+          {quickstart && !p.guide && !p.command && <a class="cd-qs" href={next.href}>{next.text}<span set:html={arrowIco} /></a>}
         </div>
         <p class="cd-hint" set:html={p.hint} />
         {links && <p class="cd-links"><span>Next</span>{p.links.map(([t, h]) => <a href={h}>{t}</a>)}</p>}
@@ -66,6 +70,12 @@ const arrowIco = svg('arrow')
       x.tabIndex = on ? 0 : -1
       root.querySelector<HTMLElement>(`#${x.getAttribute('aria-controls')}`)!.hidden = !on
     })
+    root.querySelectorAll<HTMLButtonElement>('[data-cd-copy]').forEach((b) => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.cdCopy!) } catch { return }
+      b.dataset.done = ''
+      b.setAttribute('aria-label', 'Copied')
+      setTimeout(() => { delete b.dataset.done; b.setAttribute('aria-label', 'Copy the command') }, 1800)
+    }))
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => pick(t))
       t.addEventListener('keydown', (e) => {
@@ -101,6 +111,15 @@ const arrowIco = svg('arrow')
   .cd-panel { padding: 1.25rem; }
   .cd-panel[hidden] { display: none; }
   .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+  /* a command to copy; a long one wraps, so nothing is hidden */
+  .cd-cmd { display: flex; align-items: center; gap: 0.5rem; width: 100%; box-sizing: border-box; padding: 0.5rem 0.5rem 0.5rem 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; background: var(--sl-color-gray-6); }
+  .cd-cmd code { flex: 1; min-width: 0; padding: 0; background: none; font-family: var(--sl-font-mono); font-size: 0.875rem; line-height: 1.6; color: var(--sl-color-white); overflow-wrap: anywhere; }
+  .cd-cmd button { all: unset; display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.375rem; color: var(--sl-color-gray-3); cursor: pointer; }
+  .cd-cmd button:hover { background: var(--mk-hover); color: var(--sl-color-white); }
+  .cd-cmd button:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: -2px; }
+  .cd-cmd :global(svg) { display: block; width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .cd-cmd .d, .cd-cmd [data-done] .c { display: none; }
+  .cd-cmd [data-done] .d { display: block; color: var(--mk-orange-text); }
   .cd-qs { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9375rem; font-weight: 500; color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
   .cd-qs:hover { color: var(--sl-color-white); }
   .cd-qs :global(svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }

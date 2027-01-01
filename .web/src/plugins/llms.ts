@@ -3,6 +3,8 @@ import path from 'node:path'
 import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {connector} from '../connector'
+import {gate} from '../gate'
+import {landing as gateLanding} from '../gate-landing'
 import {geyserite} from '../geyserite'
 import {landing as geyseriteLanding} from '../geyserite-landing'
 import {vivianite} from '../vivianite'
@@ -15,7 +17,7 @@ export const site = 'https://connect.minekube.com'
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
 // are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^guide\/downloads$/, /^(index|plans|team|blog|404)$/]
+const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^guide\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
@@ -58,8 +60,17 @@ function flattenHtml(src: string) {
     .replace(/<div class="mk-setups[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
       [...cards.matchAll(/<p class="mk-setup-title">([\s\S]*?)<\/p><dl>([\s\S]*?)<\/dl>/g)].map((m) =>
         `**${stripTags(m[1])}**\n\n` + [...m[2].matchAll(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((d) => `- ${stripTags(d[1])}: ${stripTags(d[2])}`).join('\n')).join('\n\n'))
+    // cards: one list item each, with the points of the card under it
+    .replace(/<div class="mk-cards[^"]*">\n([\s\S]*?)\n<\/div>/g, (_, cards: string) =>
+      [...cards.matchAll(/^<(a|div)(?: href="([^"]+)"[^>]*)?>([\s\S]*?)<\/\1>$/gm)].map(([, , href, card]) => {
+        const title = stripTags(card.match(/<strong>([\s\S]*?)<\/strong>/)![1])
+        const text = [card.match(/<span>([\s\S]*?)<\/span>/)?.[1], card.match(/<em class="c-tag">([\s\S]*?)<\/em>/)?.[1].replace(/^(.*)$/, '($1)')].filter(Boolean).map((s) => stripTags(s!)).join(' ')
+        return [`- **${href ? `[${title}](${href})` : title}${text ? ':' : ''}**${text ? ` ${text}` : ''}`, ...[...card.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => `  - ${stripTags(m[1])}`)].join('\n')
+      }).join('\n'))
     // the Games picture and the call-to-action buttons
     .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
+    // a button that says a word out loud
+    .replace(/^<div class="mk-say[^"]*">.*<\/div>$/gm, '')
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // layout wrappers around plain markdown keep only their content
@@ -73,6 +84,7 @@ function flattenHtml(src: string) {
 export function toMarkdown(e: CollectionEntry<'docs'>) {
   // the landings of the products are components; their twins are written from the same words
   if (e.id === 'games') return gamesLandingMarkdown(site)
+  if (e.id === 'gate') return landingMarkdown(site, gateLanding)
   if (e.id === 'geyserite') return landingMarkdown(site, geyseriteLanding)
   if (e.id === 'vivianite') return landingMarkdown(site, vivianiteLanding)
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))

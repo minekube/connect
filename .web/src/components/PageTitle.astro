@@ -13,8 +13,8 @@ const isPost = id.startsWith('blog/') && data.date
 const author = typeof data.author === 'string' ? {name: data.author} : data.author
 // Pages that render their own header (changelog) hide the default title.
 const own = id === 'changelog'
-// Product landings (Connect home, Games, Geyserite, Vivianite) render their own hero.
-const home = id === '' || id === 'index' || id === 'games' || id === 'geyserite' || id === 'vivianite'
+// Product landings (Connect home, Games, Gate, Geyserite, Vivianite) render their own hero.
+const home = id === '' || id === 'index' || id === 'games' || id === 'gate' || id === 'geyserite' || id === 'vivianite'
 // The docs overview (/guide/), after Cloudflare's docs home: title and search, the fastest first step per platform,
 // the paths into the docs, popular guides with their use-case visuals, and the latest posts. The page's own prose follows.
 const overview = id === 'guide'
@@ -30,7 +30,7 @@ const findGroup = (items: SbEntry[], group?: string): string | undefined => {
 const crumb = docs ? findGroup(Astro.locals.starlightRoute.sidebar as SbEntry[]) : undefined
 // the first crumb opens the product's start: Connect's docs, or the landing page of another product
 const crumbTopic = Astro.locals.starlightSidebarTopics.topics.find((topic) => topic.isCurrent)
-const landings: Record<string, string> = {'Minekube Games': '/games/', Geyserite: '/geyserite/', Vivianite: '/vivianite/'}
+const landings: Record<string, string> = {'Minekube Games': '/games/', 'Gate Proxy': '/gate/', Geyserite: '/geyserite/', Vivianite: '/vivianite/'}
 const crumbHome = crumbTopic && landings[crumbTopic.label] ? {text: crumbTopic.label, link: landings[crumbTopic.label]} : {text: 'Docs', link: crumbTopic?.link ?? '/guide/'}
 const md = docs && !data.draft && isLlmsPage(id) ? mdPath(id) : undefined
 // The paths into the docs, one per sidebar section.
@@ -135,7 +135,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     )}
     <span id={legacyId} class="mk-legacy-anchor"></span>
     <h1 id={PAGE_TITLE_ID}>
-      {data.title}
+      {data.titleIcon && <img class="mk-title-icon" src={`/images/logos/${data.titleIcon}.svg`} alt="" width="32" height="32" />}{data.title}
       {data.titleBadge && <span class={`mk-badge mk-badge-${data.titleBadge.type}`}>{data.titleBadge.text}</span>}
     </h1>
     {md && (

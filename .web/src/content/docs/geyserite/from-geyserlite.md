@@ -20,7 +20,7 @@ bedrock:
     engine: geyserite
 ```
 
-`configOverrides` and the Floodgate key work the same. The [guide of Gate](https://gate.minekube.com/guide/bedrock#the-geyserite-engine) has all options.
+`configOverrides` and the Floodgate key work the same. The [guide of Gate](/gate/bedrock#the-geyserite-engine) has all options.
 
 ## Minekube Connect
 

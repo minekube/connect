@@ -12,6 +12,8 @@ export type Platform = {
   icon: string
   /** the file of the release, empty for a platform that has none */
   file: string
+  /** a command to copy, in place of the button */
+  command?: string
   /** the button of a platform without a file */
   action?: {text: string; meta: string; href: string; external?: boolean}
   /** its button already opens the guide, so the link of the product next to it is left out */

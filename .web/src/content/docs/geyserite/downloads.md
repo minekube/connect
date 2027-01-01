@@ -13,7 +13,7 @@ Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api). The [plugin
 
 ## Gate
 
-[Gate](https://gate.minekube.com/guide/bedrock) has Geyserite built in, so there is nothing to download by hand. Turn it on in the `config.yml` of Gate:
+[Gate](/gate/bedrock) has Geyserite built in, so there is nothing to download by hand. Turn it on in the `config.yml` of Gate:
 
 ```yaml
 config:

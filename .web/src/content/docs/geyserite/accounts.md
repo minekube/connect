@@ -34,11 +34,11 @@ Whoever has `key.pem` can join your server as anybody. Never send it to somebody
 
 ## With Gate, Floodgate is built in
 
-[Gate](https://gate.minekube.com/guide/bedrock) does the job of Floodgate itself. With `bedrock: true` it makes the key, starts Geyserite with it, and logs Bedrock players in with their Xbox account. You install nothing on the servers behind it, and there is no `auth-type` to set.
+[Gate](/gate/bedrock) does the job of Floodgate itself. With `bedrock: true` it makes the key, starts Geyserite with it, and logs Bedrock players in with their Xbox account. You install nothing on the servers behind it, and there is no `auth-type` to set.
 
-- **Names start with `_`**, such as `_Steve`. Change it with [`usernameFormat`](https://gate.minekube.com/guide/bedrock#username-formatting).
-- **Does a plugin on your server ask Floodgate?** Then keep Floodgate there, and [let Gate pass the data on](https://gate.minekube.com/guide/bedrock#backend-floodgate-compatibility).
-- **Did your players use Floodgate before?** Gate gives them another UUID, so their inventories and permissions stay behind. To keep the old one, pass the data on as above, with Velocity forwarding and [`unlinkedIdentity: floodgate`](https://gate.minekube.com/guide/bedrock#giving-unlinked-players-an-identity-the-backend-floodgate-can-resolve).
+- **Names start with `_`**, such as `_Steve`. Change it with [`usernameFormat`](/gate/bedrock#username-formatting).
+- **Does a plugin on your server ask Floodgate?** Then keep Floodgate there, and [let Gate pass the data on](/gate/bedrock#backend-floodgate-compatibility).
+- **Did your players use Floodgate before?** Gate gives them another UUID, so their inventories and permissions stay behind. To keep the old one, pass the data on as above, with Velocity forwarding and [`unlinkedIdentity: floodgate`](/gate/bedrock#giving-unlinked-players-an-identity-the-backend-floodgate-can-resolve).
 
 ## Without Floodgate
 

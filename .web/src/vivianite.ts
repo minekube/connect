@@ -10,9 +10,9 @@ const hint = (command: string) => `Start it between your proxy and your server: 
 export const platforms: Platform[] = [
   {
     name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', tag: 'Built in', guide: true,
-    action: {text: 'Turn it on in Gate', meta: 'Opens the Gate guide', href: 'https://gate.minekube.com/guide/multi-version', external: true},
+    action: {text: 'Turn it on in Gate', meta: 'Opens the Gate guide', href: '/gate/multi-version'},
     hint: "Set <code>via.enabled: true</code> in Gate's <code>config.yml</code>. Gate downloads Vivianite, starts it, and leads your players through it.",
-    links: [['With Gate', '/vivianite/gate'], ['Coming from vialite', '/vivianite/from-vialite'], ['Install Gate', 'https://gate.minekube.com/guide/install/']],
+    links: [['With Gate', '/vivianite/gate'], ['Coming from vialite', '/vivianite/from-vialite'], ['Install Gate', '/gate/install/']],
   },
   {name: 'Linux', icon: '/images/logos/linux.svg', file: 'vivianite-linux-amd64', hint: hint('./vivianite-linux-amd64'), links},
   {name: 'Windows', icon: '/images/logos/windows.svg', file: 'vivianite-windows-amd64.exe', hint: hint('vivianite-windows-amd64.exe'), links},

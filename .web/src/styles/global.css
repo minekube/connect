@@ -613,6 +613,35 @@ html { scroll-behavior: smooth; }
 .sidebar-content details[open]::details-content { block-size: auto; }
 .sidebar-content summary svg { transition: transform 0.18s cubic-bezier(.3,0,.2,1); }
 
+/* Cards side by side: what something does, or where to go next (pages of Gate). A card with a link is one link. */
+.mk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 0.75rem; margin-block: 1.25rem 1.5rem; }
+.mk-cards.two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr)); }
+/* a whole file, such as the config template of Gate, scrolls in its box, so that the text after it stays in reach */
+.sl-markdown-content pre:has(> code > :nth-child(150)) { max-height: min(44rem, 75vh); overflow: auto; overscroll-behavior: auto; }
+.mk-cards.wide-last > :last-child { grid-column: 1 / -1; }
+.mk-cards > * { display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1.15rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); background: var(--sl-color-gray-6); color: inherit; text-decoration: none; overflow: hidden; }
+.mk-cards > a { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.mk-cards > a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+.mk-cards strong { color: var(--sl-color-white); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.mk-cards :is(span, li) { color: var(--sl-color-gray-3); font-size: 0.875rem; line-height: 1.5; }
+.mk-cards ul { margin: 0.15rem 0 0; padding-left: 1.1rem; list-style: disc; }
+.mk-cards li + li { margin-top: 0.15rem; }
+.mk-cards em { margin-top: auto; padding-top: 0.5rem; color: var(--sl-color-white); font-size: 0.875rem; font-style: normal; font-weight: 550; }
+.mk-cards em:not(.c-tag)::after { content: ' →'; }
+.mk-cards em.c-tag { color: var(--mk-orange-text); font-size: 0.75rem; }
+.mk-cards .c-logo { width: 2.25rem; height: 2.25rem; margin-bottom: 0.35rem; padding: 0.35rem; box-sizing: border-box; object-fit: contain; border-radius: 0.5rem; background: #f4f4f5; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.mk-cards .c-img { width: calc(100% + 2.3rem); max-width: none; height: auto; margin: -1rem -1.15rem 0.6rem; }
+/* the diagrams of Gate have light lines, so they stand on a dark plate in both themes */
+.sl-markdown-content img[src^='/images/gate/'][src$='.svg']:not(:where(.not-content *)) { padding: 1rem; box-sizing: border-box; border-radius: var(--mk-radius); background: #17181c; }
+/* the badges of a repository stay in a row */
+.sl-markdown-content .mk-repo-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sl-markdown-content .mk-repo-badges img { display: block; height: 1.25rem; margin: 0; border-radius: 0.2rem; }
+.mk-say button { all: unset; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border: 1px solid var(--sl-color-hairline); border-radius: 999px; font-size: 0.8125rem; font-weight: 550; color: var(--sl-color-gray-2); cursor: pointer; }
+.mk-say button:hover { background: var(--mk-hover); color: var(--sl-color-white); }
+.mk-say button:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
+.mk-say svg { width: 1rem; height: 1rem; }
+.mk-title-icon { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.4em; padding: 0.14em; box-sizing: border-box; vertical-align: -0.2em; border-radius: 0.22em; background: #f4f4f5; }
+
 /* Download cards on the Downloads page, in the hero's style: one click downloads the jar. */
 /* Downloads page: one row per platform, its name and where the file goes, and the orange download button */
 .mk-dl-rows { display: grid; margin-block: 1.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius); overflow: hidden; }

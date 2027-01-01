@@ -20,6 +20,7 @@ const runWorkerFirst = [
   '/*.html',
   '/guide/*',
   '/games/*',
+  '/gate/*',
   '/geyserite/*',
   '/vivianite/*',
   '/changelog/*',

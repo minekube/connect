@@ -41,7 +41,7 @@ Vivianite speaks OTLP over HTTP (`http/protobuf`), which collectors expect on po
 
 ## With Gate
 
-If [Gate reports to a collector](https://gate.minekube.com/guide/otel/), Vivianite does too, under the name of Gate with `-vivianite` at the end. Gate uses gRPC by default, so choose the protocol that both speak:
+If [Gate reports to a collector](/gate/otel/), Vivianite does too, under the name of Gate with `-vivianite` at the end. Gate uses gRPC by default, so choose the protocol that both speak:
 
 ```bash
 export OTEL_METRICS_ENABLED=true

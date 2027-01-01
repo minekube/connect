@@ -15,6 +15,8 @@ export const collections = {
       extend: z.object({
         // shown next to the page title
         titleBadge: z.object({text: z.string(), type: z.string().default('tip')}).optional(),
+        // the logo next to the title, a file of public/images/logos without .svg
+        titleIcon: z.string().optional(),
         // blog posts
         date: z.coerce.date().optional(),
         category: z.string().optional(),

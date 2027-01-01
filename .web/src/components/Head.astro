@@ -22,15 +22,19 @@ for (const tag of route.head) {
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && isPost) tag.attrs.content = 'article'
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['guide', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
 }
+// The pages of Gate have a longer title for search results than their heading. Links that are shared show it as well.
+const gate = /^gate(\/|$)/.test(id)
+const longTitle = gate && d.head.find((tag) => tag.tag === 'title')?.content
+if (longTitle) for (const tag of route.head) if (tag.tag === 'meta' && tag.attrs?.property === 'og:title') tag.attrs.content = longTitle
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
 const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
-const image = d.imageUrl ? new URL(d.imageUrl, site).href : `${site}/og-image.png`
+const image = d.imageUrl ? new URL(d.imageUrl, site).href : gate ? `${site}/images/gate/og-image.png` : `${site}/og-image.png`
 const description = d.description ?? 'The ingress tunnel for Minecraft servers: a public address and DDoS protection for any server, even on localhost.'
 const home = path === '/'
-const docs = /^(guide|games)(\/|$)/.test(id)
+const docs = /^(guide|games|gate)(\/|$)/.test(id)
 
 const org = {'@type': 'Organization', '@id': `${site}/#org`, name: 'Minekube', url: 'https://minekube.com', logo: `${site}/minekube-logo.png`,
   sameAs: ['https://github.com/minekube', 'https://x.com/minekube', 'https://minekube.com/discord']}

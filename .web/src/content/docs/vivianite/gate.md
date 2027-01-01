@@ -3,7 +3,7 @@ title: "Vivianite with Gate"
 description: "Turn on Vivianite in Gate with one line, choose the engine, pin a version, and use it without a connection to GitHub."
 ---
 
-[Gate](https://gate.minekube.com) has Vivianite built in. Turn it on in the `config.yml` of Gate and restart it:
+[Gate](/gate/) has Vivianite built in. Turn it on in the `config.yml` of Gate and restart it:
 
 ```yaml
 config:
@@ -16,7 +16,7 @@ Gate downloads Vivianite, starts it, and sends players through it to all of your
 ## What it needs
 
 - **Gate in its classic mode.** Gate Lite passes connections on without reading them, so there is nothing to translate.
-- **Servers that trust Gate**, with online mode off and [forwarding](https://gate.minekube.com/guide/config/) set up, as without Vivianite.
+- **Servers that trust Gate**, with online mode off and [forwarding](/gate/config/) set up, as without Vivianite.
 - **Servers from 1.8 on.** For older ones, choose vialite below.
 
 ## Choose what translates
@@ -50,8 +50,8 @@ config:
     # offline: true                       # never download
 ```
 
-All options are in the [guide of Gate](https://gate.minekube.com/guide/multi-version).
+All options are in the [guide of Gate](/gate/multi-version).
 
 ## Bedrock players too
 
-With [`bedrock: true`](https://gate.minekube.com/guide/bedrock), Bedrock players come through [Geyserite](/geyserite/) to Gate, and from there through Vivianite to a server of any supported version.
+With [`bedrock: true`](/gate/bedrock), Bedrock players come through [Geyserite](/geyserite/) to Gate, and from there through Vivianite to a server of any supported version.

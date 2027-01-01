@@ -25,6 +25,7 @@ const typesByPath = new Map();
 const knownGroups = new Map([
   ["/games/", "Minekube Games"],
   ["/games/paper-quickstart", "Minekube Games / Games guides"],
+  ["/gate/lite", "Gate Proxy / Features"],
   ["/geyserite/plugin", "Geyserite / Get started"],
   ["/vivianite/standalone", "Vivianite / Get started"],
   ["/guide/quick-start", "Get started"],
@@ -44,7 +45,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
       .children,
   );
-  const productName = { games: "Minekube Games", geyserite: "Geyserite", vivianite: "Vivianite" }[path.split("/")[1]];
+  const productName = { games: "Minekube Games", gate: "Gate Proxy", geyserite: "Geyserite", vivianite: "Vivianite" }[path.split("/")[1]];
   const expectedProduct = productName ? path.split("/")[1] : "connect";
   const title = select("main h1", tree);
   const group = select('details:has(a[aria-current="page"]) summary span', tree);

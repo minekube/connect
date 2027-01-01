@@ -23,9 +23,13 @@ are reflected live without having to restart the server.
 
 ### Where things live
 
-- `src/content/docs/` - every page: `guide/`, `blog/`, `changelog/`, plus the
+- `src/content/docs/` - every page: `guide/`, `gate/`, `geyserite/`, `vivianite/`, `games/`, `blog/`,
+  `changelog/`, plus the
   home page (`index.mdx`), `plans.mdx` and `team.mdx`. Paths map
   1:1 to URLs.
+- `src/gate-files/` - copies of files of the [Gate repository](https://github.com/minekube/gate) that the pages in
+  `gate/` show. `bun run sync:gate <checkout of Gate>` updates them, and the workflow `docs-sync-gate` opens a pull
+  request when they changed. Never edit them here.
 - `src/components/` - Starlight overrides (`Header`, `Head`, `PageTitle`,
   `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the home page
   (`Home.astro`), changelog shell, blog list, team and the Vue components for
