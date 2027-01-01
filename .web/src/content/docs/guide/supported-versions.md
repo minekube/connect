@@ -3,7 +3,7 @@ title: "Supported client versions"
 description: "The Minecraft Java and Bedrock client versions each Connect endpoint advertises right now, and the Minecraft server versions the connector plugin declares support for — generated from live server-list pings and the plugin's published release listing."
 ---
 
-> Generated 2027-01-01T00:07:54Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
+> Generated 2027-01-01T04:06:59Z by `connect-supported-versions` from live server-list pings and the connector plugin's published release listing — do not edit by hand. Each endpoint row was measured on the endpoint named in it, and the connector row on the release and platform listing named in it; anything that did not answer or could not be read is listed as unmeasured instead of showing an old number.
 
 ## Can my players join?
 
@@ -68,9 +68,9 @@ This page cannot see which connector version your server runs — check the jar 
 
 ## Sources
 
-- live pings at 2027-01-01T00:07:54Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
+- live pings at 2027-01-01T04:06:59Z: `evilsmp.play.minekube.net:25565`, `funcrafts.play.minekube.net:25565`, `testing69.play.minekube.net:19132`, `testing69.play.minekube.net:25565`
 - bedrock upstream: GeyserMC/Geyser@master core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java (newest registered codec)
 - java upstream: piston-meta version_manifest_v2.json latest.release (newest released Java client)
-- Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.15 -> minekube/geyserlite@v0.7.15 build/geyser.version -> GeyserMC/Geyser@58c6313e8fab core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
+- Bedrock accepted range: minekube/moxy@main go.mod go.minekube.com/geyserlite=v0.7.16 -> minekube/geyserlite@v0.7.16 build/geyser.version -> GeyserMC/Geyser@58c6313e8fab core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java
 - Connector plugin server-version window: minekube/connect-java releases (newest published, non-prerelease) -> minekube/connect-java@0.16.4 spigot/src/main/resources/plugin.yml api-version=1.13 -> hangar.papermc.io minekube/Connect 0.16.4 platformDependencies.PAPER
 - one endpoint on demand: the same probe measures a single `<host>[:<port>]` at the moment you ask, so that answer is never a quote of this snapshot.
