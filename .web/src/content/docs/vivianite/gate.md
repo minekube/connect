@@ -30,9 +30,11 @@ config:
 
 | `engine` | What runs |
 | --- | --- |
-| `auto` | Vivianite. Only if your config already says which vialite to run, with `version`, `binaryPath`, `libraryPath`, `mirror`, `offline` or `mode: embedded`, Gate keeps vialite. This is the default |
+| `auto` | Vivianite |
 | `vivianite` | Always Vivianite |
 | `vialite` | Always [vialite](/vivianite/from-vialite). It is retired, but can also speak to servers older than 1.8 |
+
+Without this line, Gate takes Vivianite too. Only a config that already says which vialite to run, with `version`, `binaryPath`, `libraryPath`, `mirror`, `offline` or `mode: embedded`, keeps vialite.
 
 ## Pin a version, or start without a download
 
