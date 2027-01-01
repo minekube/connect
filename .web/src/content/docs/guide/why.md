@@ -7,6 +7,19 @@ New Minecraft servers struggle to find their first players, and players have no 
 
 If you are new to Connect, read the [introduction](/guide/) first.
 
+## More than a tunnel
+
+A tunnel carries bytes to your server. Connect understands them: every edge of the network runs the translators for Bedrock and for other Java versions, and Minekube keeps them up to date.
+
+| | A tunnel that only passes bytes on | Connect |
+| --- | --- | --- |
+| **Bedrock players** on a Java server | You install Geyser, give it a port and a tunnel, and update it | Translated at the edge, under the same address. [How it works](/guide/bedrock) |
+| **Players with another Java version** | You install ViaVersion and its friends, and update them | Translated at the edge. [Supported versions](/guide/supported-versions) |
+| **A new Minecraft version comes out** | Your players wait until you have updated | We update the edges |
+| **Your home network** | No port to open | No port to open |
+
+This is possible because the edges are made of [Gate](https://gate.minekube.com), a Minecraft proxy. It speaks the protocol of the game, with [Geyserite](/geyserite/) for Bedrock next to it.
+
 ## <a id="table-of-contents"></a><a id="connect-is-for-everyone"></a>Who Connect is for
 
 Connect is for small server owners, large network operators, developers who integrate Connect into their projects, and players.
@@ -61,19 +74,6 @@ As a result, players keep returning to the same servers and miss new ones.
 | Organic traffic | Players find your server in the in-game server browser and join directly, with no address to copy into their client. |
 | Network effect | Creators link servers to get passive advertising and more traffic. Players come because they find more new servers and content with their friends. Each side attracts the other, similar to the effect seen on TikTok. |
 | Equal opportunity | Traditional server listings have [drawbacks](#lack-of-server-discovery). Connect gives new and smaller creators a fair chance to be discovered. |
-
-## More than a tunnel
-
-A tunnel carries bytes to your server. Connect understands them: every edge of the network runs the translators for Bedrock and for other Java versions, and Minekube keeps them up to date.
-
-| | A tunnel that only passes bytes on | Connect |
-| --- | --- | --- |
-| **Bedrock players** on a Java server | You install Geyser, give it a port and a tunnel, and update it | Translated at the edge, under the same address. [How it works](/guide/bedrock) |
-| **Players with another Java version** | You install ViaVersion and its friends, and update them | Translated at the edge. [Supported versions](/guide/supported-versions) |
-| **A new Minecraft version comes out** | Your players wait until you have updated | We update the edges |
-| **Your home network** | No port to open | No port to open |
-
-This is possible because the edges are made of [Gate](https://gate.minekube.com), a Minecraft proxy. It speaks the protocol of the game, with [Geyserite](/geyserite/) for Bedrock next to it.
 
 ## Why Minecraft
 
