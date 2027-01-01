@@ -567,7 +567,7 @@ bedrock:
 
 :::
 
-### Manual Setup (Advanced)
+### Manual Setup (Advanced) <a id="manual-setup"></a>
 
 For users who want to manage their own Geyser installation:
 
