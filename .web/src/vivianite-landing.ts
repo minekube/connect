@@ -70,7 +70,7 @@ export const landing: Landing = {
     text: 'The running Java of Via and Vivianite get the same packets, and have to give the same bytes. Then the real game joins, unchanged, and everything that it was sent is compared as well.',
     facts: [
       {value: '102', text: 'steps from one version to the next, each one compared'},
-      {value: '18', text: 'versions of the real game joined, from 1.7.10 to 26.4.1'},
+      {value: '19', text: 'versions of the real game joined, from 1.7.10 to 26.4.1'},
     ],
     link: {text: 'How it stays the same as Via', href: '/vivianite/how-it-works'},
     picture: {

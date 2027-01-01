@@ -117,7 +117,7 @@ Packets that somebody made up have a weakness: nobody makes up what they don't t
 
 We start it with [HeadlessMc](https://github.com/headlesshq/headlessmc): the unchanged Minecraft client, only without a picture. It joins a real server through Vivianite, and the server shows it everything it has, each block, item, entity, particle and sound. Vivianite writes down what comes in, and afterwards Java has to answer for the same session.
 
-18 versions of the game did this on a 26.4.1 server, from 1.7.10 to 26.4.1, and others on older servers down to 1.8.8. Then they played, with a mod that presses the keys: they walked, dug, built, opened chests, crafted, hit a chicken, ate, shot with a bow, wrote on a sign, rode a boat, died and came back. After each thing we asked the server whether it had understood.
+19 versions of the game did this on a 26.4.1 server, from 1.7.10 to 26.4.1, and others on older servers down to 1.8.8. Then they played, with a mod that presses the keys: they walked, dug, built, opened chests, crafted, hit a chicken, ate, shot with a bow, wrote on a sign, rode a boat, died and came back. After each thing we asked the server whether it had understood.
 
 In the end, every recorded session was the same as with Java, byte by byte. But not at the start. The real clients found four things that made-up packets had never shown:
 

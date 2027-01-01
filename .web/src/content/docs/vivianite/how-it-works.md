@@ -25,7 +25,7 @@ The original runs next to Vivianite, with the same packets, the same clock and t
 
 ## The real game
 
-18 versions of the game, from 1.7.10 to 26.4.1, joined a server with 26.4.1. Others joined older servers, from 1.8.8 to 1.21.4. Each was shown every block, item, entity, particle and sound that the server knows. In all recorded sessions, the bytes were the same as those of Via.
+19 versions of the game, from 1.7.10 to 26.4.1, joined a server with 26.4.1. Others joined older servers, from 1.8.8 to 1.21.4. Each was shown every block, item, entity, particle and sound that the server knows. In all recorded sessions, the bytes were the same as those of Via.
 
 Many of them played too: they walked, dug, built, used chests, crafted, fought, ate, rode a boat, died and came back. For each of these things, the server was asked whether it had understood.
 
