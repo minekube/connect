@@ -1,4 +1,11 @@
-[![Logo](.web/public/og-image.png)](https://connect.minekube.com)
+<p align="center">
+  <a href="https://connect.minekube.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/header-dark.svg">
+      <img src=".github/assets/header-light.svg" alt="Connect: put any Minecraft server online. No open port, no IP to share." width="960">
+    </picture>
+  </a>
+</p>
 
 # Minekube Connect
 
