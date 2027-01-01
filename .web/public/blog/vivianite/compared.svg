@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" width="1472" height="961" role="img" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+<title>The same packets go through the Via that runs in Java and through Vivianite, and what comes out is compared byte by byte</title>
+<rect width="720" height="470" rx="14" fill="#1b1c20"/>
+<path d="M300 98v18q0 14-14 14H198q-14 0-14 14v22m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M420 98v18q0 14 14 14h88q14 0 14 14v22m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M184 256v26m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M536 256v26m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M184 336v16" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M536 336v16" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="24" width="420" height="74" rx="10" fill="#20394d" stroke="#41b9ff" stroke-width="2"/><text x="360" y="54.86" font-size="23" font-weight="600" fill="#fff">The same packets</text><text x="360" y="81.86" font-size="19" fill="#d3d4d9">invented, or recorded from the real game</text>
+<rect x="44" y="172" width="280" height="84" rx="10" fill="#34312b" stroke="#e8dcc0" stroke-width="2"/><text x="184" y="207.86" font-size="23" font-weight="600" fill="#fff">Via</text><text x="184" y="234.86" font-size="19" fill="#d3d4d9">the original, in Java</text>
+<rect x="396" y="172" width="280" height="84" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="536" y="207.86" font-size="23" font-weight="600" fill="#fff">Vivianite</text><text x="536" y="234.86" font-size="19" fill="#d3d4d9">the port, in Rust</text>
+<rect x="44" y="288" width="280" height="48" rx="10" fill="#2b2d33" stroke="#6d6f78" stroke-width="2"/><text x="184" y="319.36" font-size="23" font-weight="600" fill="#fff">Every byte</text>
+<rect x="396" y="288" width="280" height="48" rx="10" fill="#2b2d33" stroke="#6d6f78" stroke-width="2"/><text x="536" y="319.36" font-size="23" font-weight="600" fill="#fff">Every byte</text>
+<rect x="100" y="352" width="520" height="88" rx="10" fill="#f1efe9" stroke="#f1efe9" stroke-width="2"/><text x="360" y="389.86" font-size="23" font-weight="700" fill="#1b1c20">Compared, byte by byte</text><text x="360" y="416.86" font-size="19" fill="#1b1c20">Java decides who is right</text>
+</svg>

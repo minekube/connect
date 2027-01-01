@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="1472" height="736" role="img" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+<title>Players with 1.8.9, 1.20.1 and 26.4.1 join a proxy, which logs them in. Behind it, Vivianite translates to the version of the server</title>
+<rect width="720" height="360" rx="14" fill="#1b1c20"/>
+<rect x="24" y="48" width="116" height="48" rx="10" fill="#20394d" stroke="#41b9ff" stroke-width="2"/><text x="82" y="79.36" font-size="23" font-weight="600" fill="#fff">1.8.9</text>
+<rect x="24" y="156" width="116" height="48" rx="10" fill="#20394d" stroke="#41b9ff" stroke-width="2"/><text x="82" y="187.36" font-size="23" font-weight="600" fill="#fff">1.20.1</text>
+<rect x="24" y="264" width="116" height="48" rx="10" fill="#20394d" stroke="#41b9ff" stroke-width="2"/><text x="82" y="295.36" font-size="23" font-weight="600" fill="#fff">26.4.1</text>
+<path d="M140 72h12q14 0 14 14v80q0 14 14 14h10" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 288h12q14 0 14-14v-80q0-14 14-14h10" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M140 180h56m-8-7 8 7-8 7" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="204" y="130" width="130" height="100" rx="10" fill="#2b2d33" stroke="#6d6f78" stroke-width="2"/><text x="269" y="173.86" font-size="23" font-weight="600" fill="#fff">Proxy</text><text x="269" y="200.86" font-size="19" fill="#d3d4d9">logs them in</text>
+<path d="M334 180h32m-8-7 8 7-8 7" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="374" y="130" width="154" height="100" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="451" y="173.86" font-size="23" font-weight="600" fill="#fff">Vivianite</text><text x="451" y="200.86" font-size="19" fill="#d3d4d9">translates</text>
+<path d="M528 180h32m-8-7 8 7-8 7" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="568" y="130" width="128" height="100" rx="10" fill="#2b2d33" stroke="#6d6f78" stroke-width="2"/><text x="632" y="173.86" font-size="23" font-weight="600" fill="#fff">Server</text><text x="632" y="200.86" font-size="19" fill="#d3d4d9">1.21.4</text>
+<text x="82" y="30" font-size="19" fill="#d3d4d9" >Players</text>
+</svg>

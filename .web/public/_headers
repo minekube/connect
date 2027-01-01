@@ -40,6 +40,9 @@
 /blog/minekube-control-plane
   Content-Type: text/html; charset=utf-8
 
+/blog/vivianite
+  Content-Type: text/html; charset=utf-8
+
 /plans
   Content-Type: text/html; charset=utf-8
 

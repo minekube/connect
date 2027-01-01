@@ -12,6 +12,7 @@ export const GET: APIRoute = async () => {
     ['Docs', (id) => id === 'guide' || id.startsWith('guide/')],
     ['Minekube Games', (id) => id === 'games' || id.startsWith('games/')],
     ['Geyserite (Bedrock players on any Java server, without Connect)', (id) => id === 'geyserite' || id.startsWith('geyserite/')],
+    ['Vivianite (Java players and servers of different Minecraft versions together)', (id) => id === 'vivianite' || id.startsWith('vivianite/')],
     ['Changelog', (id) => id === 'changelog' || id.startsWith('changelog/')],
     ['Blog', (id) => id.startsWith('blog/')],
     ['About', () => true],

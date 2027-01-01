@@ -1,23 +1,28 @@
 ---
-// The Geyserite landing page, in the language of the Connect home and the Games landing: one promise with the film,
-// the download for your server and the three steps, then why, the memory true to scale, how it is compared with Geyser,
-// which way fits which setup, and the way over from Geyser.
-// The words live in ../geyserite-landing.ts (shared with /geyserite.md).
+// The landing page of a product (Geyserite, Vivianite), in the language of the Connect home and the Games landing: one
+// promise with the film, the download for your server and the three steps, then why, the memory true to scale, how it is
+// compared with the original, which way fits which setup, and the way over from what you run today.
+// The words live in ../geyserite-landing.ts and ../vivianite-landing.ts (shared with /geyserite.md and /vivianite.md).
 import ConnectorDownload from './ConnectorDownload.astro'
-import {geyserite} from '../geyserite'
-import {benefits, film, hero, legal, memory, move, news, same, setups, start, thanks} from '../geyserite-landing'
+import VersionRange from './VersionRange.astro'
+import type {Landing} from '../product-landing'
 import {memoryFigure} from '../plugins/benchmark.mjs'
 import {icon} from '../icons'
+
+interface Props {
+  landing: Landing
+}
+const {product, name, hero, news, film, start, range, benefits, memory, same, setups, move, legal, thanks} = Astro.props.landing
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 /** `code` in a line is shown as code, and a number keeps its unit */
 const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (MB|MiB)/g, '$1&nbsp;$2')
 const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
 const down = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('download')}</svg>`
-const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
+const chart = memoryFigure(memory.results)
 ---
 
-<div class="mk-geyserite not-content">
+<div class:list={['mk-product', `of-${name}`, 'not-content']}>
   <section class="hero wrap" aria-labelledby="_top">
     <div class="hero-copy">
       <a class="news" href={news.link}><span class="news-tag">New</span><span>{news.title}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
@@ -30,7 +35,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
     </div>
     <figure class="film hero-film">
       <button type="button" data-film={film.src} aria-label={film.label}>
-        <img src="/blog/geyserite/preview-1600.webp" srcset="/blog/geyserite/preview-800.webp 800w, /blog/geyserite/preview-1600.webp 1600w" sizes="(min-width: 56rem) 42vw, 100vw" alt={film.alt} width="1600" height="840" fetchpriority="high" />
+        <img src={`${film.poster}-1600.webp`} srcset={`${film.poster}-800.webp 800w, ${film.poster}-1600.webp 1600w`} sizes="(min-width: 56rem) 42vw, 100vw" alt={film.alt} width="1600" height="840" fetchpriority="high" />
         <span class="play" aria-hidden="true"></span>
       </button>
     </figure>
@@ -44,9 +49,20 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
       <ol class="steps">
         {start.steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
       </ol>
-      <ConnectorDownload product={geyserite} id="geyserite" links />
+      <ConnectorDownload product={product} id={name} links />
     </div>
   </section>
+
+  {range && (
+    <section class="wrap" aria-labelledby={range.id}>
+      <div class="sec-head">
+        <h2 id={range.id}>{range.title}</h2>
+        <p>{range.text}</p>
+      </div>
+      <div class="range"><VersionRange {...range} /></div>
+      <a class="more" href={range.link.href}>{range.link.text}</a>
+    </section>
+  )}
 
   <section class="wrap" aria-labelledby={benefits.id}>
     <h2 id={benefits.id}>{benefits.title}</h2>
@@ -71,12 +87,14 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
   </section>
 
   <section class="split mirror wrap" aria-labelledby={same.id}>
-    <figure class="film">
-      <button type="button" data-film={same.film.src} aria-label={same.film.label}>
-        <img src={same.film.poster} alt="" width="1600" height="900" loading="lazy" decoding="async" />
-        <span class="play" aria-hidden="true"></span>
-      </button>
-    </figure>
+    {same.film ? (
+      <figure class="film">
+        <button type="button" data-film={same.film.src} aria-label={same.film.label}>
+          <img src={same.film.poster} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <span class="play" aria-hidden="true"></span>
+        </button>
+      </figure>
+    ) : same.picture && <img class="picture" src={same.picture.src} alt={same.picture.alt} width={same.picture.width} height={same.picture.height} loading="lazy" decoding="async" />}
     <div class="sec-head">
       <h2 id={same.id}>{same.title}</h2>
       <p>{same.text}</p>
@@ -115,7 +133,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
 
 <script>
   // A film loads only when somebody plays it: the picture is replaced by the player.
-  document.querySelectorAll<HTMLButtonElement>('.mk-geyserite [data-film]').forEach((button) => {
+  document.querySelectorAll<HTMLButtonElement>('.mk-product [data-film]').forEach((button) => {
     button.addEventListener('click', () => {
       const video = document.createElement('video')
       video.src = button.dataset.film!
@@ -131,14 +149,14 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
 
 <style is:global>
   /* full-width page like the Connect home (Home.astro sets the same rules for its page) */
-  .content-panel:has(.mk-geyserite) { padding: 0 !important; border: 0; }
-  :root:not([data-has-sidebar]) .content-panel:has(.mk-geyserite) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
-  .content-panel:has(.mk-geyserite) .sl-markdown-content { margin: 0; }
+  .content-panel:has(.mk-product) { padding: 0 !important; border: 0; }
+  :root:not([data-has-sidebar]) .content-panel:has(.mk-product) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
+  .content-panel:has(.mk-product) .sl-markdown-content { margin: 0; }
 </style>
 
 <style>
   /* the Connect home's system: neutral surfaces, 1px hairlines, Inter, orange only for the primary action */
-  .mk-geyserite {
+  .mk-product {
     --ink: var(--sl-color-white);
     --soft: var(--sl-color-gray-2);
     --muted: var(--sl-color-gray-3);
@@ -149,15 +167,15 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
     --gap: clamp(5rem, 8vw, 6.5rem);
     color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: clamp(3rem, 5vw, 4rem); overflow-x: clip;
   }
-  .mk-geyserite :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
-  .mk-geyserite :where(ul, ol) { list-style: none; padding: 0; }
-  .mk-geyserite :where(a) { color: inherit; }
-  .mk-geyserite a:focus-visible, .film button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mk-product :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+  .mk-product :where(ul, ol) { list-style: none; padding: 0; }
+  .mk-product :where(a) { color: inherit; }
+  .mk-product a:focus-visible, .film button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
-  .mk-geyserite section + section { margin-top: var(--gap); }
-  .mk-geyserite h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
-  .mk-geyserite h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
-  .mk-geyserite :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+  .mk-product section + section { margin-top: var(--gap); }
+  .mk-product h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+  .mk-product h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
+  .mk-product :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 
   /* buttons: pills, the primary one in brand orange */
   .btn {
@@ -166,8 +184,8 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
     color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
   }
   .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
-  .mk-geyserite .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
-  .mk-geyserite .btn.primary:hover { background: #ffa726; }
+  .mk-product .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .mk-product .btn.primary:hover { background: #ffa726; }
   .btn > span { display: inline-flex; }
   .btn :global(svg) { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   /* text links: 44px tall to tap, without taking more room */
@@ -185,6 +203,9 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
     --g1: var(--mk-magenta); --g2: var(--mk-orange);
   }
   :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
+  /* the colours of the mineral */
+  .of-vivianite .hero h1 .brand { --g1: #35d6b4; --g2: #4aa8ff; }
+  :global(:root[data-theme='light']) .of-vivianite .hero h1 .brand { --g1: #067a68; --g2: #1a5fc4; }
   .h1-line { display: block; }
   .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
   .news { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; padding: 0.3125rem 0.75rem 0.3125rem 0.3125rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 0.8125rem; font-weight: 500; color: var(--soft); text-decoration: none; transition: box-shadow 0.15s ease; }
@@ -198,6 +219,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
   .film button:focus-visible { outline-offset: -2px; border-radius: 0.75rem; }
   .film img, .film :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .film :global(video) { object-fit: contain; background: #000; }
+  .picture { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
   .play { position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(20 20 20 / 0.72); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: background-color 0.15s ease; }
   .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
   .film button:hover .play { background: var(--accent); }
@@ -227,6 +249,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
   .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
   .b-ico svg, .logo svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
+  .range { margin-top: 2.25rem; }
   .chart :global(.mk-scale) { margin: 0; }
 
   .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 0.75rem !important; }
@@ -246,7 +269,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
   .move p { max-width: 44rem; margin-top: 0.75rem; }
   .links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.25rem; }
 
-  .mk-geyserite .legal { margin: 3rem auto 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
+  .mk-product .legal { margin: 3rem auto 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
   .legal a { text-underline-offset: 0.25em; }
 
   @media (max-width: 64rem) {
@@ -254,7 +277,7 @@ const chart = memoryFigure('src/content/docs/blog/geyserite-results.json')
   }
   @media (max-width: 56rem) {
     .hero, .split, .split.mirror, .get-grid { grid-template-columns: minmax(0, 1fr); }
-    .split.mirror .film { order: 2; }
+    .split.mirror :is(.film, .picture) { order: 2; }
     .cells { grid-template-columns: minmax(0, 1fr); }
     .cells li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
     .cells .b-ico { grid-row: 1 / span 2; margin: 0; }

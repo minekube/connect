@@ -1,0 +1,33 @@
+---
+// Which versions of players and servers come together, as bars over one scale.
+import type {Range} from '../product-landing'
+const {scale, rows} = Astro.props as Pick<Range, 'scale' | 'rows'>
+---
+
+<figure class="mk-range not-content" style={`--n:${scale.length}`}>
+  {rows.map((r) => (
+    <div class="row">
+      <span class="name">{r.name}</span>
+      <span class="track"><span class="bar" style={`--from:${r.from}`}><strong>{r.first}</strong><strong>{r.last}</strong></span></span>
+    </div>
+  ))}
+  <div class="row scale" aria-hidden="true"><span class="name"></span><span class="ticks">{scale.map((v) => <i>{v}</i>)}</span></div>
+</figure>
+
+<style>
+  .mk-range { margin: 0; padding: 1.5rem; display: grid; gap: 0.75rem; border: 1px solid var(--sl-color-hairline); border-radius: 0.75rem; background: var(--sl-color-black); }
+  .row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; gap: 1rem; }
+  .name { font-size: 0.9375rem; font-weight: 600; color: var(--sl-color-white); }
+  .track { display: block; height: 2.75rem; border-radius: 0.5rem; background: var(--sl-color-gray-6); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 100%; margin-left: calc(var(--from) / var(--n) * 100%); padding-inline: 0.875rem; box-sizing: border-box; border-radius: 0.5rem; background: linear-gradient(90deg, #0b7f6e, #1a5fc4); color: #fff; }
+  .bar strong { font-size: 0.9375rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .ticks i { font-style: normal; font-size: 0.75rem; text-align: center; color: var(--sl-color-gray-3); font-variant-numeric: tabular-nums; }
+  @media (max-width: 56rem) { .ticks i:is(:nth-child(odd):not(:first-child, :last-child), :nth-last-child(2)) { visibility: hidden; } .ticks i { white-space: nowrap; } }
+  @media (max-width: 36rem) {
+    .mk-range { padding: 1.1rem; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+    /* the bars say both ends */
+    .row.scale { display: none; }
+  }
+</style>

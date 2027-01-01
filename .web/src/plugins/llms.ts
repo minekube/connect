@@ -4,7 +4,10 @@ import {expandIncludes} from './markdown.mjs'
 import {gamesLandingMarkdown, heroFlowLabel} from '../games-landing'
 import {connector} from '../connector'
 import {geyserite} from '../geyserite'
-import {geyseriteLandingMarkdown} from '../geyserite-landing'
+import {landing as geyseriteLanding} from '../geyserite-landing'
+import {vivianite} from '../vivianite'
+import {landing as vivianiteLanding} from '../vivianite-landing'
+import {landingMarkdown} from '../product-landing'
 
 export const site = 'https://connect.minekube.com'
 
@@ -36,7 +39,7 @@ function flattenHtml(src: string) {
     .replace(/<span class="mk-badge[^"]*">([^<]+)<\/span>/g, '**$1**')
     // the download picker: one link per platform
     .replace(/<div class="not-content mk-qs-dl"><ConnectorDownload ([^>]*)\/><\/div>/g, (_, props: string) => {
-      const {platforms, releaseUrl} = props.includes('product={geyserite}') ? geyserite : connector
+      const {platforms, releaseUrl} = props.includes('product={geyserite}') ? geyserite : props.includes('product={vivianite}') ? vivianite : connector
       return platforms.map((p) => p.file ? `- [${p.name}: ${p.file}](${releaseUrl}/${p.file})` : `- [${p.name}: ${p.action!.text}](${p.action!.href.replace(/^\//, `${site}/`)})`).join('\n')
     })
     // download buttons in a row: a list of links
@@ -68,9 +71,10 @@ function flattenHtml(src: string) {
 
 /** Plain markdown for LLM routes: includes expanded, components flattened. */
 export function toMarkdown(e: CollectionEntry<'docs'>) {
-  // the Games and Geyserite landings are components; their twins are written from the same words
+  // the landings of the products are components; their twins are written from the same words
   if (e.id === 'games') return gamesLandingMarkdown(site)
-  if (e.id === 'geyserite') return geyseriteLandingMarkdown(site)
+  if (e.id === 'geyserite') return landingMarkdown(site, geyseriteLanding)
+  if (e.id === 'vivianite') return landingMarkdown(site, vivianiteLanding)
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
   body = flattenHtml(body)
   body = body

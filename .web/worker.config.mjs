@@ -21,6 +21,7 @@ const runWorkerFirst = [
   '/guide/*',
   '/games/*',
   '/geyserite/*',
+  '/vivianite/*',
   '/changelog/*',
   '/browser',
   '/browser/*',

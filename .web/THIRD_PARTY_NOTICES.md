@@ -45,6 +45,6 @@ copyright (c) for Lucide are held by Lucide Contributors 2022).
 
 ## Simple Icons
 
-The Linux, Alpine Linux, Apple and Docker marks on the Geyserite pages
+The Linux, Alpine Linux, Apple and Docker marks on the Geyserite and Vivianite pages
 (`public/images/logos/*.svg`) are from [Simple Icons](https://simpleicons.org)
 (CC0 1.0). The marks belong to their owners.
