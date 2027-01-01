@@ -173,6 +173,7 @@ const vivianiteSidebar = [
       {label: 'Supported versions', link: '/vivianite/versions'},
       {label: 'Configuration', link: '/vivianite/configuration'},
       {label: 'Memory', link: '/vivianite/memory'},
+      {label: 'Monitoring', link: '/vivianite/monitoring'},
       {label: 'Troubleshooting', link: '/vivianite/troubleshooting'},
     ],
   },
