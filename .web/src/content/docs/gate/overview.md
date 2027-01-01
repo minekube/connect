@@ -11,7 +11,7 @@ that focuses on scalability, flexibility, multi-version support, **cross-platfor
 
 ---
 
-![Gate in the server list of Minecraft](/images/gate/server-list.png)
+<video class="mk-film not-content" src="/films/gate.mp4" poster="/films/gate.jpeg" aria-label="The film about Gate, 42 seconds long" width="1600" height="900" controls playsinline preload="none"></video>
 
 <!--@include: ./includes/_badges.md-->
 

@@ -35,6 +35,12 @@ with our highly available, performant and low latency edge proxies network neare
   Put it into the <code>plugins</code> folder and start the server. The console shows your address. <a href="https://connect.minekube.com/guide/quick-start">Quick start</a> · <a href="https://github.com/minekube/connect-java/releases/latest">All files of the latest release</a>
 </p>
 
+<p align="center">
+  <a href="https://connect.minekube.com/films/connect.mp4"><img src=".github/assets/film.webp" alt="A part of the film: your server gets a name, and friends join from anywhere" width="800"></a>
+  <br>
+  <a href="https://connect.minekube.com/films/connect.mp4"><b>Watch the film</b></a> (50 seconds, with sound)
+</p>
+
 ## More than a tunnel
 
 Connect doesn't only carry the bytes to your server, it understands them. Every edge of the network runs the translators for Bedrock and for other
