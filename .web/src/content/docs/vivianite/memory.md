@@ -15,6 +15,8 @@ These are simulated players on a server of another version. [All numbers and how
 
 Real players need more or less than that. It depends on how far apart the versions are, and on what is around them. In a container, leave some room on top.
 
+<!--@memory: ../blog/vivianite-results.json-->
+
 ## What it is used for
 
 - **Nobody is there.** The tables for all versions are a part of the program and are read where they lie. Linux can drop them from memory and read them again.

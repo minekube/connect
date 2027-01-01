@@ -3,10 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {icon} from '../icons'
 import {loadChangelog} from './changelog-entries.mjs'
-import {benchmarkMarkdown, numberRe, oneNumber} from './benchmark.mjs'
+import {benchmarkMarkdown, memoryFigure, numberRe, oneNumber} from './benchmark.mjs'
 
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
 const benchmarkRe = /^<!--\s*@benchmark:\s*(.+?)\s*-->$/
+const memoryRe = /^<!--\s*@memory:\s*(.+?)\s*-->$/
 
 /** Reads an included markdown file without its frontmatter, expanding nested includes. */
 // the build always runs from the .web folder (Astro project root)
@@ -33,12 +34,14 @@ export function expandIncludes(src, fromFile) {
     const inc = readInclude(fromFile, rel)
     return expandIncludes(inc.src, inc.file)
   }).replace(/^<!--\s*@benchmark:\s*(.+?)\s*-->$/gm, (_, rel) => benchmarkMarkdown(resolveInclude(fromFile, rel), {withChart: false}))
+    // a picture only, its numbers stand in the text next to it
+    .replace(/^<!--\s*@memory:.*?-->\n*/gm, '')
     .replace(numberRe, (_, rel, ...which) => oneNumber(resolveInclude(fromFile, rel), ...which.slice(0, 3)))
 }
 
 /**
  * `<!--@include: ./file.md-->` splices another markdown file in place, `<!--@benchmark: ./file.json-->` the
- * numbers of a results file, `<!--@number: ./file.json metric system-->` one of them in a sentence (benchmark.mjs), and
+ * numbers of a results file, `<!--@memory: ./file.json-->` only the picture of its memory, `<!--@number: ./file.json metric system-->` one of them in a sentence (benchmark.mjs), and
  * `:::code-group` / `:::details[Title]` containers render as tabs / <details>, and
  * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button, and
  * `<svg data-icon="name" ...></svg>` gets the drawing of that icon from src/icons.ts.
@@ -95,6 +98,11 @@ export function remarkCompat() {
           expand(sub, fromFile)
           node.children.splice(i, 1, ...sub.children)
           i += sub.children.length - 1
+          continue
+        }
+        const memory = child.type === 'html' && child.value.trim().match(memoryRe)
+        if (memory) {
+          child.value = memoryFigure(resolveInclude(fromFile, memory[1]))
           continue
         }
         const [one] = child.type === 'html' ? child.value.matchAll(numberRe) : []

@@ -7,7 +7,15 @@ Every Minecraft version speaks a language of its own. ViaVersion knows how to ge
 
 Vivianite has the same steps, 102 in total. Most of their code isn't written by hand: [a program reads the Java and writes the Rust](/blog/vivianite#a-program-that-translates-programs). Where it doesn't know a shape of Java, it refuses, and a person ports that part.
 
-That alone proves nothing. So we compare.
+![Diagram: the Java compiler reads the source of Via. Our program writes Rust from it, or refuses. What it refuses is written by hand and tied to its Java. Both parts are compared with the running Java](/blog/vivianite/transpiler.svg)
+
+That alone proves nothing. So we compare, [as you can see below](#the-same-packets-twice).
+
+## 50 steps, and few stops
+
+Most steps have nothing to do with a given packet. For the two versions of a player and a server, Vivianite knows which step is the next that cares, and goes straight there.
+
+![Diagram: from 26.4.1 to 1.8 there are 50 steps. Vivianite only visits those that have something to do with a packet, 11 on average](/blog/vivianite/steps.svg)
 
 ## The same packets, twice
 

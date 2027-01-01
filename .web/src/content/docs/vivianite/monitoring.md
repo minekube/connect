@@ -11,14 +11,30 @@ Vivianite can tell an [OpenTelemetry](https://opentelemetry.io) collector how it
 
 It is off until you say where the collector is.
 
-![The dashboard with players of several versions, their traffic, sessions and login errors](/images/vivianite-monitoring.png)
+## What you see
+
+Who plays, and with which version:
+
+![Panel: four players with 1.8, 1.20.1, 1.21.4 and 26.3 on a server with 1.21.4](/images/vivianite-monitoring-players.png)
+
+Why somebody couldn't join:
+
+![Panel: login errors over time, by their reason and the step at which they happened](/images/vivianite-monitoring-errors.png)
+
+What a login waits for:
+
+![Panel: how long each step of a login takes, from the handshake to the configuration](/images/vivianite-monitoring-login.png)
+
+There is more on the [whole dashboard](/images/vivianite-monitoring.png), such as traffic, memory and a list of all sessions.
 
 ## Turn it on
 
 Use the environment variables of OpenTelemetry:
 
 ```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 OTEL_SERVICE_NAME=lobby-versions ./vivianite --server 127.0.0.1:25565
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+export OTEL_SERVICE_NAME=lobby-versions
+./vivianite --server 127.0.0.1:25565
 ```
 
 Vivianite speaks OTLP over HTTP (`http/protobuf`), which collectors expect on port 4318. It doesn't speak gRPC, which is on port 4317. A token for the collector belongs into `OTEL_EXPORTER_OTLP_HEADERS`.
@@ -28,8 +44,11 @@ Vivianite speaks OTLP over HTTP (`http/protobuf`), which collectors expect on po
 If [Gate reports to a collector](https://gate.minekube.com/guide/otel/), Vivianite does too, under the name of Gate with `-vivianite` at the end. Gate uses gRPC by default, so choose the protocol that both speak:
 
 ```bash
-OTEL_METRICS_ENABLED=true OTEL_TRACES_ENABLED=true \
-OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 gate
+export OTEL_METRICS_ENABLED=true
+export OTEL_TRACES_ENABLED=true
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+gate
 ```
 
 ## Try it with Grafana

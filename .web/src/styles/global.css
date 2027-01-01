@@ -1013,6 +1013,7 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-placeholder { margin: 1.75rem 0; padding: 0.75rem 1rem; border: 2px dashed #e5484d; border-radius: var(--mk-radius); color: var(--sl-color-white); font-size: 0.9375rem; }
 
 /* The charts of `<!--@benchmark: ...-->` (src/plugins/benchmark.mjs), all true to scale. */
+.mk-film { display: block; width: 100%; height: auto; margin: 1.75rem 0; aspect-ratio: 16 / 9; background: #17181b; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); }
 .mk-scale, .mk-bench { margin: 1.75rem 0; padding: 1.5rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); }
 .mk-scale figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; align-items: baseline; color: var(--sl-color-white); font-weight: 600; line-height: 1.4; }
 .mk-scale figcaption small { color: var(--sl-color-gray-3); font-size: 0.8125rem; font-weight: 400; }
