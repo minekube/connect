@@ -2,10 +2,11 @@
 // The landing page of a product (Gate, Geyserite, Vivianite), in the language of the Connect home and the Games landing: one
 // promise with the film, the download for your server and the three steps, then why, the memory true to scale, how it is
 // compared with the original, which way fits which setup, and the way over from what you run today.
-// A product can leave parts out, and show its own sections with code in place of them (Gate).
+// A product can leave parts out, and show its own big sections in place of them (Gate, ProductSections.astro).
 // The words live in ../gate-landing.ts, ../geyserite-landing.ts and ../vivianite-landing.ts (shared with /gate.md and so on).
-import {Code} from '@astrojs/starlight/components'
+import {Icon} from '@astrojs/starlight/components'
 import ConnectorDownload from './ConnectorDownload.astro'
+import ProductSections from './ProductSections.astro'
 import VersionRange from './VersionRange.astro'
 import type {Landing} from '../product-landing'
 import {memoryFigure} from '../plugins/benchmark.mjs'
@@ -14,7 +15,7 @@ import {icon} from '../icons'
 interface Props {
   landing: Landing
 }
-const {product, name, hero, news, film, picture, start, range, benefits, sections = [], memory, same, setups, move, legal, thanks} = Astro.props.landing
+const {product, name, hero, news, film, picture, start, range, benefits, sections = [], memory, same, setups, move, end, legal, thanks} = Astro.props.landing
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 /** `code` in a line is shown as code, and a number keeps its unit */
@@ -86,18 +87,7 @@ const chart = memory && memoryFigure(memory.results)
     </ul>
   </section>
 
-  {sections.map((s, i) => (
-    <section class:list={['split', 'wrap', {mirror: i % 2}]} aria-labelledby={s.id}>
-      <div class="sec-head">
-        <h2 id={s.id}>{s.title}</h2>
-        <p set:html={rich(s.text)} />
-        {s.points && <ul class="points">{s.points.map((p) => <li set:html={rich(p)} />)}</ul>}
-        {s.logos && <ul class="langs">{s.logos.map((l) => <li><a href={l.href}><img src={`/images/logos/${l.logo}.svg`} alt="" width="18" height="18" loading="lazy" />{l.name}</a></li>)}</ul>}
-        <div class="links">{s.links.map((l) => <a class="more" href={l.href}>{l.text}</a>)}</div>
-      </div>
-      <div class="code"><Code code={s.code.text} lang={s.code.lang} title={s.code.title} /></div>
-    </section>
-  ))}
+  <ProductSections sections={sections} />
 
   {memory && <section class="split wrap" aria-labelledby={memory.id}>
     <div class="sec-head">
@@ -127,7 +117,7 @@ const chart = memory && memoryFigure(memory.results)
     </div>
   </section>}
 
-  <section class="wrap" aria-labelledby={setups.id}>
+  <section class:list={['wrap', {band: sections.length}]} aria-labelledby={setups.id}>
     <h2 id={setups.id}>{setups.title}</h2>
     <ul class="cards">
       {setups.cards.map((c) => (
@@ -149,6 +139,18 @@ const chart = memory && memoryFigure(memory.results)
       <div class="links">{move.links.map((l) => <a class="more" href={l.href}>{l.text}</a>)}</div>
     </div>
   </section>
+
+  {end && (
+    <section class="end wrap" aria-labelledby={end.id}>
+      <h2 id={end.id}>{end.title}</h2>
+      <p>{end.text}</p>
+      {end.numbers.length > 0 && <ul class="numbers">{end.numbers.map((n) => <li><a href={n.href}><strong>{n.value}</strong><span>{n.text}</span></a></li>)}</ul>}
+      <div class="actions">
+        <a class="btn primary" href={end.primary.href}>{end.primary.text}<span set:html={arrow} /></a>
+        {end.links.map((l) => <a class="btn" href={l.href}><Icon name={l.icon} />{l.text}</a>)}
+      </div>
+    </section>
+  )}
 
   <p class="legal wrap">{legal} {thanks.text} <a href={thanks.link.href}>{thanks.link.text}</a></p>
 </div>
@@ -187,6 +189,7 @@ const chart = memory && memoryFigure(memory.results)
     --card: var(--sl-color-black);
     --accent: var(--mk-orange);
     --gap: clamp(5rem, 8vw, 6.5rem);
+    --portal-1: #4fb9ff; --portal-2: #a458ff;
     color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: clamp(3rem, 5vw, 4rem); overflow-x: clip;
   }
   .mk-product :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
@@ -194,7 +197,7 @@ const chart = memory && memoryFigure(memory.results)
   .mk-product :where(a) { color: inherit; }
   .mk-product a:focus-visible, .film button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
-  .mk-product section + section { margin-top: var(--gap); }
+  .mk-product :global(section + section) { margin-top: var(--gap); }
   .mk-product h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
   .mk-product h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
   .mk-product :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
@@ -279,17 +282,26 @@ const chart = memory && memoryFigure(memory.results)
   .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
   .b-ico svg, .logo svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* a section with code: its points and the languages under the words, the code beside them */
-  .points { display: grid; gap: 0.5rem; color: var(--soft); font-size: 0.9375rem; line-height: 1.55; }
-  .points li { position: relative; padding-left: 1.1rem; text-wrap: pretty; }
-  .points li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--mk-orange); }
-  .langs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem !important; }
-  .langs a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem 0.35rem 0.4rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.8125rem; font-weight: 550; text-decoration: none; }
-  .langs a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
-  .langs img { width: 1.375rem; height: 1.375rem; padding: 0.15rem; box-sizing: border-box; object-fit: contain; border-radius: 50%; background: #f4f4f5; }
-  .code { min-width: 0; }
-  .code :global(pre > code) { padding-block: 1rem; }
-  .split.mirror .code { order: -1; }
+  /* a section on its own ground, over the full width */
+  .mk-product { isolation: isolate; }
+  .mk-product :global(.band), .end { position: relative; padding-block: var(--gap); }
+  .mk-product :global(.band)::before, .end::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--sl-color-gray-6); border-block: 1px solid var(--line); }
+
+  /* the last words, in the light of the portal */
+  .end { display: grid; justify-items: center; text-align: center; margin-bottom: 0; }
+  .end::before { background: radial-gradient(60rem 26rem at 50% 115%, color-mix(in srgb, var(--portal-2) 30%, transparent), transparent 70%), radial-gradient(40rem 20rem at 50% 110%, color-mix(in srgb, var(--portal-1) 28%, transparent), transparent 70%), var(--sl-color-gray-6); }
+  .mk-product .end h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; }
+  .end > p { max-width: 36rem; margin-top: 1rem; color: var(--soft); font-size: 1.0625rem; text-wrap: balance; }
+  .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem clamp(2.5rem, 7vw, 5rem); margin-top: 2.25rem !important; }
+  .numbers a { display: grid; gap: 0.25rem; text-decoration: none; }
+  .numbers strong { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); font-weight: 650; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .numbers span { color: var(--soft); font-size: 0.9375rem; }
+  .numbers a:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
+  .end .actions { justify-content: center; margin-top: 2.5rem; }
+  .end .btn:not(.primary) { background: var(--card); }
+  .end .btn:not(.primary):hover { background: var(--mk-hover); }
+  .end .btn :global(svg) { width: 1.15rem; height: 1.15rem; }
+  .end .btn:not(.primary) :global(svg) { fill: currentColor; stroke: none; }
 
   .range { margin-top: 2.25rem; }
   .chart :global(.mk-scale) { margin: 0; }
@@ -312,20 +324,21 @@ const chart = memory && memoryFigure(memory.results)
   .links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.25rem; }
 
   .mk-product .legal { margin: 3rem auto 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
-  .legal a { text-underline-offset: 0.25em; }
+  .legal a { white-space: nowrap; text-underline-offset: 0.25em; }
 
   @media (max-width: 64rem) {
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 56rem) {
     .hero, .split, .split.mirror, .get-grid { grid-template-columns: minmax(0, 1fr); }
-    .split.mirror :is(.film, .picture, .code) { order: 2; }
+    .split.mirror :is(.film, .picture) { order: 2; }
     .cells { grid-template-columns: minmax(0, 1fr); }
     .cells li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
     .cells .b-ico { grid-row: 1 / span 2; margin: 0; }
   }
   @media (max-width: 36rem) {
     .actions { display: grid; }
+    .end .actions { justify-self: stretch; justify-content: stretch; }
     .btn { width: 100%; }
     .cards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
     .cards a { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }

@@ -36,6 +36,12 @@ export const platforms: Platform[] = [
     hint: 'Builds Gate from source. You need Go and Git.',
     links: [['Install with Go', '/gate/install/go'], ['Extend Gate', '/gate/developers/']],
   },
+  {
+    name: 'Kubernetes', icon: '/images/logos/kubernetes.svg', file: '',
+    command: 'kubectl apply -f https://raw.githubusercontent.com/minekube/gate/master/.examples/kubernetes/bundle.yaml',
+    hint: 'Starts an example network: Gate on port 32556 of your nodes, with two Minecraft servers behind it.',
+    links: [['Gate in Kubernetes', '/gate/install/kubernetes'], ['Make it your own with Kustomize', '/gate/install/kubernetes#using-kustomize-recommended']],
+  },
 ]
 
 export const gate: Product = {platforms, releaseUrl, fileMeta: () => '', next: {text: 'Quick start', href: '/gate/quick-start'}}

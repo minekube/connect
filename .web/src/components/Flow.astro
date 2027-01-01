@@ -1,0 +1,114 @@
+---
+// The way from players to servers as a picture: what stands on it, and the lines between, on which blocks travel.
+// It goes from left to right, and from top to bottom where there is no room for that. The blocks only move while the
+// picture is on the screen, and not at all for who asked for less motion.
+import type {Flow} from '../product-landing'
+
+interface Props {
+  flow: Flow
+}
+const {flow} = Astro.props
+const ends = flow.tracks.split(' ').map((_, i) => (i % 2 ? 'var(--wire)' : 'auto')).join(' ')
+const across = (p: {from: number; to: number}) => `M0 ${p.from}C50 ${p.from} 50 ${p.to} 100 ${p.to}`
+const down = (p: {from: number; to: number}) => `M${p.from} 0C${p.from} 50 ${p.to} 50 ${p.to} 100`
+---
+
+<div class="flow" role="img" aria-label={flow.label} style={`--lanes: ${flow.lanes}; --tracks: ${flow.tracks}; --ends: ${ends}`} data-flow>
+  <div class="grid">
+    {flow.wires.map((w) => (
+      <div class="wire" style={`--at: ${w.at}; --lane: ${w.lane}`}>
+        {[across, down].map((draw) => (
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {w.paths.map((p) => <g class={p.color}><path class="line" d={draw(p)} /><path class="blocks" d={draw(p)} /></g>)}
+          </svg>
+        ))}
+      </div>
+    ))}
+    {flow.nodes.map((n) => (
+      <div class:list={['node', {main: n.main}]} style={`--at: ${n.at}; --lane: ${n.lane}`}>
+        <img src={`/images/gate/${n.picture}.svg`} alt="" width="72" height="72" loading="lazy" />
+        <span class="words">
+          <strong>{n.name}</strong>
+          {n.text && <small>{n.text}</small>}
+          {n.address && <code>{n.address}</code>}
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-on', e.isIntersecting)))
+  document.querySelectorAll('[data-flow]').forEach((flow) => seen.observe(flow))
+</script>
+
+<style>
+  .flow { container-type: inline-size; --wire: 3.5rem; }
+  .grid { display: grid; grid-template-columns: var(--tracks); grid-template-rows: repeat(var(--lanes), minmax(0, 1fr)); }
+  .node, .wire { grid-column: var(--at); grid-row: var(--lane); min-width: 0; }
+
+  .node {
+    display: grid; justify-items: center; align-content: center; gap: 0.625rem; margin-block: 0.75rem; padding: 1.125rem 0.5rem; text-align: center;
+    border: 1px solid var(--sl-color-hairline-light); border-radius: 0.75rem; background: var(--sl-color-black);
+  }
+  /* each size is a whole number of pixels for a block: the pictures have 18, 25 and 6 of them */
+  .node img { width: 72px; height: 72px; object-fit: contain; }
+  .words { display: grid; justify-items: center; gap: 0.15rem; min-width: 0; max-width: 100%; }
+  .node strong { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; color: var(--sl-color-white); }
+  .node small { font-size: 0.8125rem; line-height: 1.35; color: var(--sl-color-gray-3); text-wrap: balance; }
+  .node code { max-width: 100%; box-sizing: border-box; font-family: var(--sl-font-mono); font-size: 0.75rem; line-height: 1.5; padding: 0.05rem 0.4rem; border-radius: 0.25rem; background: var(--sl-color-gray-6); color: var(--sl-color-gray-2); overflow-wrap: anywhere; }
+  /* Gate itself: an edge in the colours of the portal, which shines */
+  .main {
+    border-color: transparent;
+    background: linear-gradient(var(--sl-color-black), var(--sl-color-black)) padding-box, linear-gradient(160deg, #4fb9ff, #6f7dff 40%, #a458ff 70%, #d65cff) border-box;
+    box-shadow: 0 0 3.5rem -0.75rem color-mix(in srgb, #8a63ff 60%, transparent);
+  }
+  .main img { width: 125px; height: 125px; }
+  .main strong { font-size: 1.25rem; letter-spacing: -0.02em; }
+  /* three lanes are flatter: the picture stands beside the words */
+  .flow[style*='--lanes: 3'] .node:not(.main) { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 0 1rem; margin-block: 0.5rem; padding: 1rem 1.125rem; text-align: left; }
+  .flow[style*='--lanes: 3'] .node:not(.main) img { width: 54px; height: 54px; }
+  .flow[style*='--lanes: 3'] .node:not(.main) .words { justify-items: start; gap: 0.3rem; }
+
+  .wire { position: relative; }
+  .wire svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+  .wire svg + svg { display: none; }
+  .wire path { vector-effect: non-scaling-stroke; stroke: var(--color); }
+  .line { stroke-width: 2; opacity: 0.4; }
+  /* the blocks are dashes as long as they are wide */
+  .blocks { stroke-width: 8; stroke-dasharray: 8 64; stroke-dashoffset: -28; }
+  .blue { --color: #35b0e6; }
+  .purple { --color: #a55cf0; }
+  .green { --color: #45bd76; }
+  @media (prefers-reduced-motion: no-preference) {
+    .blocks { animation: travel 1.8s linear infinite paused; }
+    [data-on] .blocks { animation-play-state: running; }
+  }
+  @keyframes travel { from { stroke-dashoffset: 44; } to { stroke-dashoffset: -28; } }
+
+  @container (max-width: 62rem) {
+    .flow[style*='--lanes: 3'] .node:not(.main) { column-gap: 0.75rem; padding: 1rem 0.875rem; }
+    .flow[style*='--lanes: 3'] .node:not(.main) img { width: 36px; height: 36px; }
+  }
+  /* from top to bottom */
+  @container (max-width: 50rem) {
+    .grid { grid-template-columns: repeat(var(--lanes), minmax(0, 1fr)); grid-template-rows: var(--ends); }
+    .node, .wire { grid-column: var(--lane); grid-row: var(--at); }
+    .node, .flow[style*='--lanes: 3'] .node:not(.main) { margin: 0 0.3rem; }
+    .wire svg { display: none; }
+    .wire svg + svg { display: block; }
+    .main { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 1.25rem; padding-block: 1.25rem; }
+    .main img { width: 100px; height: 100px; }
+    .main .words { justify-items: start; text-align: left; }
+    .flow[style*='--lanes: 3'] .node:not(.main) { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 0.5rem; padding: 0.875rem 0.375rem; text-align: center; }
+    .flow[style*='--lanes: 3'] .node:not(.main) img { width: 54px; height: 54px; }
+    .flow[style*='--lanes: 3'] .node:not(.main) .words { justify-items: center; }
+  }
+  @container (max-width: 30rem) {
+    .node img { width: 54px; height: 54px; }
+    .main img { width: 75px; height: 75px; }
+    .flow[style*='--lanes: 3'] .node:not(.main) img { width: 36px; height: 36px; }
+    .flow[style*='--lanes: 3'] .node:not(.main) strong { font-size: 0.8125rem; }
+    .node code { padding-inline: 0.2rem; font-size: 0.625rem; letter-spacing: -0.02em; }
+  }
+</style>

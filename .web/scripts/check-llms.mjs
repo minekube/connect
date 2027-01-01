@@ -35,7 +35,7 @@ for (const [file, content, required] of [
   ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
-  ['gate.md', read('gate.md'), ['# Gate', 'curl -fsSL https://gate.minekube.com/install | bash', 'https://connect.minekube.com/gate/overview', '## Lite mode']],
+  ['gate.md', read('gate.md'), ['# Gate', 'curl -fsSL https://gate.minekube.com/install | bash', 'https://connect.minekube.com/gate/overview', '## Many networks behind one port', '> Diagram: ']],
   ['gate/quick-start.md', read('gate/quick-start.md'), ['gate config -t simple -w', 'https://connect.minekube.com/gate/install/binaries']],
   ['gate/config.md', read('gate/config.md'), ['versionName:', 'builtinCommandRefusedMessage:', 'brandSuffix:']],
   ['geyserite.md', read('geyserite.md'), ['# Geyserite', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', 'https://connect.minekube.com/geyserite/downloads']],

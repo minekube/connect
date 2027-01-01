@@ -1,0 +1,164 @@
+---
+// The big sections of a product landing (ProductHome.astro), each `look` with its own design: a picture on its own ground
+// with the config below it, a picture with what it can do, the languages as cards, and the config beside its log.
+// The words live in ../gate-landing.ts.
+import {Code} from '@astrojs/starlight/components'
+import Flow from './Flow.astro'
+import type {Section} from '../product-landing'
+import {icon} from '../icons'
+
+interface Props {
+  sections: Section[]
+}
+const {sections} = Astro.props
+const of = <L extends Section['look']>(s: Section, look: L) => (s.look === look ? (s as Extract<Section, {look: L}>) : undefined)
+---
+
+{sections.map((s) => {
+  const [ways, routes, config, langs] = [of(s, 'ways'), of(s, 'routes'), of(s, 'config'), of(s, 'languages')]
+  return (
+    <section class:list={['ps', 'wrap', s.look, {band: ways || langs}]} aria-labelledby={s.id}>
+      <div class="head">
+        <div><p class="eyebrow">{s.eyebrow}</p><h2 id={s.id}>{s.title}</h2></div>
+        <div class="intro">
+          <p class="text">{s.text}</p>
+          {ways && <ul class="labels">{ways.labels.map((l) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>{l}</li>)}</ul>}
+          {routes && s.links.map((l) => <a class="go" href={l.href}>{l.text}</a>)}
+        </div>
+        {config && (
+          <ul class="list">
+            {config.points.map((p) => <li><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(p.icon)} /></span><div><h3><a href={p.href}>{p.title}</a></h3><p>{p.text}</p></div></li>)}
+          </ul>
+        )}
+        {config && s.links.map((l) => <a class="go" href={l.href}>{l.text}</a>)}
+      </div>
+
+      {(ways || routes) && <div class="stage"><Flow flow={(ways ?? routes)!.flow} />{ways && <p class="note">{ways.note}</p>}</div>}
+
+      {ways && (
+        <ul class="configs">
+          {ways.configs.map((c) => (
+            <li>
+              <div><h3>{c.title}</h3><p>{c.text}</p><a class="go" href={c.link.href}>{c.link.text}</a></div>
+              <Code code={c.code.text} lang={c.code.lang} title={c.code.title} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {routes && (
+        <ul class="points">
+          {routes.points.map((p) => <li><a href={p.href}><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(p.icon)} /></span><h3>{p.title}</h3><p>{p.text}</p></a></li>)}
+        </ul>
+      )}
+
+      {config && (
+        <div class="editor">
+          <Code code={config.code.text} lang={config.code.lang} title={config.code.title} ins={config.code.added} />
+          {config.log.map((l) => <p class="log"><span class="dot" /><code>{l.text}</code><span>{l.note}</span></p>)}
+        </div>
+      )}
+
+      {langs && (
+        <>
+          <ul class="langs">
+            {langs.languages.map((l) => (
+              <li>
+                <a href={l.href}>
+                  <span class="tile"><img src={`/images/logos/${l.logo}.svg`} alt="" width="36" height="36" loading="lazy" /></span>
+                  <span class="name"><h3>{l.name}</h3><p>{l.text}</p></span>
+                  <span class="tools">{l.tools.map((t) => <span class="tool">{t.logo && <img src={`/images/logos/${t.logo}.svg`} alt="" width="16" height="16" loading="lazy" />}{t.name}</span>)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="ways-on">{s.links.map((l, i) => <a class:list={[i ? 'go' : 'pill']} href={l.href}>{l.text}</a>)}</div>
+        </>
+      )}
+    </section>
+  )
+})}
+
+<style>
+  .ps :where(h2, h3, p, ul) { margin: 0; }
+  .ps :where(h2, h3) { color: var(--ink); }
+  .ps :where(ul) { list-style: none; padding: 0; }
+  .ps :where(a) { color: inherit; }
+  .ps a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ps { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
+  .ps h2 { font-size: clamp(1.875rem, 1.2rem + 2.2vw, 2.75rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+  .ps h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+  .ps a { text-decoration: none; }
+  .eyebrow { width: fit-content; margin-bottom: 0.75rem !important; font-size: 0.875rem; font-weight: 600; line-height: 1.4; background: linear-gradient(90deg, #5cb8ff, #c45cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  :global(:root[data-theme='light']) .eyebrow { background-image: linear-gradient(90deg, #1a5fc4, #9a2ad4); }
+  .text { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+  .go { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; font-size: 0.9375rem; font-weight: 550; }
+  .go::after { content: '→'; transition: transform 0.15s ease; }
+  .go:hover::after { transform: translateX(2px); }
+  .ps :global(pre > code) { padding-block: 1rem; }
+  .ico { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; color: var(--violet); background: color-mix(in srgb, var(--portal-2) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portal-2) 28%, transparent); --violet: #c9a0ff; }
+  :global(:root[data-theme='light']) .ico { --violet: #7a2fd0; }
+  .ico svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* heads in the middle */
+  :is(.ways, .languages) .head { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  :is(.ways, .languages) .eyebrow { margin-inline: auto; }
+  :is(.ways, .languages) .text { max-width: 42rem; margin-inline: auto; text-wrap: balance; }
+  .labels { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem !important; }
+  .labels li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.375rem 0.875rem 0.375rem 0.625rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); font-size: 0.875rem; font-weight: 500; line-height: 1.4; text-align: left; }
+  .labels svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: #2fa96b; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the pictures stand on a stage, with the light of the portal in the middle */
+  .stage { margin-top: clamp(2rem, 4vw, 3rem); }
+  .note { max-width: 40rem; margin: 1.5rem auto 0 !important; color: var(--soft); font-size: 0.9375rem; text-align: center; text-wrap: balance; }
+  .configs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2rem, 4vw, 2.75rem) !important; }
+  .configs li { display: grid; grid-template-rows: 1fr auto; gap: 1.25rem; min-width: 0; padding: clamp(1.25rem, 2.2vw, 1.75rem); border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); }
+  .configs h3 { font-size: 1.125rem; letter-spacing: -0.01em; }
+  :is(.configs, .points, .list, .languages) li p { margin-top: 0.3rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+  .configs .go { margin-top: 0.35rem; margin-bottom: -0.6rem; }
+
+  /* Lite mode: the head over the full width, the picture as large as it gets, and three ways on below */
+  .routes .head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem clamp(2.5rem, 5vw, 4.5rem); align-items: end; }
+  .routes .go { margin-bottom: -0.6rem; }
+  .routes .stage { padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid var(--line); border-radius: 1rem; background: radial-gradient(38rem 24rem at 50% 50%, color-mix(in srgb, var(--portal-2) 13%, transparent), transparent 75%), radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem, var(--sl-color-gray-6); }
+  .points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem); margin-top: 2rem !important; }
+  .points a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; }
+  .points .ico { grid-row: 1 / span 2; }
+  .points a:hover h3, .list a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  /* the config: what it does on the left, the file and the log on the right */
+  .config { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+  .config .text { margin-top: 0.75rem; }
+  .list { display: grid; gap: 1.5rem; margin-block: 2rem 0.75rem !important; }
+  .list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+  .editor { min-width: 0; padding: clamp(0.75rem, 2vw, 1.5rem); border-radius: 1rem; background: linear-gradient(150deg, color-mix(in srgb, var(--portal-1) 34%, var(--card)), color-mix(in srgb, var(--portal-2) 40%, var(--card))); }
+  .log { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; margin-top: 0.75rem !important; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+  .log code { padding: 0; background: none; font-family: var(--sl-font-mono); font-size: 0.8125rem; color: var(--ink); }
+  .dot { width: 0.5rem; height: 0.5rem; background: #2fa96b; }
+
+  /* the languages */
+  .langs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2rem, 4vw, 3rem) !important; }
+  .langs a { display: grid; grid-template-rows: auto 1fr auto; gap: 1.25rem; height: 100%; box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: 0.875rem; background: var(--card); transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .langs a:hover { border-color: color-mix(in srgb, var(--portal-2) 60%, var(--line)); background: var(--mk-hover); }
+  .tile { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 0.75rem; background: #f4f4f5; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .tile img { width: 2.25rem; height: 2.25rem; object-fit: contain; }
+  .langs h3 { font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.3; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .tool { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.2rem 0.6rem 0.2rem 0.25rem; border: 1px solid var(--line); border-radius: 999px; background: var(--sl-color-gray-6); font-size: 0.8125rem; font-weight: 500; line-height: 1.5; color: var(--soft); }
+  .tool img { width: 1.25rem; height: 1.25rem; padding: 0.15rem; box-sizing: border-box; object-fit: contain; border-radius: 50%; background: #f4f4f5; }
+  .ways-on { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1.75rem; margin-top: 2rem; }
+  .pill { display: inline-flex; align-items: center; height: 3rem; padding: 0 1.375rem; border-radius: 999px; background: var(--card); font-weight: 550; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .pill:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
+
+  @media (max-width: 64rem) { .langs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 56rem) {
+    .routes .head, .config, .points { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    .configs, .langs { grid-template-columns: minmax(0, 1fr); }
+    .langs { gap: 0.75rem; }
+    .langs a { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: 0.875rem 1rem; padding: 1.125rem; }
+    .tools { grid-column: 1 / -1; }
+    .labels { display: grid; justify-content: stretch; }
+  }
+</style>
