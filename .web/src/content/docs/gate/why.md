@@ -8,7 +8,7 @@ head:
 
 <div class="mk-cards not-content">
 <div><strong>Performance First</strong><ul><li>Minimal resource footprint (10MB RAM)</li><li>Optimized for high throughput</li><li>Efficient protocol handling</li><li>Perfect for large networks</li></ul></div>
-<div><strong>Protocol Support</strong><ul><li>Minecraft 1.7 to latest</li><li>Forge mod support</li><li>BungeeCord compatibility</li><li>Velocity forwarding</li></ul></div>
+<div><strong>Protocol Support</strong><ul><li>Minecraft 1.7.2 to 26.4.1</li><li>Forge mod support</li><li>BungeeCord compatibility</li><li>Velocity forwarding</li></ul></div>
 <div><strong>Developer Experience</strong><ul><li>Modern Go-based architecture</li><li>Clean, documented APIs</li><li>Multiple SDK options</li><li>Active community</li></ul></div>
 </div>
 

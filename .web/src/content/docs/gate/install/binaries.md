@@ -17,10 +17,10 @@ Gate is only a single executable file ready to run the proxy._
 curl -fsSL https://gate.minekube.com/install | bash
 
 Installing Gate...
-Downloading Gate 0.42.2 for darwin-arm64...
-Checksum verified for gate_0.42.2_darwin_arm64
+Downloading Gate 0.42.2 for linux-amd64...
+Checksum verified for gate_0.42.2_linux_amd64
 Successfully installed Gate 0.42.2!
-Location: /Users/robin/.local/bin/gate
+Location: /home/you/.local/bin/gate
 Run gate to start the proxy
 ```
 

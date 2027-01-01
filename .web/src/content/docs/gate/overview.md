@@ -48,7 +48,7 @@ Ready to jump in? Choose your path:
 <div><strong>Network-Wide Features</strong><ul><li>Cross-server chat systems</li><li>Global command handling</li><li>Network-wide player management</li><li>Unified permission systems</li></ul></div>
 <a href="/gate/bedrock"><strong>Cross-Platform Support</strong><ul><li>Java Edition (PC) players</li><li>Bedrock Edition (Mobile, Console, Win)</li><li>Built-in Geyser &amp; Floodgate integration</li><li>Zero backend plugins required</li></ul></a>
 <div><strong>Advanced Monitoring</strong><ul><li>Real-time packet inspection</li><li>Network traffic analysis</li><li>Performance monitoring</li><li>Security audit capabilities</li></ul></div>
-<a href="/gate/why"><strong>Why Gate?</strong><ul><li>Minimal resource footprint (10MB RAM)</li><li>Minecraft 1.7 to latest support</li><li>Built-in Bedrock cross-play</li><li>Modern Go-based architecture</li><li>Clean, documented APIs</li></ul></a>
+<a href="/gate/why"><strong>Why Gate?</strong><ul><li>Minimal resource footprint (10MB RAM)</li><li>Minecraft 1.7.2 to 26.4.1</li><li>Built-in Bedrock cross-play</li><li>Modern Go-based architecture</li><li>Clean, documented APIs</li></ul></a>
 </div>
 
 ### How It Works

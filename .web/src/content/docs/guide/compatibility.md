@@ -15,6 +15,7 @@ Connect works best when the Minecraft ingress path is simple and each layer has 
 - Check login plugins before installing. Plugins that run their own login handshake do not work.
 - Modded and hybrid servers need testing. NeoForge 1.21.x is still under investigation.
 - Simple Voice Chat UDP traffic is not tunneled. Expose the voice port directly.
+- Players can have another Minecraft version than your server. The Connect edge translates, see [supported versions](/guide/supported-versions).
 - Bedrock is handled at the Connect edge. You do not need backend Geyser or Floodgate for it.
 
 ## Platforms

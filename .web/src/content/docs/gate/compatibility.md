@@ -10,9 +10,9 @@ Gate is compatible with many Minecraft server implementations. If the server
 acts like vanilla, Gate should work, and Gate includes specific support for
 common modded setups.
 
-Gate itself supports Minecraft 1.8 through the latest version supported by the
-current Gate release. For client/backend protocol translation between different
-Java Minecraft versions, see [Multi-Version Support](/gate/multi-version).
+Gate lets in players from Minecraft 1.7.2 to 26.4.1. By itself it doesn't translate, so a player
+needs the version of the server. With [multi-version support](/gate/multi-version), every one of
+these players can join servers from 1.8 to 26.4.1.
 
 ## Server Implementations
 

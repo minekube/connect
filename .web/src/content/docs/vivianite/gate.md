@@ -45,7 +45,7 @@ config:
   via:
     enabled: true
     engine: vivianite
-    version: v0.1.0                      # one exact release
+    version: 0.1.0                       # one exact release
     # binaryPath: /usr/local/bin/vivianite  # your own file, no download
     # offline: true                       # never download
 ```
