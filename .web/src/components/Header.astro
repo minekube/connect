@@ -26,7 +26,7 @@ const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name:
 // - Games: its guides by name, the shared Blog, and the Akua dashboard, where its clusters live.
 // - Gate: its guides by name, its part of the Changelog and the shared Blog. It has no dashboard, so the button is its install page.
 // - Geyserite: its guides by name, its part of the Changelog and the shared Blog. It has no dashboard, so the button is its download.
-// - Vivianite: as Geyserite. Its part of the Changelog gets a link with its first entry there.
+// - Vivianite: as Geyserite.
 // The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
 type NavLink = {text: string; link: string}
 const productNav: Record<string, {links: NavLink[]; docs: boolean; dashboard: string; button?: string; github?: string}> = {
@@ -55,7 +55,7 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; dashboard: st
     github: 'https://github.com/minekube/geyserite',
   },
   Vivianite: {
-    links: [{text: 'Docs', link: '/vivianite/overview'}, {text: 'With Gate', link: '/vivianite/gate'}, {text: 'Standalone', link: '/vivianite/standalone'}, {text: 'Versions', link: '/vivianite/versions'}, {text: 'Blog', link: '/blog/'}],
+    links: [{text: 'Docs', link: '/vivianite/overview'}, {text: 'With Gate', link: '/vivianite/gate'}, {text: 'Standalone', link: '/vivianite/standalone'}, {text: 'Versions', link: '/vivianite/versions'}, {text: 'Changelog', link: '/changelog/?product=vivianite'}, {text: 'Blog', link: '/blog/'}],
     docs: true,
     dashboard: '/vivianite/downloads',
     button: 'Download',

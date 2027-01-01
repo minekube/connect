@@ -176,7 +176,7 @@ try {
   let geometry = await readGeometry(page)
   assert.equal(geometry.columnWidth, 768, 'desktop: Cloudflare reading column is 768px')
   close(geometry.columnLeft, geometry.feedLeft, 'desktop: feed shares the column left edge')
-  assert.equal(geometry.entries.length, 137, 'desktop: every update becomes exactly one timeline entry')
+  assert.equal(geometry.entries.length, 141, 'desktop: every update becomes exactly one timeline entry')
   // Every entry headline permalinks its own page at /changelog/post/<date>-<slug>/.
   assert.equal(
     geometry.entries.every(entry => /^\/changelog\/post\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/.test(entry.titleHref ?? '')),
@@ -191,7 +191,7 @@ try {
   assertCloudflareRail(geometry, 'desktop')
   assert.deepEqual(
     geometry.entries.slice(0, 3).map(entry => entry.date),
-    ['January 1, 2027', 'December 31, 2026', 'December 31, 2026'],
+    ['January 2, 2027', 'January 2, 2027', 'January 2, 2027'],
     'desktop: the newest entries lead the page with their release date, repeating for same-day entries like Cloudflare',
   )
   assert.equal(
@@ -228,9 +228,9 @@ try {
 
   await page.evaluate(() => scrollTo(0, 0))
   await page.locator('.changelog-filter select').selectOption('Gate')
-  await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('65 updates'))
+  await page.waitForFunction(() => document.querySelector('[aria-live="polite"]')?.textContent.includes('67 updates'))
   geometry = await readGeometry(page)
-  assert.equal(geometry.entries.length, 65, 'filtered desktop: only Gate updates remain')
+  assert.equal(geometry.entries.length, 67, 'filtered desktop: only Gate updates remain')
   assert.equal(geometry.entries.every(entry => entry.product === 'Gate'), true, 'filtered desktop: every update is Gate')
   assertCloudflareRail(geometry, 'filtered desktop')
 
@@ -245,6 +245,7 @@ try {
     }))
   }
   assert.deepEqual(await shown('?product=geyserite'), {value: 'Geyserite', products: ['Geyserite']}, 'address: only Geyserite updates')
+  assert.deepEqual(await shown('?product=vivianite'), {value: 'Vivianite', products: ['Vivianite']}, 'address: only Vivianite updates')
   assert.deepEqual(await shown('?product=connect'), {value: 'Connect', products: ['Connect', 'Connect plugin']}, 'address: Connect includes its plugin')
   assert.equal((await shown('?product=unknown')).value, 'All products', 'address: an unknown product shows everything')
 
