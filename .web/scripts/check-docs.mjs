@@ -410,7 +410,7 @@ assertAll('src/content/docs/guide/auth-api.md', [
 assertAll('src/content/docs/changelog/index.md', [
   'template: splash',
   'title: Changelog',
-  'latestBatch: December 31, 2026',
+  'latestBatch: January 1, 2027',
   '<details class="changelog-policy">',
   // The raw anchor is load-bearing: it opens the feed in a new tab instead of
   // navigating the docs app to a static .rss file.
@@ -427,6 +427,7 @@ assertAll('src/content/docs/changelog/index.md', [
   'and for Geyserite from its first release on December 29, 2026',
   'GeyserLite was retired in December 2026 in favour of Geyserite',
   'For Gate and the hosted Connect service it is selective',
+  '<!--@include: ./2027-01-01.md-->',
   '<!--@include: ./2026-12-31.md-->',
   '<!--@include: ./2026-12-30.md-->',
   '<!--@include: ./2026-12-29.md-->',
@@ -463,6 +464,12 @@ assertAll('src/components/ChangelogShell.astro', [
 assertAll('src/components/Header.astro', [
   "{text: 'Changelog', link: '/changelog/?product=connect'}",
   "{text: 'Changelog', link: '/changelog/?product=geyserite'}",
+])
+
+assertAll('src/content/docs/changelog/2027-01-01.md', [
+  'date: 2027-01-01',
+  // Every product in the batch links a release that has downloadable assets.
+  'geyserlite/releases/tag/v0.7.16',
 ])
 
 assertAll('src/content/docs/changelog/2026-12-31.md', [
