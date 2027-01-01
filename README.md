@@ -35,11 +35,7 @@ with our highly available, performant and low latency edge proxies network neare
   Put it into the <code>plugins</code> folder and start the server. The console shows your address. <a href="https://connect.minekube.com/guide/quick-start">Quick start</a> · <a href="https://github.com/minekube/connect-java/releases/latest">All files of the latest release</a>
 </p>
 
-<p align="center">
-  <a href="https://connect.minekube.com/films/connect.mp4"><img src=".github/assets/film.webp" alt="A part of the film: your server gets a name, and friends join from anywhere" width="800"></a>
-  <br>
-  <a href="https://connect.minekube.com/films/connect.mp4"><b>Watch the film</b></a> (50 seconds, with sound)
-</p>
+https://github.com/user-attachments/assets/38a08570-cce5-4564-a698-064bec52c240
 
 ## More than a tunnel
 
