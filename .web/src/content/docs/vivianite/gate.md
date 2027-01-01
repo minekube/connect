@@ -34,7 +34,7 @@ config:
 | `vivianite` | Always Vivianite |
 | `vialite` | Always [vialite](/vivianite/from-vialite). It is retired, but can also speak to servers older than 1.8 |
 
-Without this line, Gate takes Vivianite too. Only a config that already says which vialite to run, with `version`, `binaryPath`, `libraryPath`, `mirror`, `offline` or `mode: embedded`, keeps vialite.
+Without this line, Gate takes Vivianite too. Only a config that already says which vialite to run, with a pinned `version`, `binaryPath`, `libraryPath`, `mirror`, `offline` or `mode: embedded`, keeps vialite.
 
 ## Pin a version, or start without a download
 
