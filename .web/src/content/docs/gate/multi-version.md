@@ -28,14 +28,14 @@ behind them.
 | | Versions |
 | --- | --- |
 | Servers | 1.8 to 26.4.1 |
-| Players | all versions that [Gate](/gate/compatibility) lets in |
+| Players | 1.7.2 to 26.4.1, all that Gate lets in |
 
 For servers older than 1.8, select [ViaLite](/gate/vialite). With Vivianite, only players of
 the same version can join them. Others read why they can't, and Gate's log says what to change.
 
 With `velocity` forwarding, players need 1.13 or newer, as without Vivianite.
 
-## How it works
+## How it works <a id="topology"></a>
 
 ```text
 Java player                  -> Gate -> Vivianite -> server
@@ -52,7 +52,7 @@ Bedrock player -> Geyserite  -> Gate -> Vivianite -> server
 One process translates for all servers in your config. Each server that is registered
 through the API gets a process of its own, which needs about 6 MB while nobody plays.
 
-## Options
+## Options <a id="runtime-details"></a>
 
 ```yaml
 config:
@@ -71,6 +71,7 @@ config:
 | `offline` | Never download anything | `false` |
 | `bind` | Where the engine listens for Gate, if there is only one server | a free port |
 | `maxDynamicBackends` | How many servers that are registered through the API may be translated at once. `0` means no limit | `0` |
+| `dynamicBackendMemoryMB` | The memory that each of their processes may use, in MB and at least `16`. Vivianite is only limited on Linux. `0` means no limit | `0` |
 
 :::tip
 Keep a line with `engine` if you set `version`, `binaryPath`, `mirror` or `offline`. Without one,
@@ -79,7 +80,7 @@ they are taken for those of ViaLite, as in configs from before Vivianite.
 
 Changes need a restart of Gate.
 
-### Which engine runs
+### Which engine runs <a id="which-vialite-version-runs"></a>
 
 `auto` is Vivianite. A config without `engine` that says which ViaLite to run, with
 `version`, `binaryPath`, `libraryPath`, `mirror`, `offline` or `mode: embedded`, keeps
@@ -123,7 +124,7 @@ Windows (x86-64).
 reaches Gate. Then multi-version support works for them like for everybody else. It doesn't
 replace Geyser: a Bedrock version that Geyserite doesn't know can't join.
 
-## Not in Lite mode
+## Not in Lite mode <a id="gate-lite"></a>
 
 [Gate Lite](/gate/lite) passes the connection on as it is, so that your servers log the players
 in themselves. Nobody in between can read or translate it. Use classic mode for this.

@@ -37,7 +37,7 @@ says('geyserlite.md', [
   'GeyserLite is retired', '/geyserite/', '/geyserite/from-geyserlite', 'engine: geyserite', 'Gate can still choose GeyserLite',
 ])
 says('vialite.md', ['ViaLite is retired', '/vivianite/', 'engine: vivianite', 'engine: vialite', 'older than 1.8'])
-says('multi-version.md', ['`engine`', '`version`', '`binaryPath`', '`mirror`', '`offline`', '`bind`', '`maxDynamicBackends`'])
+says('multi-version.md', ['`engine`', '`version`', '`binaryPath`', '`mirror`', '`offline`', '`bind`', '`maxDynamicBackends`', '`dynamicBackendMemoryMB`'])
 // what "captures are written" doesn't mean: that they are still there after a restart
 says('troubleshooting.md', [
   '## Memory-pressure heap profile captures', '`GATE_MEMPROFILE_DIR`', 'os.TempDir()', '`GATE_MEMPROFILE_HEAP_BYTES`',
