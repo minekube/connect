@@ -24,6 +24,17 @@ with our highly available, performant and low latency edge proxies network neare
 
 > Note that the [client is open source](https://github.com/minekube/connect-java), but not the server side production service.
 
+<p align="center">
+  <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-spigot.jar"><img src=".github/assets/get-paper.svg" alt="Download the plugin for Paper and Spigot" width="142"></a>
+  <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-velocity.jar"><img src=".github/assets/get-velocity.svg" alt="Download the plugin for Velocity" width="142"></a>
+  <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-bungee.jar"><img src=".github/assets/get-bungeecord.svg" alt="Download the plugin for BungeeCord" width="142"></a>
+  <a href="https://gate.minekube.com/guide/connect"><img src=".github/assets/get-gate.svg" alt="Turn it on in Gate, it is built in" width="142"></a>
+</p>
+
+<p align="center">
+  Put it into the <code>plugins</code> folder and start the server. The console shows your address. <a href="https://connect.minekube.com/guide/quick-start">Quick start</a> · <a href="https://github.com/minekube/connect-java/releases/latest">All files of the latest release</a>
+</p>
+
 ## More than a tunnel
 
 Connect doesn't only carry the bytes to your server, it understands them. Every edge of the network runs the translators for Bedrock and for other
