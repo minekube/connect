@@ -171,7 +171,7 @@ Real players on your server will give other numbers, so here are [all results, a
 - **Log players in.** That is the job of your proxy. The server behind Vivianite has to trust it, [as behind any proxy](/vivianite/standalone#the-server-has-to-trust-your-proxy).
 - **Replace the plugin.** If you have one server without a proxy, put ViaVersion on it. It is the original, and made for this.
 
-And two things that our real clients haven't tested: a login with an account of Mojang from end to end, and servers with plugins. Theirs were vanilla servers in offline mode.
+And one thing that our real clients haven't tested: a login with an account of Mojang from end to end. Their servers ran in offline mode. Most were vanilla, one was Paper with six well-known plugins: LuckPerms, EssentialsX, TAB, FastAsyncWorldEdit, Simple Voice Chat and Chunky.
 
 ## Try it
 

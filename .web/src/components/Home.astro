@@ -13,7 +13,7 @@ import akuaLogo from '../assets/trusted/akua.svg?raw'
 // the rest are compact cards with an icon.
 const features = [
   {key: 'protect', title: 'Keep attacks away', text: 'Your real IP stays hidden and floods stop at the edge.', link: '/guide/protections'},
-  {key: 'bedrock', title: 'Bedrock players join too', text: 'Port 19132 on the same address. Connect translates Bedrock, no Geyser needed.', link: '/guide/bedrock'},
+  {key: 'bedrock', title: 'Everybody can join', text: 'Bedrock and other Java versions are translated at the edge. We keep that up to date, not you.', link: '/guide/bedrock'},
   {key: 'localhost', title: 'Host from your own PC', text: 'Friends join NAME.play.minekube.net. No port forwarding.', link: '/guide/localhost'},
   {key: 'domain', icon: 'globe', title: 'Free or custom domain', text: 'A free play.minekube.net address, or your own domain.', link: '/guide/domains'},
   {key: 'network', icon: 'network', title: 'Run a whole network', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
@@ -84,7 +84,7 @@ const downloads = connectors.map((p) => p.file
       <div class="hero-copy">
         <a class="news" href="/blog/minekube-and-akua"><span class="news-tag">New</span><span class="news-txt"><span>Minekube and Akua:</span> <span>back to the roots</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         <h1 id="_top">Minekube Connect <span class="h1-sub">Put your server online</span></h1>
-        <p class="lead">Java and Bedrock players join at one public address, with no Geyser, no port forwarding and DDoS protection built in.</p>
+        <p class="lead">Java and Bedrock players of any version join at one public address. We translate at the edge, so you run no Geyser and no ViaVersion. No port forwarding, and DDoS protection is built in.</p>
         <div class="actions">
           <a class="btn primary" href="/guide/quick-start">Get started</a>
           <a class="btn" href="https://app.minekube.com/">Open dashboard</a>
@@ -144,7 +144,7 @@ const downloads = connectors.map((p) => p.file
               <span class="viz ed-viz" aria-hidden="true">
                 <span class="eds"><span class="ed"><b>Java</b><small>port 25565</small></span><span class="ed be"><b>Bedrock</b><small>port 19132</small></span></span>
                 <span class="merge"></span>
-                <span class="srv"><img src="/images/logos/paper-96.webp" alt="" width="20" height="20" /><b>Your Java server</b><span class="chip">no Geyser</span></span>
+                <span class="srv"><img src="/images/logos/paper-96.webp" alt="" width="20" height="20" /><b>Your Java server</b><span class="chip">no Geyser, no Via</span></span>
               </span>
             )}
             {f.key === 'localhost' && (

@@ -59,7 +59,8 @@ const reports = {
       ['Processor time per player and second, 100 players', 'cpu_per_player_second', {players: 100}],
       ['Round trip through the program, 100 players', 'round_trip_median', {players: 100}],
       ['The slowest 1% of them', 'round_trip_p99', {players: 100}],
-      ['From the start until it takes connections', 'ready', {start: 'later'}],
+      ['Until a player stands in the world, 100 players', 'join_median', {players: 100}],
+      ['From the start until somebody plays', 'first_player'],
     ],
   },
 }
@@ -71,7 +72,10 @@ const show = ({median, unit}) => (unit === 'ms' && median >= 995 ? `${number(med
 function open(file) {
   const report = reports[path.basename(file)]
   if (!report) throw new Error(`benchmark: nobody has said what to show of ${file} (reports in src/plugins/benchmark.mjs)`)
-  const {status, summary} = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const {status, systems = [], summary: measured} = JSON.parse(fs.readFileSync(file, 'utf8'))
+  // Newer files have the size of a program with the system and not with what was measured
+  const sizes = systems.filter((it) => it.program_mb).map((it) => ({metric: 'program', unit: 'MB', system: it.id, median: it.program_mb}))
+  const summary = [...measured, ...sizes]
   const isFinal = status === 'final'
   if (!isFinal) notReady(`benchmark: ${file} has the status "${status}" and not "final", so its numbers aren't measured`)
   const find = (metric, {id, name, isPartial}, more = {}) => {

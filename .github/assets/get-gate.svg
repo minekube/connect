@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 48" width="142" height="48" role="img" color="#1f2328" font-family="-apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, &#34;Noto Sans&#34;, Helvetica, Arial, sans-serif">
+<title>Gate, Built in</title>
+<rect x="0.5" y="0.5" width="141" height="47" fill="#24292f" rx="23.5" stroke="#57606a"/>
+<circle cx="24" cy="24" r="13" fill="#3d444d"/>
+<path transform="translate(16.2 16.2) scale(0.65)" d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="22" font-size="14" font-weight="650" fill="#ffffff" text-anchor="start">Gate</text>
+<text x="43" y="36" font-size="11" font-weight="400" fill="#c9d1d9" text-anchor="start">Built in</text>
+</svg>
