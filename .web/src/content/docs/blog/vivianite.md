@@ -22,7 +22,7 @@ Three friends want to play together. One still has 1.8.9, because that is how fi
 
 People solved this long ago. [ViaVersion](https://github.com/ViaVersion/ViaVersion), ViaBackwards and ViaRewind translate between the versions while you play, and many servers would be much emptier without them.
 
-**Vivianite is these three, ported to Rust.** Players from 1.7.2 to 26.4.1 join servers from 1.8 to 26.4.1, through one program of <!--@number: ./vivianite-results.json program vivianite--> that needs no Java. With 100 players it takes <!--@number: ./vivianite-results.json memory_playing vivianite 100--> of memory in our benchmark. It is free, it is open source, and you can [start it today](/vivianite/).
+**Vivianite is these three, ported to Rust.** Players from 1.7.2 to 26.4.1 join servers from 1.8 to 26.4.1, through one program of <!--@number: ./vivianite-results.json program vivianite--> that needs no Java. In our benchmark, a container with <!--@number: ./vivianite-results.json smallest_limit vivianite 100--> of memory is enough for 100 players. It is free, it is open source, and you can [start it today](/vivianite/).
 
 <!-- more -->
 
@@ -159,7 +159,7 @@ The values travel too: a packet is read once at the start and written once at th
 
 ## The numbers
 
-Both programs run in the same container, with the same simulated players, on a server of another version.
+Vivianite and the original in Java run in the same container, with the same simulated players, on a server of another version. The original is ViaProxy 3.5.1, with the heap size that turned out best for it.
 
 <!--@benchmark: ./vivianite-results.json-->
 

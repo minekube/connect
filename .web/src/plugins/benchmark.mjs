@@ -41,15 +41,20 @@ const reports = {
     players: 100,
     systems: [
       {id: 'vivianite', name: 'Vivianite'},
-      {id: 'vialite', name: 'vialite'},
+      // the original, ViaProxy 3.5.1 on a JVM
+      {id: 'viaproxy-tuned', name: 'Via in Java'},
     ],
-    squares: {metric: 'memory_playing', title: 'Memory with 100 players', players: 100},
+    // measured as well, and only shown as a single number to those who switch
+    others: [{id: 'vialite', name: 'vialite'}],
+    squares: {metric: 'smallest_limit', title: 'The smallest container that keeps 100 players', players: 100},
     bars: [
       ['Memory before anybody plays', 'memory_idle'],
       ['Processor time per player and second', 'cpu_per_player_second', {players: 100}],
       ['The slowest 1% of the round trips', 'round_trip_p99', {players: 100}],
     ],
     rows: [
+      ['Smallest container for 20 players', 'smallest_limit', {players: 20}],
+      ['Smallest container for 100 players', 'smallest_limit', {players: 100}],
       ['Memory before anybody plays', 'memory_idle'],
       ['Memory with 20 players', 'memory_playing', {players: 20}],
       ['Memory with 100 players', 'memory_playing', {players: 100}],
@@ -57,7 +62,6 @@ const reports = {
       ['Round trip through the program, 100 players', 'round_trip_median', {players: 100}],
       ['The slowest 1% of them', 'round_trip_p99', {players: 100}],
       ['From the start until it takes connections', 'ready', {start: 'later'}],
-      ['Size of the program', 'program'],
     ],
   },
 }
@@ -109,7 +113,7 @@ export function memoryFigure(file) {
 /** One number of one system, as it stands in a sentence */
 export function oneNumber(file, metric, system, players) {
   const report = open(file)
-  const known = report.systems.find((it) => it.id === system)
+  const known = [...report.systems, ...(report.others ?? [])].find((it) => it.id === system)
   if (!known) throw new Error(`benchmark: ${file} isn't shown with a system ${system}`)
   return show(report.find(metric, known, players === undefined ? {} : {players: Number(players)}))
 }

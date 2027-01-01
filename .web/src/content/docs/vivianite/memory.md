@@ -1,21 +1,23 @@
 ---
 title: "Memory"
-description: "How much memory Vivianite needs with and without players, next to vialite, and why it is so little."
+description: "How much memory Vivianite needs with and without players, next to Via in Java, and why it is so little."
 ---
 
 There is no heap size to choose. Vivianite takes what it needs for the players who are there, and that is little:
 
-| | Vivianite | vialite |
+| | Vivianite | Via in Java |
 | --- | ---: | ---: |
-| Nobody plays | <!--@number: ../blog/vivianite-results.json memory_idle vivianite--> | <!--@number: ../blog/vivianite-results.json memory_idle vialite--> |
-| 20 players | <!--@number: ../blog/vivianite-results.json memory_playing vivianite 20--> | <!--@number: ../blog/vivianite-results.json memory_playing vialite 20--> |
-| 100 players | <!--@number: ../blog/vivianite-results.json memory_playing vivianite 100--> | <!--@number: ../blog/vivianite-results.json memory_playing vialite 100--> |
+| Nobody plays | <!--@number: ../blog/vivianite-results.json memory_idle vivianite--> | <!--@number: ../blog/vivianite-results.json memory_idle viaproxy-tuned--> |
+| 20 players | <!--@number: ../blog/vivianite-results.json memory_playing vivianite 20--> | <!--@number: ../blog/vivianite-results.json memory_playing viaproxy-tuned 20--> |
+| 100 players | <!--@number: ../blog/vivianite-results.json memory_playing vivianite 100--> | <!--@number: ../blog/vivianite-results.json memory_playing viaproxy-tuned 100--> |
 
-These are simulated players on a server of another version. [All numbers and how they were measured](/blog/vivianite#the-numbers)
-
-Real players need more or less than that. It depends on how far apart the versions are, and on what is around them. In a container, leave some room on top.
+These are simulated players on a server of another version. Via in Java is ViaProxy 3.5.1 with a heap that was tuned for it. As Java fills the heap that it gets, the smallest container says more than its memory:
 
 <!--@memory: ../blog/vivianite-results.json-->
+
+[All numbers and how they were measured](/blog/vivianite#the-numbers)
+
+Real players need more or less than that. It depends on how far apart the versions are, and on what is around them. In a container, leave some room on top.
 
 ## What it is used for
 

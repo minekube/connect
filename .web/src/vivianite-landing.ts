@@ -52,16 +52,16 @@ export const landing: Landing = {
     id: 'why-vivianite',
     title: 'Why Vivianite',
     items: [
-      {icon: 'layers', title: 'Small', text: `It needs ${measured('memory_idle', 'vivianite')} of memory while nobody plays. vialite, which it replaces, needs ${measured('memory_idle', 'vialite')}.`},
+      {icon: 'layers', title: 'Small', text: `It needs ${measured('memory_idle', 'vivianite')} of memory while nobody plays. Via in Java needs ${measured('memory_idle', 'viaproxy-tuned')}.`},
       {icon: 'server', title: 'Nothing on your servers', text: 'No plugin, no mod and no Java. It stands in front of the server and speaks its version.'},
       {icon: 'copy', title: 'Still Via', text: 'The same translation, byte by byte. What players see is what ViaVersion, ViaBackwards and ViaRewind make of it.'},
     ],
   },
   memory: {
     id: 'memory',
-    title: `100 players in ${measured('memory_playing', 'vivianite', 100)}`,
+    title: `100 players in ${measured('smallest_limit', 'vivianite', 100)}`,
     results,
-    text: `That is all the memory of the program while 100 simulated players are on a server of another version. vialite, the same translation as a native build of the Java code, needs ${measured('memory_playing', 'vialite', 100)}.`,
+    text: `A container with this much memory is enough for 100 simulated players on a server of another version. The original in Java, ViaProxy with a tuned heap, needs ${measured('smallest_limit', 'viaproxy-tuned', 100)}.`,
     link: {text: 'See all numbers', href: '/blog/vivianite#the-numbers'},
   },
   same: {
