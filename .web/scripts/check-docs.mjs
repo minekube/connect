@@ -1,5 +1,5 @@
 import {fileURLToPath} from 'node:url'
-import {existsSync, readFileSync} from 'node:fs'
+import {existsSync, readFileSync, readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 
 const root = new URL('..', import.meta.url)
@@ -705,3 +705,10 @@ for (const path of ['src/content/docs/guide/index.md', 'src/content/docs/guide/a
 }
 
 console.log('Docs content assertions passed.')
+
+// The docs of Gate are on this site. Only the install scripts and the lists of extensions are still on gate.minekube.com
+for (const file of readdirSync(resolve(fileURLToPath(root), 'src'), {recursive: true})) {
+  if (!/\.(mdx?|astro|ts)$/.test(file)) continue
+  const old = readDoc(`src/${file}`).match(/(?:\]\(|href[=:]\s*["'{`]*)https:\/\/gate\.minekube\.com(?!\/install)[^\s)"'`]*/)
+  if (old) throw new Error(`src/${file} links to the old docs of Gate, its pages are under /gate/ here: ${old[0]}`)
+}
