@@ -46,7 +46,7 @@ What makes Via so good are thousands of small decisions. What does a player with
 
 ## Why port it?
 
-Our proxy [Gate](https://gate.minekube.com) could already do this. It started vialite next to it, our build of [ViaProxy](https://github.com/ViaVersion/ViaProxy) as a native program. That removed the Java machine, but the code inside still was Java code with the memory of Java code: <!--@number: ./vivianite-results.json memory_idle vialite--> before anybody plays. And when servers are added while Gate runs, each of them gets a program of its own.
+Via is a wonderful thing in a server that runs Java anyway. But our proxy [Gate](https://gate.minekube.com) is written in Go. To bring several versions together, it had to start Via next to it, and with it came the memory of Java: <!--@number: ./vivianite-results.json memory_idle viaproxy-tuned--> before anybody plays. And when servers are added while Gate runs, each of them gets a program of its own.
 
 For one large server that doesn't matter. For a network that starts and stops small servers all day, the translators add up.
 

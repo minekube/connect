@@ -7,7 +7,7 @@ description: "vialite is retired and Vivianite takes its place. How to switch in
 vialite gets no new features and no new Minecraft versions anymore. Vivianite takes its place. The releases of vialite stay online, so nothing that runs today stops.
 :::
 
-vialite was [ViaProxy](https://github.com/ViaVersion/ViaProxy) as a native program. That removed Java, but not the memory that its code needs. [Vivianite](/vivianite/) is the same translation, ported to Rust. Without players it needs <!--@number: ../blog/vivianite-results.json memory_idle vivianite-->, where vialite needs <!--@number: ../blog/vivianite-results.json memory_idle vialite-->.
+vialite was [ViaProxy](https://github.com/ViaVersion/ViaProxy) as a native program. That removed Java, but not the memory that its code needs. [Vivianite](/vivianite/) is the same translation, ported to Rust. [How much memory it needs](/vivianite/memory)
 
 ## Gate
 

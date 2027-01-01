@@ -91,13 +91,13 @@ export const landing: Landing = {
     ],
   },
   move: {
-    id: 'do-you-run-vialite-today',
-    title: 'Do you run vialite today?',
-    text: 'It is retired, and Vivianite takes its place. It is started with the same arguments and the same file, so the swap is one program for another.',
+    id: 'do-you-run-via-in-java-today',
+    title: 'Do you run Via in Java today?',
+    text: 'As ViaProxy in front of your server, Vivianite can take its place. As a plugin on a single Paper server, ViaVersion is fine where it is. And if Gate started vialite for you until now, a current Gate takes Vivianite by itself.',
     links: [
-      {text: 'Switch from vialite', href: '/vivianite/from-vialite'},
+      {text: 'Run it on its own', href: '/vivianite/standalone'},
       {text: 'With Gate', href: '/vivianite/gate'},
-      {text: 'Configuration', href: '/vivianite/configuration'},
+      {text: 'Switch from vialite', href: '/vivianite/from-vialite'},
     ],
   },
   legal: 'Vivianite is free and open source under the GPL-3.0. It is made by Minekube and is not affiliated with or endorsed by the ViaVersion team, Mojang or Microsoft.',

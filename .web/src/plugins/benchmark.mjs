@@ -44,8 +44,6 @@ const reports = {
       // the original, ViaProxy 3.5.1 on a JVM
       {id: 'viaproxy-tuned', name: 'Via in Java'},
     ],
-    // measured as well, and only shown as a single number to those who switch
-    others: [{id: 'vialite', name: 'vialite'}],
     squares: {metric: 'smallest_limit', title: 'The smallest container that keeps 100 players', players: 100},
     bars: [
       ['Memory before anybody plays', 'memory_idle'],
@@ -113,7 +111,7 @@ export function memoryFigure(file) {
 /** One number of one system, as it stands in a sentence */
 export function oneNumber(file, metric, system, players) {
   const report = open(file)
-  const known = [...report.systems, ...(report.others ?? [])].find((it) => it.id === system)
+  const known = report.systems.find((it) => it.id === system)
   if (!known) throw new Error(`benchmark: ${file} isn't shown with a system ${system}`)
   return show(report.find(metric, known, players === undefined ? {} : {players: Number(players)}))
 }
