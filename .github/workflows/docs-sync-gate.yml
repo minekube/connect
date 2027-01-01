@@ -1,0 +1,77 @@
+name: docs-sync-gate
+
+# The pages of Gate (.web/src/content/docs/gate) show files of github.com/minekube/gate: its config templates,
+# examples and API definition. .web/src/gate-files has copies of them, so that a build needs nothing from outside.
+# Once a day this looks for changes there, builds the docs with them and opens a pull request.
+# It needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-sync-gate
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Checkout Gate
+        uses: actions/checkout@v6
+        with:
+          repository: minekube/gate
+          path: .gate
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Copy the files
+        id: sync
+        run: |
+          bun run sync:gate ../.gate
+          git status --short src/gate-files
+          [ -z "$(git status --porcelain src/gate-files)" ] || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A pull request of GITHUB_TOKEN starts no workflows, so the checks run here.
+      - name: Setup Node.js
+        if: steps.sync.outputs.changed
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Check and build
+        if: steps.sync.outputs.changed
+        run: |
+          bun install --frozen-lockfile
+          bun run check:docs
+          bun run check:links
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c docs/sync-gate
+          git add src/gate-files
+          git commit -m "docs(gate): update the files from the Gate repository"
+          git push --force origin docs/sync-gate
+          [ -n "$(gh pr list --head docs/sync-gate --state open --json number --jq '.[].number')" ] ||
+            gh pr create --head docs/sync-gate --title 'docs(gate): update the files from the Gate repository' \
+              --body "The pages of Gate show these files. They are from minekube/gate@$(cat src/gate-files/COMMIT). The checks of the docs and the build passed in the run that opened this."
