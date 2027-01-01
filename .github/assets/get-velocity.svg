@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 48" width="142" height="48" role="img" color="#1f2328" font-family="-apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, &#34;Noto Sans&#34;, Helvetica, Arial, sans-serif">
+<title>Velocity, connect-velocity.jar</title>
+<rect x="0.5" y="0.5" width="141" height="47" fill="#ff9800" rx="23.5" stroke="#ff9800"/>
+<circle cx="24" cy="24" r="13" fill="#ffc166"/>
+<path transform="translate(16.2 16.2) scale(0.65)" d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5" fill="none" stroke="#1b1206" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="22" font-size="14" font-weight="650" fill="#1b1206" text-anchor="start">Velocity</text>
+<text x="43" y="36" font-size="9" font-weight="400" fill="#4a2c00" text-anchor="start">connect-velocity.jar</text>
+</svg>
