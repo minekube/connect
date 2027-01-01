@@ -11,7 +11,7 @@ run it in [Kubernetes](/gate/install/kubernetes)._
 
 ## Version Tags
 
-Every release of Gate is pushed with three tags: its version such as `v0.88.5`, the short SHA of its commit, and
+Every release of Gate is pushed with three tags: its version such as `v0.89.0`, the short SHA of its commit, and
 `latest`. Take the version if you want to decide yourself when to update.
 
 ## Image Variants
