@@ -46,7 +46,7 @@ gate --config config.yml
 - **Bedrock Players**: `localhost:19132` (default, customizable via config overrides)
 
 :::tip[Zero Configuration Required]
-Gate automatically generates encryption keys, downloads Geyser, creates optimized configs, and manages everything for you. The `bedrock: true` shorthand enables both Bedrock support and managed mode in one line.
+Gate automatically generates encryption keys, downloads Geyserite, creates optimized configs, and manages everything for you. The `bedrock: true` shorthand enables both Bedrock support and managed mode in one line.
 :::
 
 Managed Bedrock support is powered by [Geyserite](#the-geyserite-engine), a port of
@@ -58,10 +58,10 @@ Geyser to Rust, or by [GeyserLite](/gate/geyserlite), Geyser as a native program
 Gate's Bedrock support uses a **proxy-in-front-of-proxy** architecture with built-in Floodgate protocol support:
 
 <div class="mk-arch-wrap not-content stack">
-<div class="mk-arch" role="img" aria-label="Bedrock players on mobile, console and Windows 10 join through Geyser Standalone, which translates the protocol. It passes them on to the Gate proxy with built-in Floodgate, where Java players from the PC edition join directly. Gate leads both to the backend servers, which need no plugins.">
+<div class="mk-arch" role="img" aria-label="Bedrock players on mobile, console and Windows 10 join through Geyserite, which translates the protocol. It passes them on to the Gate proxy with built-in Floodgate, where Java players from the PC edition join directly. Gate leads both to the backend servers, which need no plugins.">
 <div class="a-node sm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="phone"></svg><strong>Bedrock players</strong><small>Mobile, Console, Win10</small></div>
 <div class="a-link"><span>join</span></div>
-<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="layers"></svg><strong>Geyser Standalone</strong><small>Protocol Translation</small></div>
+<div class="a-node"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-icon="layers"></svg><strong>Geyserite</strong><small>Protocol Translation</small></div>
 <div class="a-link"></div>
 <div class="a-node a-edge"><img src="/images/logos/minekube-96.webp" alt="" width="28" height="28"><strong>Gate Proxy</strong><small>Built-in Floodgate</small><em class="a-chip">Java players (PC Java Edition) join here directly</em></div>
 <div class="a-link"></div>
@@ -71,14 +71,14 @@ Gate's Bedrock support uses a **proxy-in-front-of-proxy** architecture with buil
 
 ### The Flow
 
-1. **Bedrock Players** connect to Geyser on UDP port 19132 (default, customizable)
-2. **Geyser** translates Bedrock protocol to Java Edition and forwards to Gate
+1. **Bedrock Players** connect to Geyserite on port 19132, UDP and TCP, and on UDP 19133 ([all ports](#bedrock-transport-and-ports-nethernet-and-raknet), customizable)
+2. **Geyserite** translates Bedrock protocol to Java Edition and forwards to Gate
 3. **Gate** receives translated connections, handles Floodgate authentication internally, and presents them as regular Java players to backend servers by default
 4. **Backend servers** see normal Java Edition connections - no plugins required unless you explicitly enable backend Floodgate compatibility for specific servers
 
-If [multi-version support](/gate/multi-version) is enabled, it runs behind Gate after Geyser has
+If [multi-version support](/gate/multi-version) is enabled, it runs behind Gate after Geyserite has
 already translated Bedrock traffic to Java protocol. That can help with Java
-backend version differences, but it does not replace Geyser's Bedrock protocol
+backend version differences, but it does not replace Geyserite's Bedrock protocol
 support.
 
 ### Key Benefits
@@ -687,7 +687,7 @@ Manual setup requires careful coordination of configurations, startup order, and
 
 ### Docker Compose Setup
 
-This example shows a **custom Geyser deployment** where Geyser runs in a separate container. For **managed mode** (Geyser runs inside Gate), use the JRE variant (`ghcr.io/minekube/gate/jre:latest`) instead. See the [Docker installation guide](/gate/install/docker#image-variants) for details.
+This example shows a **custom Geyser deployment** where Geyser runs in a separate container. In **managed mode**, Gate starts the engine itself, and the [standard image](/gate/install/docker#image-variants) is enough.
 
 :::code-group
 
@@ -841,7 +841,7 @@ The system also handles edge cases like players switching between devices, platf
 
 **Solutions:**
 
-1. **Check UDP port** - Ensure port 19132 is open for UDP traffic:
+1. **Check the ports** - UDP 19132, TCP 19132 and UDP 19133 must be open. This tests UDP:
 
    ```bash
    # Test UDP port accessibility
@@ -856,9 +856,10 @@ The system also handles edge cases like players switching between devices, platf
    INFO [GEYSER] Done (5.2s)! Run /geyser help for help!
    ```
 
-3. **Check firewall** - Allow UDP 19132 and TCP 25567:
+3. **Check firewall** - Allow the ports of Bedrock, and TCP 25567 if Geyser runs on another machine:
    ```bash
-   sudo ufw allow 19132/udp  # Bedrock clients
+   sudo ufw allow 19132      # Bedrock clients, UDP and TCP
+   sudo ufw allow 19133/udp  # Bedrock clients, NetherNet
    sudo ufw allow 25567/tcp  # Geyser to Gate
    ```
 
