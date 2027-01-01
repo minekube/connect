@@ -8,7 +8,7 @@
 <rect x="150" y="236" width="420" height="74" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="360" y="266.86" font-size="23" font-weight="600" fill="#fff">Our program writes Rust</text><text x="360" y="293.86" font-size="19" fill="#d3d4d9">or says no, with the line</text>
 <path d="M250 310v14q0 14-14 14h-38q-14 0-14 14v8m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M470 310v14q0 14 14 14h38q14 0 14 14v8m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="44" y="366" width="280" height="74" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="184" y="396.86" font-size="23" font-weight="600" fill="#fff">Generated</text><text x="184" y="423.86" font-size="19" fill="#d3d4d9">100,663 lines</text>
+<rect x="44" y="366" width="280" height="74" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="184" y="396.86" font-size="23" font-weight="600" fill="#fff">Generated</text><text x="184" y="423.86" font-size="19" fill="#d3d4d9">100,673 lines</text>
 <rect x="396" y="366" width="280" height="74" rx="10" fill="#3d2a0c" stroke="#ff9800" stroke-width="2"/><text x="536" y="396.86" font-size="23" font-weight="600" fill="#fff">Written by hand</text><text x="536" y="423.86" font-size="19" fill="#d3d4d9">tied to its Java</text>
 <path d="M184 440v18" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M536 440v18" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>

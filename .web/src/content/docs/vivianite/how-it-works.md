@@ -29,7 +29,7 @@ The original runs next to Vivianite, with the same packets, the same clock and t
 | Every line | A tool lists which lines of the Java its packets never reached. What is left there has to have a reason |
 | Every mapping | The running Java is asked for every id of every block, item and sound |
 | Mistakes on purpose | We break our code in a few places. If the comparison doesn't notice, it isn't good enough |
-| The real game | Unchanged Minecraft clients join real servers, see everything there is, and the recorded session is compared as well |
+| The real game | Real Minecraft clients join real servers, see everything there is, and the recorded session is compared as well |
 
 ## The real game
 
@@ -37,7 +37,7 @@ The original runs next to Vivianite, with the same packets, the same clock and t
 
 Many of them played too: they walked, dug, built, used chests, crafted, fought, ate, rode a boat, died and came back. For each of these things, the server was asked whether it had understood.
 
-These clients run without a screen, so nobody looked at the picture. Their servers were vanilla and in offline mode. Not tested in this way are the login with an account of Mojang from end to end, and servers with plugins.
+These clients run without a screen, so nobody looked at the picture. Their servers were in offline mode. Most were vanilla, one was Paper with LuckPerms, EssentialsX, TAB, FastAsyncWorldEdit, Simple Voice Chat and Chunky. Not tested in this way is the login with an account of Mojang from end to end.
 
 ## Where it differs
 

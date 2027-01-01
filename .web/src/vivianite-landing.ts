@@ -93,7 +93,7 @@ export const landing: Landing = {
   move: {
     id: 'do-you-run-via-in-java-today',
     title: 'Do you run Via in Java today?',
-    text: 'As ViaProxy in front of your server, Vivianite can take its place. As a plugin on a single Paper server, ViaVersion is fine where it is. And if Gate started vialite for you until now, a current Gate takes Vivianite by itself.',
+    text: 'If ViaProxy stands between your proxy and your server, Vivianite can take its place. As a plugin on a single Paper server, ViaVersion is fine where it is. And if Gate started vialite for you until now, a current Gate takes Vivianite by itself.',
     links: [
       {text: 'Run it on its own', href: '/vivianite/standalone'},
       {text: 'With Gate', href: '/vivianite/gate'},

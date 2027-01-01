@@ -3,7 +3,7 @@ title: "Vivianite with Gate"
 description: "Turn on Vivianite in Gate with one line, choose the engine, pin a version, and use it without a connection to GitHub."
 ---
 
-[Gate](/gate/) has Vivianite built in. Turn it on in the `config.yml` of Gate and restart it:
+[Gate](/gate/) has Vivianite built in, from version 0.89.0 on. Turn it on in the `config.yml` of Gate and restart it:
 
 ```yaml
 config:
@@ -45,7 +45,7 @@ config:
   via:
     enabled: true
     engine: vivianite
-    version: v1.2.3                      # one exact release
+    version: v0.1.0                      # one exact release
     # binaryPath: /usr/local/bin/vivianite  # your own file, no download
     # offline: true                       # never download
 ```

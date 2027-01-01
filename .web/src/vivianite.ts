@@ -14,7 +14,7 @@ export const platforms: Platform[] = [
     hint: "Set <code>via.enabled: true</code> in Gate's <code>config.yml</code>. Gate downloads Vivianite, starts it, and leads your players through it.",
     links: [['With Gate', '/vivianite/gate'], ['Coming from vialite', '/vivianite/from-vialite'], ['Install Gate', '/gate/install/']],
   },
-  {name: 'Linux', icon: '/images/logos/linux.svg', file: 'vivianite-linux-amd64', hint: hint('./vivianite-linux-amd64'), links},
+  {name: 'Linux', icon: '/images/logos/linux.svg', file: 'vivianite-linux-amd64-musl', hint: hint('./vivianite-linux-amd64-musl'), links},
   {name: 'Windows', icon: '/images/logos/windows.svg', file: 'vivianite-windows-amd64.exe', hint: hint('vivianite-windows-amd64.exe'), links},
   {name: 'macOS', icon: '/images/logos/apple.svg', file: 'vivianite-darwin-arm64', hint: hint('./vivianite-darwin-arm64'), links},
   {

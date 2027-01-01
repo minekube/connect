@@ -27,7 +27,7 @@ People solved this long ago. [ViaVersion](https://github.com/ViaVersion/ViaVersi
 <!-- more -->
 
 <div class="mk-dl-bar not-content">
-<a class="mk-dlb" href="https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Linux</strong><small data-vivianite-meta="vivianite-linux-amd64"></small></span></a>
+<a class="mk-dlb" href="https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Linux</strong><small data-vivianite-meta="vivianite-linux-amd64"></small></span></a>
 <a class="mk-dlb" href="https://github.com/minekube/vivianite/releases/latest/download/vivianite-windows-amd64.exe" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Windows</strong><small data-vivianite-meta="vivianite-windows-amd64.exe"></small></span></a>
 <a class="mk-dlb" href="https://github.com/minekube/vivianite/releases/latest/download/vivianite-darwin-arm64" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>macOS</strong><small data-vivianite-meta="vivianite-darwin-arm64"></small></span></a>
 </div>
@@ -83,7 +83,7 @@ registry.register(packets::clientbound_play_26_3::ROTATE_HEAD, |wrapper, context
 });
 ```
 
-Today 859 files with 100,663 lines of Rust are made like this, and nobody edits them.
+Today 859 files with 100,673 lines of Rust are made like this, and nobody edits them.
 
 **The most important thing about it is that it can say no.** Java and Rust don't think alike. In Java, two places can hold the same object, and who changes one changes both. In Rust, somebody has to own it. When the program meets a shape that it doesn't know, it doesn't guess and doesn't leave the line out. It stops and names the place.
 
@@ -159,7 +159,7 @@ The values travel too: a packet is read once at the start and written once at th
 
 ## The numbers
 
-Vivianite and the original in Java run in the same container, with the same simulated players, on a server of another version. The original is ViaProxy 3.5.1, with the heap size that turned out best for it.
+Vivianite and the original in Java run in the same container, with the same simulated players, on a server of another version. The original is ViaProxy 3.5.1, with a tuned heap.
 
 <!--@benchmark: ./vivianite-results.json-->
 
@@ -187,12 +187,6 @@ config:
 
 :::code-group
 ```bash title="Linux"
-curl -fLo vivianite https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64
-chmod +x vivianite
-./vivianite --listen 127.0.0.1:25566 --server 127.0.0.1:25565
-```
-
-```bash title="Alpine"
 curl -fLo vivianite https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl
 chmod +x vivianite
 ./vivianite --listen 127.0.0.1:25566 --server 127.0.0.1:25565

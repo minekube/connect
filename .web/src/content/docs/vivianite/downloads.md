@@ -1,6 +1,6 @@
 ---
 title: "Download Vivianite"
-description: "Turn Vivianite on in Gate, or get the program for Linux, Alpine, Windows, macOS and Docker, with its checksums."
+description: "Turn Vivianite on in Gate, or get the program for Linux, Windows, macOS and Docker, with its checksums."
 ---
 
 Each button downloads the latest release.
@@ -36,7 +36,9 @@ xattr -d com.apple.quarantine vivianite-darwin-arm64
 
 :::
 
-Does Linux say something about `GLIBC`? Then it is older than the file needs. Take the one for Alpine, which runs on every Linux.
+The two programs for Linux translate the same. The static one runs on every Linux and needs less memory. The one with glibc needs a Linux from 2023 or newer, such as Debian 12 or Ubuntu 24.04. With it a player joins a little faster, in our benchmark after 58 instead of 127 ms.
+
+There is no program for Macs with an Intel processor. Use [Docker](/vivianite/containers) there.
 
 ## Check a download
 

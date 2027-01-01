@@ -12,12 +12,6 @@ Run it on the machine of your proxy, with the address of your server:
 :::code-group
 
 ```bash title="Linux"
-curl -fLo vivianite https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64
-chmod +x vivianite
-./vivianite --listen 127.0.0.1:25566 --server 127.0.0.1:25565
-```
-
-```bash title="Alpine"
 curl -fLo vivianite https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl
 chmod +x vivianite
 ./vivianite --listen 127.0.0.1:25566 --server 127.0.0.1:25565
@@ -36,7 +30,7 @@ curl.exe -fLo vivianite.exe https://github.com/minekube/vivianite/releases/lates
 
 :::
 
-On ARM machines, take `vivianite-linux-arm64` or `vivianite-linux-arm64-musl`. All files are on the [downloads page](/vivianite/downloads#programs).
+This program runs on every Linux, also on Alpine and on old ones. On ARM machines, take `vivianite-linux-arm64-musl`. There is none for Macs with an Intel processor, use [Docker](/vivianite/containers) there. All files are on the [downloads page](/vivianite/downloads#programs).
 
 It is ready as soon as this line is there:
 
@@ -44,7 +38,7 @@ It is ready as soon as this line is there:
 INFO backend "server": 127.0.0.1:25566
 ```
 
-Vivianite asks the server for its version by itself. For more than one server, use [a file](/vivianite/configuration#more-than-one-server).
+Vivianite asks the server for its version by itself. If ViaVersion is installed there, it answers that it knows the version of the player, and translates as before. Remove it, and ViaBackwards and ViaRewind with it, to let Vivianite do the work. For more than one server, use [a file](/vivianite/configuration#more-than-one-server).
 
 ## Send your proxy through it
 

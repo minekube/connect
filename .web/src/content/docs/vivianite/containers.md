@@ -3,7 +3,7 @@ title: "Docker and Kubernetes"
 description: "Run Vivianite as a container with Docker, Docker Compose or Kubernetes, next to your proxy or your server."
 ---
 
-The image is `ghcr.io/minekube/vivianite`, for amd64 and arm64. `latest` is the newest release, and each release has a tag of its own. What stands behind the image are the [options of the program](/vivianite/configuration#options).
+The image is `ghcr.io/minekube/vivianite`, for amd64 and arm64. `latest` is the newest release, and each release has a tag of its own, such as `v0.1.0`. What stands behind the image are the [options of the program](/vivianite/configuration#options).
 
 ## Docker
 
@@ -63,4 +63,4 @@ spec:
         capabilities: { drop: [ALL] }
 ```
 
-The Service of the server then leads to port 25566. Let a NetworkPolicy allow only your proxy.
+The Service of the server then leads to port 25566. Let a NetworkPolicy allow only your proxy, and only to port 25566: the port of the server itself has to stay closed as well.

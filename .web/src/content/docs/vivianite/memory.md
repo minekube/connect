@@ -29,4 +29,4 @@ What a server or a player can fill has a limit for each connection, also where J
 
 ## With Gate
 
-One Vivianite serves all servers in your config. Servers that are added through the API get one each. In the config of Gate, `maxDynamicBackends` limits how many of these there can be. `dynamicBackendMemoryMB` is for vialite and does nothing here.
+One Vivianite serves all servers in your config. Servers that are added through the API get one each. In the config of Gate, `maxDynamicBackends` limits how many of these there can be. `dynamicBackendMemoryMB` limits the memory of each of them, on Linux.
