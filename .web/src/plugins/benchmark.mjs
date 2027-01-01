@@ -59,7 +59,7 @@ const reports = {
       ['Processor time per player and second, 100 players', 'cpu_per_player_second', {players: 100}],
       ['Round trip through the program, 100 players', 'round_trip_median', {players: 100}],
       ['The slowest 1% of them', 'round_trip_p99', {players: 100}],
-      ['From the start until it takes connections', 'ready', {start: 'later'}],
+      ['From the start until somebody plays', 'first_player'],
     ],
   },
 }
