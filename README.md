@@ -2,7 +2,7 @@
   <a href="https://connect.minekube.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/header-dark.svg">
-      <img src=".github/assets/header-light.svg" alt="Connect: put any Minecraft server online. No open port, no IP to share." width="960">
+      <img src=".github/assets/header-light.svg" alt="Connect: put any Minecraft server online. Java and Bedrock, any version, translated at the edge." width="960">
     </picture>
   </a>
 </p>
@@ -23,6 +23,20 @@ with our highly available, performant and low latency edge proxies network neare
 **Browse active servers now! Join `minekube.net` with your Minecraft client!**
 
 > Note that the [client is open source](https://github.com/minekube/connect-java), but not the server side production service.
+
+## More than a tunnel
+
+Connect doesn't only carry the bytes to your server, it understands them. Every edge of the network runs the translators for Bedrock and for other
+Java versions, and we keep them up to date. So you don't have to run Geyser or ViaVersion for that, or look after them.
+
+| | A tunnel that only passes bytes on | Connect |
+| --- | --- | --- |
+| **Bedrock players** on a Java server | You install Geyser, give it a port and a tunnel, and update it | Translated at the edge, under the same address. [How it works](https://connect.minekube.com/guide/bedrock) |
+| **Players with another Java version** | You install ViaVersion and its friends, and update them | Translated at the edge. [Supported versions](https://connect.minekube.com/guide/supported-versions) |
+| **A new Minecraft version comes out** | Your players wait until you have updated | We update the edges |
+| **Your home network** | No port to open | No port to open |
+
+Bedrock is translated by [Geyserite](https://github.com/minekube/geyserite). Both translators are part of [Gate](https://github.com/minekube/gate) as well, for those who run their own proxy.
 
 ## Bedrock support
 

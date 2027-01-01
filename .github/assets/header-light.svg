@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" width="960" height="340" role="img" font-family="-apple-system, BlinkMacSystemFont, &#34;Segoe UI&#34;, &#34;Noto Sans&#34;, Helvetica, Arial, sans-serif">
-<title>Connect: Put any Minecraft server online. No open port, no IP to share.</title>
+<title>Connect: Put any Minecraft server online. Java and Bedrock, any version, translated at the edge.</title>
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fdf1de"/><stop offset="1" stop-color="#eaf1fb"/></linearGradient><clipPath id="frame"><rect width="960" height="340" rx="16"/></clipPath></defs>
 <g clip-path="url(#frame)" shape-rendering="crispEdges">
 <rect x="0" y="0" width="960" height="340" fill="url(#sky)"/>
@@ -645,5 +645,5 @@
 <rect x="428" y="148" width="10" height="10" fill="#e78a11"/>
 </g>
 <text x="48" y="206" font-size="26" font-weight="650" fill="#333a46">Put any Minecraft server online.</text>
-<text x="48" y="238" font-size="21" font-weight="400" fill="#333a46">No open port, no IP to share.</text>
+<text x="48" y="238" font-size="21" font-weight="400" fill="#333a46">Java and Bedrock, any version, translated at the edge.</text>
 </svg>
