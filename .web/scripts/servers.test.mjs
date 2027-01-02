@@ -84,6 +84,12 @@ test('unknown, hidden and offline servers look the same', async () => {
   // files of the site and odd paths are not the business of the list
   for (const path of ['/servers/moon/other.zip', '/servers/moon/moon.zip/x', '/servers/nothing.png', '/servers/%3Cb%3E']) assert.match(await (await ask(path)).text(), /no such page/)
   assert.equal((await ask('/servers/MOON')).headers.get('location'), '/servers/moon')
+  for (const [path, to] of [['/servers/moon/', '/servers/moon'], ['/servers/Sun/?ref=x', '/servers/sun?ref=x'], ['/servers/a_b.c-d/', '/servers/a_b.c-d']]) {
+    const response = await ask(path)
+    assert.equal(response.status, 301)
+    assert.equal(response.headers.get('location'), to)
+  }
+  assert.equal((await ask('/servers/')).status, 200)
 })
 
 test('search finds names and messages, and long lists have pages', async () => {
@@ -133,6 +139,37 @@ test('the dashboard is asked once a minute at most, and not needed for an hour',
   state.answer = () => new Response(null, {status: 500})
   t.mock.timers.tick(3_601_000)
   assert.equal((await ask('/servers/sun')).status, 503)
+})
+
+test('the list is read once, however many pages and icons are asked for', async (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: 1_000_000})
+  const state = world([server('moon', {icon})]), {ask} = state
+  await ask('/servers/')
+  // the same after the list is in the cache but not in the memory of this Worker any more, and after a new one came
+  for (const name of ['moon', 'sun']) {
+    let long = 0
+    const {match} = globalThis.caches.default
+    globalThis.caches.default.match = async (key) => { const hit = await match(key); if (hit && (await hit.clone().text()).includes('Hello from')) long++; return hit }
+    for (let i = 0; i < 5; i++) { assert.equal((await ask(`/servers/${name}`)).status, 200); await ask('/servers/'); await ask(`/servers/icons/${icon}.png`) }
+    assert.equal(long, 0)
+    globalThis.caches.default.match = match
+    state.answer = [server('sun')]
+    t.mock.timers.tick(121_000)
+  }
+  // another Worker of the same data center put a new list there
+  const other = await import('../servers/worker.mjs?other'), env = {ASSETS}
+  state.answer = [server('mars')]
+  await other.handleServers(new Request('https://minekube.com/servers/mars'), env)
+  const asked = state.asked
+  assert.equal((await ask('/servers/mars')).status, 200)
+  assert.equal((await ask('/servers/sun')).status, 404)
+  assert.equal(state.asked, asked)
+  // the cache dropped the list and kept the note about it
+  state.answer = [server('venus')]
+  t.mock.timers.tick(121_000)
+  await other.handleServers(new Request('https://minekube.com/servers/venus'), env)
+  for (const [key, entry] of state.kept) if ((await entry.clone().text()).includes('Hello from')) state.kept.delete(key)
+  assert.equal((await ask('/servers/venus')).status, 200)
 })
 
 test('while the dashboard hangs, only the one who asked waits for it', async (t) => {

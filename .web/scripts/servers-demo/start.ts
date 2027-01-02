@@ -2,6 +2,7 @@
 // It answers like the API of the dashboard (servers/worker.mjs) and runs the built site in front of it.
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
+import {once} from 'node:events'
 import {createServer} from 'node:http'
 import {deflateSync} from 'node:zlib'
 import {crc32} from '../../servers/pack.mjs'
@@ -55,12 +56,14 @@ const servers = [
   server('test-world-two-example', undefined, 0, '1.21.11', false, t('A Minecraft Server')),
 ]
 
-createServer((request, response) => {
+const data = createServer((request, response) => {
   const icon = pictures.get(request.url!.replace('/api/servers/icons/', ''))
   if (request.url === '/api/servers') response.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({servers}))
   else if (icon) response.writeHead(200, {'content-type': 'image/png'}).end(icon)
   else response.writeHead(404).end()
 }).listen(apiPort, '127.0.0.1')
+// if the port is taken it ends here, and no site without data is left behind
+await once(data, 'listening')
 
 const site = spawn('node_modules/.bin/wrangler', ['dev', '--config', 'dist/worker/wrangler.json', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', '0', '--var', `SERVERS_API:http://127.0.0.1:${apiPort}/api/servers`], {stdio: 'inherit', env: {...process.env, WRANGLER_SEND_METRICS: 'false'}})
 site.on('exit', (code) => process.exit(code ?? 0))

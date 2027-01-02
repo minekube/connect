@@ -33,32 +33,47 @@ async function load(url) {
   return servers.filter(({name}) => nameOf.test(name)).map((server) => ({...server, name: server.name.toLowerCase()}))
 }
 
+/** The list that this Worker read last. A long one takes a while to read, so that happens once and not for every page and icon. */
+let read = {}
+
 /** The servers, null while the list is switched off, or undefined when nobody knows them. */
 async function serversOf(env, ctx) {
-  const url = env.SERVERS_API || api, cache = store(), key = keyOf(url)
-  // {servers, time: when they came, asked: when somebody asked last}
-  const save = (state) => cache?.put(key, Response.json(state, {headers: {'cache-control': 'public, max-age=3600'}}))
-  let known = await cache?.match(key).then((hit) => hit?.json()).catch(() => undefined)
+  const url = env.SERVERS_API || api, cache = store(), stateKey = keyOf(url)
+  const listKey = (id) => keyOf(`${url}#${id}`)
+  const save = (key, value) => cache?.put(key, Response.json(value, {headers: {'cache-control': 'public, max-age=3600'}}))
+  const get = (key) => cache?.match(key).then((hit) => hit?.json()).catch(() => undefined)
+  // {id: of the list, time: when it came, asked: when somebody asked last}; small, because every request reads it
+  let known = await get(stateKey)
   const now = Date.now()
   if (known && now - known.time > keepFor) known = {asked: known.asked}
+  if (known?.id && read.id !== known.id) {
+    const list = await get(listKey(known.id))
+    // the cache may drop one and keep the other
+    if (list) read = {id: known.id, servers: list.servers}
+    else known = undefined
+  }
+  const servers = known?.id ? read.servers : undefined
   const age = known?.time ? now - known.time : Infinity
-  if (age <= freshFor || now - known?.asked < restFor) return known.servers
+  if (age <= freshFor || now - known?.asked < restFor) return servers
   const refresh = async () => {
     try {
-      const servers = await load(url)
-      await save({servers, time: Date.now(), asked: now})
-      return servers
+      const fresh = {id: crypto.randomUUID(), servers: await load(url)}
+      // the list first, so that nobody is sent to one that is not there yet
+      await save(listKey(fresh.id), {servers: fresh.servers})
+      await save(stateKey, {id: fresh.id, time: Date.now(), asked: now})
+      read = fresh
+      return fresh.servers
     } catch (error) {
       console.error('[servers]', error instanceof Error ? error.message : error)
-      await save({...known, asked: Date.now()})
-      return known?.servers
+      await save(stateKey, {...known, asked: Date.now()})
+      return servers
     }
   }
   // whoever comes while one asks gets the list as it is
-  if (known?.time !== undefined) await save({...known, asked: now})
+  if (known?.time !== undefined) await save(stateKey, {...known, asked: now})
   if (age > staleFor) return refresh()
   ctx?.waitUntil(refresh())
-  return known.servers
+  return servers
 }
 
 const hash = (value) => { let h = 2166136261; for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0 }
@@ -161,6 +176,8 @@ export async function handleServers(request, env, ctx) {
   const url = new URL(request.url)
   const [name, rest, ...more] = url.pathname.replace(/^\/servers\/?/, '').split('/')
   if (more.length || !['GET', 'HEAD'].includes(request.method)) return undefined
+  // one address for each server
+  if (rest === '' && nameOf.test(name)) return new Response(null, {status: 301, headers: {location: pageOf(name.toLowerCase()) + url.search}})
   const picture = name === 'icons' && /^([0-9a-f]{64})\.png$/.exec(rest ?? '')
   const servers = await serversOf(env, ctx)
   // only what the list shows, so that the icon of a server is gone with it, and nobody can make us ask for others
