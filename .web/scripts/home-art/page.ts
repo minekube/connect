@@ -2,6 +2,11 @@
 import {Address} from '../../src/home/kit/address'
 import {Mascot, type Colour, type Kind} from '../../src/home/kit/cast'
 import {Giant} from '../../src/home/kit/giant'
+import {Scene as Cloud} from '../../src/home/kit/heroes/cloud'
+import {Scene as Gate} from '../../src/home/kit/heroes/gate'
+import {Scene as Geyserite} from '../../src/home/kit/heroes/geyserite'
+import {Scene as Vivianite} from '../../src/home/kit/heroes/vivianite'
+import {open, opening} from '../../src/home/kit/play'
 import {Stage} from '../../src/home/kit/stage'
 import {viewAt, World} from '../../src/home/kit/world'
 import {buildClouds, buildWorld} from '../../src/home/kit/world-build'
@@ -18,7 +23,7 @@ const scenes: Record<string, () => void> = {
   },
   address() {
     const a = new Address(canvas, 'our-world', {shadow: 4096})
-    a.stage.resize(innerWidth, innerHeight, 1); a.tall = q.has('tall'); a.paper(!night)
+    a.resize(innerWidth / innerHeight); a.stage.resize(innerWidth, innerHeight, 1); a.paper(!night)
     a.welcome(0); a.live(5, 0.016); a.show(5)
   },
   mascot() {
@@ -30,6 +35,13 @@ const scenes: Record<string, () => void> = {
   giant() {
     const g = new Giant(canvas, {shadow: 4096})
     g.wide = num('wide', g.wide); g.stage.resize(innerWidth, innerHeight, 1); g.live(6.5, 0, 0); g.show(6.5)
+  },
+  hero() {
+    const s = new ({gate: Gate, geyserite: Geyserite, vivianite: Vivianite, cloud: Cloud}[q.get('name')!]!)(canvas, {shadow: 4096})
+    s.resize(innerWidth / innerHeight); s.stage.resize(innerWidth, innerHeight, 1); open(s)
+    const more = num('t', 0); for (let t = 0; t < more; t += 1 / 30) s.live(opening + t, 1 / 30)
+    s.show(opening + more, 0, 0)
+    if (q.has('ground')) document.body.style.background = `#${q.get('ground')}`
   },
   tile() {
     document.body.style.background = `#${q.get('ground')}`

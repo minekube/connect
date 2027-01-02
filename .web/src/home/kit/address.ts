@@ -1,5 +1,6 @@
 // The stage of draft B: the address of a server in letters made of blocks. Players run in and jump up on it.
 import {InstancedMesh, Matrix4, Mesh, Object3D, PlaneGeometry, ShadowMaterial, Vector3} from 'three'
+import type {Show, Tag} from './play'
 import {geometryOf, Mascot, type Colour, type Kind} from './cast'
 import {letters} from './letters'
 import {Mesher} from './mesh'
@@ -9,7 +10,7 @@ const suffix = '.play.minekube.net'
 const most = 700
 const small = 0.42
 type Sign = {sign: string; x: number; to: number; born: number; gone: number; pixels: {x: number; y: number}[]}
-type Guest = {m: Mascot; from: number; seat: number; x: number; y: number; state: 'run' | 'jump' | 'stay' | 'leave'; at: number; born: number; look: number}
+type Guest = {m: Mascot; from: number; seat: number; x: number; y: number; state: 'run' | 'jump' | 'stay' | 'leave'; at: number; born: number; look: number; tag?: string}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const smooth = (t: number) => t * t * (3 - 2 * t)
@@ -21,7 +22,14 @@ const drop = (t: number) => {
   const k = (t - 0.9) / 0.1; return 0.02 * (1 - k * k)
 }
 
-export class Address {
+const colours: Colour[] = ['yellow', 'green', 'coral', 'purple', 'cyan', 'pink']
+const kinds: Kind[] = ['phone', 'crt', 'pad', 'monitor']
+export class Address implements Show {
+  auto = true
+  /** when the next player comes by themselves, and what stands over them when they are there */
+  next = 8.5
+  hello = (_: Kind) => ''
+  private many = 0
   stage: Stage
   private name: Sign[] = []
   private width = 1
@@ -83,7 +91,7 @@ export class Address {
   }
 
   /** a player comes; `seated` puts them there at once */
-  invite(kind: Kind, colour: Colour, now: number, seated = false) {
+  invite(kind: Kind, colour: Colour, now: number, seated = false, tag = '') {
     const staying = this.guests.filter((g) => g.state !== 'leave')
     if (staying.length >= (this.tall ? 4 : 6)) { const old = staying[0]; old.state = 'leave'; old.at = now; old.from = old.x }
     // the seat with the most room around it
@@ -92,7 +100,7 @@ export class Address {
     for (let i = 0; i <= 20; i++) { const s = 0.04 + (i / 20) * 0.92, room = Math.min(...taken.map((t) => Math.abs(t - s)), 0.5 + Math.abs(s - 0.5) * 0.1); if (room > best + 0.001) { best = room; seat = s } }
     const m = new Mascot(kind, colour, this.stage.solid, this.stage.flat)
     m.root.scale.setScalar(1.75); this.stage.scene.add(m.root)
-    const guest: Guest = {m, seat, from: -this.width / 2 - 14, x: 0, y: 0, state: seated ? 'stay' : 'run', at: now, born: now, look: this.guests.length * 1.7}
+    const guest: Guest = {m, seat, from: -this.width / 2 - 14, x: 0, y: 0, state: seated ? 'stay' : 'run', at: now, born: now, look: this.guests.length * 1.7, tag}
     guest.x = seated ? this.place(seat) : guest.from
     if (seated) guest.y = this.top(guest.x)
     this.guests.push(guest)
@@ -103,11 +111,14 @@ export class Address {
     const all: [Kind, Colour][] = [['phone', 'coral'], ['monitor', 'purple'], ['pad', 'pink'], ['crt', 'green'], ['hero', 'cyan']]
     for (const [kind, colour] of all.slice(0, this.tall ? 3 : 5)) this.invite(kind, colour, now, true)
   }
+  /** the next player, with the sign they get */
+  let(kind: Kind, now: number, tag: string) { this.next = Math.max(this.next, now + 9); this.invite(kind, colours[this.many++ % colours.length], now, false, tag) }
   private place(seat: number) { return (seat - 0.5) * Math.max(4, this.width - 2) }
 
-  /** moves everything to a moment; returns the players who arrived just now */
+  /** moves everything to a moment; returns the signs of the players who arrived just now */
   live(now: number, dt: number) {
-    const {dummy, big} = this, arrived: Guest[] = []
+    const {dummy, big} = this, arrived: Tag[] = []
+    if (this.auto && now > this.next) { this.next = now + 4.2; const kind = kinds[this.many % 4]; this.invite(kind, colours[this.many++ % colours.length], now, false, this.hello(kind)) }
     this.shownWidth += (this.width - this.shownWidth) * (1 - Math.exp(-dt * 6))
     this.name = this.name.filter((l) => !l.gone || now - l.gone < 0.3)
     let i = 0
@@ -135,7 +146,7 @@ export class Address {
         x = lerp(g.from, seat, smooth(k)); z = lerp(front, 0, smooth(Math.min(1, k * 1.3))); y = lerp(0, high, k) + Math.sin(k * Math.PI) * 3.2
         turn = lerp(Math.PI / 2, 0.12, smooth(k))
         g.m.walk(0, 0); g.m.arms.forEach((a, j) => (a.rotation.z = (j ? 1 : -1) * Math.sin(k * Math.PI) * 1.9))
-        if (k === 1) { g.state = 'stay'; g.at = now; g.y = high; arrived.push(g) }
+        if (k === 1) { g.state = 'stay'; g.at = now; g.y = high; if (g.tag) arrived.push({html: g.tag, spot: () => this.head(g)}) }
       } else if (g.state === 'stay') {
         x = g.x + (seat - g.x) * (1 - Math.exp(-dt * 9)); g.y += (this.top(x) - g.y) * (1 - Math.exp(-dt * 12)); z = 0
         const land = Math.max(0, 1 - t / 0.35), rest = (now + g.look) % 5.2, hop = t > 1 && rest < 0.5 ? Math.sin((rest / 0.5) * Math.PI) : 0
@@ -156,18 +167,17 @@ export class Address {
   }
 
   /** where the head of a player is on the picture, in pixels */
-  head(g: Guest) {
+  private head(g: Guest): [number, number] {
     const p = this.point.set(g.x, g.m.root.position.y + (g.m.height + 0.5) * 1.75, g.m.root.position.z).project(this.stage.camera)
     return [(p.x * 0.5 + 0.5) * this.stage.width, (0.5 - p.y * 0.5) * this.stage.height]
   }
 
+  resize(aspect: number) { this.tall = aspect < 2 }
   show(now: number, px = 0, py = 0) {
     const {width, height} = this.stage, aspect = width / height
-    this.tall = aspect < 1
     const fit = Math.max(this.shownWidth + (this.tall ? 3 : 9), 36 * (this.tall ? 0.95 : 1.2)), size = Math.max(fit / aspect, this.tall ? 14 : 15.6)
-    this.stage.look({at: [0, 4.2, 1.5], yaw: -8 + px * 7, pitch: 17 + py * 4, size, x: 0.5, y: this.tall ? 0.6 : 0.5})
+    this.stage.look({at: [0, 4.2, 1.5], yaw: -8 + px * 7, pitch: 17 + py * 4, size, x: 0.5, y: 0.5})
     this.stage.light(0, 0, 0, Math.min(60, Math.max(22, Math.ceil(fit * 0.62 / 4) * 4)), -32, 56)
     this.stage.draw(now)
   }
 }
-export type {Guest}

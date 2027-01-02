@@ -17,16 +17,14 @@ head:
     # games: end
 ---
 
-import MinekubeHome from "../../components/MinekubeHome.astro"
+import Home from "../../components/home/Home.astro"
 {/* games: on */}
-import SwapScene from "../../components/scenes/SwapScene.astro"
+import GamesTile from "../../components/home/GamesTile.astro"
 
-<MinekubeHome>
-  <SwapScene cut="short" />
-</MinekubeHome>
+<Home>
+  <GamesTile />
+</Home>
 {/* games: off */}
 
-<MinekubeHome>
-  <video class="film" src="/films/connect.mp4" poster="/films/connect.jpeg" aria-label="The film about Connect, 50 seconds long" width="1600" height="900" controls playsinline preload="none"></video>
-</MinekubeHome>
+<Home />
 {/* games: end */}

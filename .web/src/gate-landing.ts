@@ -20,7 +20,8 @@ export const landing: Landing = {
   film: {
     src: '/films/gate.mp4',
     poster: '/films/gate',
-    label: 'Play video: what Gate does',
+    label: 'what Gate does',
+    length: 42,
     alt: 'A portal of blocks on a stone island. Glowing paths lead from it to four smaller islands with players, each a server behind Gate.',
   },
   start: {

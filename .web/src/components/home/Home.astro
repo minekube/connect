@@ -1,0 +1,203 @@
+---
+// The home page (/): a poster. Orange from edge to edge, type as wide as the page and one big group of mascots that looks at
+// the pointer. Below it a grid with a small world in motion for each product, in strong colours that stay the same by day and
+// by night, then the three steps with the film about Connect, what is open source, and where to start. The worlds are videos
+// drawn with the same mascots (scripts/home-art.ts); src/home/bold-page.ts starts them.
+// The slot is the tile of Minekube Games, which only the page with its switch on builds (content/docs/index.mdx).
+import './base.css'
+import Film from './Film.astro'
+import Tile from './Tile.astro'
+import {Icon} from '@astrojs/starlight/components'
+import {gamesOn} from '../../../games-switch.mjs'
+import {icon} from '../../icons'
+import {discordLink} from '../../shared'
+import blue from '../../home/art/hero-cyan.webp'
+import coral from '../../home/art/cube-coral.webp'
+import crt from '../../home/art/crt-green.webp'
+import green from '../../home/art/cube-green.webp'
+import monitor from '../../home/art/monitor-purple.webp'
+import pad from '../../home/art/pad-pink.webp'
+import phone from '../../home/art/phone-coral.webp'
+import pink from '../../home/art/cube-pink.webp'
+import purple from '../../home/art/cube-purple.webp'
+import yellow from '../../home/art/cube-yellow.webp'
+import giant from '../../home/art/giant.webp'
+import giantTall from '../../home/art/giant-tall.webp'
+import font from '../../home/fonts/archivo-black.woff2?url'
+
+// Without Minekube Games (games-switch.mjs) the page is about servers and networks
+const games = gamesOn()
+const second = games ? {text: 'Build a game', href: '/games/quick-start'} : {text: 'Build a network', href: '/gate/'}
+const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const tiles = [
+  {id: 'connect', name: 'Connect', title: 'Online from your own PC.', text: 'One plugin gives it a public address. No open port, and your IP stays hidden.', href: '/connect/', size: [1280, 1000]},
+  {id: 'geyserite', name: 'Geyserite', title: 'Phones and consoles get in.', text: 'Bedrock players cross over to your Java server.', href: '/geyserite/', size: [960, 1040]},
+  {id: 'vivianite', name: 'Vivianite', title: '1.8 plays with 26.4.', text: 'Java versions from 1.7.2 to 26.4.1 on one server.', href: '/vivianite/', size: [960, 1040]},
+  {id: 'gate', name: 'Gate', title: 'One door to all your servers.', text: 'From the lobby to survival without leaving. About 10 MB of memory, no Java.', href: '/gate/', size: [1280, 1000]},
+  {id: 'cloud', name: 'Cloud', title: 'Or let it run up here.', text: 'Start with a free trial server on the Akua platform, or bring your own Linux machine.', href: '/cloud/', size: [1760, 760]},
+]
+// how much air each picture has on the left, on the right and below, so that all stand on one line
+const air = (m: {src: string}) => (m === phone ? [0.31, 0.3, 0.133] : m === crt ? [0.18, 0.19, 0.176] : m === monitor ? [0.17, 0.15, 0.164] : m === pad ? [0.145, 0.13, 0.281] : [0.25, 0.25, 0.281])
+const stand = (m: {src: string}) => { const [l, r, b] = air(m); return `--l: ${l}; --r: ${r}; --b: ${b}` }
+const line = [blue, yellow, phone, purple, pad, coral, monitor, green, crt, pink, blue, phone]
+const steps = [
+  {title: 'Add the plugin', who: monitor, text: 'For Paper, Spigot, Velocity and BungeeCord. Gate has it built in.'},
+  {title: 'Start the server', who: crt, text: 'The console prints your address, like <b>your-name.play.minekube.net</b>.'},
+  {title: 'Send it to your friends', who: phone, text: 'They add it like any other server, on Java and on Bedrock.'},
+]
+const open = [
+  {starlight: 'github', title: 'GitHub', text: games ? 'The Minekube plugin, the SDKs, the CLI, the Minekube API and the relay, and the Connect plugins.' : 'The source code and every release of Gate, Geyserite, Vivianite and the Connect plugins.', href: 'https://github.com/minekube', label: 'github.com/minekube'},
+  {starlight: 'discord', title: 'Discord', text: 'Ask questions, share what you build and talk to the team.', href: discordLink, label: 'Join the community'},
+  {icon: 'plug', title: 'Connect plugin', text: 'The plugin for Paper, Spigot, Velocity and BungeeCord that opens the tunnel and prints your address.', href: '/connect/downloads', label: 'Download the plugin'},
+] as const
+// Anchors of the Connect landing, which was this page until it moved to /connect/: old links follow it there.
+const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-title', 'mission-title', 'dl-label']
+---
+
+<script is:inline define:vars={{connectAnchors}}>
+  if (connectAnchors.includes(location.hash.slice(1))) location.replace('/connect/' + location.hash)
+</script>
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={giantTall.src} as="image" media="(max-width: 56rem), (max-aspect-ratio: 1/1)" />
+<link rel="preload" href={giant.src} as="image" media="(min-width: 56.01rem) and (min-aspect-ratio: 1001/1000)" />
+<div class="home-page hb not-content">
+  <section class="poster" aria-labelledby="_top">
+    <h1 id="_top"><span>Everybody</span> <span>joins.</span></h1>
+    <div class="pitch">
+      {games
+        ? <p>Put your Minecraft server online, and change its games while everybody plays.</p>
+        : <p>Put your Minecraft server online. Friends join by name, from PC, phone and console.</p>}
+      <div class="actions">
+        <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+        <a class="way" href={second.href}>{second.text}</a>
+      </div>
+    </div>
+    <div class="crowd" aria-hidden="true"><div class="picture"></div><canvas></canvas></div>
+  </section>
+
+  <section class="products" aria-labelledby="products-title">
+    <h2 id="products-title">What gets them in.</h2>
+    <div class="grid">
+      {tiles.map((t) => <Tile {...t} picture={`/home/${t.id}.webp`} film={`/home/${t.id}.mp4`} />)}
+      <slot />
+    </div>
+    <p class="all"><a class="more" href="/products">All products<Fragment set:html={arrow} /></a> <span>Each works on its own, and they are built to work together.</span></p>
+  </section>
+
+  <section class="how" aria-labelledby="together-title">
+    <h2 id="together-title">Three steps. No router.</h2>
+    <ol>
+      {steps.map((s, i) => <li><img src={s.who.src} width="420" height="420" alt="" loading="lazy" decoding="async" style={stand(s.who)} /><span aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p set:html={s.text} /></li>)}
+    </ol>
+    <div class="see">
+      <Film src="/films/connect.mp4" poster="/films/connect" label="what Connect does" length={50} alt="Players with phones, old and new PCs go through the orange gate of Connect, over a bridge to a house." sizes="(min-width: 56rem) 60vw, 92vw" />
+      <div>
+        <h3>See how it gets there</h3>
+        <p>Your server opens a tunnel to us, so your home network stays closed. Players come through the edge next to them.</p>
+        <ul>
+          <li><a class="more" href="/connect/">About Connect<Fragment set:html={arrow} /></a></li>
+          <li><a class="more" href="/connect/topologies">Every setup with Connect<Fragment set:html={arrow} /></a></li>
+          <li><a class="more" href="/cloud/clusters/network">Host your network<Fragment set:html={arrow} /></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="open" aria-labelledby="open-title">
+    <h2 id="open-title">Built in the open.</h2>
+    <p class="under">An international group of contributors and a core team build Minekube's open source projects and services. {games && <>You can run the Minekube API and relay yourself. <a href="/philosophy">How we build Minekube</a>. </>}<a href="/team">Meet the team</a></p>
+    <ul>
+      {open.map((o) => (
+        <li><a href={o.href}>
+          <span class="ico">{'starlight' in o ? <Icon name={o.starlight} size="1.75rem" /> : <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(o.icon)} />}</span>
+          <h3>{o.title}</h3><p>{o.text}</p><span class="to">{o.label}<Fragment set:html={arrow} /></span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="end" aria-labelledby="closing-title">
+    <h2 id="closing-title">Who joins first?</h2>
+    <div class="actions">
+      <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+      <a class="way" href={discordLink}>Ask on Discord</a>
+    </div>
+    <div class="line" aria-hidden="true">{line.map((m, i) => <img src={m.src} width="420" height="420" alt="" loading="lazy" decoding="async" style={`--i: ${i}; ${stand(m)}`} />)}</div>
+  </section>
+</div>
+
+<script>
+  import {start} from '../../home/bold-page'
+  start(document.querySelector('.hb')!)
+</script>
+
+<style>
+  .hb { --orange: #ff9800; --black: #1a0e03; }
+  .hb :is(.how ol span, .see h3) { font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; word-spacing: 0.1em; line-height: 0.95; }
+
+  /* ---- the poster ---- */
+  .poster {
+    --pad: clamp(1rem, 2.6vw, 2.5rem); --high: max(36rem, min(100svh - var(--sl-nav-height), 64vw)); --fit: calc((100vw - 2 * var(--edge)) / 5.5); --type: max(10rem, min(var(--fit), (100svh - var(--room, 21rem)) / 1.76));
+    position: relative; isolation: isolate; height: var(--high); padding: var(--pad) var(--edge) var(--edge); box-sizing: border-box; overflow: hidden; color: var(--black); background: var(--orange); --go: var(--black); --go-ink: #fff6e8; --go-hover: #40230a; --focus: var(--black); }
+  .hb h1 { line-height: 0.9; font-size: var(--type); white-space: nowrap; margin-left: -0.05em !important; color: var(--black); }
+  h1 span { display: block; }
+  h1 span + span { margin-top: -0.06em; }
+  .pitch { position: absolute; left: var(--edge); bottom: var(--edge); width: 30rem; }
+  .pitch p { max-width: min(27rem, 32vw); font-size: clamp(1.1875rem, 0.8rem + 0.95vw, 1.75rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: pretty; }
+  .pitch .actions { margin-top: clamp(1.1rem, 2.6svh, 1.9rem); }
+  .crowd { --wide: 10.6; position: absolute; z-index: 1; right: 0; bottom: 0; container-type: size; width: 66%; height: min(78%, (var(--high) - var(--pad) - 1.63 * var(--type)) / 0.625); cursor: pointer; }
+  .crowd > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the same size as the scene: 6 blocks high, or --wide across (kit/giant.ts) */
+  .picture { background: url('../../home/art/giant.webp') 50% 58% / min(100cqw, 176.7cqh) auto no-repeat; transition: opacity 0.2s ease 0.2s; }
+  .crowd canvas { opacity: 0; transition: opacity 0.2s ease; }
+  .crowd[data-live] canvas { opacity: 1; } .crowd[data-live] .picture { opacity: 0; }
+  .pitch { z-index: 2; }
+
+  /* ---- the products ---- */
+  .products, .how, .open, .hb .end { --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 112rem) / 2)); }
+  .products, .how, .open { padding: clamp(4.5rem, 9vw, 9rem) var(--edge) 0; }
+  .hb h2 { font-size: clamp(2.875rem, 9vw, 11rem); line-height: 0.9; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4.5vw, 4.5rem); }
+
+  /* ---- three steps ---- */
+  .how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.4vw, 4rem); margin-top: clamp(7rem, 11vw, 13rem); }
+  .how ol li { position: relative; border-top: 6px solid var(--ink); padding-top: 1.1rem; }
+  .how ol img { position: absolute; --size: clamp(8rem, 14vw, 16rem); width: var(--size); height: var(--size); right: calc(-1 * var(--r) * var(--size)); bottom: calc(100% + 6px - var(--b) * var(--size)); }
+  .how ol span { display: block; font-size: clamp(6rem, 17vw, 19rem); line-height: 0.82; letter-spacing: -0.07em; color: var(--orange); }
+  .how ol h3 { font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; word-spacing: 0.1em; line-height: 0.95; font-size: clamp(1.625rem, 1rem + 1.7vw, 2.75rem); margin-top: 0.7em; }
+  .how ol p { margin-top: 0.8rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--soft); overflow-wrap: anywhere; }
+  .how ol p :global(b) { font-weight: 650; color: var(--ink); }
+
+  .hb .end { padding-inline: var(--edge); } .hb .end h2 { font-size: clamp(3rem, 12.4vw, 15rem); }
+
+  @media (max-width: 78rem) { .poster { --room: 25rem; } .pitch .actions { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 56rem), (max-aspect-ratio: 1/1) {
+    .poster { height: auto; padding-bottom: 0; }
+    .hb h1 { font-size: min(var(--fit), max(5rem, 32svh)); }
+    .pitch .actions { flex-direction: row; }
+    .pitch { position: static; width: auto; max-width: 34rem; margin-top: 1.25rem; } .pitch p { max-width: none; }
+    .crowd { position: relative; width: auto; --wide: 8.8; height: 66vw; margin: 0.5rem calc(-1 * var(--edge)) 0; }
+    .picture { background-image: url('../../home/art/giant-tall.webp'); background-size: auto 100%; }
+  }
+  .all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-top: clamp(1.25rem, 2vw, 2rem); color: var(--soft); } .all a { color: var(--ink); }
+  /* the film, and the way on */
+  .see { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 5rem); align-items: center; margin-top: clamp(4rem, 7vw, 8rem); }
+  .hb .see h3 { font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3.5rem); } .see p { margin-top: 1.1rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); color: var(--soft); text-wrap: pretty; } .see ul { display: grid; gap: 0.35rem; margin-top: 1.25rem; }
+  .open ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .open li a { display: flex; flex-direction: column; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: clamp(1.25rem, 2vw, 2rem); border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.15s ease; } .open li a:hover { box-shadow: inset 0 0 0 2.5px var(--orange); } .open li p { color: var(--soft); text-wrap: pretty; }
+  .ico { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem; border-radius: 0.95rem; color: var(--black); background: var(--orange); } .ico svg:not([fill]) { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .to { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; font-weight: 650; }
+  @media (max-width: 60rem) { .see, .open ul { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 52rem) {
+    .how ol { grid-template-columns: minmax(0, 1fr); gap: 6.75rem; margin-top: 6.5rem; } .how ol img { --size: 8rem; }
+    .how ol li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1rem; } .how ol span { grid-row: 1 / 3; font-size: 7.5rem; } .how ol h3 { margin-top: 0.2rem; }
+  }
+  .hb .end { overflow: hidden; padding-bottom: 0; }
+  /* they stand in line, the last ones walk out of the picture */
+  .line { display: flex; width: max-content; align-items: flex-end; margin-top: clamp(1rem, 2vw, 2rem); --size: clamp(9.5rem, 19vw, 24rem); }
+  .line img { width: var(--size); height: var(--size); margin: 0 calc((0.07 - var(--r)) * var(--size)) calc((0.1 - var(--b)) * var(--size)) calc(-1 * var(--l) * var(--size)); animation: hop 5s calc(var(--i) * 0.16s) infinite; }
+  @keyframes hop { 0%, 12%, 100% { transform: none; } 2% { transform: scale(1.05, 0.93) translateY(3.5%); } 6% { transform: translateY(-15%); animation-timing-function: ease-in; } 10% { transform: scale(1.03, 0.95) translateY(2.5%); } }
+  @media (prefers-reduced-motion: reduce) { .line img { animation: none; } }
+</style>

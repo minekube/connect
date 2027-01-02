@@ -1,13 +1,60 @@
-/* What the three drafts of the home page share: they use the full width under the header of the site. */
+/* What the landings share (home, /products, Connect, Gate, Geyserite, Vivianite, Cloud): the full width under the header,
+   one headline type, one pair of buttons, one rhythm. Each page adds the colours of its own world. */
+@font-face { font-family: 'Archivo Poster'; src: url('../../home/fonts/archivo-black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'Archivo Poster Fallback'; src: local('Arial Black'), local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 92%; ascent-override: 95%; descent-override: 23%; line-gap-override: 0%; }
+
 .content-panel:has(.home-page) { padding: 0 !important; border: 0; }
 :root:not([data-has-sidebar]) .content-panel:has(.home-page) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
 .content-panel:has(.home-page) .sl-markdown-content { margin: 0; }
 .content-panel .sl-markdown-content .home-page { margin: 0 !important; }
 /* the empty panel that Starlight keeps for the title of a page */
 .content-panel:has(+ .content-panel .home-page) { display: none; }
-.home-page :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; }
-.home-page :where(ul, ol) { list-style: none; }
-.home-page a { color: inherit; }
-
 /* the last section goes down to the footer */
 main > .content-panel:last-child > .sl-container > :nth-last-child(2):has(.home-page) { margin-bottom: 0; }
+
+.home-page {
+  --display: 'Archivo Poster', 'Archivo Poster Fallback', sans-serif;
+  --paper: #161312; --panel: #211d1b; --panel-2: #2d2825; --ink: #fff6e8; --soft: #c4b8a8; --line: #3a332e; --link: var(--mk-orange);
+  /* the button: what is pressed first, and the second one next to it */
+  --go: var(--mk-orange); --go-ink: #1b0d00; --go-hover: #ffad33; --way: currentColor; --focus: var(--mk-orange);
+  /* the parts that the docs use as well take the colours of the page */
+  --sl-color-white: var(--ink); --sl-color-gray-1: var(--ink); --sl-color-gray-2: var(--soft); --sl-color-gray-3: var(--soft); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--panel-2); --sl-color-black: var(--panel); --sl-color-hairline: var(--line); --sl-color-hairline-light: var(--line); --mk-hover: var(--panel-2); --mk-orange-text: var(--link);
+  --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 104rem) / 2)); --gap: clamp(5.5rem, 10vw, 10rem); --round: clamp(1.25rem, 1.8vw, 1.75rem);
+  color: var(--ink); background: var(--paper); overflow-x: clip; font-size: 1.0625rem; line-height: 1.55;
+}
+:root[data-theme='light'] .home-page { --paper: #fff6e6; --panel: #ffffff; --panel-2: #f8ead2; --ink: #1a0e03; --soft: #6b5a48; --line: #ecdcc2; --link: #b45700; }
+.home-page :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; }
+.home-page :where(ul, ol) { list-style: none; }
+.home-page a { color: inherit; }
+.home-page :is(h1, h2, .display) { font-family: var(--display); font-weight: 900; letter-spacing: -0.04em; word-spacing: 0.08em; line-height: 0.95; color: inherit; text-wrap: balance; }
+.home-page h2 { font-size: clamp(2.5rem, 1.3rem + 4.4vw, 6rem); }
+.home-page h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; color: inherit; }
+.home-page .under { max-width: 42rem; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); text-wrap: pretty; }
+.home-page :not(pre) > code { font-family: var(--sl-font-mono); font-size: 0.9em; padding: 0.1em 0.4em; border-radius: 0.4rem; color: var(--ink); background: var(--panel-2); }
+.home-page a:focus-visible, .home-page button:focus-visible, .home-page summary:focus-visible, .home-page input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.home-page .wrap { padding-inline: var(--edge); box-sizing: border-box; }
+.home-page .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home-page svg.i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+.home-page a:hover > svg.i { transform: translateX(3px); }
+.home-page a:hover > svg.i.down { transform: translateY(2px); }
+
+.home-page .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.home-page :is(.go, .way) { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; height: 3.5rem; padding: 0 1.5rem; border-radius: 0.9rem; font-size: 1.0625rem; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 0.15s ease, transform 0.12s ease; }
+.home-page .go { color: var(--go-ink); background: var(--go); }
+.home-page .go:hover { background: var(--go-hover); }
+.home-page .way { color: inherit; box-shadow: inset 0 0 0 2.5px var(--way); }
+.home-page .way:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.home-page :is(.go, .way):active { transform: translateY(2px); }
+/* a link in the text, and one that leads on */
+.home-page .more { display: inline-flex; align-items: center; gap: 0.5rem; padding-block: 0.5rem; font-size: 1.0625rem; font-weight: 650; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.home-page p:not(.more) > a:not([class]) { text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; }
+
+/* the end of each page: the orange of Minekube from edge to edge */
+.home-page .end { --go: #1a0e03; --go-ink: #fff6e8; --go-hover: #40230a; --focus: #1a0e03; margin-top: var(--gap); padding-block: clamp(3.5rem, 8vw, 8rem); color: #1a0e03; background: var(--mk-orange); }
+.home-page .end h2 { max-width: 100%; font-size: clamp(2.75rem, 1rem + 8vw, 11rem); overflow-wrap: anywhere; }
+.home-page .end > p { max-width: 38rem; margin-top: 1.25rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); font-weight: 500; text-wrap: pretty; }
+.home-page .end > p a { text-decoration-color: currentColor; }
+.home-page .end .actions { margin-top: clamp(1.75rem, 3.4vw, 3rem); }
+
+@media (max-width: 30rem) { .home-page .actions { display: grid; } .home-page .actions :is(.go, .way) { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .home-page * { transition: none !important; } }

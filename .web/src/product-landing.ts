@@ -40,10 +40,9 @@ export type Landing = {
   repository: string
   hero: {eyebrow: string; title: string; lede: string; primary: {text: string; link: string}; secondary: {text: string; link: string}}
   news: {title: string; link: string}
-  /** the top of the page shows a film, or a picture that has a version for each theme.
-   * `poster` is a picture without its end: -800.webp and -1600.webp are added */
-  film?: {src: string; poster: string; label: string; alt: string}
-  picture?: {dark: string; light: string; alt: string; width: number; height: number}
+  /** the film at the top of the page. `poster` is a picture without its end: -800.webp and -1600.webp are added,
+   * `length` is in seconds, and `label` says what the film is about */
+  film?: {src: string; poster: string; label: string; alt: string; length: number}
   start: {id: string; title: string; steps: {title: string; text: string}[]}
   range?: Range
   benefits: {id: string; title: string; items: {icon: string; title: string; text: string}[]}
@@ -53,7 +52,7 @@ export type Landing = {
   /** with a film or a picture */
   same?: {
     id: string; title: string; text: string; facts: {value: string; text: string}[]; link: Link
-    film?: {src: string; poster: string; label: string}
+    film?: {src: string; poster: string; label: string; length: number}
     picture?: {src: string; alt: string; width: number; height: number}
   }
   setups: {id: string; title: string; cards: {logo?: string; icon?: string; title: string; text: string; href: string}[]}

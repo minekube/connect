@@ -1,12 +1,13 @@
 ---
-// Draft A, "World": the page is a trip through a living voxel world. The picture stays on the screen while the text scrolls,
-// and the camera flies from place to place: the tunnel of Connect, the bridge of Geyserite, the crystals of Vivianite, the
-// portal of Gate and the cloud. src/home/world-page.ts moves it; without WebGL the picture of the start stays.
+// All products (/products): a trip through a living voxel world. The picture stays on the screen while the text scrolls, and
+// the camera flies from product to product: the tunnel of Connect, the bridge of Geyserite, the crystals of Vivianite, the
+// portal of Gate and the cloud. src/home/world-page.ts moves it; without WebGL the picture of the start stays. Below it is
+// the plain list (content/docs/products.mdx), for who wants to go straight to a product.
 import './base.css'
 import {icon} from '../../icons'
-import font from '../../home/fonts/archivo-expanded.woff2?url'
+import font from '../../home/fonts/archivo-black.woff2?url'
 
-const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
 const stops = [
   {id: 'connect', name: 'Connect', title: 'Your server stays home. Its address goes public.',
     text: 'Add one plugin, and your server opens a tunnel to us. Players join at <b>your-name.play.minekube.net</b>. You open no port, and your IP stays hidden.',
@@ -27,8 +28,8 @@ const stops = [
 ---
 
 <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
-<div class="home-page hw not-content">
-  <div class="journey">
+<div class="home-page hw">
+  <div class="journey not-content">
     <div class="view" aria-hidden="true">
       <div class="sky day"></div>
       <div class="sky night"></div>
@@ -42,11 +43,11 @@ const stops = [
     </div>
 
     <section class="start" aria-labelledby="_top">
-      <h1 id="_top">Your Minecraft server, open to&nbsp;everybody.</h1>
-      <p>Friends join by name, from PC, phone and console.<br /> No open port, no IP to share.</p>
+      <h1 id="_top">Everything for your Minecraft server.</h1>
+      <p>Scroll, and fly from island to island.<br /> Each of them is a product of Minekube.</p>
       <div class="actions">
         <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
-        <a class="way" href="/gate/">Build a network</a>
+        <a class="way" href="#all-products">Go to the list</a>
       </div>
     </section>
 
@@ -62,11 +63,11 @@ const stops = [
     ))}
 
     <section class="finish" aria-labelledby="finish-title">
-      <h2 id="finish-title">Open yours today.</h2>
-      <p>Connect is free, and your server can stay where it is.</p>
+      <h2 id="finish-title">Use one, or all of them.</h2>
+      <p>Each works on its own, and they are built to work together.</p>
       <div class="actions">
         <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
-        <a class="way" href="/gate/">Build a network</a>
+        <a class="way" href="#all-products">Go to the list</a>
       </div>
     </section>
 
@@ -76,6 +77,11 @@ const stops = [
       </ul>
     </nav>
   </div>
+
+  <section class="all wrap" aria-labelledby="all-products">
+    <h2 id="all-products">All products</h2>
+    <slot />
+  </section>
 </div>
 
 <script>
@@ -84,15 +90,13 @@ const stops = [
 </script>
 
 <style>
-  @font-face { font-family: 'Archivo Home'; src: url('../../home/fonts/archivo-expanded.woff2') format('woff2'); font-weight: 750; font-display: swap; }
-  @font-face { font-family: 'Archivo Home Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 113%; ascent-override: 78%; descent-override: 19%; line-gap-override: 0%; }
   .hw {
     --night: 1; --ink: #fffaf0; --soft: #c9d5f2; --sky: #10214a; --pill: rgb(255 255 255 / 0.12); --pill-line: rgb(255 255 255 / 0.28);
     --view: calc(100svh - var(--sl-nav-height));
-    color: var(--ink); overflow-x: clip;
+    --way: var(--pill-line); overflow: visible;
   }
+  .hw .journey { background: var(--sky); }
   :global(:root[data-theme='light']) .hw { --night: 0; --ink: #122036; --soft: #33455f; --sky: #c4e6ff; --pill: rgb(255 255 255 / 0.62); --pill-line: rgb(18 32 54 / 0.16); }
-  .hw :is(h1, h2) { font-family: 'Archivo Home', 'Archivo Home Fallback', sans-serif; font-weight: 750; letter-spacing: -0.03em; line-height: 1.02; color: var(--ink); text-wrap: balance; }
 
   /* ---- the picture, which stays while the text scrolls ---- */
   .journey { position: relative; }
@@ -122,25 +126,17 @@ const stops = [
   .start { height: var(--view); min-height: 30rem; margin-top: calc(-1 * max(var(--view), 30rem)); padding: clamp(1.75rem, 6.2svh, 4.5rem) var(--mk-gutter) 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
   h1 { max-width: 20ch; font-size: clamp(2.375rem, min(1.1rem + 4.3vw, 10svh), 6rem); }
   .start p { margin-top: clamp(0.9rem, 2.2svh, 1.5rem); font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); line-height: 1.45; font-weight: 500; color: var(--soft); }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: clamp(1.1rem, 3svh, 2rem); }
-  .go, .way { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; height: 3.25rem; padding: 0 1.6rem; box-sizing: border-box; border-radius: 0.875rem; font-size: 1.0625rem; font-weight: 650; text-decoration: none; white-space: nowrap; transition: transform 0.15s ease, background-color 0.15s ease; }
-  .hw .go { color: #1b0d00; background: var(--mk-orange); box-shadow: inset 0 -4px 0 #d97700, 0 8px 24px rgb(160 80 0 / 0.25); }
-  .go:hover { background: #ffa620; transform: translateY(-1px); }
-  .go:active { transform: translateY(2px); }
-  .hw .way { color: var(--ink); background: var(--pill); box-shadow: inset 0 0 0 1px var(--pill-line); backdrop-filter: blur(8px); }
-  .way:hover { background: color-mix(in srgb, var(--pill) 70%, var(--ink) 12%); }
-  .hw :global(a svg) { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
-  .hw a:hover :global(svg) { transform: translateX(3px); }
-  .hw a:focus-visible { outline: 3px solid var(--mk-orange); outline-offset: 3px; border-radius: 0.875rem; }
+  .journey .actions { justify-content: center; margin-top: clamp(1.1rem, 3svh, 2rem); }
+  .journey .go { box-shadow: 0 8px 24px rgb(160 80 0 / 0.25); } .journey .way { background: var(--pill); backdrop-filter: blur(8px); } .journey .way:hover { background: color-mix(in srgb, var(--pill) 70%, var(--ink) 12%); }
 
   /* ---- the stops ---- */
   .stop { height: 145svh; display: flex; align-items: center; padding-inline: max(var(--mk-gutter), calc((100vw - 104rem) / 2)); scroll-margin-top: 0; }
   .words { max-width: clamp(29rem, 24vw, 36rem); }
   .name { display: inline-block; padding: 0.3rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: #1b0d00; background: var(--mk-orange); }
   .stop h2 { margin-top: 1.1rem; font-size: clamp(2rem, 1.1rem + 2.7vw, 4.5rem); line-height: 1.04; }
-  .stop .text { margin-top: 1.1rem; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--soft); text-wrap: pretty; }
+  .stop h2 { line-height: 0.98; } .stop .text { margin-top: 1.1rem; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--soft); text-wrap: pretty; }
   .stop .text :global(b) { font-weight: 600; color: var(--ink); white-space: nowrap; }
-  .more { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.4rem; padding-block: 0.4rem; font-size: 1.0625rem; font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--mk-orange); text-underline-offset: 0.35em; }
+  .journey .more { margin-top: 1rem; }
 
   .finish { height: var(--view); min-height: 30rem; margin-top: 30svh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(2rem, 9svh, 6rem) var(--mk-gutter) 0; }
   .finish h2 { font-size: clamp(2.375rem, min(1.2rem + 4.4vw, 11svh), 5.5rem); }
@@ -156,6 +152,11 @@ const stops = [
   .rail span { position: absolute; right: 2.1rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; font-size: 0.8125rem; font-weight: 600; color: #122036; background: #fffaf0; opacity: 0; transform: translateX(4px); transition: opacity 0.15s ease, transform 0.15s ease; pointer-events: none; }
   .rail a:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
 
+  /* ---- the list ---- */
+  .all { padding-block: clamp(4rem, 8vw, 8rem); scroll-margin-top: var(--sl-nav-height); color: var(--page-ink); background: var(--paper); --ink: var(--page-ink); --soft: var(--page-soft); }
+  .hw { --page-ink: #fff6e8; --page-soft: #c4b8a8; } :global(:root[data-theme='light']) .hw { --page-ink: #1a0e03; --page-soft: #6b5a48; }
+  .all > :global(p) { max-width: 46rem; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); }
+
   @media (max-width: 56rem), (max-aspect-ratio: 4/5) {
     .rail { display: none; }
     .stop { height: 130svh; align-items: flex-end; padding-bottom: 8svh; }
@@ -163,5 +164,5 @@ const stops = [
     .view > :is(.poster, canvas) { mask-image: linear-gradient(0deg, rgb(0 0 0 / var(--fade)) 38%, rgb(0 0 0 / calc(0.2 + 0.8 * var(--fade))) 50%, #000 64%); }
     .start p br { display: none; }
   }
-  @media (max-width: 30rem) { .actions { width: 100%; display: grid; } .labels span { font-size: 0.75rem; padding: 0.22rem 0.55rem; } }
+  @media (max-width: 30rem) { .journey .actions { width: 100%; } .labels span { font-size: 0.75rem; padding: 0.22rem 0.55rem; } }
 </style>

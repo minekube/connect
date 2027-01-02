@@ -1,4 +1,4 @@
-// Renders the pictures of the home page drafts from the same code the pages run, and saves them in src/home/art/:
+// Renders the pictures of the landings from the same code the pages run, and saves them in src/home/art/:
 //   bun scripts/home-art.ts [part of a name]
 // It needs an installed Chrome. Run it after a change in src/home/kit/, so that the picture and the moving scene match.
 import {chromium} from 'playwright-core'
@@ -13,11 +13,15 @@ const jobs: Job[] = [
       {name: `world-${time}`, query: `scene=world&night=${night}`, width: 2400, height: 1030, quality: 74},
       {name: `world-${time}-tall`, query: `scene=world&night=${night}`, width: 900, height: 1600, quality: 72},
       {name: `address-${paper}`, query: `scene=address&night=${night}`, width: 3000, height: 750, quality: 76},
-      {name: `address-${paper}-tall`, query: `scene=address&night=${night}&tall`, width: 900, height: 620, quality: 76},
+      {name: `address-${paper}-tall`, query: `scene=address&night=${night}`, width: 960, height: 620, quality: 76},
     ]
   }),
   {name: 'giant', query: 'scene=giant', width: 1700, height: 1300, quality: 80},
   {name: 'giant-tall', query: 'scene=giant&wide=8.8', width: 1000, height: 660, quality: 78},
+  ...['gate', 'geyserite', 'vivianite', 'cloud'].flatMap((name) => [
+    {name: `scene-${name}`, query: `scene=hero&name=${name}`, width: 2600, height: 650, quality: 76},
+    {name: `scene-${name}-tall`, query: `scene=hero&name=${name}`, width: 960, height: 620, quality: 74},
+  ]),
   ...mascots.map(([kind, colour]) => ({name: `${kind}-${colour}`, query: `scene=mascot&kind=${kind}&colour=${colour}`, width: 840, height: 840, to: 420, quality: 82})),
 ]
 
@@ -40,14 +44,16 @@ const one = async (job: Job) => {
   await tab.close()
 }
 
-// the loops of draft C: every frame is drawn and saved, then they become one video without sound, and a picture of its start
+// the loops on the home page: every frame is drawn and saved, then they become one video without sound, and a picture of its start
 const fps = 30, seconds = 6
 const loops = [
   {name: 'connect', ground: '14255c', width: 1280, height: 1000}, {name: 'geyserite', ground: 'ffd25e', width: 960, height: 1040}, {name: 'vivianite', ground: '0f4a4c', width: 960, height: 1040},
   {name: 'gate', ground: '3a1f78', width: 1280, height: 1000}, {name: 'cloud', ground: '8fd0fb', width: 1760, height: 760},
+  // next to the code: a build without Minekube Games has neither of its files
+  {name: 'games', ground: 'ff8a5c', width: 1280, height: 1000, to: 'src/home/art'},
 ].filter((l) => `loop-${l.name}`.includes(process.argv[2] ?? ''))
 await Promise.all(loops.map(async (l) => {
-  const tab = await browser.newPage({viewport: {width: l.width, height: l.height}}), out = `${import.meta.dir}/../public/home/${l.name}`
+  const tab = await browser.newPage({viewport: {width: l.width, height: l.height}}), out = `${import.meta.dir}/../${l.to ?? 'public/home'}/${l.name}`
   tab.on('pageerror', (e) => console.error(l.name, e.message))
   await tab.goto(`http://127.0.0.1:${server.port}/?scene=tile&name=${l.name}&ground=${l.ground}`)
   await tab.waitForFunction('window.done', null, {timeout: 60_000})

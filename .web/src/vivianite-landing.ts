@@ -3,6 +3,7 @@
 // Inline `code` in a line is shown as code on the page. Measured numbers come from the results file of the blog post.
 import type {Landing, Range} from './product-landing'
 import {oneNumber} from './plugins/benchmark.mjs'
+import {discordLink} from './shared'
 import {film, vivianite} from './vivianite'
 
 const results = 'src/content/docs/blog/vivianite-results.json'
@@ -34,9 +35,10 @@ export const landing: Landing = {
   news: {title: 'How we ported ViaVersion to Rust', link: '/blog/vivianite'},
   film: {
     src: film,
-    poster: '/blog/vivianite/preview',
-    label: 'Play video: what Vivianite does',
-    alt: 'Blue-green crystals on an island of blocks. Paths lead to it from five smaller islands, each with a player of another Minecraft version.',
+    poster: '/films/vivianite',
+    label: 'what Vivianite does',
+    length: 62,
+    alt: 'Bridges of crystal lead from islands with the signs 1.8, 1.12 and 1.20 to a server with 26.4.',
   },
   start: {
     id: 'up-and-running-in-three-steps',
@@ -99,6 +101,14 @@ export const landing: Landing = {
       {text: 'With Gate', href: '/vivianite/gate'},
       {text: 'Switch from vialite', href: '/vivianite/from-vialite'},
     ],
+  },
+  end: {
+    id: 'play-together',
+    title: 'Play together',
+    text: 'Vivianite is free and open source. If you are stuck, somebody on Discord helps you.',
+    numbers: [],
+    primary: {text: 'Get started', href: '/vivianite/overview'},
+    links: [{text: 'Join Discord', href: discordLink, icon: 'discord'}, {text: 'GitHub', href: 'https://github.com/minekube/vivianite', icon: 'github'}],
   },
   legal: 'Vivianite is free and open source under the GPL-3.0. It is made by Minekube and is not affiliated with or endorsed by the ViaVersion team, Mojang or Microsoft.',
   thanks: {text: 'Finding out how all these versions differ was the work of the people behind ViaVersion, ViaBackwards and ViaRewind.', link: {text: 'Visit them', href: 'https://viaversion.com'}},

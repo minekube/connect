@@ -1,15 +1,20 @@
-// Runs draft C: the group of mascots on the poster, and the videos of the products while they are in view.
+// Runs the home page: the group of mascots on the poster, and the videos of the products while they are in view.
 import type {Giant} from './kit/giant'
 
 export function start(root: HTMLElement) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const videos = [...root.querySelectorAll<HTMLVideoElement>('video[data-src]')]
-  const watch = new IntersectionObserver((list) => list.forEach(({target, isIntersecting}) => {
+  // loaded and decoded some way ahead, playing only while there is something to see of it
+  const ahead = new IntersectionObserver((list) => list.forEach(({target, isIntersecting}) => {
     const v = target as HTMLVideoElement
-    if (isIntersecting && !calm.matches) { if (!v.src) v.src = v.dataset.src!; v.play().catch(() => {}) } else v.pause()
-  }), {rootMargin: '120px'})
-  videos.forEach((v) => watch.observe(v))
-  calm.addEventListener('change', () => videos.forEach((v) => { watch.unobserve(v); watch.observe(v) }))
+    if (isIntersecting && !calm.matches && !v.src) { v.preload = 'auto'; v.src = v.dataset.src! }
+  }), {rootMargin: '900px'})
+  const watch = new IntersectionObserver((list) => list.forEach(({target, intersectionRatio}) => {
+    const v = target as HTMLVideoElement
+    if (intersectionRatio > 0.2 && !calm.matches) { if (!v.src) v.src = v.dataset.src!; if (v.paused) v.play().catch(() => {}) } else if (!v.paused) v.pause()
+  }), {threshold: [0, 0.2, 0.25]})
+  videos.forEach((v) => { ahead.observe(v); watch.observe(v) })
+  calm.addEventListener('change', () => videos.forEach((v) => { for (const w of [ahead, watch]) { w.unobserve(v); w.observe(v) } }))
   crowd(root.querySelector<HTMLElement>('.crowd')!, calm)
 }
 
@@ -45,7 +50,8 @@ async function crowd(box: HTMLElement, calm: MediaQueryList) {
   }
   const wake = () => { if (!frame && seen && !document.hidden && !calm.matches) frame = requestAnimationFrame(draw) }
   new ResizeObserver(() => { fit(); wake() }).observe(box)
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; wake() }).observe(box)
+  // it rests as soon as little of it is left, so that the scroll has the computer for itself
+  new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.3; last = 0; wake() }, {threshold: [0, 0.3, 0.35]}).observe(box)
   document.addEventListener('visibilitychange', () => { last = 0; wake() })
   calm.addEventListener('change', () => { last = 0; wake() })
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); delete box.dataset.live })

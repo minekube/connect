@@ -1,10 +1,17 @@
 ---
-// The landing page of a product (Gate, Geyserite, Vivianite), in the language of the Connect home and the Games landing: one
-// promise with the film, the download for your server and the three steps, then why, the memory true to scale, how it is
-// compared with the original, which way fits which setup, and the way over from what you run today.
+// The landing page of a product (Gate, Geyserite, Vivianite), in the family of the home page (home/base.css): its own world
+// with something to try and the film at the top (home/Hero.astro), the download for your server and the three steps, then
+// why, the memory true to scale, how it is compared with the original, which way fits which setup, and the way over from
+// what you run today.
 // A product can leave parts out, and show its own big sections in place of them (Gate, ProductSections.astro).
 // The words live in ../gate-landing.ts, ../geyserite-landing.ts and ../vivianite-landing.ts (shared with /gate.md and so on).
+import './home/base.css'
 import {Icon} from '@astrojs/starlight/components'
+import Film from './home/Film.astro'
+import Hero from './home/Hero.astro'
+import monitor from '../home/art/monitor-purple.webp'
+import pad from '../home/art/pad-pink.webp'
+import phone from '../home/art/phone-coral.webp'
 import ConnectorDownload from './ConnectorDownload.astro'
 import ProductSections from './ProductSections.astro'
 import VersionRange from './VersionRange.astro'
@@ -15,44 +22,43 @@ import {icon} from '../icons'
 interface Props {
   landing: Landing
 }
-const {product, name, hero, news, film, picture, start, range, benefits, sections = [], memory, same, setups, move, end, legal, thanks} = Astro.props.landing
+const {product, name, hero, news, film, start, range, benefits, sections = [], memory, same, setups, move, end, legal, thanks} = Astro.props.landing
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 /** `code` in a line is shown as code, and a number keeps its unit */
 const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(\d) (MB|MiB)/g, '$1&nbsp;$2')
-const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
-const down = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('download')}</svg>`
+const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+// every second version is enough to move through them
+const versions = range?.scale ?? []
 const chart = memory && memoryFigure(memory.results)
 ---
 
-<div class:list={['mk-product', `of-${name}`, 'not-content']}>
-  <section class="hero wrap" aria-labelledby="_top">
-    <div class="hero-copy">
-      <a class="news" href={news.link}><span class="news-tag">New</span><span>{news.title}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
-      <h1 id="_top"><span class="brand">{hero.eyebrow}</span> <span class="h1-line">{hero.title}</span></h1>
-      <p class="lead">{hero.lede}</p>
-      <div class="actions">
-        <a class="btn primary" href={hero.primary.link}>{hero.primary.text}<span set:html={down} /></a>
-        <a class="btn" href={hero.secondary.link}>{hero.secondary.text}</a>
+<div class:list={['home-page', 'mk-product', `of-${name}`, 'not-content']}>
+  <Hero name={name as 'gate'} hero={hero} news={news} film={film}>
+    {name === 'gate' && (
+      <div class="pick" role="group" aria-label="Send a player to a server">
+        <span>Send a player to</span>
+        {['lobby', 'survival', 'creative', 'skyblock'].map((server, i) => <button type="button" data-server={server} hidden={i > 1}>{server}</button>)}
+        <button type="button" class="main">Add a server</button>
       </div>
-    </div>
-    {film && (
-      <figure class="film hero-film">
-        <button type="button" data-film={film.src} aria-label={film.label}>
-          <img src={`${film.poster}-1600.webp`} srcset={`${film.poster}-800.webp 800w, ${film.poster}-1600.webp 1600w`} sizes="(min-width: 56rem) 42vw, 100vw" alt={film.alt} width="1600" height="840" fetchpriority="high" />
-          <span class="play" aria-hidden="true"></span>
-        </button>
-      </figure>
     )}
-    {picture && (
-      <figure class="hero-picture">
-        {(['dark', 'light'] as const).map((theme) => <img class={`on-${theme}`} src={picture[theme]} alt={picture.alt} width={picture.width} height={picture.height} />)}
-      </figure>
+    {name === 'geyserite' && (
+      <div class="pick" role="group" aria-label="Let a Bedrock player join">
+        <span>Let somebody in</span>
+        {([['phone', 'Phone', phone], ['pad', 'Console', pad], ['monitor', 'Windows PC', monitor]] as const).map(([kind, text, img]) => <button type="button" data-kind={kind}><img src={img.src} width="44" height="44" alt="" />{text}</button>)}
+      </div>
     )}
-  </section>
+    {range && (
+      <div class="pair" data-versions={versions.join(',')}>
+        {[['player', 'A player with', 0, 1], ['server', 'on a server with', 1, versions.length - 1]].map(([who, text, min, value]) => (
+          <label><span>{text} <output>{versions[Number(value)]}</output></span><input type="range" name={String(who)} min={min} max={versions.length - 1} value={value} step="1" /></label>
+        ))}
+      </div>
+    )}
+  </Hero>
 
   <section class="get wrap" id="download" aria-labelledby={start.id}>
-    <div class="sec-head">
+    <div class="say">
       <h2 id={start.id}>{start.title}</h2>
     </div>
     <div class="get-grid">
@@ -64,13 +70,13 @@ const chart = memory && memoryFigure(memory.results)
   </section>
 
   {range && (
-    <section class="wrap" aria-labelledby={range.id}>
-      <div class="sec-head">
+    <section class="wrap scale" aria-labelledby={range.id}>
+      <div class="say">
         <h2 id={range.id}>{range.title}</h2>
         <p>{range.text}</p>
       </div>
       <div class="range"><VersionRange {...range} /></div>
-      <a class="more" href={range.link.href}>{range.link.text}</a>
+      <a class="more" href={range.link.href}>{range.link.text}<Fragment set:html={arrow} /></a>
     </section>
   )}
 
@@ -90,30 +96,23 @@ const chart = memory && memoryFigure(memory.results)
   <ProductSections sections={sections} />
 
   {memory && <section class="split wrap" aria-labelledby={memory.id}>
-    <div class="sec-head">
+    <div class="say">
       <h2 id={memory.id} set:html={rich(memory.title)} />
       <p set:html={rich(memory.text)} />
-      <a class="more" href={memory.link.href}>{memory.link.text}</a>
+      <a class="more" href={memory.link.href}>{memory.link.text}<Fragment set:html={arrow} /></a>
     </div>
     <div class="chart" set:html={chart} />
   </section>}
 
   {same && <section class="split mirror wrap" aria-labelledby={same.id}>
-    {same.film ? (
-      <figure class="film">
-        <button type="button" data-film={same.film.src} aria-label={same.film.label}>
-          <img src={same.film.poster} alt="" width="1600" height="900" loading="lazy" decoding="async" />
-          <span class="play" aria-hidden="true"></span>
-        </button>
-      </figure>
-    ) : same.picture && <img class="picture" src={same.picture.src} alt={same.picture.alt} width={same.picture.width} height={same.picture.height} loading="lazy" decoding="async" />}
-    <div class="sec-head">
+    {same.film ? <Film {...same.film} alt="" sizes="(min-width: 56rem) 50vw, 92vw" /> : same.picture && <img class="picture" src={same.picture.src} alt={same.picture.alt} width={same.picture.width} height={same.picture.height} loading="lazy" decoding="async" />}
+    <div class="say">
       <h2 id={same.id}>{same.title}</h2>
       <p>{same.text}</p>
       <ul class="facts">
         {same.facts.map((f) => <li><strong>{f.value}</strong><span>{f.text}</span></li>)}
       </ul>
-      <a class="more" href={same.link.href}>{same.link.text}</a>
+      <a class="more" href={same.link.href}>{same.link.text}<Fragment set:html={arrow} /></a>
     </div>
   </section>}
 
@@ -136,9 +135,11 @@ const chart = memory && memoryFigure(memory.results)
     <div>
       <h2 id={move.id}>{move.title}</h2>
       <p>{move.text}</p>
-      <div class="links">{move.links.map((l) => <a class="more" href={l.href}>{l.text}</a>)}</div>
+      <div class="links">{move.links.map((l) => <a class="more" href={l.href}>{l.text}<Fragment set:html={arrow} /></a>)}</div>
     </div>
   </section>
+
+  <p class="legal wrap">{legal} {thanks.text} <a href={thanks.link.href}>{thanks.link.text}</a></p>
 
   {end && (
     <section class="end wrap" aria-labelledby={end.id}>
@@ -146,203 +147,87 @@ const chart = memory && memoryFigure(memory.results)
       <p>{end.text}</p>
       {end.numbers.length > 0 && <ul class="numbers">{end.numbers.map((n) => <li><a href={n.href}><strong>{n.value}</strong><span>{n.text}</span></a></li>)}</ul>}
       <div class="actions">
-        <a class="btn primary" href={end.primary.href}>{end.primary.text}<span set:html={arrow} /></a>
-        {end.links.map((l) => <a class="btn" href={l.href}><Icon name={l.icon} />{l.text}</a>)}
+        <a class="go" href={end.primary.href}>{end.primary.text}<Fragment set:html={arrow} /></a>
+        {end.links.map((l) => <a class="way" href={l.href}><Icon name={l.icon} />{l.text}</a>)}
       </div>
     </section>
   )}
-
-  <p class="legal wrap">{legal} {thanks.text} <a href={thanks.link.href}>{thanks.link.text}</a></p>
 </div>
 
-<script>
-  // A film loads only when somebody plays it: the picture is replaced by the player.
-  document.querySelectorAll<HTMLButtonElement>('.mk-product [data-film]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const video = document.createElement('video')
-      video.src = button.dataset.film!
-      video.controls = true
-      video.playsInline = true
-      video.setAttribute('aria-label', button.getAttribute('aria-label')!.replace(/^Play video: /, ''))
-      button.replaceWith(video)
-      video.focus()
-      video.play().catch(() => {})
-    })
-  })
-</script>
-
-<style is:global>
-  /* full-width page like the Connect home (Home.astro sets the same rules for its page) */
-  .content-panel:has(.mk-product) { padding: 0 !important; border: 0; }
-  :root:not([data-has-sidebar]) .content-panel:has(.mk-product) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
-  .content-panel:has(.mk-product) .sl-markdown-content { margin: 0; }
-</style>
-
 <style>
-  /* the Connect home's system: neutral surfaces, 1px hairlines, Inter, orange only for the primary action */
-  .mk-product {
-    --ink: var(--sl-color-white);
-    --soft: var(--sl-color-gray-2);
-    --muted: var(--sl-color-gray-3);
-    --line: var(--sl-color-hairline);
-    --line-2: var(--sl-color-hairline-light);
-    --card: var(--sl-color-black);
-    --accent: var(--mk-orange);
-    --gap: clamp(5rem, 8vw, 6.5rem);
-    --portal-1: #4fb9ff; --portal-2: #a458ff;
-    color: var(--ink); font-size: 1rem; line-height: 1.6; padding-bottom: clamp(3rem, 5vw, 4rem); overflow-x: clip;
-  }
-  .mk-product :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
-  .mk-product :where(ul, ol) { list-style: none; padding: 0; }
-  .mk-product :where(a) { color: inherit; }
-  .mk-product a:focus-visible, .film button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .wrap { max-width: var(--mk-page-width); margin-inline: auto; padding-inline: var(--mk-gutter); box-sizing: border-box; }
-  .mk-product :global(section + section) { margin-top: var(--gap); }
-  .mk-product h2 { font-weight: 500; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
-  .mk-product h3 { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ink); }
-  .mk-product :global(code) { font-family: var(--sl-font-mono); font-size: 0.875em; background: var(--sl-color-gray-6); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+  .mk-product { --tone: #8f5cf6; --tone-ink: #ffffff; --tone-text: #c3a5ff; --portal-1: #4fb9ff; --portal-2: #a458ff; --band: var(--panel); isolation: isolate; }
+  :global(:root[data-theme='light']) .mk-product { --tone-text: #6d2fd6; }
+  .of-geyserite { --tone: #ffcf52; --tone-ink: #1a0e03; --tone-text: #ffcf52; } .of-vivianite { --tone: #1f9486; --tone-ink: #eafff9; --tone-text: #55d9c5; }
+  :global(:root[data-theme='light']) .of-geyserite { --tone-text: #8f5b00; } :global(:root[data-theme='light']) .of-vivianite { --tone-text: #08705f; }
+  .mk-product > :global(section:not(.hero, .end)) { margin-top: var(--gap); }
+  .mk-product h2 { font-size: clamp(2.25rem, 1.2rem + 3.3vw, 4.75rem); }
+  .say { display: grid; gap: 1.25rem; align-content: start; justify-items: start; } .say > p { max-width: 42rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); text-wrap: pretty; }
 
-  /* buttons: pills, the primary one in brand orange */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; padding: 0 1.375rem; box-sizing: border-box;
-    font-weight: 550; font-size: 1rem; text-decoration: none; border-radius: 999px; white-space: nowrap;
-    color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .btn:hover { background: var(--mk-hover); box-shadow: inset 0 0 0 1px var(--sl-color-gray-4); }
-  .mk-product .btn.primary { background: var(--accent); color: #160a01; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
-  .mk-product .btn.primary:hover { background: #ffa726; }
-  .btn > span { display: inline-flex; }
-  .btn :global(svg) { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  /* text links: 44px tall to tap, without taking more room */
-  .more { display: inline-flex; align-items: center; gap: 0.35rem; padding-block: 0.6rem; margin-block: 0.65rem -0.6rem; font-size: 0.9375rem; font-weight: 550; color: var(--ink); text-decoration: none; }
-  .more::after { content: '→'; transition: transform 0.15s ease; }
-  .more:hover::after { transform: translateX(2px); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2rem; }
-
-  /* ---------------- hero: the promise left, the film right ---------------- */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; padding-top: var(--mk-top-space); }
-  .hero-copy { min-width: 0; }
-  .hero h1 { font-weight: 650; font-size: clamp(2.25rem, 1.2rem + 2.6vw, 3.375rem); line-height: 1.06; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
-  .hero h1 .brand {
-    display: block; width: fit-content; padding-bottom: 0.08em; background: linear-gradient(90deg, var(--g1), var(--g2) 75%); -webkit-background-clip: text; background-clip: text; color: transparent;
-    --g1: var(--mk-magenta); --g2: var(--mk-orange);
-  }
-  :global(:root[data-theme='light']) .hero h1 .brand { --g1: #9a2ad4; --g2: #e0570b; }
-  /* the colours of the mineral */
-  .of-vivianite .hero h1 .brand { --g1: #35d6b4; --g2: #4aa8ff; }
-  :global(:root[data-theme='light']) .of-vivianite .hero h1 .brand { --g1: #067a68; --g2: #1a5fc4; }
-  /* the colours of the portal */
-  .of-gate .hero h1 .brand { --g1: #5cb8ff; --g2: #c45cff; }
-  :global(:root[data-theme='light']) .of-gate .hero h1 .brand { --g1: #1a5fc4; --g2: #9a2ad4; }
-  .h1-line { display: block; }
-  .lead { margin-top: 1.25rem !important; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); line-height: 1.55; color: var(--soft); max-width: 34rem; text-wrap: pretty; }
-  .news { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; padding: 0.3125rem 0.75rem 0.3125rem 0.3125rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 0.8125rem; font-weight: 500; color: var(--soft); text-decoration: none; transition: box-shadow 0.15s ease; }
-  .news:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .news-tag { padding: 0.125rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--mk-orange-text); font-size: 0.75rem; font-weight: 600; }
-  .news svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* a film: its picture with a play button, replaced by the player */
-  .film { min-width: 0; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; background: #1b1b1f; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.5); }
-  .film button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
-  .film button:focus-visible { outline-offset: -2px; border-radius: 0.75rem; }
-  .film img, .film :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .film :global(video) { object-fit: contain; background: #000; }
-  .picture { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-  .play { position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(20 20 20 / 0.72); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); backdrop-filter: blur(6px); transition: background-color 0.15s ease; }
-  .play::after { content: ''; position: absolute; left: 55%; top: 50%; transform: translate(-50%, -50%); border-style: solid; border-width: 0.6rem 0 0.6rem 0.95rem; border-color: transparent transparent transparent #fff; }
-  .film button:hover .play { background: var(--accent); }
-  .film button:hover .play::after { border-left-color: #160a01; }
-  /* on the bridge picture the button sits in the free corner, not on the bridge */
-  .hero-film .play { left: 1.25rem; top: auto; bottom: 1.25rem; transform: none; width: 3.25rem; height: 3.25rem; }
-
-  /* or a picture, one for each theme */
-  .hero-picture { min-width: 0; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.5); }
-  .hero-picture img { display: block; width: 100%; height: auto; }
-  :global(:root[data-theme='light']) .hero-picture .on-dark, :global(:root:not([data-theme='light'])) .hero-picture .on-light { display: none; }
-
-  /* ---------------- sections ---------------- */
-  .sec-head { display: grid; gap: 0.75rem; max-width: 36rem; }
-  .sec-head > p, .move p { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
-  .sec-head .more { justify-self: start; }
-  .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
-  .split.mirror { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
-
-  /* the three steps beside the download */
+  /* ---- the download, beside the three steps ---- */
   .get { scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
-  .get-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2.5rem clamp(2.5rem, 5vw, 4.5rem); align-items: center; margin-top: 2.25rem; }
-  .steps { counter-reset: step; display: grid; gap: 1.5rem; }
-  .steps li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; }
-  .steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; font-size: 0.8125rem; font-weight: 600; color: var(--mk-orange-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 45%, transparent); }
-  .steps h3 { line-height: 1.75rem; }
-  .steps p, .cells p, .cards p { color: var(--muted); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+  .get-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 2.5rem clamp(2.5rem, 5vw, 6rem); align-items: start; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .steps { counter-reset: step; display: grid; gap: 2rem; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: clamp(3.5rem, 5vw, 5rem) minmax(0, 1fr); column-gap: 1.25rem; align-items: start; }
+  .steps li::before { content: counter(step); grid-row: span 2; font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 6.4vw, 6.5rem); line-height: 0.8; letter-spacing: -0.06em; color: var(--tone-text); }
+  .steps p { margin-top: 0.35rem; color: var(--soft); text-wrap: pretty; }
+  .mk-product :global(.mk-cd) { border-radius: var(--round); }
 
-  /* the reasons: one row of hairline cells */
-  .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 2.25rem !important; background: var(--line); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
-  .cells li { display: grid; align-content: start; gap: 0.4rem; padding: 1.5rem; background: var(--card); }
-  .b-ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; color: var(--mk-orange-text); background: color-mix(in srgb, var(--mk-orange) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-orange) 22%, transparent); }
-  .b-ico svg, .logo svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  /* ---- the versions, in the hero and below it ---- */
+  .mk-product :global(.strip .pair) { gap: 0.75rem 2rem; padding: 0.5rem 1rem 0.6rem; }
+  .pair label { display: grid; gap: 0.15rem; width: min(21rem, 38vw); } .pair span { font-size: 0.9375rem; font-weight: 600; } .pair output { display: inline-block; min-width: 3ch; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pair input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2.25rem; margin: 0; background: none; cursor: grab; }
+  .pair input::-webkit-slider-runnable-track { height: 0.75rem; border-radius: 0.25rem; background: linear-gradient(90deg, #6fe6d4 calc(var(--at, 0) * 1%), rgb(255 255 255 / 0.28) 0); }
+  .pair input::-moz-range-track { height: 0.75rem; border-radius: 0.25rem; background: linear-gradient(90deg, #6fe6d4 calc(var(--at, 0) * 1%), rgb(255 255 255 / 0.28) 0); }
+  .pair input::-webkit-slider-thumb { -webkit-appearance: none; width: 2.1rem; height: 2.1rem; margin-top: -0.675rem; border: 0; border-radius: 0.6rem; background: var(--mk-orange); box-shadow: inset 0 -4px 0 #d97700, 0 4px 14px rgb(0 0 0 / 0.3); }
+  .pair input::-moz-range-thumb { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 0.6rem; background: var(--mk-orange); box-shadow: inset 0 -4px 0 #d97700, 0 4px 14px rgb(0 0 0 / 0.3); }
+  .range { margin-top: clamp(2rem, 4vw, 3rem); }
+  .range :global(.mk-range) { padding: clamp(1.25rem, 2.6vw, 2.5rem); gap: 1rem; border: 0; border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .range :global(.track) { height: clamp(3rem, 5vw, 4.5rem); background: var(--panel-2); } .range :global(.bar) { padding-inline: 1.25rem; background: #0f5557; } .range :global(.row + .row .bar) { background: #1f8a7e; }
+  .range :global(.bar strong) { font-size: clamp(1.125rem, 1rem + 0.8vw, 1.75rem); } .scale .more { margin-top: 1.25rem; }
 
-  /* a section on its own ground, over the full width */
-  .mk-product { isolation: isolate; }
-  .mk-product :global(.band), .end { position: relative; padding-block: var(--gap); }
-  .mk-product :global(.band)::before, .end::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--sl-color-gray-6); border-block: 1px solid var(--line); }
+  /* ---- the reasons ---- */
+  .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .cells li { display: grid; align-content: start; gap: 0.6rem; padding: clamp(1.4rem, 2.2vw, 2.25rem); border-radius: var(--round); color: var(--tone-ink); background: var(--tone); }
+  .cells h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+  .cells p { font-size: 1.0625rem; font-weight: 500; text-wrap: pretty; } .cells :global(code) { color: inherit; background: rgb(0 0 0 / 0.14); }
+  .b-ico svg { display: block; width: 2.5rem; height: 2.5rem; margin-bottom: clamp(1rem, 3vw, 3rem); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* the last words, in the light of the portal */
-  .end { display: grid; justify-items: center; text-align: center; margin-bottom: 0; }
-  .end::before { background: radial-gradient(60rem 26rem at 50% 115%, color-mix(in srgb, var(--portal-2) 30%, transparent), transparent 70%), radial-gradient(40rem 20rem at 50% 110%, color-mix(in srgb, var(--portal-1) 28%, transparent), transparent 70%), var(--sl-color-gray-6); }
-  .mk-product .end h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.08; }
-  .end > p { max-width: 36rem; margin-top: 1rem; color: var(--soft); font-size: 1.0625rem; text-wrap: balance; }
-  .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem clamp(2.5rem, 7vw, 5rem); margin-top: 2.25rem !important; }
-  .numbers a { display: grid; gap: 0.25rem; text-decoration: none; }
-  .numbers strong { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); font-weight: 650; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-  .numbers span { color: var(--soft); font-size: 0.9375rem; }
-  .numbers a:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
-  .end .actions { justify-content: center; margin-top: 2.5rem; }
-  .end .btn:not(.primary) { background: var(--card); }
-  .end .btn:not(.primary):hover { background: var(--mk-hover); }
-  .end .btn :global(svg) { width: 1.15rem; height: 1.15rem; }
-  .end .btn:not(.primary) :global(svg) { fill: currentColor; stroke: none; }
+  /* ---- two halves ---- */
+  .split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2.5rem clamp(2.5rem, 5vw, 6rem); align-items: center; }
+  .split.mirror { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+  .chart :global(.mk-scale) { margin: 0; padding: clamp(1.25rem, 2.6vw, 2.5rem); border: 0; border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .chart :global(.mk-scale i) { background: var(--panel-2); } .chart :global(.mk-scale .s-ours) { background: var(--mk-orange); }
+  .chart :global(.mk-scale .s-fact strong) { font-family: var(--display); font-weight: 900; color: var(--link); }
+  .picture { display: block; width: 100%; height: auto; border-radius: var(--round); }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .facts li { display: grid; align-content: start; gap: 0.4rem; } .facts strong { font-family: var(--display); font-weight: 900; font-size: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); letter-spacing: -0.05em; line-height: 0.95; color: var(--tone-text); font-variant-numeric: tabular-nums; } .facts span { color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 
-  .range { margin-top: 2.25rem; }
-  .chart :global(.mk-scale) { margin: 0; }
-
-  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 0.75rem !important; }
-  .facts li { display: grid; align-content: start; gap: 0.25rem; }
-  .facts strong { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .facts span { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
-
-  /* the setups: each card is one link */
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.25rem !important; }
-  .cards a { display: grid; align-content: start; gap: 0.4rem; height: 100%; box-sizing: border-box; padding: 1.5rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
-  .cards a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+  /* ---- the setups: each card is one link ---- */
+  .mk-product :global(.band) { position: relative; padding-block: var(--gap); } .mk-product :global(.band)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--band); }
+  .mk-product :global(.band + .band) { margin-top: 0; padding-top: 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .cards a { display: grid; align-content: start; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: clamp(1.25rem, 1.8vw, 1.75rem); border-radius: var(--round); color: var(--ink); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.15s ease, background-color 0.15s ease; }
+  .band .cards a { background: var(--paper); }
+  .cards a:hover { box-shadow: inset 0 0 0 2.5px var(--tone); } .cards p { color: var(--soft); font-size: 1rem; text-wrap: pretty; }
   /* every logo on the same light tile, as in the download picker */
-  .logo { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-bottom: 0.4rem; border-radius: 0.5rem; background: #f4f4f5; color: #18181b; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
-  .logo img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+  .logo { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 0.75rem; border-radius: 0.8rem; background: #f8f5ee; color: #1a0e03; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .logo.line { color: var(--tone-ink); background: var(--tone); box-shadow: none; }
+  .logo img { width: 2rem; height: 2rem; object-fit: contain; } .logo svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  .move > div { padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 0.75rem; background: linear-gradient(120deg, color-mix(in srgb, var(--mk-magenta) 9%, transparent), color-mix(in srgb, var(--mk-orange) 9%, transparent)), var(--card); }
-  .move p { max-width: 44rem; margin-top: 0.75rem; }
-  .links { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.25rem; }
+  .move p { max-width: 50rem; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); text-wrap: pretty; } .move .links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 1rem; }
+  .mk-product .legal { margin-top: clamp(3rem, 6vw, 5rem); color: var(--soft); font-size: 0.9375rem; }
 
-  .mk-product .legal { margin: 3rem auto 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.6; }
-  .legal a { white-space: nowrap; text-underline-offset: 0.25em; }
+  .numbers { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(2.5rem, 7vw, 6rem); margin-top: clamp(1.75rem, 3.4vw, 3rem); }
+  .numbers a { display: grid; gap: 0.35rem; text-decoration: none; } .numbers strong { font-family: var(--display); font-weight: 900; font-size: clamp(3rem, 2rem + 3.4vw, 6rem); line-height: 0.9; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; } .numbers span { font-weight: 600; } .numbers a:hover span { text-decoration: underline; text-underline-offset: 0.25em; }
+  .end .way :global(svg) { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 
-  @media (max-width: 64rem) {
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  @media (max-width: 64rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 56rem) {
-    .hero, .split, .split.mirror, .get-grid { grid-template-columns: minmax(0, 1fr); }
-    .split.mirror :is(.film, .picture) { order: 2; }
-    .cells { grid-template-columns: minmax(0, 1fr); }
-    .cells li { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
-    .cells .b-ico { grid-row: 1 / span 2; margin: 0; }
+    .split, .split.mirror, .get-grid, .cells { grid-template-columns: minmax(0, 1fr); } .split.mirror > :global(:first-child) { order: 2; }
+    .b-ico svg { margin-bottom: 0.25rem; }
   }
-  @media (max-width: 36rem) {
-    .actions { display: grid; }
-    .end .actions { justify-self: stretch; justify-content: stretch; }
-    .btn { width: 100%; }
-    .cards { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-    .cards a { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; padding: 1.125rem 1.25rem; }
-    .cards .logo { grid-row: 1 / span 2; margin: 0; }
-    .hero-film .play { left: 0.75rem; bottom: 0.75rem; }
+  @media (max-width: 40rem) {
+    .mk-product :global(.strip .pair) { display: grid; gap: 0.5rem; padding: 0.5rem 0.75rem; } .pair label { width: auto; }
+    .cards { grid-template-columns: minmax(0, 1fr); } .cards a { grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; row-gap: 0.2rem; } .cards .logo { grid-row: 1 / span 2; margin: 0; }
   }
 </style>

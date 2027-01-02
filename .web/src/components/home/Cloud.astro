@@ -1,0 +1,91 @@
+---
+// The page of Cloud (/cloud/): at the top the three places where a server can run, to choose from, and below it the text
+// of the page (content/docs/cloud/index.mdx), which its Markdown twin has as well.
+import './base.css'
+import Hero from './Hero.astro'
+import {gamesOn} from '../../../games-switch.mjs'
+import {icon} from '../../icons'
+import {discordLink} from '../../shared'
+
+const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const hero = {
+  eyebrow: 'Cloud',
+  title: 'Servers on your machines or ours',
+  lede: 'Minekube Cloud runs your Minecraft servers on the Akua platform, from a free trial server to your own Kubernetes cluster. You have admin access at every level, and players join without an open port.',
+  primary: {text: 'Start a free trial server', link: '/cloud/servers/paper-quickstart'},
+  secondary: {text: 'Host your network', link: '/cloud/clusters/network'},
+}
+const grounds = [
+  {id: 'trial', name: 'Free trial server', text: 'Akua orders a server with 2 vCPU and 4 GiB for you. It runs for 7 days.', href: '#level-1-a-free-trial-server'},
+  {id: 'linux', name: 'Your Linux server', text: 'Run one join command on it, and Akua installs Kubernetes for you.', href: '#level-2-your-linux-server'},
+  {id: 'cluster', name: 'Your Kubernetes cluster', text: 'Attach it with one Helm command. It only connects outward.', href: '#levels-3-and-4-your-kubernetes-cluster'},
+]
+const parts = [
+  {icon: 'server', title: 'Servers', text: 'Start a ready Paper server, and give it a public address players join by name.', href: '/cloud/servers/'},
+  {icon: 'layers', title: 'Clusters', text: 'A hosted Cluster with Akua, or the Kubernetes cluster you already run.', href: '/cloud/clusters/'},
+  {icon: 'package', title: 'Packages', text: 'Your server image with settings owners can change, shared with one invite link.', href: '/cloud/packages/'},
+  ...(gamesOn() ? [{icon: 'monitor', title: 'Hosts', text: 'Where the managed instances of a network run.', href: '/cloud/hosts/'}] : []),
+]
+---
+
+<div class="home-page mk-cloud">
+  <div class="not-content">
+    <Hero name="cloud" hero={hero}>
+      <div class="pick" role="group" aria-label="Where should it run?">
+        {grounds.map((g) => <button type="button" data-ground={g.id} aria-pressed="false">{g.name}</button>)}
+      </div>
+      <div class="about" aria-live="polite">
+        <p data-text="">Where should it run? Pick a place.</p>
+        {grounds.map((g) => <p data-text={g.id} hidden>{g.text} <a href={g.href}>More about it</a></p>)}
+      </div>
+    </Hero>
+  </div>
+  <div class="prose wrap"><slot /></div>
+  <div class="not-content">
+    <section class="parts wrap" aria-labelledby="parts-title">
+      <h2 id="parts-title">Read on</h2>
+      <ul>{parts.map((p) => <li><a href={p.href}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(p.icon)} /><h3>{p.title}</h3><p>{p.text}</p></a></li>)}</ul>
+    </section>
+    <section class="end wrap" aria-labelledby="end-title">
+      <h2 id="end-title">Start one today</h2>
+      <p>The trial server is free. Akua verifies a card and does not charge it.</p>
+      <div class="actions">
+        <a class="go" href="/cloud/servers/paper-quickstart">Start a free trial server<Fragment set:html={arrow} /></a>
+        <a class="way" href={discordLink}>Ask on Discord</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  /* there is no film here, so the title takes one line and the three places get the room */
+  @media (min-width: 56.01rem) { .mk-cloud :global(.hero h1) { font-size: min(4.45vw, 10svh, 5.4rem); } .mk-cloud :global(.lede) { max-width: 66rem; } }
+  .about { min-height: 1.5em; padding: 0.55rem 1rem 0.45rem; font-size: 1rem; font-weight: 500; text-align: center; } .about a { font-weight: 650; } .about p[hidden] { display: none; }
+
+  /* ---- the text of the page ---- */
+  .prose { margin-top: var(--gap); font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem); }
+  .prose > :global(:is(p, h2)) { max-width: 52rem; } .prose > :global(p) { margin-top: 1.25rem; color: var(--soft); } .prose > :global(p:first-child) { margin-top: 0; max-width: 62rem; font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); line-height: 1.45; letter-spacing: -0.015em; color: var(--ink); }
+  .prose :global(.sl-anchor-link) { display: none; } .prose :global(strong) { color: var(--ink); } .prose :global(a) { text-decoration-color: var(--link); text-underline-offset: 0.25em; }
+  .prose > :global(h2), .prose > :global(.sl-heading-wrapper) { max-width: 62rem; margin-top: clamp(3.5rem, 6vw, 6rem); } .prose :global(h2) { font-size: clamp(1.875rem, 1.2rem + 2.2vw, 3.5rem); }
+  /* the levels: a card for each, with what you do and what Akua does */
+  .prose :global(.mk-levels) { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .prose :global(.mk-levels :is(table, tbody, tr, td)) { display: block; background: none; box-shadow: none; width: auto; max-width: none; margin: 0; padding: 0; border: 0; } .prose :global(.mk-levels table) { overflow: visible; }
+  .prose :global(.mk-levels thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .prose :global(.mk-levels tbody) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); }
+  .prose :global(.mk-levels tr) { padding: clamp(1.25rem, 1.8vw, 1.75rem); border-radius: var(--round); color: #0b2340; background: #8fd0fb; }
+  .prose :global(.mk-levels tr:nth-child(2)) { color: #0d2a10; background: #86cf72; } .prose :global(.mk-levels tr:nth-child(3)) { color: #fff6ff; background: #3a1f78; } .prose :global(.mk-levels tr:nth-child(4)) { color: #fff6e8; background: #14255c; }
+  .prose :global(.mk-levels :is(td, strong, a)) { color: inherit; } .prose :global(.mk-levels a) { text-decoration-color: currentColor; }
+  .prose :global(.mk-levels td:first-child) { min-height: 3.6em; font-family: var(--display); font-weight: 900; font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem); line-height: 1; letter-spacing: -0.03em; word-spacing: 0.1em; } .prose :global(.mk-levels td:first-child strong) { font-weight: inherit; }
+  .prose :global(.mk-levels td + td) { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .prose :global(.mk-levels td + td::before) { display: block; margin-bottom: 0.15rem; font-size: 0.875rem; font-weight: 700; opacity: 0.8; content: 'What you do'; } .prose :global(.mk-levels td:nth-child(3)::before) { content: 'What Akua does'; }
+  /* the steps */
+  .prose > :global(ol) { counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2.4vw, 2.5rem); margin-top: clamp(1.75rem, 3vw, 3rem); padding: 0; list-style: none; }
+  .prose > :global(ol > li) { counter-increment: step; margin: 0; padding: 0; color: var(--soft); } .prose > :global(ol > li::before) { content: counter(step); display: block; margin-bottom: 0.75rem; font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 6.4vw, 6.5rem); line-height: 0.85; letter-spacing: -0.06em; color: var(--mk-orange); }
+  .prose > :global(ol > li > a:first-child) { font-weight: 650; }
+
+  .parts { margin-top: var(--gap); } .parts ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(1.75rem, 3vw, 3rem); }
+  .parts a { display: grid; align-content: start; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: clamp(1.25rem, 1.8vw, 1.75rem); border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.15s ease; } .parts a:hover { box-shadow: inset 0 0 0 2.5px var(--mk-orange); }
+  .parts svg { width: 2rem; height: 2rem; margin-bottom: 1rem; fill: none; stroke: var(--link); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .parts p { color: var(--soft); }
+  @media (max-width: 75rem) { .prose :global(.mk-levels tbody), .prose > :global(ol) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prose :global(.mk-levels td:first-child) { min-height: 0; } }
+  @media (max-width: 40rem) { .prose :global(.mk-levels tbody), .prose > :global(ol) { grid-template-columns: minmax(0, 1fr); } .about { min-height: 3.2em; } }
+  @media (max-width: 30rem) { .mk-cloud .pick { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .mk-cloud .pick button { width: 100%; height: 3.5rem; padding-inline: 0.5rem; font-size: 0.875rem; line-height: 1.2; white-space: normal; text-align: center; } .mk-cloud :global(.actions) { grid-template-columns: minmax(0, 1fr); } }
+</style>

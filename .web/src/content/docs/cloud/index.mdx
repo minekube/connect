@@ -1,6 +1,11 @@
 ---
 title: Minekube Cloud
 type: overview
+template: splash
+tableOfContents: false
+editUrl: false
+prev: false
+next: false
 # games: on
 description: Minekube Cloud is where Minecraft servers run - a network's managed instances on a host it was granted (Cloud Games, the process host, or your own), and servers installed from Packages on the Akua platform, on your machines or ours.
 # games: off
@@ -9,7 +14,9 @@ description: Minekube Cloud is where Minecraft servers run - a network's managed
 sidebar: {label: Overview}
 ---
 
-import '../../../styles/games-pages.css'
+import CloudPage from '../../../components/home/Cloud.astro'
+
+<CloudPage>
 
 {/* games: on */}
 Minekube Cloud is where Minecraft servers run. It runs them in two ways:
@@ -67,3 +74,5 @@ Servers with the Minekube plugin bring their own connector, the [next generation
 Want to see it first? The [Paper quick start](/cloud/servers/paper-quickstart) installs a ready Paper server on a free trial server.
 
 <a id="test-locally-with-docker"></a>Before you package anything, you can run the container image on your own machine with Docker, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](/gate/install/docker).
+
+</CloudPage>
