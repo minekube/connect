@@ -4,7 +4,7 @@ import {readRelease, type Platform, type Product} from './release'
 export type {Platform}
 export const releaseUrl = 'https://github.com/minekube/connect-java/releases/download/latest'
 
-const pluginLinks: [string, string][] = [['Java plugin connector', '/guide/connectors/plugin'], ['All downloads', '/guide/downloads'], ['Join your server', '/guide/joining']]
+const pluginLinks: [string, string][] = [['Java plugin connector', '/connect/connectors/plugin'], ['All downloads', '/connect/downloads'], ['Join your server', '/connect/joining']]
 const pluginHint = 'Put it in <code>plugins/</code> and start the server. The console prints your public address.'
 export const platforms: Platform[] = [
   {name: 'Paper / Spigot', icon: '/images/logos/paper-96.webp', file: 'connect-spigot.jar', hint: pluginHint, links: pluginLinks},
@@ -14,10 +14,10 @@ export const platforms: Platform[] = [
     name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', tag: 'Built in',
     action: {text: 'Enable Connect in Gate', meta: 'Opens the Gate guide', href: '/gate/connect'},
     hint: "Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.",
-    links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']],
+    links: [['Gate connector', '/connect/connectors/gate'], ['Forwarding and topologies', '/connect/topologies'], ['Join your server', '/connect/joining']],
   },
 ]
 
 export const {version, fileSize, fileMeta} = await readRelease('connector', 'minekube/connect-java', releaseUrl, platforms.flatMap((p) => p.file || []))
 
-export const connector: Product = {platforms, releaseUrl, fileMeta, next: {text: 'Follow the quick start', href: '/guide/quick-start'}}
+export const connector: Product = {platforms, releaseUrl, fileMeta, next: {text: 'Follow the quick start', href: '/connect/quick-start'}}

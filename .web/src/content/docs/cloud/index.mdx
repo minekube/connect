@@ -1,0 +1,57 @@
+---
+title: Minekube Cloud
+type: overview
+description: Minekube Cloud is where Minecraft servers run - a network's managed instances on a host it was granted (Cloud Games, the process host, or your own), and servers installed from Packages on the Akua platform, on your machines or ours.
+sidebar: {label: Overview}
+---
+
+import '../../../styles/games-pages.css'
+
+Minekube Cloud is where Minecraft servers run. It runs them in two ways:
+
+| | What runs | Status |
+| --- | --- | --- |
+| [Hosts](/cloud/hosts/) | A network's [managed instances](/games/write/instances), started, stopped and woken through the Minekube API: on [Cloud Games](/cloud/hosts/cloud-games), Minekube's machines; on the process host on your machine (`mk dev`, `mk daemon --host`); or on a host you write with `@minekube/host`. | Preview. Each account's first network gets Cloud Games, with a free quota |
+| Akua servers | Servers installed from a Package on the [Akua](https://akua.dev) platform: a free trial server that Akua orders, your own Linux server, or your own Kubernetes cluster. | Available |
+
+[Cloud limits](/cloud/limits) has the CPU, memory and storage each host allows. The rest of this page is about Akua servers: in every case you keep admin access, and the same Package installs on every level below.
+
+Minekube Cloud works with Connect and Games. Its servers join [Connect](/connect/overview) networks, so players reach them without an open port, and they run the bundles you deploy with [Games](/games/overview). The [platform overview](/fundamentals/) shows how the three fit together.
+
+<div class="mk-levels">
+
+| Level | What you do | What Akua does |
+| --- | --- | --- |
+| **1: Free trial server** | Add an Akua server to a [hosted Cluster](https://docs.akua.dev/clusters/create). | Orders the server (2 vCPU, 4 GiB) and runs the control plane. |
+| **2: Your Linux server** | Run one [join command](https://docs.akua.dev/clusters/add-workers) on the server as root. | Installs Kubernetes on the server and runs the control plane. |
+| **3: Your Kubernetes cluster** | [Attach your cluster](/cloud/clusters/kubernetes) with one Helm command and **All namespaces**. | Installs your Packages through an agent that only connects outward. |
+| **4: Raw control** | Attach your cluster with **Selected namespaces**, and run everything else with kubectl and Helm. | Installs only into the namespaces you list. |
+
+</div>
+
+You have admin access at every level. On a hosted Cluster (levels 1 and 2), `akua clusters get-credentials` gives you and your coding agent cluster-admin kubectl, as shown in [Host your network](/cloud/clusters/network#work-on-it-as-cluster-admin). On an attached Cluster (levels 3 and 4), you keep the kubeconfig you already have.
+
+## Level 1: a free trial server
+
+Akua orders the server and joins it to your Cluster. Each person can start one trial server, with a card that Akua verifies and does not charge. It runs for 7 days, then pauses, and Akua keeps a snapshot of its disk for 90 days. See [Akua servers](https://docs.akua.dev/compute/overview).
+
+## Level 2: your Linux server
+
+The join command installs Kubernetes on the server and joins it to your hosted Cluster. The server needs Linux with systemd, x86-64 or ARM64, 2 CPUs, 4 GB of memory, root access and outbound internet. Akua charges no fee for servers you bring. [Akua and Hetzner](https://docs.akua.dev/hetzner) shows how to pick and join a Hetzner server, and [Supported setups](https://docs.akua.dev/trust/supported-setups) lists the setups Akua tests.
+
+## Levels 3 and 4: your Kubernetes cluster
+
+You keep the control plane, the nodes, storage and upgrades. The Akua agent keeps one outbound connection, so your cluster needs no inbound access. With **All namespaces** the agent can install in every namespace; with **Selected namespaces** it only touches the namespaces you created for it. [Run on your own Kubernetes](/cloud/clusters/kubernetes) walks through it.
+
+## From a cluster to players
+
+1. [Host your network](/cloud/clusters/network): create the Cluster, work on it with kubectl, install your servers and join them.
+2. [Package your game](/cloud/packages/packaging): your server image as a versioned Package with settings owners can change.
+3. [Share your game](/cloud/packages/share): one invite link gives every server owner their own copy.
+4. [Get players](/cloud/servers/get-players): a public address, your own domain and the in-game Browser Hub.
+
+Servers with the Minekube plugin bring their own connector, the [next generation of Connect](/networks/): leave the Connect plugin off them. The Connect plugin is for servers without the Minekube plugin, such as the ready Paper server below.
+
+Want to see it first? The [Paper quick start](/cloud/servers/paper-quickstart) installs a ready Paper server on a free trial server.
+
+Before you package anything, you can run the container image on your own machine with Docker, mount the world directory and test plugin changes. To test a proxy in front of it, see [Gate on Docker](/gate/install/docker).

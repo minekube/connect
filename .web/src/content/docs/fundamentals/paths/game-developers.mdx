@@ -1,0 +1,47 @@
+---
+title: Game developers
+type: overview
+description: The path for game developers - write a game or a whole network in TypeScript and Effect against Paper's, Minestom's and Velocity's real APIs, change it while you play, test it with bots and recordings, deploy it to a network and let Cloud Games run its servers. With or without a coding agent.
+---
+
+You write the game. Minekube runs it inside real Minecraft servers, swaps it in on every save, and brings it to players when you deploy.
+
+## What you use
+
+| Product | What it does for you |
+| --- | --- |
+| [Games](/games/overview) | Your game as TypeScript and Effect, against the real API of Paper, Minestom or Velocity, with live swap, recordings and tests. |
+| [Deployments](/deployments/) | `mk deploy` uploads a version and points a label selector at it. Servers that match swap it in, players connected. |
+| [Networks](/networks/) | The name players join and the servers that belong to it. |
+| [Minekube Cloud](/cloud/) | Runs the servers your project declares or your code starts, so you need no server of your own. Each account's first network gets [Cloud Games](/cloud/hosts/cloud-games) with a free quota. |
+
+## First steps
+
+1. **[Games quick start](/games/quick-start):** install `mk`, create a project with `mk init` and change a game while you play it on your own machine.
+2. **[Build your first game](/games/get-started/first-game):** rules, tests and the server half, step by step.
+3. **[Develop on the dev server](/games/local-development/dev-server):** the Minekube API, relay and host run on your machine with the same code as Minekube's, so what works locally works for players.
+4. **[Deploy a version](/deployments/deploy):** put the game on your network's servers.
+5. **[Start servers from code](/games/write/instances):** a lobby that starts a round for each match, and servers that sleep when nobody plays.
+
+## With a coding agent
+
+Every project from `mk init` comes ready for a coding agent: an `AGENTS.md`, the `minekube-games` skill, one strict check, tests that run in seconds and the devtools over MCP. The agent works the same loop you do: write, check, play with bots, read the recordings, fix. Start with [Build with a coding agent](/games/get-started/coding-agent) and [The agent loop](/games/testing/agent-loop).
+
+## Without a coding agent
+
+Nothing in the project depends on an agent. Your editor gets the same types, generated from the server's own jars, and `bun run check` and `bun test` run the same checks. The [Write games](/games/write/) section explains the structure of a game; the [examples](/games/examples/) are complete games to read and copy.
+
+## Where your game runs
+
+You choose, and you can change later without changing the game:
+
+- **On Cloud Games**, Minekube's host. Each account's first network has it, with a free quota for a small game; a free server sleeps after 10 minutes with no player, and a sleeping server costs nothing. See [How Cloud Games runs instances](/cloud/hosts/cloud-games) and [Cloud limits](/cloud/limits).
+- **On any Paper or Velocity server with the Minekube plugin**, at home, at a hosting company or in your own cluster. See [Let servers in](/networks/let-servers-in).
+- **On a host of your own**, written with `@minekube/host`. See [Write a host](/cloud/hosts/write-a-host).
+- **Shared as an Akua Package**, so every server owner runs their own copy. See [Share your game](/cloud/packages/share).
+
+## Related
+
+- [Why Minekube Games](/games/why)
+- [The real API](/games/platform/real-api)
+- [Supported platforms](/games/platform/supported-platforms)

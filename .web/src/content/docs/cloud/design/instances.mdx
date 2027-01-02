@@ -1,0 +1,112 @@
+---
+title: Managed instances
+type: concept
+description: Why a managed instance is a named record in the Minekube API with a desired state, why it has both a revision and a resourceVersion, why clients long-poll it, and why deleted instances leave tombstones and its input is stored apart.
+---
+
+A managed instance is a server the Minekube API keeps by name: a lobby, an SMP world, a Bedwars round. Your code or `mk` says what it should be, a [host](/cloud/design/hosts) makes it so. How to use them is in [Start servers from code](/games/write/instances).
+
+## A thin primitive, policy in your code
+
+**What we chose.** Three layers. The API offers only named instances with `ensure`, `get`, `list`, `set`, `delete` and `watch`, and a desired state of `Running` or `Stopped`. The SDK adds `Instance.define`, a kind of instance as code with a typed input and a default spec. Everything else is policy in your project: sleeping when empty, matchmaking, pools, schedules. `mk init` copies the sleep policy into your project as code you can change (`src/sleep.ts`).
+
+**Alternatives.** Templates, pools, warm servers and a sleep timer as settings of the API, as many hosting panels and game-server platforms offer them.
+
+**Why.** Every setting the API owns is a rule every network has to live with. A lobby that wants a warm spare, an SMP that sleeps after an hour and a tournament that starts at 19:55 are a few lines of Effect each over `list` and `set`. As settings, each would be a feature request. This is the same reason games call [Paper's real API](/games/platform/real-api) instead of an abstraction over it.
+
+**What we accept.** You write more yourself. The template and the docs carry the common policies as code to copy, so the first game needs none of it.
+
+## One resource for every server
+
+**What we chose.** A managed instance and a server that joined by itself, such as one you claimed or invited, are both instances. One list shows both at `GET /v1/networks/<network>/instances`, and `mk instances` handles both. A managed instance is named by a DNS label of at most 63 characters, a joined one by its 64-hex key ID, so the two can never collide.
+
+**Alternatives.** A separate "server pool" or "allocation" resource next to network members.
+
+**Why.** Routing, selectors, deployments and the relay already work on members of a network. A managed instance is a member with a name and a spec on top, not a second system, so everything that works for a joined server works for it the same way.
+
+**What we accept.** Some operations apply to one kind only. Deleting a managed instance by its key ID is refused with `Conflict`, because the name is what owns it.
+
+## Desired state is stored, the phase is derived
+
+**What we chose.** The API stores what an instance should be (its spec, `Running` or `Stopped`, labels and generation) and what its host last observed. Its phase, from `Pending` through `Starting`, `Joined` and `Ready` to `Stopped` or `Failed`, is computed from those, from its member's connection, and from the bundles it reports. `Ready` means the server is a member, online, reports that it takes players, and runs exactly the bundles it was sent.
+
+**Alternatives.** Store a phase and update it on every event, as a state machine.
+
+**Why.** A stored phase goes stale whenever an update is lost, such as a host that crashes between two messages. A derived phase is always the answer to what the facts say now. The truth about a server comes from its membership and its control channel, not from what its host claims, so a host that reports `Stopped` while the server is still connected cannot hide it.
+
+**What we accept.** Some phases change with time alone, such as `Failed` with `NeverJoined` after `startWithin`. The API has to compute them when it answers, and wake long-polls when they change.
+
+## ensure creates or returns
+
+**What we chose.** `ensure` creates an instance, or returns it unchanged when one with the same spec exists. A different spec is a `Conflict`. Its `initially` applies only when it creates, so a second `ensure` never starts or stops anything.
+
+**Alternatives.** Separate `create` and `get`, or an `ensure` that also applies the spec.
+
+**Why.** Code that starts a round, and `mk deploy` for the instances in `vite.config.ts`, can run again after a crash or a retry without doing anything twice. Making `ensure` never change a running instance keeps it safe to call from many places at once.
+
+**What we accept.** Changing an instance is a separate, explicit `set`. A new spec through `set` starts a new generation, and the API refuses it with `Occupied` while players are on, unless you pass `force`.
+
+## Two counters: revision and resourceVersion
+
+**What we chose.** Every managed instance has two counters from its network.
+
+- `revision` moves only when something `set` changes moves: the spec, the desired state, the labels or `wake`, or a delete. `set` with `ifRevision` applies only if the instance is still at that revision, else `Conflict`.
+- `resourceVersion` also moves with status: the phase, the member's load and bundles, going offline. It is the cursor for long-polls.
+
+**Alternatives.** One `resourceVersion` for both, as Kubernetes uses.
+
+**Why.** With one counter, compare-and-set fails whenever status moves, and status moves all the time: a player joins, the load changes, the bundles report. `sleepWhenEmpty` reads the revision when it first counts no players and stops the instance at that revision minutes later. A start by hand, new labels or a wake in between move the revision, so the stop fails and the instance keeps running. A player who merely joined in between is caught separately, by `Occupied`.
+
+**What we accept.** Two numbers to explain. The CLI shows the revision, and the SDK uses the right one for you.
+
+## Clients long-poll, hosts hold a WebSocket
+
+**What we chose.** `get` and `list` take `after` and `wait`. They answer at once when something changed past `after`, or after at most 25 seconds. `watch` in the SDK is a loop of these. A host is different: the API pushes its assignments over one WebSocket per network.
+
+**Alternatives.** A WebSocket or server-sent events for every client that watches instances.
+
+**Why.**
+
+- A long-poll is an ordinary signed `GET`. It goes through the connector's signing proxy, the rate limit and any HTTP client, `curl` included, with nothing new to authenticate or keep alive.
+- A lost long-poll is simply asked again with the same `after`, and misses nothing: the counter says what changed.
+- Bundles share a server's connection to the API. The connector holds at most 16 requests for a server, 8 of them long-polls, so one watching bundle cannot crowd out the others.
+- A host is a controller that must hear every change in order and act on it, and its socket also tells the API whether the host is there. That needs a socket; a watching game does not.
+
+**What we accept.** A change reaches a watcher with one round trip of delay, and a busy network answers many polls. Each change makes the waiting lists build again, which we will need to make cheaper before networks with very many instances and watchers.
+
+## Generations, and tombstones for the deleted
+
+**What we chose.** A new spec starts a new generation. The host replaces the server, and volumes stay. A deleted instance stays `Terminating` until its host has seen it gone, then leaves a tombstone: its name, its last generation and its counter. A new instance with the same name continues from that generation.
+
+**Alternatives.** Forget a deleted instance at once, and start generations at 1 again.
+
+**Why.** Enrollment tokens, observations from hosts and the fence at admission all name a generation. If a new `lobby` started at generation 1 again, a server or an observation left over from the old `lobby` could be taken for the new one. Generations that only grow make every such message either current or plainly old. Waiting for the host before tombstoning also means an instance with the same name cannot be created while the old server may still run.
+
+**What we accept.** Tombstones take a little storage per deleted name. Cleaning up old ones is planned before minigame rounds create and delete instances at a high rate.
+
+## The input is stored apart
+
+**What we chose.** An instance's input, such as the map of a round, is at most 64 KiB of JSON. The API stores it apart from the instance's record. Routes, quotas and `list` never read it, `list` shows the spec without it, and only `get` and the instance itself receive it, over its control channel. A host never sees it.
+
+**Alternatives.** Keep the input in the spec, or pass it to the server through its host as an environment variable or a file.
+
+**Why.** Every route a player takes and every quota check reads instance records. Keeping a large input out of them keeps those reads small. Sending the input only over the control channel means a host, which may be a third party's, never handles a game's data, and the input is not left in a process listing or a container spec.
+
+**What we accept.** A server gets its input only after it has joined the network. Bundles can start before the connector has heard from the API, so `input` waits up to 10 seconds for it.
+
+## Labels decide bundles
+
+**What we chose.** A managed instance gets its game the way every server does: through [deployments](/deployments/concepts), a selector pointing at a version. The API gives every managed instance the label `minekube.com/instance=<name>` along with its own labels. Changing its labels with `set` changes its bundles live.
+
+**Alternatives.** A list of bundles in each instance's spec.
+
+**Why.** One mechanism for every server means one way to deploy, roll back and see what runs where. A warm server becomes a Bedwars round by being labeled, without a restart.
+
+**What we accept.** To give one instance its own game, you deploy to a selector that matches only it.
+
+## Related
+
+- [Start servers from code](/games/write/instances)
+- [Sleep when empty](/games/write/sleep)
+- [Sleep and wake](/cloud/design/sleep-and-wake)
+- [Hosts](/cloud/design/hosts)

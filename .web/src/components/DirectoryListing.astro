@@ -1,0 +1,40 @@
+---
+// Lists the pages of a docs section, like Cloudflare's DirectoryListing: from the sidebar (src/sidebars.ts),
+// so a listing always shows the section's current pages in their sidebar order, each with its description.
+// Without `of`, it lists the section of the page it is on; with `of`, the section whose Overview that link is, or that one page.
+// Its Markdown twin is a link list from the same function (src/plugins/llms.ts).
+import {getCollection} from 'astro:content'
+import {directoryListing, pageId} from '../sidebars'
+
+interface Props {
+  /** The Overview link of the section to list, or one page to list on its own. Defaults to the page it stands on. */
+  of?: string
+}
+
+const here = pageId(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, ''))
+const of = Astro.props.of ?? here
+const items = directoryListing(of)
+if (!items) throw new Error(`DirectoryListing: no sidebar section for ${of}`)
+
+const docs = await getCollection('docs')
+const description = (link: string) => docs.find((d) => d.id === pageId(link) || d.id === `${pageId(link)}/index`)?.data.description
+---
+
+<ul class="mk-dirlist">
+  {items.map((i) => (
+    <li>
+      <a href={i.link}>{i.label}</a>
+      {i.badge && <span class={`mk-badge mk-badge-${i.badge.text === "Planned" ? "caution" : "note"}`}>{i.badge.text}</span>}
+      {description(i.link!) && <p>{description(i.link!)}</p>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .mk-dirlist { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0; border-top: 1px solid var(--sl-color-hairline); }
+  .mk-dirlist li { margin: 0; padding: 0.85rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
+  .mk-dirlist a { font-weight: 550; text-decoration: none; }
+  .mk-dirlist a:hover { text-decoration: underline; }
+  .mk-dirlist .mk-badge { margin-left: 0.5rem; vertical-align: 0.1em; }
+  .mk-dirlist p { margin: 0.25rem 0 0; color: var(--sl-color-gray-3); font-size: 0.9375rem; line-height: 1.5; }
+</style>

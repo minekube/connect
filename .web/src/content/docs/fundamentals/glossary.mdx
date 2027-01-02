@@ -1,0 +1,97 @@
+---
+title: Glossary
+type: reference
+description: The terms used across the Minekube Games, Connect and Minekube Cloud docs, each in one or two sentences with a link to the page that explains it.
+---
+
+## Bot client
+
+A real Minecraft client that runs a client bundle, so a test plays the game as a player would. See [Test with bot clients](/clients/bots).
+
+## Bundle
+
+The built JavaScript of a game, a network or a client, one file that the Minekube plugin loads. `vite.config.ts` names each bundle; `mk dev` installs it on the dev server, and `mk deploy` uploads it.
+
+## Command
+
+An effect a component asks for, such as launching a player. The rules return Commands; the server half implements them with Paper calls. See [Game structure](/games/write/game-structure).
+
+## Component
+
+A game's rules as an Effect UI component: a Model, the messages it handles, and an `update` that returns a new Model and Commands. See [Games as Effect components](/games/write/effect-model).
+
+## Connector
+
+The part of the Minekube plugin that connects a server to its network through relays, with no open port. It starts when `connector.json` exists. See [Connector, relay and API](/relays/connectivity).
+
+## Deployment
+
+A label selector of a network pointed at a version. Every server whose labels match runs the version. `mk deploy` makes one for a target. See [Versions and deployments](/deployments/).
+
+## Dev network
+
+Velocity in front of two Paper servers on your machine, with a local Minekube API and relay, started by `mk server --network`. See [Run the dev network](/games/local-development/dev-network).
+
+## Dev server
+
+The Paper server on your machine that `mk server` runs and `mk dev` installs your game on. See [Develop on the dev server](/games/local-development/dev-server).
+
+## Label
+
+A key and value on a server, such as `stage=lobby`. A server sets its own labels in `connector.json`. See [Labels and selectors](/networks/labels).
+
+## Label selector
+
+An expression that picks servers by their labels, as in Kubernetes, such as `stage=lobby,region in (eu,us)`.
+
+## Live swap
+
+Replacing the running revision of a game with a new one while players stay connected. See [Live swap](/games/local-development/live-swap).
+
+## Minekube API
+
+The one HTTP API for every network: its registry, accounts, versions and deployments, and every network as an OpenID Connect issuer. Minekube runs it at `api.minekube.com`; `mk api` runs one on your machine. See [The Minekube API](/api/).
+
+## Minekube Cloud
+
+The Minekube product that runs Minecraft servers on the Akua platform, on your machines or ours. See [Minekube Cloud](/cloud/).
+
+## Minekube plugin
+
+The one plugin Minekube puts on your servers, for Paper and Velocity. It runs your bundles and carries the connector. Its folder is `plugins/Minekube/`.
+
+## Network
+
+A name players join and the servers that belong to it, wherever they run. See [Networks in the Minekube plugin](/networks/).
+
+## Proxy bundle
+
+A bundle for the Velocity proxy, written like a game with `@minekube/velocity`. See [Proxy bundles](/games/write/proxy-bundles).
+
+## Recording
+
+The message log of one revision's session: every message, Model change and Command, one JSON line each. See [Recordings and replay](/games/testing/recordings).
+
+## Registry
+
+The part of the Minekube API that knows which key belongs to which network and each server's labels and status. See [The Minekube API](/api/).
+
+## Relay
+
+The service players connect to. It reads the hostname a player typed and passes the connection to a server of that network. See [Connector, relay and API](/relays/connectivity).
+
+## Revision
+
+A bundle as the Minekube plugin runs it, named by the first 8 hex digits of its SHA-256 in the server log. On the dev server, every save is a new revision. See [Live swap](/games/local-development/live-swap).
+
+## Story
+
+A test of a component's rules from `effect/ui/testing`: send messages, expect Commands, resolve them, and check the Model. See [Test rules with Stories](/games/testing/rules).
+
+## Target
+
+A network and a label selector in `vite.config.ts`: where `mk deploy` sends a project's bundles. See [Vite plugin and configuration](/games/configuration/vite-plugin).
+
+## Version
+
+The bundles of one build of a project, uploaded to a network and named by the hash of their content. A version runs where a deployment points it. See [Versions and deployments](/deployments/).

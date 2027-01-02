@@ -3,22 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
-import { workerConfig } from '../worker.config.mjs';
+import { isWorkerFirst, workerConfig } from '../worker.config.mjs';
 
-const redirectPaths = [
-  '/*.html',
-  '/guide/*',
-  '/games/*',
-  '/gate/*',
-  '/geyserite/*',
-  '/vivianite/*',
-  '/changelog/*',
-  '/browser',
-  '/browser/*',
-  '/discord',
-  '/discord/',
-  '/.well-known/minekube-connect/*',
-];
+const workerFirst = ['/*', '!/_astro/*', '!/images/*', '!/films/*'];
 
 const hasHeaderRule = (headers, path, name, value) => {
   const start = headers.indexOf(`${path}\n`);
@@ -38,10 +25,6 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     new URL('../public/_headers', import.meta.url),
     'utf8'
   );
-  const redirects = await readFile(
-    new URL('../public/_redirects', import.meta.url),
-    'utf8'
-  );
   const packageJson = JSON.parse(
     await readFile(new URL('../package.json', import.meta.url), 'utf8')
   );
@@ -50,14 +33,14 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     main: './worker.mjs',
     assets: {
       binding: 'ASSETS',
-      run_worker_first: redirectPaths,
+      run_worker_first: workerFirst,
     },
   };
 
   assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
-    'node --test scripts/workers-migration.test.mjs scripts/launch-redirects.test.mjs'
+    'node --test scripts/workers-migration.test.mjs'
   );
   assert.equal(
     packageJson.scripts['deploy:worker'],
@@ -99,40 +82,18 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     /\/\*\n  Access-Control-Allow-Origin: \*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin/
   );
 
-  assert.doesNotMatch(redirects, / 308$/m);
+  // the old hosts redirect, unless the switch of minekube.com still has to happen
+  assert.deepEqual(production.vars, { OLD_HOSTS: 'redirect' });
+  process.env.CONNECT_OLD_HOSTS = 'serve';
+  assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: 'serve' });
+  process.env.CONNECT_OLD_HOSTS = 'off';
+  assert.throws(() => workerConfig('production'), /CONNECT_OLD_HOSTS/);
+  delete process.env.CONNECT_OLD_HOSTS;
 
-  // Published URLs the build no longer emits keep working through a redirect.
-  for (const rule of [
-    '/sitemap.xml /sitemap-index.xml 301',
-    '/plans.md /plans 301',
-    '/credits /blog/minekube-and-akua 301',
-    '/credits.md /blog/minekube-and-akua 301',
-  ]) {
-    assert.ok(redirects.split('\n').includes(rule), `missing redirect: ${rule}`);
-  }
+  for (const path of ['/', '/gate/lite', '/feed.rss', '/.well-known/minekube-connect/x']) assert.ok(isWorkerFirst(path), path);
+  for (const path of ['/_astro/index.css', '/images/lit.svg', '/films/gate.mp4']) assert.ok(!isWorkerFirst(path), path);
 
-  for (const path of [
-    '/',
-    '/blog/',
-    '/blog/gate-api',
-    '/blog/gate-lite',
-    '/blog/geyserite',
-    '/blog/managed-bedrock-support',
-    '/blog/minekube-ai-support-loop',
-    '/blog/minekube-browser-apis-agents',
-    '/blog/minekube-control-plane',
-    '/blog/vivianite',
-    '/plans',
-    '/team',
-  ]) {
-    assert.equal(
-      hasHeaderRule(headers, path, 'Content-Type', 'text/html; charset=utf-8'),
-      true,
-      `missing HTML charset header rule for ${path}`
-    );
-  }
-
-  for (const path of ['/guide/*', '/changelog/*']) {
+  for (const path of ['/connect/*', '/changelog/*', '/*.html']) {
     assert.equal(
       hasHeaderRule(headers, path, 'Content-Type'),
       false,
@@ -143,6 +104,10 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   for (const [path, name, value] of [
     ['/*.css', 'Content-Type', 'text/css; charset=utf-8'],
     ['/*.js', 'Content-Type', 'application/javascript'],
+    ['/feed.rss', 'Content-Type', 'application/rss+xml; charset=utf-8'],
+    ['/changelog.rss', 'Content-Type', 'application/rss+xml; charset=utf-8'],
+    ['/install', 'Content-Type', 'text/plain; charset=utf-8'],
+    ['/install.ps1', 'Content-Type', 'text/plain; charset=utf-8'],
     ['/*.jpeg', 'cache-control', 'public, max-age=14400, must-revalidate'],
   ]) {
     assert.equal(
@@ -228,138 +193,104 @@ test('the Worker preserves Pages response headers and redirect metadata', async 
   );
 });
 
-test('the Worker recreates Pages redirects before Static Assets routing', async () => {
-  const assets = {
-    fetch() {
-      throw new Error('redirect requests must not reach the asset binding');
-    },
-  };
-  const redirects = [
-    ['/discord', 302, 'https://discord.com/invite/6vMDqWE'],
-    ['/discord/', 302, 'https://discord.com/invite/6vMDqWE'],
-    ['/guide/games/', 301, '/games/'],
-    ['/guide/games.md', 301, '/games.md'],
-    ['/guide/changelog', 301, '/changelog/'],
-    ['/guide/changelog/', 301, '/changelog/'],
-    ['/guide/changelog.html', 301, '/changelog/'],
-    ['/guide/includes/downloads', 301, '/guide/downloads'],
-    ['/guide/includes/joining.html', 301, '/guide/joining'],
-  ];
+// Static Assets with these files; it sends an address with a missing or an extra slash to the right one,
+// which a request follows unless it says it doesn't, as in the Workers runtime
+const site = (...files) => ({
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (files.includes(pathname)) return new Response(pathname);
+    const other = pathname.endsWith('/') ? pathname.slice(0, -1) : `${pathname}/`;
+    if (!files.includes(other)) return new Response(null, { status: 404 });
+    return request.redirect === 'manual'
+      ? new Response(null, { status: 307, headers: { location: other } })
+      : new Response(other);
+  },
+});
+const ask = (url, ASSETS, { OLD_HOSTS = 'redirect', ...init } = {}) =>
+  worker.fetch(new Request(url, { redirect: 'manual', ...init }), { ASSETS, OLD_HOSTS });
 
-  for (const [path, status, destination] of redirects) {
-    const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}?source=test`),
-      { ASSETS: assets }
-    );
-    const location = `${destination}?source=test`;
-    const body = `Redirecting to ${location}`;
-
-    assert.equal(response.status, status);
+test('a moved page redirects once, to its address with the right slash, and keeps the query', async () => {
+  const assets = site('/connect/quick-start', '/connect/connectors/', '/connect/advertising', '/games.md', '/plans', '/');
+  for (const [url, status, location] of [
+    ['https://connect.minekube.com/guide/quick-start?a=1', 301, 'https://minekube.com/connect/quick-start?a=1'],
+    ['https://connect.minekube.com/guide/connectors', 301, 'https://minekube.com/connect/connectors/'],
+    ['https://connect.minekube.com/guide/connectors/index.html', 301, 'https://minekube.com/connect/connectors/'],
+    ['https://connect.minekube.com/browser/some-server?a=1', 302, 'https://minekube.com/connect/advertising?a=1#browser-hub'],
+    ['https://www.minekube.com/', 301, 'https://minekube.com/'],
+    ['https://minekube.dev/plans/', 301, 'https://minekube.com/plans'],
+    ['https://minekube.com/guide/quick-start?a=1', 301, '/connect/quick-start?a=1'],
+    ['https://minekube.com/guide/games.md', 301, '/games.md'],
+    ['https://minekube.com/plans.md', 301, '/plans'],
+    ['https://minekube.com/plans/?a=1', 301, '/plans?a=1'],
+    ['https://minekube.com/index.html', 301, '/'],
+    ['https://minekube.com/discord', 302, 'https://discord.com/invite/6vMDqWE'],
+    ['https://connect.minekube.com/discord/', 302, 'https://discord.com/invite/6vMDqWE'],
+  ]) {
+    const response = await ask(url, assets);
+    assert.equal(response.status, status, url);
     assert.equal(response.headers.get('location'), location);
-    assert.equal(
-      response.headers.get('content-type'),
-      'text/plain;charset=UTF-8'
-    );
-    assert.equal(
-      response.headers.get('content-length'),
-      String(new TextEncoder().encode(body).byteLength)
-    );
+    assert.equal(response.headers.get('content-type'), 'text/plain;charset=UTF-8');
     assert.equal(response.headers.get('access-control-allow-origin'), '*');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
-    assert.equal(
-      response.headers.get('referrer-policy'),
-      'strict-origin-when-cross-origin'
-    );
-    assert.equal(await response.text(), body);
+    assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=3600');
+    assert.equal(await response.text(), `Redirecting to ${location}`);
 
-    const head = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`, { method: 'HEAD' }),
-      { ASSETS: assets }
-    );
+    const head = await ask(url, assets, { method: 'HEAD' });
     assert.equal(head.status, status);
-    assert.equal(head.headers.get('location'), destination);
-    assert.equal(head.headers.get('content-length'), null);
+    assert.equal(head.headers.get('location'), location);
     assert.equal(await head.text(), '');
   }
 });
 
-test('the Worker redirects browser paths without forwarding the query', async () => {
-  const assets = {
-    fetch() {
-      throw new Error('browser redirects must not reach the asset binding');
-    },
-  };
-  for (const path of ['/browser', '/browser/', '/browser/some-server?x=1']) {
-    const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`),
-      { ASSETS: assets }
-    );
-    assert.equal(response.status, 302);
-    assert.equal(response.headers.get('location'), '/guide/advertising#browser-hub');
+test('the old hosts answer with the file itself where programs read', async () => {
+  const assets = site('/feed.rss', '/connect/quick-start.md', '/llms.txt', '/plans');
+  for (const [path, file] of [
+    ['/feed.rss', '/feed.rss'],
+    ['/guide/quick-start.md', '/connect/quick-start.md'],
+    ['/.well-known/llms.txt', '/llms.txt'],
+  ]) {
+    const response = await ask(`https://connect.minekube.com${path}`, assets);
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), file);
   }
-  const missing = { fetch: () => new Response('', { status: 404 }) };
-  for (const path of ['/browserx', '/browser-foo']) {
-    const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`),
-      { ASSETS: missing }
-    );
-    assert.equal(response.status, 404, path);
+  const markdown = await ask('https://connect.minekube.com/guide/quick-start.md', assets);
+  assert.equal(markdown.headers.get('link'), '<https://minekube.com/connect/quick-start>; rel="canonical"');
+  // a page without Markdown
+  const plans = await ask('https://connect.minekube.com/plans.md', assets);
+  assert.equal(plans.headers.get('location'), 'https://minekube.com/plans');
+});
+
+test('until minekube.com is switched, the old hosts serve every page and never send anybody there', async () => {
+  const assets = site('/connect/', '/connect/quick-start', '/blog/', '/plans');
+  for (const [path, status, location] of [
+    ['/', 301, '/connect/'],
+    ['/guide/quick-start', 301, '/connect/quick-start'],
+    ['/connect/quick-start', 200, null],
+    ['/blog/', 200, null],
+    ['/blog', 301, '/blog/'],
+    ['/plans', 200, null],
+  ]) {
+    const response = await ask(`https://connect.minekube.com${path}`, assets, { OLD_HOSTS: 'serve' });
+    assert.equal(response.status, status, path);
+    assert.equal(response.headers.get('location'), location);
   }
 });
 
-test('the Worker recreates Pages canonical HTML redirects', async () => {
-  const assets = {
-    fetch() {
-      throw new Error('canonical redirects must not reach the asset binding');
-    },
-  };
-  const redirects = [
-    ['/index.html', '/'],
-    ['/guide/topologies.html', '/guide/topologies'],
-    ['/guide/connectors/index.html', '/guide/connectors/'],
-    ['/blog/index.html', '/blog/'],
-  ];
-
-  for (const [path, destination] of redirects) {
-    const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}?source=test`),
-      { ASSETS: assets }
-    );
-
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get('location'), `${destination}?source=test`);
-    assert.equal(response.headers.get('content-length'), '0');
-    assert.equal(response.headers.get('content-type'), null);
-    assert.equal(response.headers.get('x-content-type-options'), null);
-    assert.equal(response.headers.get('access-control-allow-origin'), '*');
-    assert.equal(
-      response.headers.get('referrer-policy'),
-      'strict-origin-when-cross-origin'
-    );
-    assert.equal(await response.text(), '');
-
-    const head = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`, { method: 'HEAD' }),
-      { ASSETS: assets }
-    );
-    assert.equal(head.status, 308);
-    assert.equal(head.headers.get('location'), destination);
-    assert.equal(head.headers.get('content-length'), null);
-    assert.equal(await head.text(), '');
+test('an unknown address is a 404 and redirects nowhere', async () => {
+  for (const url of ['https://connect.minekube.com/guide/nothing', 'https://minekube.com/browserx', 'https://minekube.com/browser-foo', 'https://minekube.com/nothing.html', 'https://minekube.com/nothing.md']) {
+    const response = await ask(url, site('/404'));
+    assert.equal(response.status, 404, url);
+    assert.equal(response.headers.get('location'), null);
   }
 });
 
-test('canonical HTML redirects never point off-site', async () => {
-  const assets = {
-    fetch() {
-      throw new Error('canonical redirects must not reach the asset binding');
-    },
-  };
-  for (const path of ['//example.com/x.html', '///example.com/x.html', '//example.com/index.html']) {
-    const response = await worker.fetch(new Request(`https://connect.minekube.com${path}`), { ASSETS: assets });
+test('redirects never point off-site', async () => {
+  for (const url of ['https://minekube.com//example.com/x.html', 'https://minekube.com///example.com/x.html', 'https://minekube.com//example.com/index.html', 'https://minekube.com//example.com', 'https://minekube.com//example.com/']) {
+    const response = await ask(url, site('/example.com/x', '/example.com/'));
     const location = response.headers.get('location');
-    assert.equal(response.status, 308);
-    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${path} redirected to ${location}`);
+    assert.equal(response.status, 301, url);
+    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${url} redirected to ${location}`);
   }
 });
 
@@ -383,12 +314,12 @@ test('the Worker normalizes HTML and Markdown below clean-URL trees', async () =
   };
 
   for (const [path, type] of [
-    ['/guide/bedrock', 'text/html; charset=utf-8'],
+    ['/connect/bedrock', 'text/html; charset=utf-8'],
     ['/changelog/', 'text/html; charset=utf-8'],
-    ['/guide/bedrock.md', 'text/markdown; charset=utf-8'],
+    ['/connect/bedrock.md', 'text/markdown; charset=utf-8'],
   ]) {
     const response = await worker.fetch(
-      new Request(`https://connect.minekube.com${path}`),
+      new Request(`https://minekube.com${path}`),
       { ASSETS: assets }
     );
 
@@ -414,7 +345,7 @@ test('the Worker serves the branded 404 with the Pages cache contract', async ()
     },
   };
   const response = await worker.fetch(
-    new Request('https://connect.minekube.com/missing-page'),
+    new Request('https://minekube.com/missing-page'),
     { ASSETS: assets }
   );
 
@@ -459,7 +390,7 @@ test('the branded 404 fetch ignores conditional and range request headers', asyn
   };
 
   const response = await worker.fetch(
-    new Request('https://connect.minekube.com/missing-page', {
+    new Request('https://minekube.com/missing-page', {
       headers: {
         'if-modified-since': 'Wed, 21 Oct 2015 07:28:00 GMT',
         'if-none-match': '"cached-404"',
@@ -577,11 +508,11 @@ test('the branded 404 response uses a fixed-length body for GET and HEAD', async
     };
 
     const response = await worker.fetch(
-      new Request('https://connect.minekube.com/missing-page'),
+      new Request('https://minekube.com/missing-page'),
       { ASSETS: assets }
     );
     const head = await worker.fetch(
-      new Request('https://connect.minekube.com/missing-page', {
+      new Request('https://minekube.com/missing-page', {
         method: 'HEAD',
       }),
       { ASSETS: assets }

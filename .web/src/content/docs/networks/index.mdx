@@ -1,0 +1,38 @@
+---
+title: Networks in the Minekube plugin
+type: overview
+description: The next generation of Minekube Connect lives in the Minekube plugin. Servers join networks by their key, players reach them through relays without an open port, and every network picks its servers by labels. In preview.
+---
+
+import DirectoryListing from '../../../components/DirectoryListing.astro'
+
+Minekube Connect makes Minecraft servers reachable without an open port. Today it does that with the Connect plugin and the Connect edge. The next generation of Connect is built into the Minekube plugin, and it adds networks: a name players join, and the servers that belong to it, wherever they run.
+
+:::note[Preview]
+Networks in the Minekube plugin are new, at `<network>.g.minekube.net`. Today's Connect, with the Connect plugin and `<endpoint>.play.minekube.net`, is the production service, and it keeps working. Every page in this section describes the Minekube plugin.
+:::
+
+## Which one do you need?
+
+| | Connect plugin | Minekube plugin |
+| --- | --- | --- |
+| **Status** | Production | Preview |
+| **What you install** | The [Connect plugin](/connect/connectors/plugin) for Paper, Spigot, Velocity or BungeeCord, or [Gate](/connect/connectors/gate) | The Minekube plugin for Paper or Velocity |
+| **What players join** | One address per server, `<endpoint>.play.minekube.net`, or your own domain | One address per network, `<network>.g.minekube.net` |
+| **Identity** | An endpoint name and a token | A key the server makes on its first start, in a network it joined with consent |
+| **Picking servers** | By endpoint name | By [labels and selectors](/networks/labels), as in Kubernetes |
+| **Programmable** | No | The network's proxy and servers run [Games](/games/overview) bundles |
+| **Use it when** | You want a public address for a server today | You build a network, or you want to try what comes next |
+
+The two do not mix on one server. A server with the Minekube plugin brings its own connector and leaves the Connect plugin off.
+
+## How it works
+
+- **The connector** runs inside the Minekube plugin, in the server's own process. It keeps one outbound connection to a relay, so the server needs no open port.
+- **Relays** read the hostname a player typed, pick a server of that network and pass bytes. They understand nothing else.
+- **The Minekube API** knows, in its registry, which key belongs to which network and what labels each server has. It makes every network an OpenID Connect issuer.
+- **Networks** decide who is in them. A server joins with an invite, a trust rule or a claim code, never without its consent.
+
+[Connector, relay and API](/relays/connectivity) explains each part. The [platform overview](/fundamentals/) shows how Connect works with Games and Minekube Cloud.
+
+<DirectoryListing />

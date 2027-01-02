@@ -1,0 +1,31 @@
+---
+title: Why Minekube Games
+type: concept
+description: What Minekube Games is for - a short loop from an idea to a game players can join, where the code runs against Minecraft's real API, changes while people play, and can be read and tested by you and your coding agent.
+---
+
+In January 2024 we wrote one line for an idea called Minekube Games: "You create the game experience, we bring the players and infrastructure." This page explains what that line means today, and what we build toward.
+
+## The problem
+
+A Minecraft game is usually a Java plugin. To change one rule, you build a jar, restart the server, and everyone on it is disconnected. Testing means joining by hand. A coding agent can write the plugin, but it cannot see what happened in the game, so it guesses.
+
+## What Minekube Games changes
+
+- **The loop is short.** You save, and the running server swaps your game on the next tick. Players stay connected. See [Live swap](/games/local-development/live-swap).
+- **The API is the real one.** Your game calls Paper's and Velocity's own classes, typed from the server's jars. Nothing is wrapped, so everything Paper can do, your game can do. See [The real API](/games/platform/real-api).
+- **The rules are plain data.** A game is an Effect component: messages in, a Model and Commands out. The rules import no Java, so they run in Bun, in tests, without a server.
+- **Every session is evidence.** The server records every message, Model change and Command. You replay a session in `bun test`, and your coding agent reads it through MCP instead of guessing. See [Testing](/games/testing/).
+- **Players are code too.** Bot clients are bundles in a real Minecraft client, so an end-to-end test plays the game as a person would. See [Test with bot clients](/clients/bots).
+
+## How it fits the platform
+
+Games is one of three Minekube products. [Connect](/connect/overview) brings the players: it makes servers reachable and, in its next generation, groups them into networks. [Minekube Cloud](/cloud/) runs the servers. Games is the code on them. The [platform overview](/fundamentals/) shows how the three work together.
+
+## Principles
+
+Games follows the principles we build all of Minekube by, written down in [How we build Minekube](/philosophy). Three shape Games most: [the real API, per platform](/philosophy#the-real-api-per-platform), [the shortest feedback loop](/philosophy#the-shortest-feedback-loop) and [agents are developers](/philosophy#agents-are-developers). Our own features, such as the hub, are bundles on the same public SDKs you use, and the Minekube plugin stays a [small, stable core](/philosophy#a-small-stable-core-on-your-servers) with no feature code of its own.
+
+## Where it goes
+
+The direction is a place where people find Minecraft experiences, play them, and make their own versions: a player describes a change, and a coding agent builds, tests and publishes it, while the server stays online. Parts of this are built today: the Minekube plugin, live swap, recordings, bot clients and networks in preview. Deploying in waves, discovery and agent sessions on the platform are not built yet. The [Versions and deployments](/deployments/) pages mark what is planned.

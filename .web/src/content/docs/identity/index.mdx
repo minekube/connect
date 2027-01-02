@@ -1,0 +1,32 @@
+---
+title: Identity
+type: overview
+description: Who is who in a Minekube network - every server's key is its identity, every network is an OpenID Connect issuer that publishes its members' keys, and trust rules let servers join with the token their environment gives them. In preview.
+---
+
+import DirectoryListing from '../../../components/DirectoryListing.astro'
+
+:::note[Preview]
+Identity belongs to networks in the Minekube plugin, the next generation of Connect. [Networks in the Minekube plugin](/networks/) compares them with today's Connect.
+:::
+
+Minekube gives every server and every network an identity that anyone can check with standard tools, without asking Minekube:
+
+- **A key per instance.** The connector makes an Ed25519 key on a server's first start, and the key never leaves the server. It signs everything the instance says. See [Instances and identity](/identity/instances).
+- **Every network is an OpenID Connect issuer.** The Minekube API publishes the keys of a network's members at `https://<api>/n/<network>`, so a token a member signs can be checked with any JWT library. See [Every network is an OpenID Connect issuer](/relays/connectivity#every-network-is-an-openid-connect-issuer).
+- **Instance tokens.** A bundle asks for a short-lived token signed with its server's key, and your own backend checks which server of which network calls it. See [Authenticate servers to your backend](/identity/instance-tokens).
+- **Trust rules.** A network trusts another issuer's tokens, such as a Kubernetes service account token, so a server joins with the token its environment already gives it. See [Trust rules](/networks/concepts/joining#trust-rules).
+
+Planned: tokens for players, and a signing key of each network's own.
+
+## Limits
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Instance token | Valid 5 minutes; a bundle asks for a new one | `packages/connector/src/token.rs` |
+| Signed request of an instance | Accepted within 60 s of the time it carries | `apps/api/src/Api.ts` |
+| Clock tolerance for tokens of a trusted issuer | 30 s | `apps/api/src/Identity.ts` |
+| Enrollment token of a managed instance (`mke_`) | Valid 15 minutes, one at a time per instance | `apps/api/src/Managed.ts` |
+| Claim code | 8 characters, valid 15 minutes | `apps/api/src/Instances.ts` |
+
+<DirectoryListing />

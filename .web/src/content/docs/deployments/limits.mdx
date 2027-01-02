@@ -1,0 +1,24 @@
+---
+title: Limits
+type: reference
+description: The fixed limits of versions and deployments - bundle size and names, platform versions, version messages and tags, and how many versions mk versions list shows - each with the file it is set in.
+---
+
+These limits are constants in the source code. Each row names the file it is set in.
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Bundle size | 25 MiB per bundle file; `mk deploy` is refused with `BadRequest` above it | `apps/api/src/Api.ts` (`maxBundleBytes`) |
+| Bundle name | Lowercase letters, digits, `-` and `_`, starting and ending with a letter or digit, at most 64 characters | `packages/network/src/Registry.ts` (`BundleName`) |
+| Bundle platforms | `paper`, `minestom`, `velocity`; `client` bundles stay on your machine and are never uploaded | `packages/vite/src/Config.ts` (`Platform`) |
+| Platform version | At most 64 characters, such as `26.3`, `1.21.11` or `2026.12.05a-26.2` | `packages/network/src/Registry.ts` (`PlatformVersion`) |
+| Version message, tag | At most 100 and 25 characters | `packages/network/src/Registry.ts` |
+| Versions shown by `mk versions list` | The newest 50. Older versions are kept, and `mk versions deploy` and `mk rollback` still take them | `apps/api/src/Api.ts` |
+| Versions per project, deployments per network | No limit. Versions are kept: no command deletes one yet | |
+
+A deployment that names a planned field of a target, `hostnames` or `domains`, is refused with `not yet supported`. See [Hostnames and custom domains](/deployments/hostnames).
+
+## Related
+
+- [Games limits](/games/platform/limits): managed instances, the API's rate limit and the runtime.
+- [How servers get their bundles](/deployments/bundle-delivery): how a server downloads and checks each bundle.

@@ -1,0 +1,80 @@
+---
+title: Hosting companies and platforms
+type: overview
+description: How a hosting company or platform builds a business on Minekube - sell servers with the Minekube plugin, run your customers' managed instances as a host with @minekube/host, run your own Minekube API and relay, or sell packaged servers through Akua. The code is MIT, so commercial hosting is allowed; pricing and policy are yours, and Minekube guarantees identity, the network boundary and verified facts.
+---
+
+You run machines and sell Minecraft hosting, or you build a platform for others. Minekube is open source under the MIT license, so you may host Minekube servers and networks commercially, charge for it and change the code. The license asks for no agreement with Minekube and no fee. Your contract is with your customers.
+
+## Four ways to offer hosting
+
+You can combine them. Each one works on its own.
+
+| Way | What you sell | What you run | Status |
+| --- | --- | --- | --- |
+| [Servers with the Minekube plugin](#sell-servers-with-the-minekube-plugin) | Paper or Velocity servers that join your customers' networks | Servers, as today | Preview |
+| [A host for managed instances](#run-your-customers-managed-instances) | Servers that start, sleep and wake on demand for your customers' networks | A host on `@minekube/host` | Preview |
+| [Your own Minekube API and relay](#run-your-own-minekube-api-and-relay) | A complete platform under your own names | The API, a relay and hosts | Preview |
+| [Packaged servers on Akua](#sell-packaged-servers-through-akua) | A server or a network that each customer installs as their own copy | Akua Packages | Available |
+
+### Sell servers with the Minekube plugin
+
+The simplest way needs no host and no grant. A server with the Minekube plugin can join any network, wherever it runs, so it is a normal hosting product with one plugin installed.
+
+- **One server:** your customer creates an invite with `mk network invite` and puts it in the server's `connector.json`. The server joins with a key of its own; the invite works once.
+- **Many servers in your Kubernetes cluster:** your customer adds a trust rule for your cluster's token issuer with `mk trust add`. Every pod that shows a projected service-account token the rule covers joins the network, with no secret from you or Minekube on the server.
+
+See [Let servers in](/networks/let-servers-in). The servers need no open port: players come through the relays.
+
+### Run your customers' managed instances
+
+A managed instance is a server that lives in the Minekube API as a name, a spec and a desired state: running or stopped. A **host** is the program that makes it real. Minekube's own host, Cloud Games, and the process host in `mk` are both built on `@minekube/host`, the same SDK you use. Nothing about them is private.
+
+1. **Write your host** with `@minekube/host`: say which platform versions and classes you serve, reconcile one instance, list what you hold and report what you see. Your host can call your own panel's or provider's API; a host for Pterodactyl or Pelican would map their start, stop and delete to `Running`, `Stopped` and delete. See [Write a host](/cloud/hosts/write-a-host).
+2. **Start from the reference.** `packages/host-kubernetes` in the [Minekube repository](https://github.com/minekube/minekube) is the Kubernetes host Cloud Games runs on: a namespace per network with quotas, one pod per instance, a volume per world and every server in gVisor. [Cloud Games isolation](/cloud/design/isolation) explains each fence.
+3. **Offer choices as classes.** A spec may name a `class` that your host defines, like a Kubernetes StorageClass, such as a faster CPU or a region. Game code names nothing else that is specific to your host.
+4. **Get granted.** A network's grant names your host with limits: how many instances may run, how much memory and volume space. Grants are the budget you sell.
+
+Who grants your host depends on the API:
+
+- **At your own API**, you are the admin: `mk hosts grant`.
+- **At Minekube's API**, a host's token has to come from an issuer Minekube trusts for hosts, and a Minekube admin grants it to a network. Hosts that an account owns, and that network owners grant to their own networks, are planned.
+
+### Run your own Minekube API and relay
+
+The Minekube API, the relay, the hosts and the CLI are the same open code Minekube deploys. Run them under your own domains, with your own accounts and your own admins, and your customers' networks live entirely on your platform. Every Minekube address is configuration, with Minekube's values as defaults.
+
+Which host every network gets by default, and with what quota, is part of the API's deployment configuration, not of the code. Minekube's deployment gives each account's first network Cloud Games with a free quota. Yours can give every network your host automatically, grant it on request, or only after payment.
+
+See [Self-host the Minekube API and relay](/relays/self-host) and [Self-hosters and forkers](/fundamentals/paths/self-hosting).
+
+### Sell packaged servers through Akua
+
+[Akua](https://akua.dev) installs software from a Package onto a customer's own server, a free Akua trial server, or a Kubernetes cluster. Package a Minecraft server or a whole network once, with the settings customers may change, and offer it with an invite link. Every customer who installs gets their own copy and stays in control of it. This is the same platform Minekube Cloud uses for its Akua servers.
+
+See [Package your game](/cloud/packages/packaging), [Share your game](/cloud/packages/share) and Akua's [offers](https://docs.akua.dev/marketplace/offers).
+
+## What is up to you
+
+Minekube provides primitives, not policy. You decide:
+
+- **Prices, plans and billing.** Minekube does not bill your customers and is not part of your contract with them.
+- **Who you serve**, in which regions, on which hardware, and with which classes.
+- **Limits:** the grant you give each network, and how your host refuses what does not fit, such as `Unschedulable`.
+- **Your own default policy** at your own API: automatic, on request or paid.
+- **Isolation on your machines.** A network is the trust boundary: its code can reach everything in its process. Never run two networks' servers in one process, and sandbox servers of different customers from each other. The Kubernetes host shows one way.
+- **The Minecraft EULA.** A host that runs Paper servers must accept it for them; until it does, Paper instances fail with `EulaNotAccepted`.
+
+## What Minekube guarantees
+
+Whoever runs the machines, the Minekube API keeps the facts every network relies on:
+
+- **Identity.** Every server joins with a key of its own. A managed instance's first join uses a one-time token for exactly that instance and generation, so a host cannot bring other servers into a network. Each network publishes its members' keys as an OpenID Connect issuer, so any backend can check which server calls it. See [Keys and joining](/identity/design/keys-and-joining).
+- **The boundary of a network.** A key belongs to at most one network. A host serves only the instances assigned to it, in networks that granted it, within the grant's limits. Deleting or replacing an instance takes its key out of the network at once, whatever the host does.
+- **Verified facts.** An instance is ready when its server has joined the network and runs the bundles it was given, not when a host says so. Players' names and UUIDs are the ones Mojang checked. If a host reports a server stopped while the server is still connected, that shows.
+
+## Related
+
+- [Hosts](/cloud/hosts/): what a host does, and the process host on your machine.
+- [Hosts: design decisions](/cloud/design/hosts): why a host is a controller, and why it needs only an API.
+- [Open source](/fundamentals/open-source#what-the-license-allows): what the MIT license allows.

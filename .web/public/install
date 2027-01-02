@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# The Minekube CLI installer for macOS and Linux, as a Minekube site serves it at /install:
+#
+#   curl -fsSL https://minekube.com/install | bash
+#
+# It installs Bun when it is missing (with Bun's own installer) and upgrades one too old to run mk, then installs the
+# CLI, `mk`, from a release with `bun add -g`, once its download matches the release's SHA256SUMS, and its tab
+# completion. Run it again to upgrade. No sudo: everything goes into your home.
+#
+#   MINEKUBE_VERSION   a release to install, as its tag names it; `latest` by default
+#   MINEKUBE_RELEASES  the GitHub releases the CLI comes from; the site that serves this script sets its own
+#
+# install.ps1 is the same for Windows. Everything runs from `main` on the last line, so a download cut short runs
+# nothing.
+set -euo pipefail
+
+# The site fills this in when it serves the script (apps/website/src/pages/install.ts).
+site_releases='https://github.com/minekube/minekube/releases'
+# The oldest Bun that runs mk: engines.bun in tools/minekube-cli/package.json.
+bun_floor=1.4.4
+# Where the CLI's package stays once it matches SHA256SUMS: Bun's global install refers to it.
+keep="$HOME/.minekube/cli"
+
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+# Whether Bun version $1 is older than $2: major.minor.patch, any -prerelease or +build left out.
+older_than() {
+  local have want i
+  IFS=. read -r -a have <<<"${1%%[-+]*}"
+  IFS=. read -r -a want <<<"${2%%[-+]*}"
+  for i in 0 1 2; do
+    if ((${have[i]:-0} < ${want[i]:-0})); then return 0; fi
+    if ((${have[i]:-0} > ${want[i]:-0})); then return 1; fi
+  done
+  return 1
+}
+
+bun_version() {
+  local version
+  version="$("$1" --version)"
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || fail "$1 --version says \"$version\", not a version"
+  printf '%s' "$version"
+}
+
+# $1 into the file $2, over the protocol in $proto only, TLS 1.2 or newer.
+download() {
+  curl --proto "$proto" --tlsv1.2 -fsSL --retry 2 -o "$2" "$1"
+}
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d ' ' -f 1
+  else
+    shasum -a 256 "$1" | cut -d ' ' -f 1
+  fi
+}
+
+main() {
+  local releases="${MINEKUBE_RELEASES:-$site_releases}"
+  local version="${MINEKUBE_VERSION:-latest}"
+
+  case "$(uname -s)" in
+    Darwin | Linux) ;;
+    *) fail "this installer is for macOS and Linux; on Windows, run install.ps1 in PowerShell" ;;
+  esac
+  # https, or http only to this machine (a release served for a test).
+  if [[ "$releases" == https://* ]]; then
+    proto='=https'
+  elif [[ "$releases" =~ ^http://(localhost|127\.0\.0\.1)(:[0-9]+)?(/|$) ]]; then
+    proto='=http'
+  elif [[ "$releases" == http* ]]; then
+    fail "MINEKUBE_RELEASES must be an https:// URL, not $releases"
+  else
+    fail "no releases to install from: set MINEKUBE_RELEASES"
+  fi
+  [[ "$version" =~ ^[A-Za-z0-9._-]+$ ]] || fail "MINEKUBE_VERSION must be a release's tag, such as v1.2.3, or latest, not $version"
+  command -v curl >/dev/null 2>&1 || fail "curl is needed to download mk"
+
+  # Bun runs mk. Use the one on PATH, else the one Bun's installer left in ~/.bun, else install it.
+  local bun_home="${BUN_INSTALL:-$HOME/.bun}" bun installed_bun=false
+  if command -v bun >/dev/null 2>&1; then
+    bun="$(command -v bun)"
+  elif [[ -x "$bun_home/bin/bun" ]]; then
+    bun="$bun_home/bin/bun"
+  else
+    echo "Installing Bun, which runs mk (https://bun.com)"
+    curl --proto '=https' --tlsv1.2 -fsSL https://bun.sh/install | bash >/dev/null
+    bun="$bun_home/bin/bun"
+    installed_bun=true
+  fi
+  local have log
+  have="$(bun_version "$bun")"
+  if older_than "$have" "$bun_floor"; then
+    echo "Bun $have is older than $bun_floor, which mk needs: upgrading it with bun upgrade"
+    if ! log="$("$bun" upgrade 2>&1)"; then printf '%s\n' "$log" >&2; fi
+    have="$(bun_version "$bun")"
+    if older_than "$have" "$bun_floor"; then
+      fail "mk needs Bun $bun_floor or newer, and $bun is $have: upgrade it, then run this again"
+    fi
+  fi
+
+  local base
+  if [[ "$version" == latest ]]; then
+    base="$releases/latest/download"
+  else
+    base="$releases/download/$version"
+  fi
+  local url="$base/minekube-cli.tgz"
+  echo "Installing mk from $url"
+  # A download every run, so a run with `latest` upgrades.
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  download "$base/SHA256SUMS" "$work/SHA256SUMS" || fail "could not download $base/SHA256SUMS"
+  download "$url" "$work/minekube-cli.tgz" || fail "could not download $url"
+  local want got
+  want="$(awk '$2 == "minekube-cli.tgz" { print $1; exit }' "$work/SHA256SUMS")"
+  [[ -n "$want" ]] || fail "$base/SHA256SUMS has no minekube-cli.tgz"
+  got="$(sha256 "$work/minekube-cli.tgz")"
+  [[ "$got" == "$want" ]] || fail "$url does not match $base/SHA256SUMS, so it is not installed"
+  mkdir -p "$keep"
+  mv -f "$work/minekube-cli.tgz" "$keep/minekube-cli.tgz"
+  # Its output only when it fails.
+  if ! log="$("$bun" add -g "$keep/minekube-cli.tgz" 2>&1)"; then
+    printf '%s\n' "$log" >&2
+    fail "bun add -g $keep/minekube-cli.tgz failed"
+  fi
+
+  local bin
+  bin="$("$bun" pm bin -g)"
+  # Never failing the install: tab completion is a convenience. What it says is worth reading.
+  "$bin/mk" completions install || echo "Tab completion is not set up: run mk completions install to try again."
+
+  if [[ ":$PATH:" == *":$bin:"* ]]; then
+    echo "Done. Run: mk login"
+  elif [[ "$installed_bun" == true ]]; then
+    # Bun's installer added its bin folder to your shell's profile.
+    echo "Done. Open a new terminal, then run: mk login"
+  else
+    echo "Done. Add $bin to your PATH with this line in your shell's profile (~/.zshrc, ~/.bashrc), open a new terminal, then run mk login:"
+    echo "  export PATH=\"$bin:\$PATH\""
+  fi
+}
+
+main "$@"

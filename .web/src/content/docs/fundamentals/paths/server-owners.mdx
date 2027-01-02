@@ -1,0 +1,49 @@
+---
+title: Server and network owners
+type: overview
+description: The path for server and network owners - put one server online with Minekube Connect today, group servers into a network with the Minekube plugin in preview, run servers on Minekube Cloud, and what changes for Connect users (nothing yet; a migration path comes later).
+---
+
+You run Minecraft servers, or want to, and want players to reach them. You do not need to write code.
+
+## Put one server online
+
+**Minekube Connect** gives any server a public address, such as `my-server.play.minekube.net`, and DDoS protection, with no open port. Install the Connect plugin on Paper, Spigot, Velocity or BungeeCord, or use Gate. It is in production, free, and has a Plus plan with branding options and priority support.
+
+- [Connect quick start](/connect/quick-start)
+- [Host from your own PC](/connect/localhost)
+- [Plans](/plans)
+
+## Group servers into a network
+
+The next generation of Connect is built into the Minekube plugin, for Paper and Velocity, and is in preview. A network is a name players join and the servers that belong to it, wherever they run: at home, at a hosting company or in a cluster. Each server joins with a key of its own and gets labels, such as `stage=lobby`, and the network routes players to its entry servers.
+
+1. [Get started with networks](/networks/get-started): one server, one network, no code.
+2. [Let servers in](/networks/let-servers-in): one server with an invite, or every server of a Kubernetes cluster with a trust rule.
+3. [Labels and selectors](/networks/labels): say what each server is.
+4. [Deploy a version](/deployments/deploy): give the servers games and proxy code, written by you or by a [game developer](/fundamentals/paths/game-developers).
+
+A server runs either the Connect plugin or the Minekube plugin, not both. See [Networks](/networks/) for how the two compare.
+
+## Run the servers on Minekube Cloud
+
+If you do not want to run servers yourself:
+
+- **[Cloud Games](/cloud/hosts/cloud-games)** runs a network's managed instances on Minekube's machines. Each account's first network gets it with a free quota, and a free server sleeps after 10 minutes with no player. It is in preview.
+- **[Akua servers](/cloud/)** install a server or a whole network from a Package, on a free trial server, on your own Linux server or on your own Kubernetes cluster. You keep admin access at every level.
+
+## If you use Minekube Connect today
+
+Nothing changes for you. The Connect plugin, your `<endpoint>.play.minekube.net` addresses, the Connect dashboard at [app.minekube.com](https://app.minekube.com) and your Plus plan keep working as they do. The new platform uses its own addresses under `g.minekube.net`, so it takes none of yours.
+
+A new dashboard for the new platform is planned, at `dash.minekube.com`. When the new platform does everything Connect does for you, Minekube will publish a migration path for endpoints, accounts and plans, and you decide when to move. Until then, you can try networks on a test server next to your Connect servers.
+
+## What is up to you
+
+Your network writes its own rules: who may join, where players go, when a game updates. Minekube provides the primitives those rules rely on: every server's identity, the boundary of your network and facts it has checked. See [Primitives, not policy](/philosophy#primitives-not-policy).
+
+## Related
+
+- [Connect overview](/connect/overview)
+- [Networks](/networks/)
+- [Minekube Cloud](/cloud/)

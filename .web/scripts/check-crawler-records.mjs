@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
+import { productOf } from "../src/directory.ts";
 
 const config = runInNewContext(
   await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text(),
@@ -23,12 +24,12 @@ const dist = new URL("../dist/", import.meta.url);
 const text = (node) => (node ? toString(node) : "");
 const typesByPath = new Map();
 const knownGroups = new Map([
-  ["/games/", "Minekube Games"],
-  ["/games/paper-quickstart", "Minekube Games / Games guides"],
-  ["/gate/lite", "Gate Proxy / Features"],
+  ["/games/quick-start", "Games / Get started"],
+  ["/cloud/clusters/network", "Cloud / Clusters"],
+  ["/gate/lite", "Gate / Features"],
   ["/geyserite/plugin", "Geyserite / Get started"],
   ["/vivianite/standalone", "Vivianite / Get started"],
-  ["/guide/quick-start", "Get started"],
+  ["/connect/quick-start", "Connect / Get started"],
   ["/blog/", "Blog"],
   ["/changelog/", "Changelog"],
 ]);
@@ -45,8 +46,8 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
       .children,
   );
-  const productName = { games: "Minekube Games", gate: "Gate Proxy", geyserite: "Geyserite", vivianite: "Vivianite" }[path.split("/")[1]];
-  const expectedProduct = productName ? path.split("/")[1] : "connect";
+  const productName = productOf(path)?.name;
+  const expectedProduct = productOf(path)?.id ?? "minekube";
   const title = select("main h1", tree);
   const group = select('details:has(a[aria-current="page"]) summary span', tree);
   const label = group && toString(group).trim();
@@ -54,7 +55,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ? "Blog"
     : path.startsWith("/changelog")
       ? "Changelog"
-      : "Documentation";
+      : "Minekube";
   const expectedGroup =
     productName
       ? [productName, label].filter(Boolean).join(" / ")
@@ -105,7 +106,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   for (const record of records) {
     assert.equal(record.product, expectedProduct, path);
     assert.equal(record.hierarchy.lvl0, knownGroups.get(path) ?? expectedGroup, path);
-    if (path === "/guide/quick-start") assert.equal(record.hierarchy.lvl1, "Quick start", path);
+    if (path === "/connect/quick-start") assert.equal(record.hierarchy.lvl1, "Quick start", path);
     if (expectedProduct === "games") assert(record.hierarchy.lvl1, path);
   }
   if (records.length) typesByPath.set(path, new Set(records.map((record) => record.type)));

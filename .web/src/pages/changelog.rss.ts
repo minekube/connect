@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss'
 import type {APIRoute} from 'astro'
 import {createMarkdownProcessor} from '@astrojs/markdown-remark'
-import {site} from '../plugins/llms'
+import {feedId, site} from '../plugins/llms'
 import {remarkCompat} from '../plugins/markdown.mjs'
 import {loadChangelog} from '../plugins/changelog-entries.mjs'
 
@@ -25,6 +25,7 @@ export const GET: APIRoute = async () => {
     items.push({
       title: entry.headlineText,
       link: `${site}${entry.url}`,
+      customData: feedId(entry.url),
       pubDate: entry.date,
       description: entry.summaryText,
       content: flatten(`${badges} ${body.code}`),

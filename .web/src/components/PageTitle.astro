@@ -1,6 +1,7 @@
 ---
 import {vitepressSlug} from '../plugins/markdown.mjs'
 import {icon} from '../icons'
+import {productOf, urlOf} from '../directory'
 import {isLlmsPage, mdPath} from '../plugins/llms'
 import {getCollection} from 'astro:content'
 import ConnectorDownload from './ConnectorDownload.astro'
@@ -13,11 +14,11 @@ const isPost = id.startsWith('blog/') && data.date
 const author = typeof data.author === 'string' ? {name: data.author} : data.author
 // Pages that render their own header (changelog) hide the default title.
 const own = id === 'changelog'
-// Product landings (Connect home, Games, Gate, Geyserite, Vivianite) render their own hero.
-const home = id === '' || id === 'index' || id === 'games' || id === 'gate' || id === 'geyserite' || id === 'vivianite'
-// The docs overview (/guide/), after Cloudflare's docs home: title and search, the fastest first step per platform,
+// The home page and the product landings (Connect, Games, Gate, Geyserite, Vivianite) render their own hero.
+const home = id === '' || id === 'index' || id === 'connect' || id === 'games' || id === 'gate' || id === 'geyserite' || id === 'vivianite'
+// The overview of Connect's docs (/connect/overview), after Cloudflare's docs home: title and search, the fastest first step per platform,
 // the paths into the docs, popular guides with their use-case visuals, and the latest posts. The page's own prose follows.
-const overview = id === 'guide'
+const overview = id === 'connect/overview'
 // Docs pages: breadcrumbs from the sidebar group, and the page as Markdown (the .md routes already exist).
 const docs = Astro.locals.starlightRoute.hasSidebar && !overview && !own
 type SbEntry = {type: string; label: string; isCurrent?: boolean; entries?: SbEntry[]}
@@ -28,27 +29,28 @@ const findGroup = (items: SbEntry[], group?: string): string | undefined => {
   }
 }
 const crumb = docs ? findGroup(Astro.locals.starlightRoute.sidebar as SbEntry[]) : undefined
-// the first crumb opens the product's start: Connect's docs, or the landing page of another product
-const crumbTopic = Astro.locals.starlightSidebarTopics.topics.find((topic) => topic.isCurrent)
-const landings: Record<string, string> = {'Minekube Games': '/games/', 'Gate Proxy': '/gate/', Geyserite: '/geyserite/', Vivianite: '/vivianite/'}
-const crumbHome = crumbTopic && landings[crumbTopic.label] ? {text: crumbTopic.label, link: landings[crumbTopic.label]} : {text: 'Docs', link: crumbTopic?.link ?? '/guide/'}
+// The product of the page (src/directory.ts). The first crumb opens its start, and a product in preview says so next to
+// the title, so the page's prose needs no note of its own.
+const product = productOf(`/${id}`)
+const crumbHome = product ? {text: product.name, link: urlOf(product)} : {text: 'Docs', link: '/connect/overview'}
+const status = data.titleBadge ? undefined : product?.status
 const md = docs && !data.draft && isLlmsPage(id) ? mdPath(id) : undefined
 // The paths into the docs, one per sidebar section.
 const paths = [
-  {icon: 'rocket', title: 'Quick start', text: 'A running server to a public address in minutes.', link: '/guide/quick-start'},
-  {icon: 'compass', title: 'Guides', text: 'Host at home, custom domains, Bedrock, networks.', link: '/guide/localhost'},
-  {icon: 'box', title: 'Games', text: 'Publish your game once, Connect brings the players.', link: '/games/'},
-  {icon: 'layers', title: 'Concepts', text: 'Tunnels, edge locations and protection.', link: '/guide/tunnels'},
-  {icon: 'book', title: 'Reference', text: 'Compatibility and login plugin integration.', link: '/guide/compatibility'},
+  {icon: 'rocket', title: 'Quick start', text: 'A running server to a public address in minutes.', link: '/connect/quick-start'},
+  {icon: 'compass', title: 'Guides', text: 'Host at home, custom domains, Bedrock, networks.', link: '/connect/localhost'},
+  {icon: 'box', title: 'Games', text: 'Minecraft games in TypeScript, changed while you play.', link: '/games/'},
+  {icon: 'layers', title: 'Concepts', text: 'Tunnels, edge locations and protection.', link: '/connect/tunnels'},
+  {icon: 'book', title: 'Reference', text: 'Compatibility and login plugin integration.', link: '/connect/compatibility'},
 ]
 // Popular guides: compact cards, icon + title + one line.
 const popular = [
-  {icon: 'home', title: 'Host from your own PC', text: 'Friends join a server at home, with no port forwarding.', link: '/guide/localhost'},
-  {icon: 'link', title: 'Use a custom domain', text: 'Put play.yourserver.com in front of your endpoint.', link: '/guide/domains'},
-  {icon: 'phone', title: 'Bedrock players', text: 'Bedrock and Java players on the same address.', link: '/guide/bedrock'},
-  {icon: 'network', title: 'Forwarding and topologies', text: 'Gate or Velocity in front, one address for every server.', link: '/guide/topologies'},
-  {icon: 'shield', title: 'DDoS and bot protection', text: 'Your IP stays hidden, floods stop at the edge.', link: '/guide/protections'},
-  {icon: 'megaphone', title: 'Advertise your server', text: 'Players find you in the Browser Hub at minekube.net.', link: '/guide/advertising'},
+  {icon: 'home', title: 'Host from your own PC', text: 'Friends join a server at home, with no port forwarding.', link: '/connect/localhost'},
+  {icon: 'link', title: 'Use a custom domain', text: 'Put play.yourserver.com in front of your endpoint.', link: '/connect/domains'},
+  {icon: 'phone', title: 'Bedrock players', text: 'Bedrock and Java players on the same address.', link: '/connect/bedrock'},
+  {icon: 'network', title: 'Forwarding and topologies', text: 'Gate or Velocity in front, one address for every server.', link: '/connect/topologies'},
+  {icon: 'shield', title: 'DDoS and bot protection', text: 'Your IP stays hidden, floods stop at the edge.', link: '/connect/protections'},
+  {icon: 'megaphone', title: 'Advertise your server', text: 'Players find you in the Browser Hub at minekube.net.', link: '/connect/advertising'},
 ]
 // Read once at build time, and only for the overview: the latest posts.
 let posts: {title: string; text: string; link: string; date: string}[] = []
@@ -72,7 +74,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
       <span>Search the docs</span>
       <kbd class="ov-kbd"><kbd data-ov-mod>Ctrl</kbd><kbd>K</kbd></kbd>
     </button>
-    <p class="ov-popular"><span>Popular:</span> <a href="/guide/quick-start">Quick start</a> <a href="/guide/domains">Custom domain</a> <a href="/guide/bedrock">Bedrock</a> <a href="/guide/localhost">Host at home</a></p>
+    <p class="ov-popular"><span>Popular:</span> <a href="/connect/quick-start">Quick start</a> <a href="/connect/domains">Custom domain</a> <a href="/connect/bedrock">Bedrock</a> <a href="/connect/localhost">Host at home</a></p>
 
     <section class="ov-sec" aria-labelledby="ov-start-title">
       <div class="ov-head">
@@ -94,7 +96,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     </section>
 
     <section class="ov-sec" aria-labelledby="ov-popular-title">
-      <div class="ov-head"><div><h2 id="ov-popular-title">Popular guides</h2><p>Start from what you want to do.</p></div><a class="ov-more" href="/guide/localhost">All guides</a></div>
+      <div class="ov-head"><div><h2 id="ov-popular-title">Popular guides</h2><p>Start from what you want to do.</p></div><a class="ov-more" href="/connect/localhost">All guides</a></div>
       <ul class="ov-grid ov-pop">
         {popular.map((it) => (
           <li><a href={it.link}>
@@ -137,6 +139,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
     <h1 id={PAGE_TITLE_ID}>
       {data.titleIcon && <img class="mk-title-icon" src={`/images/logos/${data.titleIcon}.svg`} alt="" width="32" height="32" />}{data.title}
       {data.titleBadge && <span class={`mk-badge mk-badge-${data.titleBadge.type}`}>{data.titleBadge.text}</span>}
+      {status && <span class="mk-badge mk-badge-note" title="Built and running on staging; it may still change">{status}</span>}
     </h1>
     {md && (
       <div class="mk-page-meta">
@@ -204,7 +207,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', {year: 'numeric', month: 
   .mk-back:hover { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
   .mk-back svg { width: 1rem; height: 1rem; transition: transform 0.15s ease; }
   .mk-back:hover svg { transform: translateX(-2px); }
-  /* ---- docs overview (/guide/): Cloudflare-docs layout on the site tokens ---- */
+  /* ---- docs overview (/connect/overview): Cloudflare-docs layout on the site tokens ---- */
   .mk-overview { --ink: var(--sl-color-white); --soft: var(--sl-color-gray-2); --muted: var(--sl-color-gray-3); --line: var(--sl-color-hairline); --line-2: var(--sl-color-hairline-light); padding-bottom: 1rem; }
   .mk-overview h1 { margin-top: clamp(1.5rem, 4vw, 3rem); font-weight: 500; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem); line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
   .ov-lead { margin: 1rem 0 0; max-width: 38rem; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--muted); text-wrap: balance; }

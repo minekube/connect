@@ -1,0 +1,40 @@
+---
+title: Plugin and SDK authors
+type: overview
+description: The path for plugin and SDK authors - write bundles and libraries on the public Minekube SDKs, let games call your Paper or Velocity plugin's API with types from its Maven artifact, write hosts with @minekube/host, build backends that verify servers with instance tokens, and contribute to the open source repository.
+---
+
+You build things other people use: Effect libraries for games, Paper or Velocity plugins, hosts, backends or tools. Minekube's own features, such as the hub, its hosts and the live view, are built on the same public SDKs, so whatever Minekube can build, you can too.
+
+## Libraries and bundles for games
+
+Games and proxy bundles are TypeScript and Effect against the real API of each platform, with one package per platform and no common layer above them. Code that imports no platform, such as `logic` components, Schemas and Commands as messages, works on every platform.
+
+- [SDK packages](/games/reference/sdk): `@minekube/paper`, `@minekube/minestom`, `@minekube/velocity`, `@minekube/client`, `@minekube/runtime` and `@minekube/network`.
+- [Games as Effect components](/games/write/effect-model): how a game is structured, and what a library can offer.
+- [Proxy bundles](/games/write/proxy-bundles): code that runs in Velocity.
+
+The SDKs come from the [GitHub releases](https://github.com/minekube/minekube/releases) of the Minekube repository; they are not on npm yet.
+
+## Paper and Velocity plugins
+
+A game can call the API of another plugin on the same server, typed like the platform. A project names the plugin's API as a Maven artifact under `plugins` in `vite.config.ts`, and `mk types` generates its types. If your plugin publishes an API artifact, games can use it without a wrapper from you. See [Other plugins' APIs](/games/write/paper-api#other-plugins-apis).
+
+## Hosts
+
+A host runs a network's managed instances on some infrastructure: a cloud provider, a game panel's API, a cluster. `@minekube/host` does the protocol; you write what only your host knows. A host for a popular panel, such as Pterodactyl or Pelican, would make many hosting companies usable at once. See [Write a host](/cloud/hosts/write-a-host) and [Hosting companies](/fundamentals/paths/hosting).
+
+## Backends and tools
+
+- **Backends:** a server proves to your Worker or service which server of which network it is, with a short-lived token signed by its own key. You verify it against the network's public keys with any JWT library. See [Authenticate servers to your backend](/identity/instance-tokens) and the [friends example](/games/examples/friends).
+- **Tools:** everything is an HTTP API first, and `@minekube/network` holds its schemas. A dashboard, a bot or a CI step can do what `mk` does. See [The Minekube API](/api/).
+
+## Contribute
+
+Everything is in one repository, [github.com/minekube/minekube](https://github.com/minekube/minekube), under the MIT license. It includes a skill for coding agents that work on the repository itself, in `.agents/skills/minekube-monorepo`. If the platform misses something you need, that is a gap for everyone: open an issue or a pull request.
+
+## Related
+
+- [Open source](/fundamentals/open-source)
+- [The real API](/games/platform/real-api)
+- [How we build Minekube](/philosophy)

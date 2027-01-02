@@ -1,0 +1,118 @@
+---
+title: Hosts
+type: concept
+description: Why a host is a controller that reconciles desired state, why @minekube/host is a public SDK that Minekube's own hosts are built on, why a hoster needs only an API and no marketplace, why the default host is deployment configuration, and why a host removes an instance only when the API says so.
+---
+
+A host runs the managed instances of the networks that grant it: Cloud Games on our Kubernetes cluster, the process host in `mk` on your machine, or [one you write](/cloud/hosts/write-a-host). These are the decisions behind the host protocol.
+
+## A host is a controller
+
+**What we chose.** The Minekube API holds what each instance should be and pushes it to the host over one WebSocket per network: first a `Snapshot` of every instance the host runs there, then each `Changed`. The host makes its world match, one instance at a time, and reports what it sees happen. It writes back over HTTP: requests for enrollment tokens and batches of observations.
+
+**Alternatives.** The API calls the host with commands such as "start lobby" and "stop lobby" and waits for each to finish.
+
+**Why.**
+
+- A command that is lost, or that the host half executes before it crashes, leaves the two sides disagreeing with no way to tell. Desired state can be applied again at any time, and the result is the same.
+- After a restart, the host reads the `Snapshot` and continues. Running the same reconcile twice does no harm.
+- This is how Kubernetes controllers work, and the same ideas carry over: generations, compare-and-set, classes instead of passthrough.
+- A host writes over HTTP through the API's Worker, because enrolling and observing can touch two objects of the API, and only the Worker coordinates two objects.
+
+**What we accept.** A host is a long-running program, not a webhook. Each host keeps a socket to every network it serves. At many thousands of networks per host, sockets will open only for networks with a running instance, and an object per host will nudge it to open one. That is planned before Cloud Games opens to everyone.
+
+## @minekube/host is the public SDK, and ours run on it
+
+**What we chose.** A host is written with `@minekube/host`. You give it four things: what it serves, how to reconcile one instance, what it holds and what it sees happen. `Host.run` does the protocol: the sockets, one queue per instance with backoff, batched observations and orphans. Cloud Games' Kubernetes host and the process host that `mk dev` runs are both built on it, with nothing private.
+
+**Alternatives.** A documented wire protocol for others, and an internal implementation for our own hosts.
+
+**Why.** If our hosts used a private path, the public one would fall behind, and every gap would be found by someone else first. Building ours on the same SDK means its bugs and missing pieces are ours to hit and fix, for everyone. A hoster needs no agreement with us to run Minekube instances: only an API of its own and a host written against this SDK. Many Minecraft hosters run Pterodactyl or Pelican, whose start, stop and delete map to `Running`, `Stopped` and delete, so one open-source host for them would open many hosters at once.
+
+**What we accept.** The SDK is in the [Minekube repository](https://github.com/minekube/minekube) and not on npm yet. Changing the protocol means changing our own hosts in the same step, which keeps changes deliberate.
+
+## Primitives, not policy
+
+**What we chose.** A host decides nothing about players, games or schedules. It is told which instances should exist, in which state, and makes it so. A spec can name a `class` that the host defines, like a Kubernetes StorageClass, and nothing else that is specific to one host. The host announces the platform versions and classes it serves, and the API refuses an instance it cannot run with `Unsupported`.
+
+**Alternatives.** Let a spec pass host-specific settings straight through, such as a Kubernetes pod spec.
+
+**Why.** A passthrough ties game code to one host, so the same project no longer runs locally and on Cloud Games. On a shared host it is also a way around the host's isolation: a pod spec can ask for privileges the host would never grant. Classes give a host a way to offer choices without giving up control.
+
+**What we accept.** A host has to name what it offers as classes, and a game cannot ask for anything the host does not offer.
+
+## A host is not a member
+
+**What we chose.** A host has its own identity: an operator with the role `host`, showing a short-lived token from an issuer the API trusts. Cloud Games' host shows its cluster's projected service-account token. One host serves many networks, and each network grants it with limits: how many instances may run, how much memory and how much volume space.
+
+**Alternatives.** Make the host a member of each network it serves.
+
+**Why.** A key is in at most one network, and a member's key is a server's identity. A host is neither. Grants per network keep the decision of who runs a network's servers with the network, and the limits make a grant a budget.
+
+**What we accept.** Today only an admin of the API grants hosts, besides the default host; at Minekube's API, each account's first network gets Cloud Games by default, and other networks need an admin's grant for now. Hosts owned by an account, which their owner grants to their own networks, are planned.
+
+## A hoster needs only an API, not a marketplace
+
+**What we chose.** A hosting company or cloud provider becomes usable through a host: code that calls its API to start, stop and delete servers, written with `@minekube/host` and run by whoever wants that capacity. The contract and the payment are between a network and its hoster, and the hoster's credentials stay with the host, not with Minekube. To the Minekube API, a hoster's machines are the same as a network's own.
+
+**Alternatives.** A marketplace in the Minekube API, where hosters register, Minekube verifies them, measures their servers, bills networks and pays hosters.
+
+**Why.**
+
+- A marketplace is policy: who may sell, at what price, with what quality. That is not ours to decide.
+- Billing and verifying hosters would make Minekube a party to every contract and a place every hoster has to pass through. A host needs none of that: the hoster only needs an API, which most already have.
+- The trust a network needs does not come from the hoster's word. A host can start servers, but it cannot declare them ready, bring a foreign key into the network or keep a deleted instance's key in it. Those facts come from the API.
+- Many Minecraft hosters run the same panels, so one open-source host for a panel makes all of them usable at once, without any of them doing anything.
+
+**What we accept.** Networks find and judge hosters on their own; Minekube lists no hosters and rates none. A hoster whose panel only starts, stops and deletes gives no memory snapshots and no faster wake.
+
+## The default host is deployment configuration
+
+**What we chose.** Which host every new network gets, and with what quota, is configuration of an API's deployment, not code. Minekube's deployment gives each account's first network Cloud Games, with a free quota; paid tiers for more are planned. An API run by someone else gives its own host, with its own quota, or none.
+
+**Alternatives.** Grant hosts only by hand, on request. Or build Minekube's choice of host into the API's code.
+
+**Why.**
+
+- A developer should get from `mk init` to players without asking anyone. A host that is already there makes `mk deploy` work for a new network.
+- Whether hosting is free, on request or paid is a business decision of whoever runs the API. A hosting company running its own API decides it for its customers, as Minekube decides it for its own.
+- Built-in choices are the first thing a fork has to patch. See [Domains and self-hosting](/fundamentals/design/domains-and-self-hosting).
+
+**What we accept.** A free quota for every account invites abuse, so it is small, one network per account, a free server stops after 10 minutes with no player, and every server runs in a sandbox. See [Cloud Games isolation](/cloud/design/isolation).
+
+## Orphans are removed only on the API's word
+
+**What we chose.** An instance the host holds that the API no longer assigns to it is an orphan. `Host.run` removes it only when a fresh `Snapshot` of its network leaves it out, or when the network answers the host's observations with 403 `NotGranted`. A 5xx, a timeout, a lost socket or any other refusal never removes anything. An instance the host cannot read, such as one with a field from a newer API, is skipped with a warning and never taken for an orphan.
+
+**Alternatives.** Remove instances that the host has not heard about for a while, or on any error from the network.
+
+**Why.** Removing a server ends its players' sessions, and removing its objects may lose state. An outage of the API, a network partition or a deploy must never look like "remove everything". Only two answers can mean the instance is not ours any more: a complete list without it, or a network that says this host is not granted.
+
+**What we accept.** During a long outage, an instance that should have been removed keeps running until the API answers again.
+
+## The generation guard
+
+**What we chose.** Each instance has one queue on the host, which holds only the newest desired state. A removal of an older generation than the newest assigned one is dropped. The Kubernetes host starts a new generation only after the old generation's pod is gone, and every volume can be mounted by one pod at a time.
+
+**Alternatives.** Apply every message in the order it arrives.
+
+**Why.** Messages about one instance can overtake each other: a delete of generation 3 can arrive after generation 4 was assigned. Applied blindly, it would remove the new server. Comparing generations makes every message either current or plainly stale. Waiting for the old pod means two servers of one instance never run at once, so two servers never write one world.
+
+**What we accept.** Replacing an instance takes as long as the old server needs to stop, up to a minute while it saves its world.
+
+## The host keeps the key
+
+**What we chose.** A host keeps an instance's key where it outlives the server. Cloud Games makes the key itself and keeps it in the instance's Kubernetes Secret, not on the volume. The process host keeps it on the instance's volume, or in the instance's folder.
+
+**Alternatives.** Let the server make a new key on every start.
+
+**Why.** A server that wakes with the key it had stays a member and needs no new token. Keeping the key outside the volume means an instance without a volume keeps its identity too, and the host can tell exactly when the key is lost, the only case in which it re-keys.
+
+**What we accept.** Whoever can read the Secret can act as that instance. On Cloud Games that is the host and the cluster's admins; the server's pod has no Kubernetes token.
+
+## Related
+
+- [Write a host](/cloud/hosts/write-a-host)
+- [How Cloud Games runs instances](/cloud/hosts/cloud-games)
+- [Cloud Games isolation](/cloud/design/isolation)
+- [Identity](/identity/design/keys-and-joining)

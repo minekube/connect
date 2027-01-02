@@ -1,0 +1,37 @@
+---
+title: Why it works this way
+type: navigation
+description: The reasoning behind the Minekube platform, one area per page - for each decision, what we chose, the alternatives we weighed, why, and the tradeoffs we accept.
+---
+
+Some parts of Minekube look unusual at first: servers that join with a key instead of a password, a relay that holds a player at "Logging in…", instances that live in an API rather than on a machine. Each of these was weighed against the alternatives before it was built. These pages write that reasoning down, so you can judge it for yourself.
+
+Every decision has the same four parts:
+
+- **What we chose**, as it is built today.
+- **Alternatives**: what we considered instead.
+- **Why**: the reasons that decided it.
+- **What we accept**: the costs of the choice, and where a later change is planned.
+
+The principles we check every decision against are in [How we build Minekube](/philosophy).
+
+## Platform
+
+- [Local works like remote](/fundamentals/design/local-and-remote): why `mk dev` runs the same API, relay and host protocol on your machine as in production.
+- [Domains and self-hosting](/fundamentals/design/domains-and-self-hosting): why no Minekube address is built in, and what `minekube.com` and `minekube.net` are for.
+
+## Connect
+
+- [Keys and joining](/identity/design/keys-and-joining): why every server has a key of its own, joins with a credential that works once, and why nothing runs on a static token.
+- [Networks and the relay](/networks/design/relay): why no server needs an open port, why the relay only passes bytes, and why it is Rust on iroh.
+
+## Games
+
+- [Runtimes](/games/design/runtimes): why games are TypeScript and Effect on GraalJS inside the server, with no handwritten game code on the JVM.
+
+## Cloud
+
+- [Managed instances](/cloud/design/instances): why instances are named records with a desired state, two counters, long-polls and tombstones.
+- [Sleep and wake](/cloud/design/sleep-and-wake): why a sleeping server is stopped, only a login wakes it, and the relay holds the player.
+- [Hosts](/cloud/design/hosts): why a host is a controller on a public SDK, why a hoster needs only an API and no marketplace, why the default host is deployment configuration, and why a host removes an instance only on the API's word.
+- [Cloud Games isolation](/cloud/design/isolation): namespaces, fences the host cannot move, shared CPU and reserved memory, and every server in gVisor.

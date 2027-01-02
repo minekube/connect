@@ -12,28 +12,36 @@ new Crawler({
   maxDepth: 10,
   schedule: 'at 9:05 PM on Monday',
   renderJavaScript: false,
-  startUrls: ['https://connect.minekube.com/'],
-  sitemaps: ['https://connect.minekube.com/sitemap-index.xml'],
+  startUrls: ['https://minekube.com/'],
+  sitemaps: ['https://minekube.com/sitemap-index.xml'],
   ignoreCanonicalTo: false,
-  discoveryPatterns: ['https://connect.minekube.com/**'],
+  discoveryPatterns: ['https://minekube.com/**'],
   exclusionPatterns: [
     // the dated changelog fragments behind /changelog/
-    'https://connect.minekube.com/changelog/20*',
+    'https://minekube.com/changelog/20*',
     // Markdown twins of the HTML pages, for agents and LLM tools
-    'https://connect.minekube.com/**.md',
+    'https://minekube.com/**.md',
   ],
   actions: [
     {
       indexName: 'connect-minekube',
-      pathsToMatch: ['https://connect.minekube.com/**'],
+      pathsToMatch: ['https://minekube.com/**'],
       recordExtractor: ({$, url, helpers}) => {
         // Sidebar group of the current page; pages outside the sidebar get their section.
         const group = $('details:has(a[aria-current="page"])').find('summary').find('span').first().text().trim()
-        const product = url.pathname.match(/^\/(games|gate|geyserite|vivianite)(?:\/|$)/)?.[1] ?? 'connect'
-        const productName = {games: 'Minekube Games', gate: 'Gate Proxy', geyserite: 'Geyserite', vivianite: 'Vivianite'}[product]
+        // The product is the first segment of the URL, with the name src/directory.ts gives it
+        // (scripts/check-crawler-records.mjs checks every page against it). Pages of no product keep their section.
+        const products = {
+          connect: 'Connect', networks: 'Networks', relays: 'Relays', gate: 'Gate', geyserite: 'Geyserite', vivianite: 'Vivianite',
+          games: 'Games', clients: 'Clients', deployments: 'Deployments', cloud: 'Cloud', identity: 'Identity', accounts: 'Accounts',
+          fundamentals: 'Fundamentals', api: 'Minekube API', cli: 'CLI',
+        }
+        const segment = url.pathname.split('/')[1]
+        const productName = products[segment]
+        const product = productName ? segment : 'minekube'
         const lvl0 =
           group ||
-          (url.pathname.startsWith('/blog') ? 'Blog' : url.pathname.startsWith('/changelog') ? 'Changelog' : 'Documentation')
+          (url.pathname.startsWith('/blog') ? 'Blog' : url.pathname.startsWith('/changelog') ? 'Changelog' : 'Minekube')
 
         return helpers.docsearch({
           recordProps: {

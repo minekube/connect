@@ -1,0 +1,203 @@
+---
+title: Proxy bundles
+type: how-to
+description: Program the Velocity proxy in front of your Minecraft servers in TypeScript and Effect - /lobby, kick fallback and routing - swapped on save while players stay connected, on a local dev network.
+---
+
+A proxy bundle is the proxy's behavior: where players land, `/lobby`, what happens when a server kicks them, routing between servers. It is TypeScript and Effect UI in `proxy/`, running inside Velocity, and it is built like a game: rules without the proxy, a proxy half that calls Velocity's own API, and Stories and replays as tests. Saving swaps it while everyone stays connected.
+
+## Create a proxy project
+
+```sh
+mk init my-lobby --proxy
+```
+
+`--proxy` creates a lobby: `/lobby` (and `/hub`) sends players to the lobby, and a kick from another server sends them back to it with an explanation. `--game --proxy` creates both halves in one project, and `mk add proxy` adds a lobby to a game project you already have.
+
+| Path | Holds |
+| --- | --- |
+| `proxy/Lobby.ts` | The rules: `Component.define(...).logic(...)` and the Command declarations. No Java. |
+| `proxy/velocity.ts` | The proxy half: Velocity events and commands to messages, Command implementations, `export default Velocity.make(...)` |
+| `proxy/Lobby.test.ts` | Stories and replays |
+| `recordings/proxy/*.ndjson` | Real sessions from the proxy, replayed by the tests |
+
+## Run the dev network
+
+A proxy bundle runs on the dev network: a relay, a Velocity proxy and two Paper servers on your machine. Start it with `mk server --network --accept-eula`, then run `mk dev .` in the project. [Run the dev network](/games/local-development/dev-network) explains each part and its port.
+
+## The rules
+
+The rules know nothing about Velocity. A player is their UUID in its generated data form, and a server is its name.
+
+```ts title="proxy/Lobby.ts"
+import { Schemas } from "@minekube/velocity-types/schemas";
+import { Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+
+// The lobby's rules, with no proxy in sight: this module imports no Java, so its tests run in Bun.
+// Players are what Velocity identifies them by, `Player.getUniqueId()`, in its generated data form.
+const PlayerId = Schemas["java.util.UUID"];
+
+export const LobbyMessage = UiSchema.TaggedEnum({
+  /** A player ran `/lobby` while on `from` (null between servers). */
+  AskedForLobby: { player: PlayerId, from: Schema.NullOr(Schema.String) },
+  /** A backend kicked a player who was playing on it; the proxy sends them to the lobby. */
+  Kicked: { player: PlayerId, from: Schema.String, reason: Schema.String },
+  /** How a connection to `server` ended. */
+  Connected: { player: PlayerId, server: Schema.String, ok: Schema.Boolean },
+});
+
+/** Moves a player to `server`. */
+export class Connect extends Command.Service<Connect>()("lobby/Connect", {
+  args: { player: PlayerId, server: Schema.String },
+  success: LobbyMessage,
+}) {}
+
+/** Shows a player a line in chat. */
+export class Tell extends Command.Service<Tell>()("lobby/Tell", { args: { player: PlayerId, text: Schema.String } }) {}
+
+export const Lobby = Component.define({
+  name: "Lobby",
+  model: Schema.Struct({
+    /** The server players fall back to: `/lobby` and every kick lead there. */
+    lobby: Schema.String,
+  }),
+  message: LobbyMessage,
+}).logic({
+  init: ($) => $.set({ lobby: "lobby" }),
+  update: {
+    AskedForLobby: ($, { player, from }) =>
+      from === $.model.lobby
+        ? $.run(Tell.make({ player, text: "You are already in the lobby." }))
+        : $.run(Tell.make({ player, text: "Sending you to the lobby." }), Connect.make({ player, server: $.model.lobby })),
+    Kicked: ($, { player, from, reason }) => $.run(Tell.make({ player, text: `${from} kicked you (${reason}). You are back in the lobby.` })),
+    Connected: ($, { player, server, ok }) => ok ? $.model : $.run(Tell.make({ player, text: `${server} is not reachable right now.` })),
+  },
+});
+```
+
+## The proxy half
+
+`Velocity.component(logic).make({ subscriptions })` mounts the rules on the proxy, as `Paper.component` does on a Paper server; `Velocity.mount(...)` and `Velocity.make(...)` make it the bundle. Each Command is a layer that calls Velocity's API through the `VelocityServer` service: `{ proxy, plugin, host }`. Classes are typed from the Velocity API jar (`@minekube/velocity-types`), and values such as UUIDs go through `@minekube/velocity-types/schemas`.
+
+```ts title="proxy/velocity.ts"
+import { fromJava, toJava, Velocity, VelocityServer } from "@minekube/velocity";
+import { Effect, Layer } from "effect";
+import { Connect, Lobby, LobbyMessage, Tell } from "./Lobby.ts";
+
+// The proxy half: Velocity's events and commands become Lobby messages, and the Lobby's Commands call Velocity.
+// `mk dev .` installs this on the dev network's proxy (`mk server --network`) and swaps it on every save.
+// Adventure's text component, named so it does not shadow effect/ui's `Component`.
+const Text = Java.type("net.kyori.adventure.text.Component");
+const NamedTextColor = Java.type("net.kyori.adventure.text.format.NamedTextColor");
+const PlainText = Java.type("net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer");
+const Player = Java.type("com.velocitypowered.api.proxy.Player");
+const RedirectPlayer = Java.type("com.velocitypowered.api.event.player.KickedFromServerEvent$RedirectPlayer");
+
+const uuid = (player: com.velocitypowered.api.proxy.Player) => fromJava("java.util.UUID", player.getUniqueId());
+
+const LobbyProxy = Velocity.component(Lobby).make({
+  subscriptions: ($) => [
+    Velocity.command("lobby", (context) => {
+      const source = context.getSource();
+      if (!(source instanceof Player)) return undefined;
+      const current = source.getCurrentServer();
+      return LobbyMessage.AskedForLobby({ player: uuid(source), from: current.isPresent() ? current.get().getServerInfo().getName() : null });
+    }, { aliases: ["hub"] }),
+    Velocity.event("com.velocitypowered.api.event.player.KickedFromServerEvent", (event) => {
+      const from = event.getServer().getServerInfo().getName();
+      // A kick while joining leaves the player where they were, and one from the lobby itself is Velocity's to handle.
+      if (event.kickedDuringServerConnect() || from === $.model.lobby) return undefined;
+      const reason = event.getServerKickReason();
+      return LobbyMessage.Kicked({
+        player: uuid(event.getPlayer()),
+        from,
+        reason: reason.isPresent() ? PlainText.plainText().serialize(reason.get()) : "no reason given",
+      });
+    }, {
+      // The event's result: where Velocity sends the player. An empty message, because `Kicked` tells them.
+      result: (event, { proxy }) => {
+        const lobby = proxy.getServer($.model.lobby);
+        return lobby.isPresent() ? RedirectPlayer.create(lobby.get(), Text.empty()) : event.getResult();
+      },
+    }),
+  ],
+});
+
+const Commands = Layer.mergeAll(
+  Tell.toLayer(Effect.gen(function* () {
+    const { proxy } = yield* VelocityServer;
+    return ({ player, text }) =>
+      Effect.sync(() => {
+        const target = proxy.getPlayer(toJava("java.util.UUID", player));
+        if (target.isPresent()) target.get().sendMessage(Text.text(text, NamedTextColor.GOLD));
+      });
+  })),
+  Connect.toLayer(Effect.gen(function* () {
+    const { proxy } = yield* VelocityServer;
+    return ({ player, server }) =>
+      Effect.gen(function* () {
+        const target = proxy.getPlayer(toJava("java.util.UUID", player));
+        const registered = proxy.getServer(server);
+        if (!target.isPresent() || !registered.isPresent()) return LobbyMessage.Connected({ player, server, ok: false });
+        const result = yield* Velocity.future(target.get().createConnectionRequest(registered.get()).connect());
+        return LobbyMessage.Connected({ player, server, ok: result.isSuccessful() });
+      }).pipe(Effect.orElseSucceed(() => LobbyMessage.Connected({ player, server, ok: false })));
+  })),
+);
+
+export default Velocity.make(Velocity.mount(LobbyProxy, {}).pipe(Effect.provide(Commands)));
+```
+
+### Commands and events
+
+- **`Velocity.command(name, (context) => message, { aliases })`** registers `/<name>` while the subscription lives. `context.getSource()` is the player or the console; return `undefined` to ignore a run. The command is gone when the revision stops.
+- **`Velocity.event(eventClass, (event) => message, { result, order })`** turns a Velocity event into a message. Velocity waits while `toMessage` runs and the message is handled, so `result: (event, velocity) => ...` can decide the event: it returns what the event's `setResult` takes. For `KickedFromServerEvent`, `RedirectPlayer.create(server, Text.empty())` sends the player there, with an empty component because your own `Tell` explains it. `result` runs only when `toMessage` returned a message.
+- **`Velocity.on(eventClass, handler)`, `Velocity.register(meta, command)`** (any command kind) **and `Velocity.channel(identifier)`** are the Effect forms for code outside a component. All of them end with the revision.
+- **`Velocity.future(completableFuture)`** waits for a future that Velocity completes on its own threads, such as `player.createConnectionRequest(server).connect()`. Its failure is the Java exception.
+
+### Threads
+
+Velocity has no main thread; the runtime gives bundles one, `Minekube Bundles`. Your handlers, your commands and the JS functions you hand to Velocity (a `buildTask` runnable, a `thenAccept` callback, a Brigadier node) all run there. Without a result they are queued; with one, Velocity's thread waits up to a second. JS never runs in parallel, so keep handlers short.
+
+Where a method has overloads for several interfaces, such as `Scheduler.buildTask(plugin, Runnable)` and `(plugin, Consumer)`, name the overload: `scheduler["buildTask(java.lang.Object,java.lang.Runnable)"](plugin, () => ...)`.
+
+## Tests and recordings
+
+`proxy/Lobby.test.ts` tests the rules with Stories, exactly like a game's [tests](/games/testing/):
+
+```ts title="proxy/Lobby.test.ts"
+import { story } from "@minekube/velocity/testing";
+import { Schemas } from "@minekube/velocity-types/schemas";
+import { describe, test } from "bun:test";
+import { Component } from "effect/ui";
+import { Connect, Lobby, LobbyMessage, Tell } from "./Lobby.ts";
+
+const PlayerId = Schemas["java.util.UUID"];
+const alex = PlayerId.make("36532b5e-c442-3dbb-a24c-c7e55d0f979a");
+
+describe("Lobby rules", () => {
+  test("/lobby from another server sends the player to the lobby", () => {
+    story(Lobby, (s) =>
+      s.send(LobbyMessage.AskedForLobby({ player: alex, from: "arena" }))
+        .expectExact(Tell.make({ player: alex, text: "Sending you to the lobby." }), Connect.make({ player: alex, server: "lobby" }))
+        .resolve(Tell, Component.noop)
+        .resolve(Connect, LobbyMessage.Connected({ player: alex, server: "lobby", ok: true })));
+  });
+
+  test("/lobby in the lobby only says so", () => {
+    story(Lobby, (s) =>
+      s.send(LobbyMessage.AskedForLobby({ player: alex, from: "lobby" }))
+        .expectExact(Tell.make({ player: alex, text: "You are already in the lobby." }))
+        .resolve(Tell, Component.noop));
+  });
+});
+```
+
+The proxy records every revision in its `plugins/minekube/recordings/<bundle>/`. Copy a recording into `recordings/proxy/`, and `bun test` replays it through your current rules with `decodeRecording` from `@minekube/velocity/testing`.
+
+## Rules for a proxy bundle
+
+- **Velocity's API as it is**, like Paper's in a game. No wrappers.
+- **No plugin code.** A proxy feature is a bundle. If Velocity's API cannot do it from TypeScript, report the missing capability to Minekube.
+- **The rules import no Java.** `proxy/velocity.ts` is the only file that touches Velocity.

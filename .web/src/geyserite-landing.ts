@@ -70,7 +70,7 @@ const setups = {
     {icon: 'network', title: 'Gate', text: 'Built in. Set `bedrock: true`, and Gate downloads Geyserite and starts it.', href: '/gate/bedrock'},
     {logo: '/images/logos/terminal.svg', title: 'Any other Java server', text: 'Run the program next to it, on Linux, Windows or macOS.', href: '/geyserite/standalone'},
     {logo: '/images/logos/docker.svg', title: 'Docker and Kubernetes', text: 'A small image for x86 and ARM, with health checks.', href: '/geyserite/containers'},
-    {logo: '/images/logos/minekube-96.webp', title: 'Minekube Connect', text: 'Nothing to install. Bedrock players already join at your Connect address.', href: '/guide/bedrock'},
+    {logo: '/images/logos/minekube-96.webp', title: 'Minekube Connect', text: 'Nothing to install. Bedrock players already join at your Connect address.', href: '/connect/bedrock'},
   ],
 }
 

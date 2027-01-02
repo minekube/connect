@@ -11,7 +11,7 @@ export const onRequest = defineRouteMiddleware((context) => {
     route.toc = undefined
   }
   // The docs overview uses a wide layout like a docs home page, without the outline.
-  if (route.id === 'guide') route.toc = undefined
+  if (route.id === 'connect/overview') route.toc = undefined
   // Headings may carry a <Badge> ("Required", "Optional", ...); the outline shows only the heading text.
   if (route.toc) {
     const badges = [...(route.entry.body ?? '').matchAll(/^#{2,4} .*?<(?:Badge[^>]*|span class="mk-badge[^"]*")>([^<]+)<\/(?:Badge|span)>/gm)].map((m) => m[1].trim())

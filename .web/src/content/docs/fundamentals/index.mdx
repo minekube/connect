@@ -1,0 +1,57 @@
+---
+title: Minekube platform overview
+type: overview
+description: Minekube is one platform in three parts that work together - Connect makes servers reachable and groups them into networks, Games runs your TypeScript code on them, and Minekube Cloud runs the servers on the Akua platform.
+---
+
+Minekube is the Cloudflare for Minecraft: one platform in three parts, Connect, Games and Cloud. Each works on its own, and they are built to work together. Each part is a group of products, such as Networks and Relays in Connect, and [Products](/products) lists them all. [Minekube concepts](/fundamentals/concepts) explains each central term, such as networks, instances, bundles and deployments, on a page of its own.
+
+| Product | What it does | Start here |
+| --- | --- | --- |
+| **[Connect](/connect/overview)** | Makes Minecraft servers reachable without an open port, with a public address and DDoS protection. Its next generation, in the Minekube plugin, groups servers into [networks](/networks/) with labels and selectors. | [Connect quick start](/connect/quick-start), or [networks](/networks/get-started) in preview |
+| **[Games](/games/overview)** | Runs your games and network code, written in TypeScript and Effect against Paper's and Velocity's own APIs, inside the servers. You and your coding agent change them while players stay connected, and every session is recorded. | [Games quick start](/games/quick-start) |
+| **[Minekube Cloud](/cloud/)** | Runs your servers on the Akua platform, on your machines or ours, from a free trial server to your own Kubernetes cluster. | [Paper quick start](/cloud/servers/paper-quickstart) |
+
+## Who it's for
+
+Players, game developers, server and network owners, hosting companies, plugin and SDK authors, self-hosters and AI agents each take their own path through the platform. [Who it's for](/fundamentals/paths/) shows each path with its products and first steps.
+
+## How they fit together
+
+The Minekube plugin is the one piece that runs on your servers, on Paper and on Velocity. It carries both Connect's connector and the Games runtime.
+
+1. **You build a game with Games** on a dev server on your own machine. `mk dev` swaps every save into the running server. The Minekube API and relay run on your machine too, with the same API as Minekube's, so every step below works locally first.
+2. **Connect makes servers members of a network.** Each server joins with its own key and gets labels, such as `stage=lobby`. Players reach the network's address through relays, so no server needs an open port.
+3. **You deploy the game to the network.** `mk deploy` uploads a version and points a label selector at it, and every server whose labels match swaps it in. See [Deploy a version](/deployments/deploy).
+4. **Minekube Cloud runs the servers**, if you do not run them yourself. A server you run there with the Minekube plugin joins your network and runs your deployed bundles like any other.
+
+```text
+   your machine                     your network
+ ┌──────────────┐  mk deploy    ┌──────────────────────────────┐
+ │  game code   │ ────────────▶ │ Minekube API: keys, labels,  │
+ │  mk dev      │               │ versions per selector        │
+ └──────────────┘               └──────────────┬───────────────┘
+                                               │ bundles
+ players ──▶ relay ──▶ servers with the Minekube plugin
+                       (on Minekube Cloud, or anywhere else)
+```
+
+## Use one, or all three
+
+- **Only Connect:** put any server online with the Connect plugin, or build a network of servers with the Minekube plugin. You write no code.
+- **Only Games:** develop on your own machine, and run the game on any Paper server with the Minekube plugin. The plugin runs every bundle in its `games` folder.
+- **Only Minekube Cloud:** run a ready server or your own Package, with the Connect plugin for a public address.
+- **All three:** build with Games, deploy to a Connect network, and run the servers on Minekube Cloud.
+
+## Take ours, or bring your own
+
+You need to bring nothing: the platform as Minekube runs it works right away. At every layer you can use your own instead, and the layers are independent:
+
+- **Players:** the Minekube hub and the [shared layer above networks](/philosophy#the-shared-layer-above-networks), or your own network on its own.
+- **Servers:** Minekube Cloud, or your own servers anywhere.
+- **Reachability:** Minekube's relays, or [your own relay](/relays/self-host).
+- **The platform:** the Minekube API, or a fork of the whole stack.
+
+Every capability is an HTTP API first. The `mk` CLI only calls that API, and `vite.config.ts` declares what belongs to a project, so you, your scripts and your coding agent can do the same things, against Minekube or against your own Minekube API.
+
+The platform is open source under the MIT license. See [Open source](/fundamentals/open-source). [How we build Minekube](/philosophy) explains the principles behind these choices, including your own backend on Cloudflare Workers, which is in progress.

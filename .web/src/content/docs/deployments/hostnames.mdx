@@ -1,0 +1,37 @@
+---
+title: Hostnames and custom domains
+type: concept
+description: "Players reach a network at <network>.g.minekube.net and each managed instance at <instance>.<network>.g.minekube.net. Planned: hostnames a deploy target names, such as arena.my-network.g.minekube.net, and custom domains through a CNAME the Minekube API has checked."
+---
+
+A network has an address of its own, and so does each of its managed instances. Hostnames that point at a deploy target's servers, and your own domains, are planned.
+
+| Address | Leads to | Status |
+| --- | --- | --- |
+| `<network>.g.minekube.net` | One of the network's entry instances, labelled `minekube.com/entry=true` | Built |
+| `<instance>.<network>.g.minekube.net` | That managed instance, woken if it sleeps | Built |
+| `<hostname>.<network>.g.minekube.net` from a target's `hostnames` | The servers the target's selector picks | Planned |
+| Your own domain, by CNAME | The network | Planned |
+
+A relay you run yourself uses the domain it is configured with (`MINEKUBE_NETWORK_DOMAIN`, see [Relay configuration](/relays/configuration)).
+
+## A managed instance's address
+
+Every [managed instance](/games/write/instances) is reachable at its own address, `<instance>.<network>.<domain>`, without any configuration. The instance name is a DNS label for that reason. A fixed instance `smp` in the network `play` is `smp.play.g.minekube.net`. A player who types it lands on that server, and if the server sleeps, the relay holds the login at "Logging in..." while the instance wakes. Joined servers, which run elsewhere and joined the network by their key, have no address of their own.
+
+## Planned: hostnames of a target
+
+`hostnames: ["arena"]` in a target will make `arena.<network>.g.minekube.net` lead to the servers of the target's selector. If another project in the network claims the same hostname, the Minekube API refuses instead of overwriting it.
+
+`vite.config.ts` already takes `hostnames` and `domains` in a target, so your configuration keeps its shape. Until they are built, `mk deploy`, `mk versions deploy` and `mk rollback` stop with `not yet supported` for a target that has them, instead of ignoring them.
+
+## Planned: custom domains
+
+The Minecraft handshake carries the hostname the player typed, so a CNAME to the network's hostname is enough. Before it routes a domain, the Minekube API will check that the domain belongs to the network with a DNS record, as Cloudflare does, and the relay will then map the domain to the network.
+
+Until then, Connect's [custom domains](/connect/domains) work for servers on Minekube Connect.
+
+## Related
+
+- [Entry and routing](/networks/concepts/entry-and-routing): how the relay picks a server.
+- [Vite plugin and configuration](/games/configuration/vite-plugin): where targets and fixed instances are declared.

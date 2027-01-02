@@ -1,0 +1,156 @@
+---
+title: Write a host
+type: how-to
+description: Run a network's managed instances on your own infrastructure with @minekube/host - say what you serve, reconcile one instance, list what you hold and report what you see; Host.run keeps it in step with the Minekube API and serves the networks that grant it, live.
+---
+
+A host runs the managed instances of the networks that granted it: on a hoster's API, a Kubernetes cluster, a container platform or plain processes. `@minekube/host` does the protocol. You write the four things only your host knows:
+
+| Part | What it does |
+| --- | --- |
+| `capabilities` | The platform versions and classes you serve. The API refuses an instance whose spec you do not serve, with `Unsupported`. |
+| `reconcile` | Makes one instance as wanted: running, stopped, or gone. |
+| `inventory` | Lists every instance you hold, running or not. |
+| `observe` | A `Stream` of what you see happen to your instances: started, running, stopped, failed. |
+
+`Host.run` does the rest. It learns which networks grant your host from the API, keeps one WebSocket per network, reconciles each instance in its own queue with backoff, posts what you observe in batches for each network, and removes instances the API no longer assigns to you.
+
+`@minekube/host` is in the [Minekube repository](https://github.com/minekube/minekube) and not on npm yet. The process host in `mk` (`tools/minekube-cli/host.ts`) is a complete example.
+
+## Before you start
+
+- An admin of the Minekube API grants your host to each network it serves, with limits: `mk hosts grant <host> --network <network> --max-running 4 --max-memory-mib 8192`. An API can also name a default host, which it grants each account's first network on its own, with its first instance (`MINEKUBE_DEFAULT_HOST`), unless that host's grant of the network was ever changed before. Your host learns of each grant and revoke while it runs, with no restart or deploy. `mk hosts list --host <host>` shows the networks that grant it.
+- Your host shows a bearer token whose subject is the host's id, signed by an operator with the role `host`. A Kubernetes host uses a projected service-account token.
+
+## Say what you serve
+
+```ts title="src/host.ts"
+import { Host, HostError } from "@minekube/host";
+import { Effect, Stream } from "effect";
+
+export const host = Host.make({
+  capabilities: { versions: { paper: ["26.3"], minestom: [] }, classes: [], memorySnapshot: false },
+  reconcile: (network, instance, enroll) => reconcileServer(network, instance, enroll),
+  inventory: listServers,
+  observe: serverEvents,
+});
+```
+
+`classes` are classes of your own, like Kubernetes storage classes, that a spec names in `class`. `memorySnapshot` says whether your host can snapshot a running server's memory, for later use.
+
+## Reconcile one instance
+
+`reconcile` gets the network, the instance as wanted, and `enroll`. `instance.desired` is one of these:
+
+| `desired` | What you do |
+| --- | --- |
+| `Running` | Start the server of `instance.spec` for this generation, unless it runs already. Mount its volumes. |
+| `Stopped` | Stop the server gracefully. Keep its volumes and its key. |
+| `Gone` | Stop the server and remove everything of it but its volumes. A `Gone` instance has no spec. |
+
+Make `reconcile` idempotent for each network, name and generation. `Host.run` calls it again after each failure, with backoff, and for every instance after it reconnects. Only the newest desired state of an instance is reconciled: a change that comes while one fails replaces it. A reconcile that takes longer than `reconcileTimeout` (5 minutes unless you set it in `Host.make`) counts as failed.
+
+`Host.run` drops a `Gone` for a generation older than the newest the API assigned. A `Gone` can still reach you after a newer generation started on your side, so check the generation you hold before you remove anything.
+
+A new `generation` means a new spec. Replace the server and keep its volumes.
+
+The network decides who may join, so start a new server with Paper's allowlist off (`white-list=false` in `server.properties`). New Paper servers turn it on.
+
+```ts
+const reconcileServer = (network: string, instance: Host.Wanted, enroll: Host.Enroll) =>
+  Effect.gen(function* () {
+    if (instance.desired === "Gone") return yield* removeServer(network, instance.name);
+    if (instance.desired === "Stopped") return yield* stopServer(network, instance.name);
+    if (instance.enroll) {
+      const { token } = yield* enroll();
+      yield* writeJoinToken(network, instance.name, token);
+    }
+    yield* startServer(network, instance.name, instance.spec);
+  });
+```
+
+Fail with `HostError` when you cannot do it now. `Host.run` logs the reason and tries again. When the instance cannot run on your host at all, observe it `Failed` with a reason instead, such as `Unsupported`, `Unschedulable`, or `EulaNotAccepted` for a Paper server whose EULA you have not accepted.
+
+## Let the server's key join
+
+A managed instance's server joins the network with a key of its own. Its first join shows a one-time token:
+
+- `instance.enroll` is `true` while the API has no key bound for this generation. Call `enroll()` unless you hold an unexpired token for this generation, write the token to a file, and set that file as `join.token` in the server's `connector.json`. The connector reads it again on each try.
+- Write the token file whole: to a file of its own with mode 600, then rename it into place. Never put the token in an environment variable or a log line.
+- A token lets one key join for 15 minutes, until `expiresAt`, or until a key joined with it. A new `enroll()` voids the last token.
+- Re-key only when the key is known lost: the API has a key bound (`instance.member`, its id) and the server's key file is gone, because its volume or disk is gone. Call `enroll({ rekey: instance.member })`. The API lets that key go and the token lets a new key in. A `rekey` that names another key is refused with 409 `Conflict`. After a re-key, the API sends the instance with `enroll: true`: the token you just got is enough. Never re-key a server that still has its key.
+
+The key lives in the server's data directory, so it outlasts a stop only on a volume at `/data`.
+
+## List what you hold
+
+`inventory` lists every instance you hold, running or not, with the network and the generation it was made for. `Host.run` compares it with what the API assigns, to find orphans: instances the API no longer assigns to you.
+
+`Host.run` removes an orphan only when the API says so. A fresh `Snapshot` of its network must leave it out, or the network must answer your observations with 403 and `{ "_tag": "NotGranted", "network": … }`. A 5xx, a timeout, a lost socket or a 403 without that body, as a proxy in between might answer, never removes anything.
+
+An instance in a message that `Host.run` cannot read, such as one with a field of a newer API, is skipped with a warning and never taken for an orphan.
+
+## Report what you see
+
+`observe` is a `Stream` of `{ network, observed: { name, generation, state, reason? } }`. Post every state change you see, in order:
+
+| State | When |
+| --- | --- |
+| `Starting` | The server is starting. |
+| `Running` | The process or container runs. The API marks the instance `Ready` once its server joined and runs its bundles. |
+| `Stopped` | The server stopped. An instance is `Stopped` only once you observe it. |
+| `Failed` | The server failed, with a `reason`: `CrashLoop`, `Unschedulable`, `Unsupported` and others. |
+
+`Host.run` observes `Gone` itself after a successful `Gone`. Only observations of an instance's current generation count. A network that does not take observations holds up no other network's. A batch the API refuses for good, with a 4xx other than 408 or 429, is dropped with a warning.
+
+## Run it
+
+```ts title="src/main.ts"
+import { BunHttpClient, BunRuntime, BunServices, BunSocket } from "@effect/platform-bun";
+import { Host } from "@minekube/host";
+import { Effect } from "effect";
+import { host } from "./host.ts";
+
+Host.run(host).pipe(
+  Effect.provide(Host.layer({ api: "https://api.example.com", token: Host.tokenFile("/run/secrets/host-token") })),
+  Effect.provide([BunHttpClient.layer, BunSocket.layerWebSocketConstructor, BunServices.layer]),
+  BunRuntime.runMain,
+);
+```
+
+- `token` is read again for each request and socket, so a token file that rotates needs no restart.
+- Without `networks`, `Host.layer` serves the networks that grant your host, as `Host.grantedNetworks` says them. A grant opens a socket to its network while the host runs. A revoke closes it, unless your host still holds instances there: then the socket stays until that network has said which of them are orphans.
+- `networks` limits it to the networks you name: an array, or a `Stream` of the whole set each time it changes. `Host.run` opens and closes sockets as the set changes, and keeps a socket to every network it still holds an instance of.
+
+## Serve the networks that grant you
+
+`Host.grantedNetworks({ api, token })` is a `Stream` of the names of the networks that grant your host, as a whole set each time it changes. It is what `Host.layer` serves without `networks`, so you can filter it and pass the result as `networks`.
+
+`Host.grants({ api, token })` is the same with each network's grant: `{ network, grant: { maxRunning, maxMemoryMiB, maxVolumeMiB, maxInstances?, egress?, sleepAfterSeconds? } }`. It says again when a grant changes. Use it to hold each network to its grant on your side as well, such as a Kubernetes `ResourceQuota` per network. The API refuses an `ensure` past a grant with `OverQuota` anyway. `egress` is `limited` unless an admin opened it (`mk hosts grant --egress open`): a network whose code you do not trust. What each means is yours to decide; Cloud Games keeps a limited network to the web's ports at 10 Mbit/s. `sleepAfterSeconds` is the API's to hold: it stops a server no player was on for that long, and a join starts it again.
+
+Both take two more options:
+
+- `capacity: { maxRunning, maxMemoryMiB, maxVolumeMiB }` is what your host keeps for the grants of admins. It is sent with each read, and the API then refuses an admin's grant that would take the sum of those grants past it, with 409 `Conflict`. Grants the API gives on its own, a default host's, do not count: they come with `free: true`. Keep a share of your machines for them and hold them to it when you start a server, and fail the start with `Unschedulable` past it. With `freeVolumeMiB` you say the volumes of that share: the API gives free grants only while their `maxVolumeMiB` add up to at most it, and tells a new network free hosting is full past it. The relay tells the player the network is full. Pass an `Effect` as `capacity` for room that changes, such as volumes you keep for a network that left: it is read anew for each read.
+- `status` hears how the API answered each read: `Refused`, with the reason, for a token it does not take (401 or 403), which is also logged as an error, and `Answered` again after. Show it in your host's health, as Cloud Games' readiness does.
+
+`Host.layer` takes the same `capacity`, and `resync`: a `Stream` of networks to reconcile again, each as it comes. Name a network there after its grant changed, so instances past the new grant are seen to: its socket opens anew, and its `Snapshot` reconciles every instance.
+
+```ts
+const playOnly = Host.grantedNetworks({ api, token }).pipe(Stream.map((networks) => networks.filter((network) => network.startsWith("play-"))));
+
+Host.layer({ api, token, networks: playOnly });
+```
+
+Both streams never fail. A request that fails is asked again with backoff, with a warning, and the set stays as it was meanwhile.
+
+## How it talks to the API
+
+The host learns which networks grant it from `GET /v1/hosts/self/networks`, with its token: `{ resourceVersion, networks: [{ network, grant, free? }], capacity? }`. With `?resourceVersion=<n>`, it is a long-poll: it answers once the set or a grant in it changes, or after `wait` seconds, at most 25. `resourceVersion` only grows, also across a restart of the API's state. With `maxRunning`, `maxMemoryMiB` and `maxVolumeMiB`, all three, the host says its capacity, which the answer repeats; `freeVolumeMiB` with them says the volumes of its free share. A host reads only its own networks: the host is the token's subject. It may ask 100 times in 10 seconds; past that the API answers 429 with `Retry-After`.
+
+For each network, `Host.run` opens `GET /v1/networks/<network>/host` as a WebSocket with the host's token. It sends `Capabilities` first. The API answers with a `Snapshot` of every instance it assigns to the host, then a `Changed` for each change. The host writes back over HTTP: `POST /v1/networks/<network>/instances/<name>/enrollments` for a token, and `POST /v1/networks/<network>/observations` for what it saw.
+
+## Related
+
+- [Start servers from code](/games/write/instances): managed instances from a bundle, and fixed ones in `vite.config.ts`.
+- [`mk hosts`](/cli/#mk-hosts): grant a host to a network, list the grants of a network or a host, revoke one.
+- [`mk daemon`](/cli/#mk-daemon): the process host, with `--host`.

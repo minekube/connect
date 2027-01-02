@@ -1,12 +1,12 @@
-# Connect Docs Agent Notes
+# minekube.com Agent Notes
 
-This package builds the public Connect documentation and blog with Astro
+This package builds minekube.com, the website of Minekube and the docs of all its products, with Astro
 Starlight and uses the canary-first Cloudflare Workers Static Assets deployment procedure
 in [README.md](README.md).
 
 ## Scope
 
-- Source pages live under `src/content/docs/` (`guide/`, `gate/`, `blog/`, `changelog/`);
+- Source pages live under `src/content/docs/` (one folder per product, `blog/`, `changelog/`);
   theme overrides and components under `src/components/`, markdown extensions
   in `src/plugins/markdown.mjs`, feeds and LLM routes in `src/pages/`, static
   files in `public/`.
@@ -17,7 +17,7 @@ in [README.md](README.md).
   When a heading is renamed, keep its old id as an empty `<a id="old-id"></a>` at the
   end of the heading line (`src/plugins/llms.ts` strips these from the `.md` routes);
   those empty anchors are links people still use, not leftovers. Removed or renamed
-  pages need a 301 in the `worker.mjs` redirect map for Worker-first paths (`worker.config.mjs`) or in `public/_redirects` for static paths.
+  pages need an entry in `moved.mjs`, which `worker.mjs` answers with a 301, and a line in `scripts/fixtures/old-urls.txt`.
 - `/gate/` has the docs of Gate. `gate.minekube.com` redirects its old pages here (table in the Gate repository,
   `.web/redirects.mjs`), so a page or heading that goes away here needs a redirect or an old anchor too.
   Files of the Gate repository that pages show (`<!--@include: @gate/config.yml-->`) are copies in `src/gate-files/`:
@@ -31,8 +31,8 @@ When changing RSS or other static-file navigation:
 - Prefer a real browser click test over HTML inspection alone.
 - Verify local built output, the isolated Worker canary, and production when
   the task is production-facing.
-- Confirm `https://connect.minekube.com/feed.rss` and
-  `https://connect.minekube.com/changelog.rss` return
+- Confirm `https://minekube.com/feed.rss` and
+  `https://minekube.com/changelog.rss` return
   `content-type: application/rss+xml`.
 - Confirm visible RSS controls land on their corresponding `.rss` URL, not a
   `.rss.html` route.
@@ -72,7 +72,7 @@ Two things in those files are load-bearing, not style:
 
 `src/pages/changelog.rss.ts` emits a second feed at `/changelog.rss` from
 `changelog/20*.md`. The retired `/guide/changelog` route 301s from
-`public/_redirects` and `worker.mjs`. `scripts/check-docs.mjs` guards the content contract,
+`worker.mjs` (`moved.mjs`). `scripts/check-docs.mjs` guards the content contract,
 and `scripts/check-changelog-layout.mjs` uses real Chrome geometry to guard the
 Cloudflare-style entry-by-entry rail, seamless segment/node alignment, sticky
 entry-date boundaries, filtering, and the rail-free mobile layout. Do not
@@ -88,6 +88,7 @@ bun install --frozen-lockfile
 bun run check:docs
 bun run build
 bun run check:links
+bun run check:old-urls
 bun run test:worker
 bun run check:changelog-layout
 ```

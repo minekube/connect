@@ -10,9 +10,15 @@ const author = z.union([
 
 export const collections = {
   docs: defineCollection({
-    loader: docsLoader(),
+    // The page of supported client versions is written by a bot into the old folder of these docs (guide/), where its
+    // workflow also checks it, and is published with Connect's other pages. Every other page's address is its path.
+    loader: docsLoader({
+      generateId: ({entry}) => entry.replace(/^guide\/(?=supported-versions\.md$)/, 'connect/').replace(/\.mdx?$/, '').replace(/\/index$/, ''),
+    }),
     schema: docsSchema({
       extend: z.object({
+        // the page's content type, as in Cloudflare's docs: every page has one shape (the Games docs set it on every page)
+        type: z.enum(['overview', 'get-started', 'how-to', 'concept', 'reference', 'tutorial', 'example', 'navigation', 'troubleshooting', 'faq']).optional(),
         // shown next to the page title
         titleBadge: z.object({text: z.string(), type: z.string().default('tip')}).optional(),
         // the logo next to the title, a file of public/images/logos without .svg

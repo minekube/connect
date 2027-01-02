@@ -1,0 +1,88 @@
+---
+title: Sleep and wake
+type: concept
+description: Why a sleeping server is simply stopped, why only a login wakes it, why the relay holds the player at "Logging in…" instead of sending them to a waiting room, and how its deadlines were chosen.
+---
+
+A server that nobody plays on should cost nothing, and the next player should not have to know it was asleep. These are the decisions that make that work. How to use it is in [Sleep when empty](/games/write/sleep).
+
+## Sleeping is stopping
+
+**What we chose.** A sleeping instance is a stopped one: its server process ends, and its volume, its key and its membership in the network stay. Waking starts a new process with the same world and key, so the server joins again quietly, without a new token.
+
+**Alternatives.** Keep idle servers running at low priority, or snapshot the memory of a running server and restore it, with CRaC or a microVM.
+
+**Why.** Most of the cost of an idle server is its memory, and stopping it frees all of it. Every host can stop and start a server: a Kubernetes StatefulSet scaled to 0, a process, a hosting panel's stop button. A memory snapshot would wake faster, but restoring a JVM in about a second is unproven, and a snapshot only shares part of its memory with others because of the garbage collector.
+
+**What we accept.** Waking is a cold start: about 40 s for Paper and about 15 s for Minestom on our cluster today. Hosts can announce memory snapshots as a capability (`memorySnapshot`), for later.
+
+## Only a login wakes
+
+**What we chose.** A player's login wakes a stopped instance whose labels match the address they joined. A server list ping never does. The relay asks the API to wake only when the route says the network has a sleeping instance a wake would help, and the API wakes it only within the network's grant. An instance with `wake: "manual"` never wakes this way.
+
+**Alternatives.** Wake on any connection, including pings, or require code to start every server.
+
+**Why.** Scanners ping every Minecraft address on the internet, and the server list pings on its own when a player opens it. Waking on those would keep servers up for nobody. A login is a person who wants to play. Waking on it needs no code, so a new project sleeps and wakes from its first deploy.
+
+**What we accept.** A server list shows "Starting…" while an instance wakes, and no player count. To start a server before anyone joins, such as for an event at a set time, call `set` from code or a schedule.
+
+## The relay holds the login
+
+**What we chose.** When a login reaches an instance that is starting, the relay keeps the connection open. It reads the player's Login Start and keeps it, at most 4 KiB. Every 10 seconds it sends a Login Plugin Request on the channel `minekube:hold`, which no client knows. The client answers "not understood", and each answer restarts its 30-second read timeout. Once the instance is ready and the last query is answered, the relay opens the stream to the server and passes on the handshake and the Login Start. The server sees an ordinary login. The player sees "Logging in…" and joins without doing anything.
+
+**Alternatives.**
+
+- Disconnect the player with "The server is starting, join again in a minute".
+- A waiting-room server that takes the player first and sends them on when the instance is ready.
+- A proxy that completes the login itself and holds the player in the game.
+
+**Why.**
+
+- Nobody has to join twice. A message that asks players to rejoin loses some of them.
+- It works for every client from 1.13 on, with no mod.
+- The relay stays a relay. It reads only the handshake and the Login Start, before any encryption. The real server still does the login, Mojang's check included, so the relay never sees the encrypted session and cannot act as the player.
+- There is no extra server to run or scale for a moment that lasts seconds.
+
+**What we accept.** The player sees only "Logging in…", with no progress or reason. A held connection costs the relay a little memory, so holds are bounded: 200 per network, 2,000 per relay, and 8 per address (an IPv6 address counted by its /64), because players behind one carrier NAT or at one LAN party share an address.
+
+## No waiting room yet
+
+**What we chose.** v0 has no room where a waiting player sees text, a queue position or other players. When a network cannot place a player, the relay ends the login with a message in plain words: the network is full, it has no host, or its server keeps crashing or did not start in time.
+
+**Alternatives.** A waiting room in the configuration phase, which can show a dialog on 1.21.6 and newer and hand the player on with `Transfer` on 1.20.5 and newer.
+
+**Why.** A waiting room has to finish the login itself and then speak the configuration protocol of every version it supports. That is a different, larger piece of the relay than the hold, and it only works on recent clients. The hold covers what matters first, a start that takes seconds to a minute, for every client since 1.13.
+
+**What we accept.** Long waits and queues are not possible yet. A waiting room with text, keep-alives, `Transfer` and queues is planned.
+
+## The deadlines
+
+**What we chose.**
+
+- **A held player: 120 s**, then a message to try again. That is about 1.8 times the slowest start we measured on our cluster: a new Paper server on a machine that first downloads its image.
+- **A client before 1.13: 30 s.** Such a client answers no queries, so nothing resets its own 30-second read timeout.
+- **An unanswered query: 5 s.** A client that stops answering has gone, so the hold ends instead of waiting out the deadline.
+- **`startWithin`, until an instance must be `Ready`: 180 s by default.** It is above the relay's 120 s, so a slow start never fails a player who is still held, and still short enough that a server that never joins fails within 3 minutes.
+
+**Alternatives.** Shorter deadlines that fail fast, or no deadline at all.
+
+**Why.** The values come from measured starts, not guesses. They were set after timing real logins through our relay, for Paper and Minestom, with and without a world on a volume and with a new image to download.
+
+**What we accept.** A player whose instance cannot start waits up to two minutes before hearing so. A shorter `startWithin` is yours to set, as long as it leaves room for the slowest start.
+
+## One wake per hostname
+
+**What we chose.** When many players join a sleeping network at once, one login per hostname asks the API to wake an instance, and the others wait for its answer. All holds for one hostname share one route poll every 500 ms.
+
+**Alternatives.** Every held login polls and asks to wake on its own.
+
+**Why.** A sleeping network is exactly where a burst arrives at once: a stream ends, a link is shared. A hundred logins asking to wake would cost a hundred API calls for one answer and could each count against the network's rate limit. One question per hostname gets the same result.
+
+**What we accept.** Holds for one hostname move together. A route that says nothing is starting ends a hold only on the third such answer in a row, so one stale answer does not drop the players.
+
+## Related
+
+- [Sleep when empty](/games/write/sleep)
+- [How Cloud Games runs instances](/cloud/hosts/cloud-games)
+- [Managed instances](/cloud/design/instances)
+- [The relay](/networks/design/relay)

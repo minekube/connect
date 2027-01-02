@@ -1,0 +1,41 @@
+---
+title: Limits
+type: reference
+description: The fixed limits of a Minekube network - network and instance names, reserved names, instances per network, invites, claim codes, labels and selectors, reports and the connector's Java version - each with the file it is set in.
+---
+
+These limits are constants in the source code. Each row names the file it is set in.
+
+## Names and members
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Network name | A DNS label: lowercase letters, digits and `-`, 1 to 63 characters, not starting or ending with `-` | `packages/network/src/Registry.ts` (`NetworkName`) |
+| Reserved network names | `play`, `hub`, `registry`, `relay`, `relays`, `www`, `api`, `app`, `login`, `auth`, `admin`, `minekube`, `status`, `docs`, `mail`, `default`. An account cannot create them | `packages/network/src/Registry.ts` (`reservedNetworks`) |
+| Addresses | Players reach a network at `<network>.<domain>` and a managed instance at `<instance>.<network>.<domain>`: `g.minekube.net` at Minekube | `apps/relay/src/lib.rs`, `infra/network.run.ts` |
+| Managed instances per network | 500, running or not. See [Games limits](/games/platform/limits#managed-instances) | `packages/network/src/Instances.ts` |
+| Joined servers per network | No limit | |
+| Offline | A member whose control channel is silent for 30 s is offline | `apps/api/src/Instances.ts` |
+| Status report | The connector reports its load every 10 s | `packages/connector/src/control.rs` |
+
+## Joining
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Invite lifetime | 1 hour by default, 60 s to 7 days. `mk network invite --hours` takes 1 to 168 | `packages/network/src/Registry.ts` (`InviteRequest`) |
+| Unused invites per network | 100; more are refused with `Forbidden` | `apps/api/src/Api.ts` |
+| Claim code | 8 characters, valid 15 minutes, then a new one follows | `apps/api/src/Instances.ts` |
+| Signed requests of a server | Accepted within 60 s of the time they carry | `apps/api/src/Api.ts`, `packages/network/src/Registry.ts` |
+| Java for the connector | 22 or newer. On an older Java, the Paper plugin logs a warning and runs without the connector | `apps/paper-runtime` |
+
+## Labels and selectors
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Label keys and values | No length limit where you set them. A selector names keys and values of at most 63 characters (alphanumeric at both ends, `-`, `_` and `.` between), with a DNS prefix of at most 253 characters | `packages/network/src/LabelSelector.ts` |
+| System labels | Keys under `minekube.com/` are the Minekube API's. Invites, trust rules and instances may set only `minekube.com/entry` | `packages/network/src/Registry.ts` (`GrantableLabels`) |
+
+## Related
+
+- [Relay limits](/relays/limits): how many logins the relay holds while an instance wakes.
+- [Minekube API limits](/api/limits): the rate limit and the API's errors.

@@ -118,7 +118,7 @@ The median of at least three runs, on a Hetzner CCX43 with 4 processors for each
 
 You can join, build, fight, trade, craft, ride and chat, from Bedrock 26.40 to 26.71. Skins, maps, scoreboards, forms, resource packs, [Floodgate](https://geysermc.org/wiki/floodgate/), and custom items and blocks with Geyser's mapping files work as you know them. It speaks to Java 26.4 servers. For other Java versions, put [ViaVersion](https://github.com/ViaVersion/ViaVersion) or ViaBackwards on the server.
 
-We use it ourselves: since December 29, everybody who joins a server through [Minekube Connect](https://connect.minekube.com) from Bedrock plays through Geyserite.
+We use it ourselves: since December 29, everybody who joins a server through [Minekube Connect](/connect/) from Bedrock plays through Geyserite.
 
 There is one good reason to stay with Geyser: **you use extensions**, or plugins that talk to Geyser's Java API. They need Geyser in the same Java. The most popular extensions are [built in](/geyserite/extras), and much of what others do has [another way](/geyserite/custom-content#extensions) in Geyserite.
 

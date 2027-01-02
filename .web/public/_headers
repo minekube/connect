@@ -10,45 +10,8 @@
   Link: </llms.txt>; rel="llms-txt", </llms-full.txt>; rel="llms-full-txt"
   X-Llms-Txt: /llms.txt
 
-# Cloudflare derives HTML MIME types from the uploaded .html assets. Keep
-# these rules exact: wildcard HTML rules also match generated .md routes and
-# Cloudflare joins duplicate Content-Type values instead of overriding them.
-/
-  Content-Type: text/html; charset=utf-8
-
-/blog/
-  Content-Type: text/html; charset=utf-8
-
-/blog/gate-api
-  Content-Type: text/html; charset=utf-8
-
-/blog/gate-lite
-  Content-Type: text/html; charset=utf-8
-
-/blog/geyserite
-  Content-Type: text/html; charset=utf-8
-
-/blog/managed-bedrock-support
-  Content-Type: text/html; charset=utf-8
-
-/blog/minekube-ai-support-loop
-  Content-Type: text/html; charset=utf-8
-
-/blog/minekube-browser-apis-agents
-  Content-Type: text/html; charset=utf-8
-
-/blog/minekube-control-plane
-  Content-Type: text/html; charset=utf-8
-
-/blog/vivianite
-  Content-Type: text/html; charset=utf-8
-
-/plans
-  Content-Type: text/html; charset=utf-8
-
-/team
-  Content-Type: text/html; charset=utf-8
-
+# No rules for the type of pages: Cloudflare derives it from the .html files, and worker.mjs adds the charset. A wildcard
+# rule would also match the .md routes, and Cloudflare joins duplicate Content-Type values instead of overriding them.
 /*.css
   Content-Type: text/css; charset=utf-8
 
@@ -57,6 +20,18 @@
 
 /*.jpeg
   cache-control: public, max-age=14400, must-revalidate
+
+/feed.rss
+  Content-Type: application/rss+xml; charset=utf-8
+
+/changelog.rss
+  Content-Type: application/rss+xml; charset=utf-8
+
+/install
+  Content-Type: text/plain; charset=utf-8
+
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8

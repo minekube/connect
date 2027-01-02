@@ -1,0 +1,64 @@
+---
+title: Local works like remote
+type: concept
+description: Why mk dev runs the same Minekube API, relay and host protocol on your machine as Minekube runs in production, instead of a mock, and what still differs.
+---
+
+What you try on your machine should be what runs for players. These are the decisions behind that, and the places where local and remote still differ.
+
+## The same API, relay and host, on your machine
+
+**What we chose.** `mk dev` in a project with `instances` runs the real pieces locally:
+
+- **The Minekube API** from the same source, in workerd, Cloudflare's open-source Workers runtime, with local state and no Cloudflare account.
+- **The relay**, the same Rust program that runs in production, where players join.
+- **A host**, the process host in `mk`, built on the same `@minekube/host` SDK as Cloud Games' host.
+
+A player's login through the local relay wakes a sleeping instance, the relay holds the player, the instance enrolls with a one-time token, and `sleepWhenEmpty` stops it again, exactly as on Cloud Games. Every save builds the bundles and deploys them to the instances, and the running server swaps them while you stay connected. Pointing a project or `mk` at Minekube's API, or at your own, is a URL: `api` in `vite.config.ts`, `MINEKUBE_API` or `--api`.
+
+**Alternatives.**
+
+- A mock of the API with canned answers.
+- A local dev server only, with sleeping, waking and enrollment tried on a staging network.
+
+**Why.**
+
+- A mock agrees with your code by construction and disagrees with production in the details that matter: a race in enrollment, a route that does not wake, a token that expires. With the real pieces, those bugs show up on your machine, in seconds.
+- A coding agent can run the whole loop itself, from a login through the relay to a sleeping world, without an account or a deploy.
+- Self-hosting comes for free. The API and relay you run locally are the ones [you can run yourself](/relays/self-host), with the same configuration.
+- One code path, tested every day by everyone who develops, instead of two that drift.
+
+**What we accept.** A local setup with more moving parts than a single dev server. `mk dev` starts the API and the relay for you when they are not running yet, and grants the process host to the dev network.
+
+## Processes locally, containers on Cloud Games
+
+**What we chose.** Locally, managed instances run as processes, with the machinery of `mk server`: each instance in a folder of the Minekube home, each volume a directory. Cloud Games runs them as Kubernetes pods. Both are hosts on the same protocol.
+
+**Alternatives.** Require Docker locally and run the same container images as Cloud Games.
+
+**Why.** Docker is one more thing to install, and some machines cannot run it. A process starts faster and is easier to debug. Since a host only has to reconcile desired state, the protocol, waking, enrollment and generations behave the same either way. A host that runs containers locally, with the same protocol, is being evaluated.
+
+**What we accept.** Locally, servers are not isolated from each other or limited in memory and CPU the way they are on Cloud Games. Starts are also much faster on a fast laptop: in our measurements, a Paper server's cold start, from a login through the local relay to the player in the world, took about 8 seconds, where a Paper start on our cluster takes about 40 seconds. Measure on Cloud Games before you set tight deadlines.
+
+## Local operators without secrets
+
+**What we chose.** Locally, `mk` is the issuer of operator tokens. It makes a key pair once, keeps it in the Minekube home readable only by you, and signs tokens of 10 minutes for its relay, its host and itself. The local API trusts that key, and nothing else.
+
+**Alternatives.** A fixed development token, checked into the repository or set in an environment variable.
+
+**Why.** A fixed token that works locally is a token someone will reuse elsewhere. Using the same short-lived-token checks locally as in production means there is no special path for development that could be left switched on.
+
+**What we accept.** Local tokens expire, so `mk` renews them. Tools of your own that talk to the local API need a token from `mk`.
+
+## What still differs
+
+- **Releases.** The local API, relay and process host run from a [Minekube checkout](https://github.com/minekube/minekube) for now. The CLI release builds and installs your bundles on the dev server without them.
+- **Resources.** Local servers use what your machine has. Cloud Games reserves each server's memory and shares CPU between servers.
+- **The network's address.** Locally, players join through the relay on your machine; on Minekube, at `<network>.g.minekube.net`.
+
+## Related
+
+- [Develop on the dev server](/games/local-development/dev-server)
+- [Run the dev network](/games/local-development/dev-network)
+- [Hosts](/cloud/hosts/)
+- [Self-host the Minekube API and relay](/relays/self-host)

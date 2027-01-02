@@ -1,0 +1,48 @@
+---
+title: FAQ
+type: faq
+description: Short answers about Minekube Games - which servers and versions it runs on, other plugins, npm packages, updates while players are on, running without Minekube's servers, what is open source, and what is not built yet.
+---
+
+## Which servers does it run on?
+
+Paper 1.21 and newer, Minestom, and Velocity for proxy bundles. Test players run in a real Minecraft client with Fabric. See [Supported platforms](/games/platform/supported-platforms).
+
+## Do I need to know Java or write a plugin?
+
+No. You write TypeScript and Effect against Paper's, Minestom's or Velocity's own API, generated as types from their jars. The Minekube plugin on the server runs your bundles; you never build a plugin jar. See [The real API](/games/platform/real-api).
+
+## Can a game use other plugins on the server?
+
+Yes. Name their Maven API artifacts in `paper.plugins` or `velocity.plugins` in `vite.config.ts`, and `mk types` types them with the platform. See [Other plugins' APIs](/games/write/paper-api#other-plugins-apis).
+
+## Can I use npm packages?
+
+Yes, if they run on Web APIs. Vite puts every dependency into the bundle, and the runtime gives a bundle the Web globals it needs, such as timers, `fetch`, `WebSocket`, `URL` and `TextEncoder`. Packages that need Node's built-in modules do not run.
+
+## Do players get disconnected when I change the game?
+
+No. On save, or on `mk deploy`, the server swaps the new revision in while players stay connected. The game itself starts over from `init` with the new code, so a running round starts over too. Holding an update until a round ends is [planned](/deployments/controlled-updates).
+
+## Do I need Minekube's servers?
+
+No. `mk server` runs a Paper dev server on your machine, and `mk dev` swaps your game into it on every save. A network, its API and relay can run on your machine (from a Minekube checkout, for now) or on [your own infrastructure](/relays/self-host). Minekube's API, relays and Cloud Games are one place to run it.
+
+## Can servers start and stop by themselves?
+
+Yes. A network's managed instances are started by a player's login, by `mk instances start` or by your game with `Instances`, and stop when your game calls `sleepWhenEmpty`. See [Start servers from code](/games/write/instances) and [Sleep when empty](/games/write/sleep).
+
+## Is it open source?
+
+The SDKs, the Minekube plugin, the CLI, the Minekube API and the relay are in one repository under the MIT license. See [Open source](/fundamentals/open-source).
+
+## What is not built yet?
+
+- Holding an update until a round ends, and rollouts in waves: [Controlled updates](/deployments/controlled-updates).
+- Hostnames and custom domains of a deploy target: [Hostnames and custom domains](/deployments/hostnames).
+- The local Minekube API and relay in a release of the CLI: from a release, `mk dev` runs no fixed instances.
+- `mk update` for the CLI and the plugin: [Platform updates](/fundamentals/platform-updates).
+
+## Where do I ask?
+
+In the [Minekube Discord](https://minekube.com/discord).

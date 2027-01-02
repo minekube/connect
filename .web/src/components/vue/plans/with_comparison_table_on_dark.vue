@@ -44,7 +44,7 @@ const tiers = [
     name: 'Free',
     id: 'tier-free-table',
     ctaText: 'Quick start',
-    href: '/guide/quick-start',
+    href: '/connect/quick-start',
     priceMonthly: plans.free.price,
     description: 'Quis suspendisse ut fermentum neque vivamus non tellus.',
     mostPopular: false,

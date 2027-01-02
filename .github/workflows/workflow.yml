@@ -110,8 +110,14 @@ jobs:
       - name: Check built docs links
         run: node scripts/check-links.mjs
 
+      - name: Check old addresses
+        run: bun run check:old-urls
+
       - name: Test Worker
         run: bun run test:worker
+
+      - name: Test scenes
+        run: bun run test:scenes
 
       - name: Check changelog in Chrome
         run: node scripts/check-changelog-layout.mjs

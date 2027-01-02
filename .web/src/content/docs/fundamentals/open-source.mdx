@@ -1,0 +1,52 @@
+---
+title: Open source
+type: concept
+description: Minekube is open source under the MIT license, in one public repository - the Minekube plugin, the SDKs, the CLI, the Minekube API, the relay and the examples - built on the idea of primitives, not policy.
+---
+
+Minekube is open source under the MIT license, copyright 2026 Minekube and Contributors. Everything is in one repository, [github.com/minekube/minekube](https://github.com/minekube/minekube). What Minekube runs for you is built from the same code. [Gate](https://github.com/minekube/gate), [Geyserite](https://github.com/minekube/geyserite), [Vivianite](https://github.com/minekube/vivianite) and the [Connect plugin](https://github.com/minekube/connect-java) are open source too, each in a repository of its own with its own license.
+
+## Why open source
+
+A platform that runs your games and your network should be one you can read, check and run yourself. Open source gives you that:
+
+- **You can see what runs on your servers.** The Minekube plugin, its connector and the SDKs are in the repository.
+- **You are never locked in.** You can [run your own Minekube API and relay](/relays/self-host), and your games run on any Paper server with the Minekube plugin.
+- **The SDKs are the same for everyone.** Our own features, such as the hub and its live view, are bundles on the public SDKs.
+
+## What the license allows
+
+The [MIT license](https://github.com/minekube/minekube/blob/main/LICENSE) lets anyone use, copy, change, merge, publish, distribute, sublicense and sell the code, free of charge, for any purpose, commercial hosting included. Its one condition: the copyright notice and the permission notice stay in every copy or substantial part of the code. The code comes without warranty.
+
+That means you may:
+
+- run the Minekube API, relays and hosts for your own customers, and charge for it;
+- build a product on the SDKs, or on a fork, and keep your own code under a license of your choice;
+- change anything, without asking Minekube.
+
+The license covers the code, not the name. You may say that your product runs Minekube games, uses the Minekube plugin or works with Minekube. A fork, or a service you run, is not Minekube: give it a name and logo of its own, so players and customers know who runs it.
+
+See [Hosting companies](/fundamentals/paths/hosting) and [Self-hosters and forkers](/fundamentals/paths/self-hosting) for the paths that build on this.
+
+## Primitives, not policy
+
+Minekube provides primitives: an identity for every server, a boundary around every network, and facts the registry has checked, such as labels. It does not decide how your network works. Where a player goes, who may join, and when a game updates are your code's decisions, written with the same SDKs we use.
+
+## What is in the repository
+
+| Folder | What |
+| --- | --- |
+| `apps/paper-runtime`, `apps/minestom-runtime`, `apps/velocity-runtime`, `apps/fabric-runtime`, `apps/runtime-core` | The Minekube plugin for Paper and Velocity, the Minestom runtime, the client runtime for Fabric, and their shared core |
+| `packages/paper`, `packages/minestom`, `packages/velocity`, `packages/client`, `packages/runtime` | The SDKs: `@minekube/paper`, `@minekube/minestom`, `@minekube/velocity`, `@minekube/client`, and the runtime they share |
+| `packages/vite` | `@minekube/vite`: the `minekube()` plugin of `vite.config.ts` |
+| `packages/host`, `packages/host-kubernetes` | `@minekube/host`, the SDK for hosts of managed instances, and the Kubernetes host Cloud Games runs on |
+| `packages/network` | `@minekube/network`: the registry's messages, the Minekube API, label selectors |
+| `packages/connector`, `apps/relay`, `apps/api` | Connect's connector and relay, and the Minekube API |
+| `tools/minekube-cli` | The `mk` CLI |
+| `apps/web`, `packages/view` | The web app with the live view |
+| `apps/hub` | The Minekube hub |
+| `examples` | The [example games](/games/examples/) |
+
+## Releases
+
+Every build of `main` that passes CI is a [GitHub release](https://github.com/minekube/minekube/releases). Its assets include the Minekube plugin jars, the CLI and the SDK packages, and a `manifest.json` with the SHA-256 of every file.

@@ -34,7 +34,7 @@ function assertMissing(path) {
   }
 }
 
-assertAll('src/content/docs/guide/bedrock.md', [
+assertAll('src/content/docs/connect/bedrock.md', [
   'Connect-managed Bedrock',
   'self-hosted Gate direct Bedrock',
   'backend Floodgate API',
@@ -98,21 +98,21 @@ assertAll('src/content/docs/guide/bedrock.md', [
 // configurable prefix or a different UUID form. Restoring that framing is a
 // contract change, not a docs edit.
 assertNotIncludes(
-  readDoc('src/content/docs/guide/bedrock.md'),
+  readDoc('src/content/docs/connect/bedrock.md'),
   'deprecated',
-  'src/content/docs/guide/bedrock.md',
+  'src/content/docs/connect/bedrock.md',
 )
 
 // The retired rationale claimed a Java-wide rule that Paper itself contradicts.
 // Restoring it is a contract change, not a docs edit: the page must explain the
 // backend-validated alphabet (Paper accepts `.`, vanilla is narrower).
 assertNotIncludes(
-  readDoc('src/content/docs/guide/bedrock.md'),
+  readDoc('src/content/docs/connect/bedrock.md'),
   'Java profile names only accept ASCII letters, digits, and underscores',
-  'src/content/docs/guide/bedrock.md',
+  'src/content/docs/connect/bedrock.md',
 )
 
-assertAll('src/content/docs/guide/offline-mode.md', [
+assertAll('src/content/docs/connect/offline-mode.md', [
   'Connect-managed Bedrock identity',
   'official Microsoft/Xbox Bedrock auth',
   'Do not enable either offline-mode option just because a Bedrock player is joining through Connect',
@@ -123,29 +123,29 @@ assertAll('src/content/docs/guide/offline-mode.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/offline-mode.md'),
+  readDoc('src/content/docs/connect/offline-mode.md'),
   '`offline.minekube.net`',
-  'src/content/docs/guide/offline-mode.md',
+  'src/content/docs/connect/offline-mode.md',
 )
 
-assertAll('src/content/docs/guide/joining.md', [
+assertAll('src/content/docs/connect/joining.md', [
   '## Who Can Join',
   'Stable native Bedrock/XUID-derived profile',
   // The matrix row is the entry point for the Bedrock identity shape, so the
   // link target has to keep pointing at the documented section.
-  '[Stable native Bedrock/XUID-derived profile](/guide/bedrock#what-a-bedrock-player-looks-like-at-your-backend)',
+  '[Stable native Bedrock/XUID-derived profile](/connect/bedrock#what-a-bedrock-player-looks-like-at-your-backend)',
   'Bedrock client without valid Microsoft/Xbox authentication',
   'What the Server Owner Configures',
 ])
 
-assertAll('src/content/docs/guide/includes/_joining.md', [
+assertAll('src/content/docs/connect/includes/_joining.md', [
   '`25565` (normally omitted)',
   '`19132`',
   'cracked.minekube.net',
   'cracked.minekube.com',
 ])
 
-assertAll('src/content/docs/guide/quick-start.mdx', [
+assertAll('src/content/docs/connect/quick-start.mdx', [
   'Microsoft/Xbox-authenticated Bedrock players can join with or without a linked Java account',
   'Offline/cracked Java players require the endpoint owner to opt in',
   'Bedrock players without valid Microsoft/Xbox authentication cannot join',
@@ -154,7 +154,7 @@ assertAll('src/content/docs/guide/quick-start.mdx', [
 // The "Endpoint Token" tip is the support surface for Watch auth failures: it must name the token
 // file (not the config that holds the endpoint name) and the org-owned case, and it must not send
 // users to fix their organization selection or keep the old "If your get" typo.
-assertAll('src/content/docs/guide/quick-start.mdx', [
+assertAll('src/content/docs/connect/quick-start.mdx', [
   'Resetting the token in the',
   'invalidates the previous token immediately',
   'never in the Connector config that holds the',
@@ -164,12 +164,12 @@ assertAll('src/content/docs/guide/quick-start.mdx', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/quick-start.mdx'),
+  readDoc('src/content/docs/connect/quick-start.mdx'),
   'If your get',
-  'src/content/docs/guide/quick-start.mdx',
+  'src/content/docs/connect/quick-start.mdx',
 )
 
-assertAll('src/content/docs/guide/connectors/plugin.md', [
+assertAll('src/content/docs/connect/connectors/plugin.md', [
   'Bedrock Identity',
   'No identity URLs, public keys, or capability settings are required',
   'Explicit operator overrides are preserved',
@@ -178,12 +178,12 @@ assertAll('src/content/docs/guide/connectors/plugin.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/connectors/plugin.md'),
+  readDoc('src/content/docs/connect/connectors/plugin.md'),
   'Switch to the owning Minekube organization',
-  'src/content/docs/guide/connectors/plugin.md',
+  'src/content/docs/connect/connectors/plugin.md',
 )
 
-assertAll('src/content/docs/guide/compatibility.md', [
+assertAll('src/content/docs/connect/compatibility.md', [
   'Velocity snapshots',
   'NLogin',
   'AuthMe',
@@ -205,28 +205,28 @@ assertAll('src/content/docs/guide/compatibility.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/compatibility.md'),
+  readDoc('src/content/docs/connect/compatibility.md'),
   'Product incompatibility',
-  'src/content/docs/guide/compatibility.md',
+  'src/content/docs/connect/compatibility.md',
 )
 
 // The two Bedrock version kicks seen in Discord support (2026-12-13: three reports in one
 // day, Bedrock 26.70 x2 and Java 26.4). The section says whose move a kick is and points at
 // the generated version page, so neither the "ours, not yours" split nor the page link can be
 // dropped in a later rewrite. Generated page: src/content/docs/guide/supported-versions.md.
-assertAll('src/content/docs/guide/compatibility.md', [
+assertAll('src/content/docs/connect/compatibility.md', [
   'Outdated Geyser proxy',
   'Outdated Bedrock client',
   'The player can join with any client version inside the listed range',
   'there is nothing to change in the connector, backend, or firewall',
-  '/guide/supported-versions',
+  '/connect/supported-versions',
 ])
 
 // The ExploitShield netty.max_packet_bytes guard (support case 2026-12-31: Bedrock join dropped
 // ~1 s after placement, closeInitiator=local_channel, closedBy=...RawFrameSizeGuard.write). The
 // matrix row and the section are the two places a support answer starts from; keep the rule
 // (default 2097151, old configs 100000), the symptom line, and the fix from being dropped.
-assertAll('src/content/docs/guide/compatibility.md', [
+assertAll('src/content/docs/connect/compatibility.md', [
   'ExploitShield with an old `netty.max_packet_bytes`',
   'ExploitShield packet-size guard',
   'an existing `plugins/ExploitShield/config.yml` is never rewritten on upgrade',
@@ -237,7 +237,7 @@ assertAll('src/content/docs/guide/compatibility.md', [
   'not a Connect or Bedrock setting',
 ])
 
-assertAll('src/content/docs/guide/login-plugins.md', [
+assertAll('src/content/docs/connect/login-plugins.md', [
   'Connect v0.13.1 or newer',
   'premium autologin stays enabled',
   'login-reassert.enabled',
@@ -258,9 +258,9 @@ assertAll('src/content/docs/guide/login-plugins.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/login-plugins.md'),
+  readDoc('src/content/docs/connect/login-plugins.md'),
   'Disable premium autologin in LibreLogin',
-  'src/content/docs/guide/login-plugins.md',
+  'src/content/docs/connect/login-plugins.md',
 )
 
 // The rule table only described the pre-login conflict. Two shapes support actually hits were
@@ -268,7 +268,7 @@ assertNotIncludes(
 // `login-reassert` floor cannot help - it restores a decision, it cannot answer a handshake), and
 // the passthrough rule that makes the `connect-player` exemption unusable on an offline-mode
 // endpoint. Pin both, plus the link to the published contract.
-assertAll('src/content/docs/guide/login-plugins.md', [
+assertAll('src/content/docs/connect/login-plugins.md', [
   'Hooks the login **packet** and runs its own authentication handshake',
   'no live client side to complete it',
   'not answer a handshake another plugin is waiting on',
@@ -278,16 +278,16 @@ assertAll('src/content/docs/guide/login-plugins.md', [
   'A support answer cannot',
   'a plain Paper/Spigot server',
   '`login-reassert` is implemented on Velocity and BungeeCord',
-  '[Login Plugin Integration](/guide/login-plugin-integration)',
+  '[Login Plugin Integration](/connect/login-plugin-integration)',
 ])
 
 // The bare "never forces online mode -> Compatible by design" row invited the wrong conclusion
 // for packet-level plugins, which never touch the proxy's online-mode setting. The row has to
 // keep the packet clause; dropping it is a regression, not a wording preference.
 assertNotIncludes(
-  readDoc('src/content/docs/guide/login-plugins.md'),
+  readDoc('src/content/docs/connect/login-plugins.md'),
   'never forces online mode | Compatible by design',
-  'src/content/docs/guide/login-plugins.md',
+  'src/content/docs/connect/login-plugins.md',
 )
 
 // The stall is bounded and cause-blind, not silent. Measured live on Paper 26.3-49 with
@@ -297,7 +297,7 @@ assertNotIncludes(
 // server log" overstated it and must not come back; the condition that keeps the bound honest
 // (it belongs to the server and exists only while the handshake reaches it, since Connect has
 // no login deadline of its own) is pinned together with it.
-assertAll('src/content/docs/guide/login-plugins.md', [
+assertAll('src/content/docs/connect/login-plugins.md', [
   "the player is eventually dropped by your server's own login timeout",
   '`Took too long to log in`',
   'a line that names no cause',
@@ -309,9 +309,9 @@ assertAll('src/content/docs/guide/login-plugins.md', [
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/login-plugins.md'),
+  readDoc('src/content/docs/connect/login-plugins.md'),
   'nothing in the server log',
-  'src/content/docs/guide/login-plugins.md',
+  'src/content/docs/connect/login-plugins.md',
 )
 
 // The stall is cause-blind only up to connector 0.15.15. connect-spigot 0.15.16 added
@@ -323,7 +323,7 @@ assertNotIncludes(
 // newer`) so it is not retrofit advice for older connectors, and it must keep the no-fix half:
 // the line makes the stall visible, it does not end it and it does not complete the login.
 // Dropping the gate, the line text, or the no-fix clause fails this check.
-assertAll('src/content/docs/guide/login-plugins.md', [
+assertAll('src/content/docs/connect/login-plugins.md', [
   'On connect-spigot **0.15.16 and newer** the connector logs one named line for this stall',
   '`Connect tunneled login stalled: no LOGIN_START reached the connector within 10000 ms`, with the player,',
   'session and endpoint), so the stall can be attributed instead of guessed at - the line makes the stall visible, it does',
@@ -335,7 +335,7 @@ assertAll('src/content/docs/guide/login-plugins.md', [
 // permanent contract: pin the exact attribute name, the Netty key, the constant, the single
 // set-site, the passthrough-absent rule and the no-rename sentence, so a rename or a
 // "passthrough is marked too" rewrite fails the build instead of shipping silently.
-assertAll('src/content/docs/guide/login-plugin-integration.md', [
+assertAll('src/content/docs/connect/login-plugin-integration.md', [
   '`connect-player` (exact, permanent)',
   'io.netty.util.AttributeKey.valueOf("connect-player")',
   'com.minekube.connect.api.ConnectAttributes.CONNECT_PLAYER',
@@ -367,7 +367,7 @@ assertAll('src/content/docs/guide/login-plugin-integration.md', [
 // connect-spigot 0.15.16 the connector names this stall itself, one line, ~10 s after the
 // handshake. It is version-gated and it still is not a fix - authors must not read it as Connect
 // completing the login, and support must not read it as a reason to stop attributing the case.
-assertAll('src/content/docs/guide/login-plugin-integration.md', [
+assertAll('src/content/docs/connect/login-plugin-integration.md', [
   'On connect-spigot **0.15.16 and newer** the connector logs one named line for this stall',
   '`Connect tunneled login stalled: no LOGIN_START reached the connector within 10000 ms`, with the player,',
   'session and endpoint), so the stall can be attributed instead of guessed at - the line makes the stall visible, it does',
@@ -376,32 +376,32 @@ assertAll('src/content/docs/guide/login-plugin-integration.md', [
 
 // The support-facing matrix needs the packet-level row too: it is where support answers start,
 // and "High"/"do not upgrade Connect" are the two facts that keep a case from being misrouted.
-assertAll('src/content/docs/guide/compatibility.md', [
+assertAll('src/content/docs/connect/compatibility.md', [
   'Mojang sessionserver check - for example LoginTo 4.0.x with its premium mode enabled) | High |',
   'Packet-level premium autologin',
   'do not answer it with a Connect version upgrade',
   'the `connect-player` exemption only exists for Connect-authenticated sessions',
-  '[integration contract](/guide/login-plugin-integration)',
+  '[integration contract](/connect/login-plugin-integration)',
 ])
 
-assertAll('src/content/docs/guide/compatibility.md', [
+assertAll('src/content/docs/connect/compatibility.md', [
   'Use Connect v0.13.1 or newer and keep premium autologin enabled',
 ])
 
 assertNotIncludes(
-  readDoc('src/content/docs/guide/compatibility.md'),
+  readDoc('src/content/docs/connect/compatibility.md'),
   'Known incompatible',
-  'src/content/docs/guide/compatibility.md',
+  'src/content/docs/connect/compatibility.md',
 )
 
-assertAll('src/content/docs/guide/connectors/gate.md', [
+assertAll('src/content/docs/connect/connectors/gate.md', [
   'Current behavior',
   'Not supported today',
   'Connect -> Gate Lite -> Online Mode Backend',
   'Connect passthrough/AuthSession support',
 ])
 
-assertAll('src/content/docs/guide/auth-api.md', [
+assertAll('src/content/docs/connect/auth-api.md', [
   'The AuthSession API is not available in production yet',
   'Gate Lite behind Connect is different',
   'Use standard Gate with Connect enabled or the Connect Java Plugin',
@@ -464,9 +464,9 @@ assertAll('src/components/ChangelogShell.astro', [
 ])
 
 assertAll('src/components/Header.astro', [
-  "{text: 'Changelog', link: '/changelog/?product=connect'}",
-  "{text: 'Changelog', link: '/changelog/?product=geyserite'}",
-  "{text: 'Changelog', link: '/changelog/?product=vivianite'}",
+  "changelog('connect')",
+  "changelog('geyserite')",
+  "changelog('vivianite')",
 ])
 
 assertAll('src/content/docs/changelog/2027-01-02.md', [
@@ -663,22 +663,28 @@ assertAll('../.github/workflows/workflow.yml', [
   'bun run check:changelog-posts',
 ])
 
-// /guide/* runs the Worker first, so worker.mjs is the one owner of this redirect
-assertAll('worker.mjs', [
-  "['/guide/changelog', { status: 301, destination: '/changelog/' }]",
+// Redirects have one owner: the Worker, from the table of moved.mjs (check-old-urls.mjs walks them all)
+assertMissing('public/_redirects')
+assertAll('moved.mjs', [
+  "'/guide/changelog': '/changelog/'",
+  "'/.well-known/llms.txt': '/llms.txt'",
+  "'/.well-known/llms-full.txt': '/llms-full.txt'",
 ])
 
-const astroConfig = readDoc('astro.config.mjs')
-assertNotIncludes(astroConfig, "label: 'Developers API'", 'astro.config.mjs')
-assertNotIncludes(astroConfig, "link: '/guide/api/", 'astro.config.mjs')
-assertAll('astro.config.mjs', [
+const sidebars = readDoc('src/sidebars.ts')
+assertNotIncludes(sidebars, "label: 'Developers API'", 'src/sidebars.ts')
+assertNotIncludes(sidebars, "link: '/connect/api/", 'src/sidebars.ts')
+assertAll('src/sidebars.ts', [
   // The published contract has to be reachable from the docs nav, next to the page it belongs
   // to; a page nobody can navigate to is still unpublished.
-  "link: '/guide/login-plugin-integration'",
+  "link: '/connect/login-plugin-integration'",
+])
+
+assertAll('moved.mjs', [
+  "export const siteOrigin = 'https://minekube.com'",
 ])
 
 assertAll('src/plugins/llms.ts', [
-  "export const site = 'https://connect.minekube.com'",
   String.raw`/^changelog\/20/`,
 ])
 
@@ -688,32 +694,27 @@ assertAll('public/_headers', [
   'Content-Type: text/markdown; charset=utf-8',
 ])
 
-assertAll('public/_redirects', [
-  '/.well-known/llms.txt /llms.txt 301',
-  '/.well-known/llms-full.txt /llms-full.txt 301',
-])
-
 assertAll('package.json', [
   '@astrojs/starlight',
   'node scripts/check-llms.mjs',
 ])
 
 for (const path of [
-  'src/content/docs/guide/api/index.md',
-  'src/content/docs/guide/api/clients.md',
-  'src/content/docs/guide/api/authentication.md',
-  'src/content/docs/guide/api/super-endpoints.md',
-  'src/content/docs/guide/api/examples.md',
-  'src/content/docs/guide/api/javaexample/SamplePlugin.java',
-  'src/content/docs/guide/api/goexample/example_test.go',
-  'src/content/docs/guide/api/goexample/go.mod',
-  'src/content/docs/guide/api/goexample/go.sum',
+  'src/content/docs/connect/api/index.md',
+  'src/content/docs/connect/api/clients.md',
+  'src/content/docs/connect/api/authentication.md',
+  'src/content/docs/connect/api/super-endpoints.md',
+  'src/content/docs/connect/api/examples.md',
+  'src/content/docs/connect/api/javaexample/SamplePlugin.java',
+  'src/content/docs/connect/api/goexample/example_test.go',
+  'src/content/docs/connect/api/goexample/go.mod',
+  'src/content/docs/connect/api/goexample/go.sum',
 ]) {
   assertMissing(path)
 }
 
-for (const path of ['src/content/docs/guide/index.md', 'src/content/docs/guide/adoption-plan.md']) {
-  assertNotIncludes(readDoc(path), '/guide/api/', path)
+for (const path of ['src/content/docs/connect/overview.md', 'src/content/docs/connect/adoption-plan.md']) {
+  assertNotIncludes(readDoc(path), '/connect/api/', path)
 }
 
 console.log('Docs content assertions passed.')

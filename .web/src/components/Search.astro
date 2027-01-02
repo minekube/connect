@@ -16,6 +16,7 @@
 <script>
   // ?url keeps the stylesheet out of the page head (Astro hoists CSS that scripts import); it is linked on first use
   import modalCss from '@docsearch/css/dist/modal.css?url'
+  import {currentHref} from '../../moved.mjs'
 
   const options = {appId: 'HW90LFDYFK', apiKey: 'ab80354b5109dc434cd770cb3db6cb2d', indexName: 'connect-minekube'}
 
@@ -44,8 +45,8 @@
         docsearch({
           ...options,
           container: host,
-          // the index stores production URLs; keep visitors on the host they are on (canary, local)
-          transformItems: (items) => items.map((item) => ({...item, url: item.url.replace(/^https:\/\/connect\.minekube\.com(?=\/)/, '')})),
+          // the index stores production URLs (of the site's old address until it is crawled again); keep visitors on the host they are on (canary, local)
+          transformItems: (items) => items.map((item) => ({...item, url: currentHref(item.url)})),
         })
         removeEventListener('keydown', onKey)
       }).catch((error) => {

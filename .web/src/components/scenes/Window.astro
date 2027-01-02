@@ -1,0 +1,19 @@
+---
+// A window in a scene: a title bar with its three dots and title, and a body. `name` is what the scene's focus
+// calls it; the window in front is lit, the others step back (and stack behind it on a phone).
+interface Props {
+  name: string
+  title: string
+  /** Whether this window is in front as the page is first drawn (at the scene's end). */
+  front?: boolean
+  /** `dark` for windows that keep their own dark look in both themes: a game, a terminal. */
+  tone?: 'page' | 'dark'
+  class?: string
+}
+const {name, title, front = false, tone = 'page', class: className} = Astro.props
+---
+
+<div class:list={['win', className]} data-win={name} data-tone={tone} data-front={front ? '' : undefined}>
+  <div class="win-bar"><span class="win-dots"><i></i><i></i><i></i></span><span class="win-title">{title}</span><slot name="bar" /></div>
+  <div class="win-body"><slot /></div>
+</div>

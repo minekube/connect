@@ -1,0 +1,13 @@
+---
+title: Write games
+type: navigation
+description: How a Minekube game is written - rules as an Effect UI component, a server half that calls Paper's real API, and proxy bundles for the Velocity proxy.
+---
+
+import DirectoryListing from '../../../../components/DirectoryListing.astro'
+
+A Minekube game has two halves. The rules decide what happens and import no Java, so they run anywhere. The server half turns Paper events into messages and carries out the rules' Commands with Paper calls. A proxy bundle has the same shape and runs in the Velocity proxy instead.
+
+These pages explain each half, the Effect programming model behind both, and the rules at the boundary to Java.
+
+<DirectoryListing />

@@ -1,7 +1,7 @@
 // Starlight renders every page through one [...slug] route, so with
-// build.format 'preserve' guide/connectors/index.md lands in guide/connectors.html.
-// Move those back to guide/connectors/index.html, the layout VitePress produced
-// and the one Cloudflare serves at /guide/connectors/.
+// build.format 'preserve' connect/connectors/index.md lands in connect/connectors.html.
+// Move those back to connect/connectors/index.html, the layout VitePress produced
+// and the one Cloudflare serves at /connect/connectors/.
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'

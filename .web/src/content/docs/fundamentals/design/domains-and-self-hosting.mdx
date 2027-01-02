@@ -1,0 +1,54 @@
+---
+title: Domains and self-hosting
+type: concept
+description: Why nothing in Minekube hard-codes Minekube's domains or accounts, so anyone can run their own relay or the whole stack, and why minekube.com names what we operate while minekube.net names where players join.
+---
+
+The platform as Minekube runs it is one deployment of open code. These are the decisions that keep it that way, and the ones behind our own domain names.
+
+## Self-hostable and forkable
+
+**What we chose.** The Minekube API, the relay, the hosts, the CLI and the runtimes are open source under the MIT license, and Minekube deploys the same code. Every address is configuration with ours as the default:
+
+- **The Minekube API** a project or `mk` talks to: `api` in `vite.config.ts`, `MINEKUBE_API` or `--api`.
+- **The network domain**, where networks are reached at `<network>.<domain>`: `MINEKUBE_NETWORK_DOMAIN` for the API and the relay.
+- **The relays** a server connects through: `relays` in its `connector.json`.
+- **Who may act as a relay, a host or an admin:** the issuers in `MINEKUBE_OPERATORS`, such as your own cluster's.
+
+The code holds Minekube's addresses only as defaults, and needs no Minekube account. The `minekube.com/` prefix of system labels such as `minekube.com/instance` is a namespace for label keys, not an address. When a value cannot be known, such as an issuer for an API reached over plain HTTP outside development, the code names none rather than guess ours.
+
+**Alternatives.** An open client with a closed service behind it. Or open code with Minekube's addresses built in, which a fork has to patch.
+
+**Why.**
+
+- Nobody should be locked in. Running everything yourself is a real option, and that is what makes it easy to join the shared platform instead.
+- The layers are independent: a network with its own servers and its own relay can still use our API and our hub.
+- A built-in domain is a bug waiting for the first fork, or for our own staging, which runs under different names.
+- Local development already runs the API, relay and host with other addresses, so a hard-coded one would break `mk dev` first.
+
+**What we accept.** Every address has to be passed through configuration, which takes more care than a constant. Running the whole stack yourself means a Cloudflare account for the API and a machine with a public address for the relay. See [Self-host the Minekube API and relay](/relays/self-host).
+
+## minekube.com for what we operate, minekube.net for players
+
+**What we chose.** Two zones with two jobs:
+
+- **`minekube.com`** is what Minekube operates for developers: the website and docs at `minekube.com`, the API at `api.minekube.com`, and Connect's dashboard at `app.minekube.com`. A dashboard for the new platform is planned.
+- **`minekube.net`** is for addresses players type into Minecraft: networks at `<network>.g.minekube.net`, and Connect endpoints at `<endpoint>.play.minekube.net`.
+
+Networks in the Minekube plugin live under `g.minekube.net`. The names directly under `minekube.net` and under `play.minekube.net` stay with Minekube Connect, whose servers keep their addresses.
+
+**Alternatives.** One domain for everything, or the API under the networks' domain.
+
+**Why.**
+
+- Player addresses are shared in chats and server lists for years. Keeping them in a zone of their own means a change to the website or the API never touches them.
+- What players reach, the relays, and what developers reach, the API and the website, have different traffic, attack surfaces and DNS records. Separate zones keep their settings apart.
+- A separate subdomain for networks, `g.`, lets the new platform and Connect run side by side without either one taking names from the other.
+
+**What we accept.** Two zones to manage. A network's address is one label longer than a Connect endpoint's.
+
+## Related
+
+- [Self-host the Minekube API and relay](/relays/self-host)
+- [Open source](/fundamentals/open-source)
+- [How we build Minekube](/philosophy)

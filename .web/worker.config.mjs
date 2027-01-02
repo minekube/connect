@@ -2,34 +2,33 @@
 // @cloudflare/vite-plugin, which writes dist/<worker>/wrangler.json during `astro build`;
 // `wrangler deploy` then deploys that build. There is no wrangler.jsonc.
 //
-// CONNECT_DOCS_TARGET picks the Worker: unset or "production" builds connect.minekube.com,
+// CONNECT_DOCS_TARGET picks the Worker: unset or "production" builds minekube.com,
 // "canary" builds the isolated connect-docs-canary.minekube.com Worker.
 //
-// These custom domains are set up in the Cloudflare dashboard and not here: the token of the deployment may only change
-// the two Workers, and wrangler leaves domains as they are that the configuration doesn't name.
+// CONNECT_OLD_HOSTS says what the addresses the site had before (moved.mjs) do with a page: unset or "redirect" sends it to
+// minekube.com, "serve" answers it there, for the time in which minekube.com is not this Worker's yet. The deployment
+// (.github/workflows/docs-deploy.yml) takes it from the repository variable of that name, and "serve" without one.
+//
+// The custom domains and the route of minekube.com/* are set up in the Cloudflare dashboard and not here: the token of
+// the deployment may only change the two Workers, and wrangler leaves domains as they are that the configuration
+// doesn't name.
 
 const targets = {
   production: 'connect-minekube-worker',
   canary: 'connect-minekube-worker-canary',
 }
 
-// Paths the Worker handles before Static Assets: canonical .html redirects, the
-// docs and changelog trees (Markdown content type), the interim /browser redirect,
-// /discord and the Bedrock metadata proxy.
-const runWorkerFirst = [
-  '/*.html',
-  '/guide/*',
-  '/games/*',
-  '/gate/*',
-  '/geyserite/*',
-  '/vivianite/*',
-  '/changelog/*',
-  '/browser',
-  '/browser/*',
-  '/discord',
-  '/discord/',
-  '/.well-known/minekube-connect/*',
-]
+// The Worker answers every path, because every page redirects on the old hosts, and sends the rest on to Static Assets.
+// Files that are the same on every host go to Static Assets without it.
+const runWorkerFirst = ['/*', '!/_astro/*', '!/images/*', '!/films/*']
+
+/** Whether a path reaches worker.mjs before Static Assets. */
+export const isWorkerFirst = (path) => !runWorkerFirst.some((pattern) => pattern.startsWith('!') && path.startsWith(pattern.slice(1, -1)))
+
+function oldHosts(mode = process.env.CONNECT_OLD_HOSTS || 'redirect') {
+  if (!['redirect', 'serve'].includes(mode)) throw new Error(`CONNECT_OLD_HOSTS must be redirect or serve, got "${mode}"`)
+  return mode
+}
 
 export function docsTarget(target = process.env.CONNECT_DOCS_TARGET || 'production') {
   if (!Object.hasOwn(targets, target)) throw new Error(`CONNECT_DOCS_TARGET must be one of ${Object.keys(targets).join(', ')}, got "${target}"`)
@@ -43,6 +42,7 @@ export function workerConfig(target) {
     compatibility_date: '2026-08-07',
     workers_dev: false,
     preview_urls: false,
+    vars: {OLD_HOSTS: oldHosts()},
     assets: {binding: 'ASSETS', run_worker_first: runWorkerFirst},
     // the plugin bundles worker.mjs into one file; nothing else in dist/worker/ is a Worker module
     find_additional_modules: false,

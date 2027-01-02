@@ -10,14 +10,27 @@ import {landing as geyseriteLanding} from '../geyserite-landing'
 import {vivianite} from '../vivianite'
 import {landing as vivianiteLanding} from '../vivianite-landing'
 import {landingMarkdown} from '../product-landing'
+import {agentLabel} from '../scenes/agent'
+import {replayLabel} from '../scenes/replay'
+import {routeLabel} from '../scenes/route'
+import {swapLabel} from '../scenes/swap'
+import {directoryListing} from '../sidebars'
+import {directoryMarkdown} from '../directory'
+import {currentHref, siteOrigin as site} from '../../moved.mjs'
 
-export const site = 'https://connect.minekube.com'
+export {site}
+
+/** The id of a feed item: its address on the site's first host, so that no reader of a feed gets the old items again. */
+export const feedId = (path: string) => `<guid isPermaLink="false">https://connect.minekube.com${path}</guid>`
+
+// A scene on a page is a short film; its Markdown twin says in words what it shows.
+const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: replayLabel, AgentScene: agentLabel, RouteScene: routeLabel}
 
 // Same exclusions as the old vitepress-plugin-llms config: dated changelog
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
-// are only components (home, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^guide\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|plans|team|blog|404)$/]
+// are only components (the home pages, plans, team, blog index) carry no prose.
+const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^connect\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|connect|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
@@ -71,6 +84,7 @@ function flattenHtml(src: string) {
     .replace(/^<div class="mk-stage not-content"><GamesStage \/><\/div>$/gm, `> Diagram: ${heroFlowLabel}`)
     // a button that says a word out loud
     .replace(/^<div class="mk-say[^"]*">.*<\/div>$/gm, '')
+    .replace(/^<(\w+Scene)\b[^>]*\/>$/gm, (line, name: string) => (sceneLabels[name] ? `> Scene: ${sceneLabels[name]}` : line))
     .replace(/<div class="mk-ctas">([\s\S]*?)<\/div>/g, (_, links: string) =>
       [...links.matchAll(/<LinkButton href="([^"]+)"[^>]*>([^<]+)<\/LinkButton>/g)].map((m) => `[${m[2]}](${m[1]})`).join(' · '))
     // layout wrappers around plain markdown keep only their content
@@ -79,6 +93,9 @@ function flattenHtml(src: string) {
     // inline images in lists (location flags) carry no information
     .replace(/<img [^>]*\/?>\s*/g, '')
 }
+
+/** A docs section's pages, as the DirectoryListing component shows them: a link list from the sidebar. */
+const listing = (of: string) => (directoryListing(of) ?? []).map((i) => `- [${i.label}](${i.link})${i.badge ? ` (${i.badge.text})` : ''}`).join('\n')
 
 /** Plain markdown for LLM routes: includes expanded, components flattened. */
 export function toMarkdown(e: CollectionEntry<'docs'>) {
@@ -90,6 +107,13 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
   let body = expandIncludes(e.body ?? '', path.resolve(e.filePath ?? ''))
   body = flattenHtml(body)
   body = body
+    // a section's listing becomes its link list, the directory of products a heading per group with a link per product
+    .replace(/^<DirectoryListing(?:\s+of="([^"]+)")?\s*\/>$/gm, (_, of: string | undefined) => listing(of ?? e.id))
+    .replace(/^<ProductDirectory\s*\/>$/gm, () => directoryMarkdown(site))
+    // link cards become a link with their description; card grids, tabs and tab items lose their wrappers
+    .replace(/^<LinkCard\s+title="([^"]+)"\s+href="([^"]+)"(?:\s+description="([^"]*)")?\s*\/>$/gm, (_, title: string, href: string, text: string | undefined) => `- [${title}](${href})${text ? `: ${text}` : ''}`)
+    .replace(/^<TabItem\s+label="([^"]+)"[^>]*>$/gm, '**$1**')
+    .replace(/^<\/?(CardGrid|Tabs|TabItem)[^>]*>$/gm, '')
     .replace(/^import .*$/gm, '')
     .replace(/^<[A-Z]\w*[^>]*\/>$/gm, '')
     .replace(/<Badge(?:\s+type="\w+")?\s*>([\s\S]*?)<\/Badge>/g, '**$1**')
@@ -110,6 +134,8 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     // the decision tree on Forwarding and topologies is a plain nested list inside its wrapper
     .replace(/<div class="mk-tree[^"]*">\n\n([\s\S]*?)\n\n<\/div>/g, '$1')
     .replace(/^:{3,4}$/gm, '')
+    // a link to a page that moved goes to its place today
+    .replace(/(?<=\]\()(\/|https?:\/\/)[^\s)]+/g, (href) => currentHref(href))
     // site-relative links become absolute, so a page still works when read on its own
     .replace(/\]\(\//g, `](${site}/`)
     .replace(/\n{3,}/g, '\n\n')

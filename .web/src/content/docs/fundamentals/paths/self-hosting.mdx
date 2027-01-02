@@ -1,0 +1,45 @@
+---
+title: Self-hosters and forkers
+type: overview
+description: The path for running Minekube yourself - your own relay next to Minekube's API, your own Minekube API on Cloudflare or in workerd, your own hosts, or a fork of the whole stack under your own names. Everything is MIT and every Minekube address is configuration.
+---
+
+You want to run Minekube yourself: for control, for a private community, for a platform of your own, or because you want to change it. Running everything yourself is a real option, not a promise on paper. The code Minekube deploys is the code in the [repository](https://github.com/minekube/minekube), under the MIT license.
+
+## Choose how much to run
+
+The layers are independent. Run only the ones you need, and use Minekube's for the rest.
+
+| Run yourself | Keep Minekube's | Start with |
+| --- | --- | --- |
+| Only your servers | API, relays, Cloud Games | [Let servers in](/networks/let-servers-in) |
+| A relay, closer to your players or on your own network | API | [The relay](/relays/self-host#the-relay) |
+| A host on your own machines | API, relays | [Write a host](/cloud/hosts/write-a-host) |
+| The Minekube API and relays | Nothing | [Self-host the Minekube API and relay](/relays/self-host) |
+| A fork of the whole stack | Nothing | This page |
+
+## Run it on your machine first
+
+Local works like remote. `mk api` runs the Minekube API in workerd with no Cloudflare account, `mk relay` runs a relay against it, and `mk daemon --host` runs the process host. `mk dev` starts them for you. What you see there is what you deploy. See [Local works like remote](/fundamentals/design/local-and-remote).
+
+## Deploy your own
+
+- **The Minekube API** is a Cloudflare Worker with Durable Objects, in `apps/api`. It needs a Cloudflare account.
+- **The relay** is a Rust program in `apps/relay`, published as a container image. It needs a machine with a public address.
+- **Hosts** run managed instances: the Kubernetes host in `packages/host-kubernetes`, or `mk daemon --host`, or one you write.
+
+Every Minekube address is configuration: the API a project talks to, the domain networks are reached at, the relays a server connects through, and the issuers whose tokens may act as a relay, a host or an admin. The code holds Minekube's values only as defaults and needs no Minekube account. [Configuration](/relays/configuration) lists every value.
+
+At your own API, you are the admin. You decide which host every network gets by default, with which quota, and whether a network gets it automatically, on request or after payment.
+
+## Fork it
+
+`infra/` holds how Minekube deploys the stack, with [Alchemy](https://alchemy.run): Minekube's stages, domains and accounts are set there, so a fork changes them in one place. Your fork's website serves an installer of its own: `/install` and `/install.ps1` are built from `tools/minekube-cli/install.sh` and `install.ps1` and install the CLI from your fork's GitHub releases: those of the repository GitHub Actions builds the site in, or the https URL `SITE_INSTALLER_RELEASES` names when the site is built. Forks may change anything; the MIT license asks only that its copyright and permission notice stay with the code. See [Open source](/fundamentals/open-source#what-the-license-allows).
+
+Your API has its own accounts, networks and keys, and shares nothing with Minekube's deployment unless you set it up. Every network is an OpenID Connect issuer, so a trust rule can still let in servers that another API vouches for. See [Identity](/identity/).
+
+## Related
+
+- [Domains and self-hosting](/fundamentals/design/domains-and-self-hosting): why no Minekube address is built in.
+- [Connector, relay and API](/relays/connectivity): what each part does.
+- [Hosting companies](/fundamentals/paths/hosting): running it as a business.

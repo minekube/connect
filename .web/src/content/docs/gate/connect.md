@@ -7,7 +7,7 @@ head:
 ---
 
 Gate has a builtin integration with [Connect](/) to list your proxy on
-the [Connect network](/guide/#the-connect-network).
+the [Connect network](/connect/overview#the-connect-network).
 
 Great side effect is that it also exposes your locally running Gate proxy to the Internet
 and allows players to connect to it from anywhere using the free provided domain
@@ -68,7 +68,7 @@ their verified Java profile. This does not require allowing offline-mode Java pl
 
 The local `bedrock: true` setting is for players connecting directly to your Gate instance.
 See [Bedrock Support](/gate/bedrock) for that separate listener and
-[Connect Bedrock Support](/guide/bedrock) for managed Connect joins.
+[Connect Bedrock Support](/connect/bedrock) for managed Connect joins.
 
 If Connect reports `capability_unavailable`, check that your Gate build includes automatic Connect Bedrock
 identity support. Gate v0.74.28 and earlier do not include it. Adding identity keys or enabling a local

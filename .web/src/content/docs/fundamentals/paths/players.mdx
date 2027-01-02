@@ -1,0 +1,41 @@
+---
+title: Players
+type: overview
+description: How players reach Minekube servers and networks - type the address into Minecraft, wait a moment while a sleeping server wakes, and find Connect servers in the Browser Hub. No Minekube account and no download needed.
+---
+
+A player needs Minecraft: Java Edition and an address. There is nothing to install and no Minekube account to create.
+
+## Join a server or a network
+
+Type the address you were given into Minecraft's server list or **Direct Connection**:
+
+| Address | What it is |
+| --- | --- |
+| `<network>.g.minekube.net` | A [network](/networks/concepts/network) in the Minekube plugin, in preview. The network's own code decides which of its servers you land on. |
+| `<instance>.<network>.g.minekube.net` | One server of that network, by its name. See [Hostnames and custom domains](/deployments/hostnames). |
+| `<endpoint>.play.minekube.net` | A server on Minekube Connect with the Connect plugin. See [Join your server](/connect/joining). |
+| A custom domain | A Connect server can use its owner's own domain, see [Use a custom domain](/connect/domains). For networks, custom domains are planned. |
+
+Every connection goes through a Minekube relay. The server never shows you its IP address, and it needs no open port.
+
+## When a server sleeps
+
+Many servers on Minekube sleep while nobody plays and wake when someone joins. The server list shows "Starting…" with no player count. When you join, Minecraft shows "Logging in…" for as long as the server needs to start, from a few seconds to about a minute, and then you are in. You do not need to join again. If the server does not start within two minutes, you are told to try again.
+
+[Sleep and wake](/cloud/design/sleep-and-wake) explains why a login wakes a server and a server list ping does not.
+
+## Find servers
+
+- **The Connect Browser Hub:** join `minekube.net` or type `/browser` on a Connect server, browse the servers on Connect and join one. See [Advertise your server](/connect/advertising#browser-hub).
+- **The Minekube hub:** a Minekube game that Minekube runs. Today developers use it to [log in](/accounts/); a mode for players to discover public networks and games, with live player counts, is planned.
+
+## Who decides what you can do
+
+Each network writes its own rules: who may join, where you go and when you move. Minekube does not set those rules. It makes sure the facts a network decides on are true: your UUID and name are the ones Mojang checked, and a server that says it belongs to a network does. See [Primitives, not policy](/philosophy#primitives-not-policy).
+
+## Related
+
+- [Join your server](/connect/joining): addresses, Bedrock and offline mode on Connect.
+- [Bedrock players](/connect/bedrock): how Bedrock players join Connect servers.
+- [Watch and share a world](/clients/watch-and-share): watch a client's world in a browser, in preview.

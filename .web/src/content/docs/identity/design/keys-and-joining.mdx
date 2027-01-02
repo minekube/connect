@@ -1,0 +1,106 @@
+---
+title: Keys and joining
+type: concept
+description: Why every server has a key of its own, joins a network with a credential that works once, is re-keyed only on purpose, and why no part of Minekube runs on a static token.
+---
+
+Who a server is decides what it runs, which players reach it and what it may ask of the Minekube API. These are the decisions behind that identity. How it works in practice is in [Instances and identity](/identity/instances).
+
+## A server is its key
+
+**What we chose.** The connector in every server makes an Ed25519 key pair on first start, unless its host hands it one, and the private key stays with the server. The key's public half is the server's identity: its instance ID is the key, written as 64 hex characters. The Minekube API records which network each key belongs to, and a key is in at most one network at a time. The connector signs its requests to the API with the key, and the relay dials the server by its key over [iroh](https://iroh.computer).
+
+**Alternatives.** A name the server picks for itself, an ID the API hands out, or a password per server.
+
+**Why.**
+
+- A key cannot be guessed, copied out of a log or claimed by another server. A name can.
+- The same key does three jobs: it signs API requests, it is the address the relay dials, and it signs the server's own [instance tokens](/identity/instance-tokens). One secret to protect, not three.
+- The private key never leaves the server. Nothing the API stores lets anyone act as a server.
+- Labels and selectors, not keys, decide what a server runs. Moving a server or replacing its key changes no code.
+
+**What we accept.** A server whose key is lost is a new server to the API: it has to join again. Hosts that keep instances across restarts must keep the key with them (see [Hosts](/cloud/design/hosts)).
+
+## Joining takes a credential that works once
+
+**What we chose.** A key becomes a member only by showing something that only the server's operator has. Every way in is single-use or short-lived:
+
+| Way in | For | How long it works |
+| --- | --- | --- |
+| `mk claim` with the code the server logs | A server you start by hand | The code is renewed every 15 minutes |
+| An invite, `mki_…` | A server whose environment issues no token | Once, 1 hour by default, at most a week |
+| A trust rule | A server that already has a token from its environment, such as a Kubernetes pod or a GitHub Action | Each token as long as its issuer says, which should be minutes |
+| An enrollment token, `mke_…` | A managed instance, from its host | Once, 15 minutes, for one instance and generation |
+
+The API stores only the SHA-256 of a code, invite or token, so a copy of its storage lets no one in. Once a key is in, the key is the identity, and a restart with the same key needs no credential at all.
+
+**Alternatives.** A join token per network that every server shares, as many hosting setups use. Or no credential, accepting any key that knows the network's name.
+
+**Why.**
+
+- A shared join token is a static secret. It ends up in images, environment variables and screenshots, and anyone who has it can add servers to the network for as long as it is valid. Revoking it breaks every server that still uses it.
+- A key alone is public: the relay and every member of the network see it. Accepting any key would let anyone put a server into your network and receive the code you deploy.
+- Trust rules let a server use what its platform already proves, so no Minekube secret sits on it at all.
+
+**What we accept.** Starting a server takes one more step than pasting a token. A token from a trust rule is not bound to the server's key: anyone who steals a valid one can bring any key in until it expires. That is why a rule names its own audience and why short-lived tokens, such as the projected tokens Kubernetes issues, are the ones to trust.
+
+## Managed instances enroll with a token per generation
+
+**What we chose.** The host of a [managed instance](/games/write/instances) asks the API for an `mke_` token for one instance at one generation, writes it to a file and starts the server. The token is 32 random bytes. A new token voids the previous one. In one write, the API admits the key that shows it as that instance, binds the key to the instance and spends the token. It refuses the key with `Fenced` when the instance has moved to another generation, has a newer token, or already has another key.
+
+**Alternatives.** Let the host pass a network-wide credential to each server, or let the host register the server's key with the API directly.
+
+**Why.**
+
+- Binding the token to one generation fences out stale servers. A server from a replaced generation, started late by a slow host, cannot join as the instance.
+- Exactly one key per instance and generation means two servers can never both claim to be `lobby-1`.
+- The host never holds a credential that admits more than the one server it is starting, and the token lives in a file, never in an environment variable, where process listings and crash reports would show it.
+
+**What we accept.** A host has to ask for a token before each new generation, which costs one request per start of a new generation. A woken instance with its key already bound needs no new token.
+
+## Re-keying is explicit
+
+**What we chose.** A host gets a new token for an instance that already has a key only by naming that key (`rekey`). The same write takes the old key out of the network. A host re-keys only when it knows the key is lost, such as when the Kubernetes Secret that held it is gone.
+
+**Alternatives.** Hand out a new token whenever a host asks, and let the newest key win.
+
+**Why.** If a new token silently replaced the key, a host that lost track of its state, or one that misbehaves, could swap an instance's identity while the old server still runs. Naming the old key makes the replacement a deliberate, compared-and-set step that the API can check, and the old key stops counting at the moment the new one is allowed in.
+
+**What we accept.** Hosts need to know which key the API has bound. The API tells them, in every assignment it sends (`Assigned.member`).
+
+## No static tokens, anywhere
+
+**What we chose.** The relays, admins, Minekube's login servers and hosts are operators. Each one shows the API a short-lived token from an issuer the API trusts, such as the projected service-account token of the cluster it runs in. Locally, `mk` is the issuer: it signs tokens that live 10 minutes with a key only your machine holds. Operator tokens are read from a file again for each request, as Kubernetes rotates them there.
+
+**Alternatives.** An API key per relay or per admin, stored as a secret.
+
+**Why.** The first version had two lasting secrets, for the relay and for local development. Lasting secrets leak, and rotating them means coordinating every place that holds them. Issuers that rotate on their own, with the same token checks the API already uses for joins, remove that class of problem. It also means a self-hosted relay or host is let in by the same rules as ours.
+
+**What we accept.** Every operator needs an issuer. A machine without one, such as a plain VPS, has to use an invite or `mk` as the issuer instead.
+
+## Every network is an OpenID Connect issuer
+
+**What we chose.** Every network publishes its members' keys as a standard OpenID Connect issuer, and a server signs its own [instance tokens](/identity/instance-tokens) with its key. Any JWT library can check them.
+
+**Alternatives.** A token format of our own, checked by asking the Minekube API.
+
+**Why.** A server's identity should be checkable without asking us, by your own backend, with tools that already exist. The same standard works the other way: a server can join with the token its environment already gives it, through a trust rule, so no Minekube secret sits on the server.
+
+**What we accept.** A token stays valid until it expires, a few minutes, even if its server leaves the network, until the checker's copy of the key set is refreshed.
+
+## Accounts keep only digests
+
+**What we chose.** A Minecraft account is a Minekube account. You log in by joining a Minekube login server, which shows you a one-time code for `mk login`. A session is an access token for one hour and a refresh token that works once. The API stores only the SHA-256 of every code and token and looks each one up on every request. A refresh token used twice ends its session.
+
+**Alternatives.** Email and password, or signed tokens the API checks without a lookup.
+
+**Why.** Mojang already checks the player's account when they join in online mode, so a login server needs no password of its own. Looking up every token means a session that ends stops working at once, and the API needs no signing key that could leak. A refresh token that shows up twice means someone else has a copy, so ending the session is the safe answer.
+
+**What we accept.** Every request costs a lookup. Logging in needs a Minecraft client. Tokens for CI, by GitHub's OIDC, are not built yet.
+
+## Related
+
+- [Instances and identity](/identity/instances)
+- [Authenticate servers to your backend](/identity/instance-tokens)
+- [Let servers in](/networks/let-servers-in)
+- [Minekube accounts](/accounts/)

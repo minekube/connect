@@ -1,0 +1,38 @@
+---
+title: Limits
+type: reference
+description: Where each Minekube product lists its limits - Games, Deployments, Cloud, Networks, Relays, Identity, Accounts and the Minekube API - with the numbers most people hit first.
+---
+
+Each product lists its limits on a page of its own, every row with the file it is set in. The ones most people hit first:
+
+| Limit | Value | Details |
+| --- | --- | --- |
+| Managed instances per network | 500, running or not | [Games limits](/games/platform/limits#managed-instances) |
+| Memory per instance | 256 to 65536 MiB | [Games limits](/games/platform/limits#managed-instances) |
+| Volumes per instance | At most 4, each under `/data`, 256 MiB to 1 TiB | [Games limits](/games/platform/limits#managed-instances) |
+| `startWithin` | 10 to 3600 s, default 180 s | [Games limits](/games/platform/limits#managed-instances) |
+| Bundle size | 25 MiB | [Deployments limits](/deployments/limits) |
+| API rate limit | 100 requests per 10 s per caller | [Minekube API limits](/api/limits) |
+| Long-poll wait | At most 25 s | [Minekube API limits](/api/limits) |
+| Relay hold | 120 s, 30 s for clients before 1.13 | [Relay limits](/relays/limits) |
+| Held logins | 8 per address, 200 per network, 2000 per relay | [Relay limits](/relays/limits) |
+| Cloud Games server | At most 4 cores; 2 servers, 8 cores, 3072 MiB and 10 GiB of volumes per network | [Cloud limits](/cloud/limits) |
+
+## By product
+
+| Product | Limits page |
+| --- | --- |
+| <a id="games"></a>Games | [Bundles, instances, the API from a bundle, the runtime](/games/platform/limits) |
+| Deployments | [Bundles, versions and deployments](/deployments/limits) |
+| Cloud | [Cloud Games, the process host, Akua servers](/cloud/limits) |
+| <a id="networks-in-the-minekube-plugin"></a>Networks | [Names, invites, claim codes, labels](/networks/limits) |
+| Relays | [Holds, handshakes, the route cache](/relays/limits) |
+| Identity | [Instance tokens and signed requests](/identity/#limits) |
+| Accounts | [Login codes and sessions](/accounts/#limits) |
+| Minekube API | [Rate limit, long-polls, errors](/api/limits) |
+
+## Related
+
+- [Performance](/fundamentals/performance): what we measured, as opposed to what is fixed.
+- [Supported platforms](/games/platform/supported-platforms): Minecraft and server versions.

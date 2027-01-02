@@ -1,0 +1,14 @@
+---
+title: Clients
+type: overview
+description: Real Minecraft clients that run your bundles - start them from the Minekube daemon as bots that play your game in tests, and watch what a client sees in a browser.
+---
+
+import DirectoryListing from '../../../components/DirectoryListing.astro'
+
+A client is a real Minecraft: Java Edition client with Fabric and the Minekube client runtime. It runs client bundles written with `@minekube/client`, as a server runs games. The Minekube daemon (`mk daemon`) starts clients and streams their state, log and recordings over an HTTP API, and `mk client` starts one from your terminal.
+
+- **Bots in your tests.** A client bundle plays your game from a real player's view, and your test drives it through the daemon's API. See [Test with bot clients](/clients/bots).
+- **The world in a browser.** A client writes what it sees as a world stream, and the browser draws it with the client's own models and shaders. See [Live view](/clients/live-view) and [Watch and share a world](/clients/watch-and-share).
+
+<DirectoryListing />

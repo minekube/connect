@@ -1,0 +1,114 @@
+---
+title: Test rules with Stories
+type: how-to
+description: Test a Minekube game's rules in Bun with Effect UI Stories - send messages, check every Command they issue, test timers, and let Story.explore try every order of a set of messages.
+---
+
+The rules of a Minekube game are an Effect UI component that imports no Java. That is why you can test them in Bun, without a server, in milliseconds. A Story is the test tool for such a component.
+
+## Write a Story
+
+A Story starts a component, sends it messages and checks the Commands each step issues. This test comes with every project that `mk init` creates:
+
+```ts title="src/Round.test.ts"
+import { story } from "@minekube/paper/testing";
+import { describe, expect, test } from "bun:test";
+import { Component } from "effect/ui";
+import { PlayerId, Round, RoundMessage, ShowScore } from "./Round.ts";
+
+const alex = PlayerId.make("36532b5e-c442-3dbb-a24c-c7e55d0f979a");
+const sam = PlayerId.make("77bfcc1c-1831-3a3c-84d6-63015aaf34af");
+
+describe("Round rules", () => {
+  test("each placed block scores a point for its player", () => {
+    const end = story(Round, (s) =>
+      s.send(RoundMessage.PlacedBlock({ player: alex }))
+        .expectExact(ShowScore.make({ player: alex, score: 1 }))
+        .resolve(ShowScore, Component.noop)
+        .send(RoundMessage.PlacedBlock({ player: alex }))
+        .expectExact(ShowScore.make({ player: alex, score: 2 }))
+        .resolve(ShowScore, Component.noop));
+    expect(end.model.scores).toEqual({ [alex]: 2 });
+  });
+
+  test("a round can start anywhere: from a Model given instead of init's", () => {
+    const end = story(Round, { model: { scores: { [sam]: 9 } } }, (s) =>
+      s.send(RoundMessage.PlacedBlock({ player: sam }))
+        .expectExact(ShowScore.make({ player: sam, score: 10 }))
+        .resolve(ShowScore, Component.noop));
+    expect(end.model.scores).toEqual({ [sam]: 10 });
+  });
+});
+```
+
+Run it with `bun test`.
+
+- **`story` ends with a check.** `story(component, steps)` from `@minekube/paper/testing` (also in `@minekube/velocity/testing`, `@minekube/minestom/testing` and `@minekube/client/testing`) runs the steps, then fails the test if a Command is still pending, such as one the last message issued. So an extra broadcast or announcement cannot slip through. It returns the last record, with its `model`.
+- **A Story is the full account of what the component did.** Every step throws while an earlier Command is unresolved. Resolve a silent Command with `Component.noop`. Resolve a Command with `success` with the message it would return.
+- **Start from any Model.** `story(component, { model }, steps)` starts from that Model, typed by the component, instead of what `init` returns; `init`'s Commands are skipped then. Pass `props` the same way when the component has some.
+- **Acknowledge the Commands of `init` first.** If `init` issues a Command, expect and resolve it before the first message: `story(Launcher, (s) => s.expectExact(PlaceSign.make()).resolve(PlaceSign, Component.noop)...)`.
+- **Don't use `Story.start`.** It has no end check; the project's lint refuses it.
+- **Build checked ids** with `PlayerId.make("…")`, the generated `Schemas["java.util.UUID"]`.
+- **Test decisions directly.** An area, a distance or a threshold is a pure function of the rules module: call it at its edges, as any function.
+
+## Try every order with `Story.explore`
+
+A rule often has to hold no matter in which order players act. `Story.explore` sends every order of the given messages, up to a depth, and checks a rule at every step:
+
+```ts title="src/Round.test.ts"
+test("scores never mix up players, in any order", () => {
+  Story.explore(Round, {}, {
+    messages: [RoundMessage.PlacedBlock({ player: alex }), RoundMessage.PlacedBlock({ player: sam })],
+    transition: ({ before, after, message }) => {
+      for (const player of [alex, sam]) {
+        const scored = message.player === player ? 1 : 0;
+        expect(after.scores[player] ?? 0).toBe((before.scores[player] ?? 0) + scored);
+      }
+    },
+    depth: 4,
+  });
+});
+```
+
+- `transition: ({ before, after, message }) => …` states a rule for every step.
+- `invariant` states a rule for every Model the exploration reaches.
+- Silent Commands settle by themselves, so you only describe the rule.
+- It always starts from `init`. To explore from another Model, reach it with messages, or test it with `story` and `{ model }`.
+
+## Test a timer
+
+A Story never runs a Subscription's stream, so a timer needs no clock in a test. `s.subscriptions` lists the keys of the Subscriptions the Model asks for, and `s.subscription(key, message)` delivers a message from one of them, and throws when the Model does not ask for it. So one test shows when the timer runs and what each tick does. For the countdown of [Timers and countdowns](/games/write/game-structure#timers-and-countdowns):
+
+```ts
+story(Countdown, { model: { remaining: 2 } }, (s) =>
+  s.subscription("countdown", CountdownMessage.Ticked())
+    .expectExact(Announce.make({ text: "1" }))
+    .resolve(Announce, Component.noop)
+    .subscription("countdown", CountdownMessage.Ticked())
+    .expectExact(Announce.make({ text: "Go!" }))
+    .resolve(Announce, Component.noop)
+    // At 0 the Model asks for no timer.
+    .check(() => expect(s.subscriptions).toEqual([])));
+```
+
+Code that waits inside an Effect (a Command with `Effect.sleep`) is tested with Effect's `TestClock` from `effect/testing`: provide `TestClock.layer()` and move time with `TestClock.adjust("10 seconds")`.
+
+## Test a Command that returns a message
+
+A Command declared with `success` answers with a message. In a Story you give that answer with `resolve`. The bot of the [launcher example](/games/examples/launcher) shows a chain of three:
+
+```ts title="client/LauncherBot.test.ts"
+const end = story(LauncherBot, (s) =>
+  s.expectExact(FindSign.make())
+    .resolve(FindSign, BotMessage.FoundSign({ sign }))
+    .expectExact(WalkTo.make({ sign }))
+    .resolve(WalkTo, BotMessage.Arrived())
+    .expectExact(ClickSign.make({ sign }))
+    .resolve(ClickSign, BotMessage.Launched({ rise: 13.6 })));
+expect(end.model).toEqual({ sign, rise: 13.6 });
+```
+
+## Related
+
+- [Recordings and replay](/games/testing/recordings): turn a real session into a test.
+- [Games as Effect components](/games/write/effect-model): why rules, Commands and Stories fit together.

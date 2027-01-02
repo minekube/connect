@@ -1,6 +1,7 @@
 // Markdown features carried over from the VitePress site.
 import fs from 'node:fs'
 import path from 'node:path'
+import {currentHref} from '../../moved.mjs'
 import {icon} from '../icons'
 import {loadChangelog} from './changelog-entries.mjs'
 import {benchmarkMarkdown, memoryFigure, numberRe, oneNumber} from './benchmark.mjs'
@@ -70,6 +71,15 @@ export function remarkCompat() {
       return i === -1 ? null : path.posix.dirname(f.slice(i + '/src/content/docs'.length))
     })()
     pageLinks(tree)
+    movedLinks(tree)
+
+    // Links to a page that moved, and to the site's old origin, go to the page's address today (moved.mjs): text that
+    // another repository or a bot writes may still use the old ones.
+    function movedLinks(node) {
+      if (node.type === 'link' || node.type === 'definition') node.url = currentHref(node.url)
+      else if (node.type === 'html') node.value = node.value.replace(/(?<=\shref=")[^"]+/g, currentHref)
+      node.children?.forEach(movedLinks)
+    }
 
     // Relative links to another doc's file (`gate.md`, `plugin.md#x`) point at its page as an absolute path,
     // not at the raw .md download.

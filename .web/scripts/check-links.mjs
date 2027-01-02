@@ -3,79 +3,16 @@ import { join, relative, resolve } from 'node:path'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { XMLParser } from 'fast-xml-parser'
 import { slug as githubSlug } from 'github-slugger'
-import { buildAssetManifest } from 'miniflare'
 import { parse } from 'parse5'
-import { workerConfig } from '../worker.config.mjs'
-import worker from '../worker.mjs'
+import { siteOrigin as origin } from '../moved.mjs'
+import { assets, dist, route } from './built-site.mjs'
 
 const root = resolve(import.meta.dirname, '..')
-const dist = resolve(process.argv[2] ?? join(root, 'dist'))
 const content = join(root, 'src/content')
-const origin = 'https://connect.minekube.com'
 const read = (file) => readFileSync(file, 'utf8')
 const errors = new Set()
 const fail = (source, target, reason) => errors.add(`${source} -> ${target}: ${reason}`)
-const internal = (url) => url.origin === origin || url.origin === 'http://connect.minekube.com'
-
-// Miniflare applies the same .assetsignore patterns and reserved filenames as Wrangler.
-const { assetsReverseMap } = await buildAssetManifest(dist)
-const assets = new Set(Object.values(assetsReverseMap).map(({ filePath }) => '/' + filePath))
-const redirects = new Map(
-  read(join(dist, '_redirects'))
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#'))
-    .map((line) => line.split(/\s+/).slice(0, 2)),
-)
-const dynamicRedirects = [...redirects]
-  .filter(([path]) => /[*:]/.test(path))
-  .map(([path, destination]) => [new URLPattern({ pathname: path }), destination])
-const workerPaths = workerConfig('production').assets.run_worker_first.map(
-  (pattern) => new RegExp('^' + pattern.split('*').map(RegExp.escape).join('.*') + '$'),
-)
-
-// ASSETS serves files with auto-trailing-slash HTML handling, without _redirects.
-const ASSETS = {
-  fetch(request) {
-    const path = decodeURIComponent(new URL(request.url).pathname)
-    if (assets.has(path)) return fileResponse(path)
-    const clean = path.replace(/\/$/, '')
-    if (path.endsWith('/') && assets.has(`${clean}/index.html`)) {
-      return fileResponse(`${clean}/index.html`)
-    }
-    if (clean.endsWith('/index') && assets.has(`${clean}.html`)) return redirect(clean.slice(0, -5))
-    if (assets.has(`${clean}.html`)) {
-      return path === clean ? fileResponse(`${clean}.html`) : redirect(clean)
-    }
-    if (assets.has(`${clean}/index.html`)) return redirect(`${clean}/`)
-    return new Response(null, { status: 404 })
-  },
-}
-
-function fileResponse(file) {
-  return new Response(null, { headers: { 'x-asset-path': encodeURI(file) } })
-}
-
-function redirect(location) {
-  return new Response(null, { status: 308, headers: { location } })
-}
-
-async function route(url) {
-  const request = new Request(url, { method: 'HEAD' })
-  if (workerPaths.some((pattern) => pattern.test(url.pathname))) {
-    return worker.fetch(request, { ASSETS })
-  }
-  const destination = redirects.get(url.pathname)
-  if (destination) return redirect(destination)
-  for (const [pattern, template] of dynamicRedirects) {
-    const match = pattern.exec(url)
-    if (match) {
-      const { groups } = match.pathname
-      return redirect(template.replace(/:(\w+)/g, (_, key) => groups[key === 'splat' ? 0 : key]))
-    }
-  }
-  return ASSETS.fetch(request)
-}
+const internal = (url) => url.origin === origin || url.origin === 'https://connect.minekube.com'
 
 const pages = new Map()
 for (const file of assets) {
@@ -154,11 +91,6 @@ for (const [file, { links, base }] of pages) {
 for (const path of read(join(import.meta.dirname, 'fixtures/vitepress-paths.txt')).split(/\r?\n/)) {
   if (path && !path.startsWith('#')) await checkLink('vitepress-paths.txt', path, origin, true)
 }
-// A dynamic rule needs a concrete incoming path to resolve its placeholders.
-for (const path of redirects.keys()) {
-  if (!/[*:]/.test(path)) await checkLink('_redirects', path, origin)
-}
-
 function pageId(path) {
   return path
     .replace(/\/index\.html$/, '/')

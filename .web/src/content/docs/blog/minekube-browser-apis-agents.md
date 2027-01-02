@@ -123,4 +123,4 @@ If you run a Minecraft server, proxy, or network, we want to hear what would mak
 
 What discovery data should be public? What voting plugin flows must keep working? Which admin actions would you trust an AI to prepare, and which should always require a human? Which operations do you already automate outside Minekube?
 
-Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/guide/quick-start), and help shape the next layer of Browser, APIs, and safe automation.
+Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/connect/quick-start), and help shape the next layer of Browser, APIs, and safe automation.

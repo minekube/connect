@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://connect.minekube.com">
+  <a href="https://minekube.com/connect/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/header-dark.svg">
       <img src=".github/assets/header-light.svg" alt="Connect: put any Minecraft server online. Java and Bedrock, any version, translated at the edge." width="960">
@@ -28,11 +28,11 @@ with our highly available, performant and low latency edge proxies network neare
   <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-spigot.jar"><img src=".github/assets/get-paper.svg" alt="Download the plugin for Paper and Spigot" width="142"></a>
   <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-velocity.jar"><img src=".github/assets/get-velocity.svg" alt="Download the plugin for Velocity" width="142"></a>
   <a href="https://github.com/minekube/connect-java/releases/latest/download/connect-bungee.jar"><img src=".github/assets/get-bungeecord.svg" alt="Download the plugin for BungeeCord" width="142"></a>
-  <a href="https://connect.minekube.com/gate/connect"><img src=".github/assets/get-gate.svg" alt="Turn it on in Gate, it is built in" width="142"></a>
+  <a href="https://minekube.com/gate/connect"><img src=".github/assets/get-gate.svg" alt="Turn it on in Gate, it is built in" width="142"></a>
 </p>
 
 <p align="center">
-  Put it into the <code>plugins</code> folder and start the server. The console shows your address. <a href="https://connect.minekube.com/guide/quick-start">Quick start</a> · <a href="https://github.com/minekube/connect-java/releases/latest">All files of the latest release</a>
+  Put it into the <code>plugins</code> folder and start the server. The console shows your address. <a href="https://minekube.com/connect/quick-start">Quick start</a> · <a href="https://github.com/minekube/connect-java/releases/latest">All files of the latest release</a>
 </p>
 
 https://github.com/user-attachments/assets/38a08570-cce5-4564-a698-064bec52c240
@@ -44,8 +44,8 @@ Java versions, and we keep them up to date. So you don't have to run Geyser or V
 
 | | A tunnel that only passes bytes on | Connect |
 | --- | --- | --- |
-| **Bedrock players** on a Java server | You install Geyser, give it a port and a tunnel, and update it | Translated at the edge, under the same address. [How it works](https://connect.minekube.com/guide/bedrock) |
-| **Players with another Java version** | You install ViaVersion and its friends, and update them | Translated at the edge. [Supported versions](https://connect.minekube.com/guide/supported-versions) |
+| **Bedrock players** on a Java server | You install Geyser, give it a port and a tunnel, and update it | Translated at the edge, under the same address. [How it works](https://minekube.com/connect/bedrock) |
+| **Players with another Java version** | You install ViaVersion and its friends, and update them | Translated at the edge. [Supported versions](https://minekube.com/connect/supported-versions) |
 | **A new Minecraft version comes out** | Your players wait until you have updated | We update the edges |
 | **Your home network** | No port to open | No port to open |
 
@@ -68,8 +68,8 @@ bedrock: true
 You do not need this setting just to receive Bedrock players through the Connect network.
 
 For proxy, TCPShield, direct-backend, and login-plugin setups, see the
-[forwarding and topology guide](https://connect.minekube.com/guide/topologies) and
-[compatibility matrix](https://connect.minekube.com/guide/compatibility).
+[forwarding and topology guide](https://minekube.com/connect/topologies) and
+[compatibility matrix](https://minekube.com/connect/compatibility).
 
 ## Features
 
@@ -90,4 +90,4 @@ For proxy, TCPShield, direct-backend, and login-plugin setups, see the
 - [x] Client side service tooling in Go
 - [x] Server side service tooling in Go
 - [x] Client- & service-side tests implementation in Go
-- [x] Awesome [documentation website](https://connect.minekube.com/)
+- [x] Awesome [documentation website](https://minekube.com/connect/)

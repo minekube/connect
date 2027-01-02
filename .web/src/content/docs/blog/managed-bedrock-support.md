@@ -19,7 +19,7 @@ Minecraft has two huge player worlds: Java Edition on PC, and Bedrock Edition on
 
 Today, Minekube Connect starts making that split feel a lot smaller.
 
-If your server is connected through the [Connect Plugin](/guide/connectors/plugin) or through the [Gate Connector](/guide/connectors/gate), Bedrock players can join through the same Connect network entry points your Java players already use. Your endpoint name still works. Your `play.minekube.net` subdomain still works. Your custom domains still work. The tunnel still works. The difference is that the Connect edge can now speak Bedrock too.
+If your server is connected through the [Connect Plugin](/connect/connectors/plugin) or through the [Gate Connector](/connect/connectors/gate), Bedrock players can join through the same Connect network entry points your Java players already use. Your endpoint name still works. Your `play.minekube.net` subdomain still works. Your custom domains still work. The tunnel still works. The difference is that the Connect edge can now speak Bedrock too.
 
 That distinction matters: when players arrive through Minekube Connect, Bedrock translation happens in the Connect proxy network before traffic reaches your server or self-hosted Gate connector. You do not need to enable local Bedrock support in your own Gate instance just to receive Bedrock players from Connect.
 
@@ -124,9 +124,9 @@ If your backend is a self-hosted Gate instance connected to Connect, this still 
 
 Start here if you are new to Connect:
 
-- [Quick Start](/guide/quick-start)
-- [Connect Plugin guide](/guide/connectors/plugin)
-- [Custom domains](/guide/domains)
+- [Quick Start](/connect/quick-start)
+- [Connect Plugin guide](/connect/connectors/plugin)
+- [Custom domains](/connect/domains)
 
 ## Using it in self-hosted Gate
 
@@ -155,7 +155,7 @@ One note: this is for standard Gate. Gate Lite is a thinner protocol proxy desig
 Read more:
 
 - [Gate Bedrock guide](/gate/bedrock)
-- [Gate Connector guide](/guide/connectors/gate)
+- [Gate Connector guide](/connect/connectors/gate)
 - [Gate on GitHub](https://github.com/minekube/gate)
 
 ## Scaling the edge for Bedrock
@@ -185,4 +185,4 @@ This is the shape we want for Connect:
 
 Bedrock support is a big step in that direction. It makes every connected server easier to reach through Connect, gives direct self-hosted Gate users the same open source building block, and shows what is possible when Minecraft infrastructure is treated like a real edge platform.
 
-Try it with [Minekube Connect](/guide/quick-start), or dig into [geyserlite](https://github.com/minekube/geyserlite) if you want to see the native Bedrock engine underneath.
+Try it with [Minekube Connect](/connect/quick-start), or dig into [geyserlite](https://github.com/minekube/geyserlite) if you want to see the native Bedrock engine underneath.

@@ -7,7 +7,7 @@ import PageFeedback from './PageFeedback.astro'
 // Docs pages keep Starlight's pagination above; every page then ends with one bar
 // styled like the header: copyright left, socials centre, disclaimer right.
 const {id} = Astro.locals.starlightRoute
-const home = id === '' || id === 'index' || id === 'games' || id === 'geyserite' || id === 'vivianite'
+const home = id === '' || id === 'index' || id === 'connect' || id === 'games' || id === 'geyserite' || id === 'vivianite'
 const route = Astro.locals.starlightRoute
 const toc = !!route.toc
 // Starlight's footer (edit link, last updated, pager) only when it has something to show; empty it is a gap
@@ -24,6 +24,7 @@ const socials = [
 <!-- id: the render-blocking marker Head.astro waits for (rel="expect"), so a page paints complete -->
 <footer class="mk-site-footer" id="mk-site-footer">
   <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
+  <span class="links"><a href="/philosophy">How we build Minekube</a><a href="/team">Team</a></span>
   <ul class="socials">
     {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}
   </ul>
@@ -32,18 +33,23 @@ const socials = [
 
 <style>
   .mk-site-footer {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+    /* whole items move to a new line when the column is narrow, never a broken phrase */
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; row-gap: 0.5rem;
     min-height: var(--sl-nav-height); margin-top: 4rem; padding-block: 0.75rem;
     border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-bg-nav);
     font-size: 0.875rem; color: var(--sl-color-gray-2);
   }
-  .note { justify-self: end; text-align: right; }
+  .copy, .note, .links a { white-space: nowrap; }
+  .note { margin-left: auto; }
+  .links { display: inline-flex; gap: 0.9rem; }
+  .links a { color: inherit; text-decoration: none; }
+  .links a:hover { color: var(--sl-color-white); }
   .socials { list-style: none; padding: 0; margin: 0; display: flex; gap: 0.4rem; }
   .socials a { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.5rem; color: var(--sl-color-gray-3); transition: background-color 0.15s ease, color 0.15s ease; }
   .socials a:hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); }
   @media (max-width: 40rem) {
-    .mk-site-footer { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 0.6rem; padding-block: 1.25rem; }
+    .mk-site-footer { flex-direction: column; text-align: center; gap: 0.6rem; padding-block: 1.25rem; }
     .socials { order: -1; }
-    .note { justify-self: center; text-align: center; }
+    .note { margin-left: 0; }
   }
 </style>

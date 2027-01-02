@@ -1,0 +1,49 @@
+---
+title: Limits
+type: reference
+description: The fixed limits of a relay - how long and how many logins it holds while an instance starts, per address, network and relay, the handshake deadline, the route cache and lookups - each with the file it is set in, and what a player reads when one is reached.
+---
+
+These limits are constants in the relay's source code. No flag or environment variable changes them; a relay you [build yourself](/relays/self-host) can.
+
+## Holding a login while an instance starts
+
+When a player logs in to a network whose instance is stopped or starting, the relay holds the login at "Logging in..." while the instance wakes, then lets the player in. See [Sleep when empty](/games/write/sleep).
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Hold deadline | 120 s. Clients older than 1.13 (protocol below 393) are held at most 30 s, since they give up after their own 30 s read timeout | `apps/relay/src/hold.rs` (`Holding`, `UNASKED_DEADLINE`) |
+| Held logins per client address | 8. IPv6 addresses count by their /64 | `apps/relay/src/hold.rs` |
+| Held logins per network | 200 | `apps/relay/src/hold.rs` |
+| Held logins per relay | 2000 | `apps/relay/src/hold.rs` |
+| Keep-alive of a held client | A query every 10 s, which the client must answer within 5 s | `apps/relay/src/hold.rs` |
+| Bytes a held client may send | 4096, its Login Start and what follows it | `apps/relay/src/hold.rs` (`MAX_BUFFER`) |
+| Route checks while holding | Every 500 ms. The hold ends after 3 answers in a row that say nothing is starting | `apps/relay/src/hold.rs` |
+| Waiting for another login's wake of the same host | 10 s | `apps/relay/src/lib.rs` (`WAKE_WAIT`) |
+
+What the player reads when a limit is reached (`apps/relay/src/lib.rs`):
+
+| Reached | Message |
+| --- | --- |
+| Per network | Too many players are waiting for `<network>` to start. Try again in a moment. |
+| Per address | Too many joins from your address are waiting. Try again in a moment. |
+| Per relay | Too many players are waiting right now. Try again in a moment. |
+| Deadline | `<network>` did not start in time. Try again in a moment. |
+
+## Connections and routes
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Handshake | Must arrive within 5 s, at most 1024 bytes | `packages/connect-wire/src/handshake.rs` |
+| Host names | `<network>.<domain>` or `<instance>.<network>.<domain>`, each label 1 to 63 lowercase letters, digits and `-`. Other hosts are refused, unless the relay has a default network | `apps/relay/src/lib.rs` (`target`) |
+| Route cache | 10,000 hosts. An answer that places players is fresh for 1 s, one that places nobody for 250 ms; an unused route stays 600 s and serves joins while the Minekube API is unreachable | `apps/relay/src/lib.rs` |
+| Lookups of unknown hosts | 64 at once; a player waits at most 2 s for a turn | `apps/relay/src/lib.rs` (`MAX_LOOKUPS`, `LOOKUP_WAIT`) |
+| Opening a stream to an instance | 3 s, then the relay tries the next instance | `packages/connector/src/dial.rs` |
+| Players per connection to one instance | 10,000 | `packages/connector/src/lib.rs` |
+
+The relay has no limit of its own on connections per address or in total beyond these.
+
+## Related
+
+- [Relay configuration](/relays/configuration): every option of the relay.
+- [Games limits](/games/platform/limits): `startWithin`, which fails an instance that does not start in time.

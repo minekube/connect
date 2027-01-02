@@ -1,0 +1,120 @@
+---
+title: SDK packages
+type: reference
+description: The Minekube SDK packages, one per platform - @minekube/paper for Paper, @minekube/minestom for Minestom, @minekube/velocity for Velocity, @minekube/client for test players, @minekube/runtime under them, and @minekube/network for the Minekube API - with every entry point and what it exports.
+---
+
+The SDKs are TypeScript packages on [Effect](https://effect.website) 4. Components, Commands and Stories come from Effect itself, `effect/ui` and `effect/ui/testing`. The Minekube packages add the platform: one package per platform, named after it, with the platform's own API as a typed service and the glue that mounts a component into it. There is no layer across platforms: what makes rules portable is code that imports no platform, such as `logic` components, Schemas and Commands.
+
+The release ships `@minekube/runtime`, `@minekube/paper`, `@minekube/minestom`, `@minekube/velocity` and `@minekube/network` as packages. `@minekube/client` is in the repository and not in the release yet.
+
+## @minekube/paper
+
+Games on Paper. Import in `src/game.ts` and the files it uses.
+
+| Entry point | Export | What |
+| --- | --- | --- |
+| `@minekube/paper` | `Paper.make(program)` | Defines the game's bundle from an Effect program, run once per revision on the server thread. |
+| | `Paper.mount(game, props)` | Mounts a component into the server and records its session. |
+| | `Paper.on(event, handler, options?)` | Handles a Paper event while the scope is open, on the server thread inside Paper's dispatch. `options`: `priority` (`NORMAL` by default; `MONITOR` to observe), `ignoreCancelled` (`true` by default: a cancelled event does not arrive). |
+| | `Paper.event(eventClass, toMessage, options?)` | A Subscription that turns a Paper event into a component message. `options` adds `cancel` and `key`. |
+| | `PaperServer` | The service with `server` (`org.bukkit.Server`), `plugin` and `host`. |
+| | `Paper.component`, `Paper.vocabulary`, `Paper.Elements` | Finish a `logic` component for the server: `make({ subscriptions })`, with no `view` to write. |
+| | `Paper.command(name, toMessage, options?)` | A Subscription that makes `/<name>` a server command and turns each run into a message. `options`: `description`, `usage`, `aliases`, `suggest`, and `permission`, which hides the command from players without it and refuses them before `toMessage` runs. |
+| | `Recording.kept`, `Recording.hello` | How many recordings are kept, and the header of a server recording. |
+| | `fromJava`, `toJava` | Convert between Java values and their data form in messages. |
+| | `Jvm` | Java calls with checked exceptions as typed failures (`Jvm.attempt`), and Java resources closed with the scope (`Jvm.acquire`). |
+| | `Instance.token({ audience })` | A short-lived JWT signed with the server's instance key and issued by its network, for a backend to verify. Fails with `Instance.NoNetwork` on a server in no network, and with `Instance.TokenFailed` for a blank audience, one at the Minekube API itself, or `minekube`. See [Authenticate servers to your backend](/identity/instance-tokens). |
+| | `Instance.network` | The network the server is in now, read from its connector on each call. Fails with `Instance.NoNetwork` while it is in none. |
+| | `Instance.self` | Which managed instance the server is: `name`, `generation`, and the kind and input it was ensured with. Fails with `Instance.NotManaged` on a server that joined its network itself, and with `Instance.SelfUnknown` when its connector has not heard from the API within 10 seconds. |
+| | `Instance.define(definition, { input, spec, labels? })` | A kind of managed instance: `ensure(name, input, overrides?)` starts one with its input checked by the `input` schema, and `input` reads it back on that server, failing with `Instance.WrongDefinition` or `Instance.InvalidInput`. See [Start servers from code](/games/write/instances). |
+| | `Instance.apiRequest({ method, path, body? })` | A request for the network's instances at the Minekube API, signed by the connector with the server's key. Answers the status, the body and `retryAfter` when the API named one. Interrupting it ends the request. Fails with `Instance.NoNetwork`, `Instance.ApiRefused` for a path outside the server's network or more than 16 requests in flight (8 long-polls), and `Instance.ApiUnreachable`. `Instances` is built on it. |
+| | `Instances` | The network's instances as a service: `ensure`, `get`, `list`, `set` (compare-and-set with `ifRevision`), `delete`, `watch` (one instance by name, or a selector's list), `ready`. `Instances.layerSelf` reaches the API through the server's own connector, so a bundle needs no token. See [Start servers from code](/games/write/instances#watch-stop-and-delete). |
+| | `sleepWhenEmpty(after)` | Stops the server's managed instance once no player has been on it for `after`, at the revision it had when the server became empty; does nothing on a server that is no managed instance. Needs `Instances`. See [Sleep when empty](/games/write/sleep). |
+| | `Sleep.whenEmpty(after, players)` | The same policy with your own count of players. |
+| `@minekube/paper/prelude` | | Web globals for the bundle: timers on server ticks, `fetch`, `WebSocket`, `URL`, `AbortController`, `TextEncoder`, `console` and more. |
+| `@minekube/paper/testing` | `story(component, start?, steps)` | Runs a Story's `steps` from `init`, or from `start.model`, then fails on any Command left pending; answers the last record. |
+| | `decodeRecording(text)` | Decodes a recording file into its entries, for replay in `bun test`. |
+
+The Paper API's types come from `@minekube/paper-types`, which the CLI generates. Its `schemas` entry point holds the Schemas for Java values in messages.
+
+## @minekube/minestom
+
+Games on Minestom. Import in `minestom/game.ts` and the files it uses; see [Games on Minestom](/games/write/minestom).
+
+| Entry point | Export | What |
+| --- | --- | --- |
+| `@minekube/minestom` | `Minestom.make(program)` | Defines the game's bundle, run once per revision on the runtime's thread. |
+| | `Minestom.mount`, `Minestom.component`, `Minestom.vocabulary` | Mount a component into the server and record its session. |
+| | `Minestom.on(eventClass, handler)` | Handles a Minestom event while the scope is open, on the runtime's thread inside Minestom's dispatch. |
+| | `Minestom.event(eventClass, toMessage, options?)` | A Subscription that turns a Minestom event into a component message. `options` adds `cancel` and `key`. |
+| | `Minestom.command(name, toMessage, options?)` | A Subscription that registers the command `/<name>` and turns each run into a message. `options.condition(sender)`: who may see and run it. |
+| | `Minestom.register(command)` | Registers any Minestom `Command` while the scope is open. |
+| | `Minestom.future(value)` | A Java `CompletableFuture` as an Effect. |
+| | `MinestomServer` | The service with `process` (Minestom's `ServerProcess`) and `host`. |
+| | `fromJava`, `toJava`, `Jvm`, `Instance`, `Instances`, `Sleep` | As in `@minekube/paper`. |
+| | `sleepWhenEmpty(after)` | As in `@minekube/paper`, counting the players online, those still configuring, and those who arrived since the last count. |
+| `@minekube/minestom/prelude`, `/testing` | | As in `@minekube/paper`. |
+
+Minestom's types come from `@minekube/minestom-types`, which the CLI generates.
+
+## @minekube/velocity
+
+Proxy bundles on Velocity. Import in `proxy/velocity.ts`.
+
+| Entry point | Export | What |
+| --- | --- | --- |
+| `@minekube/velocity` | `Velocity.make(program)` | Defines the proxy bundle, run once per revision on the proxy. |
+| | `Velocity.mount`, `Velocity.component`, `Velocity.vocabulary` | Mount a component into the proxy. |
+| | `Velocity.on`, `Velocity.event` | Velocity events as handlers or as component messages. |
+| | `Velocity.command(name, toMessage, options?)` | A Subscription that registers the proxy command `/<name>` and turns each run into a message. |
+| | `Velocity.register(meta, command)` | Registers any Velocity command while the scope is open. |
+| | `Velocity.channel(...)` | Registers a plugin message channel while the scope is open. |
+| | `Velocity.future(value)` | A Java `CompletableFuture` as an Effect. |
+| | `VelocityServer` | The service with `proxy` (`ProxyServer`), `plugin` and `host`. |
+| | `fromJava`, `toJava`, `Jvm`, `Instance` | As in `@minekube/paper`. |
+| `@minekube/velocity/prelude`, `/testing` | | As in `@minekube/paper`. |
+
+The Velocity API's types come from `@minekube/velocity-types`, written by the dev proxy.
+
+## @minekube/network
+
+A network as the registry has it, and the Minekube API. The CLI, the Vite plugin and the API use it; a bundle uses `Instances`, which `@minekube/paper` and `@minekube/minestom` re-export.
+
+| Entry point | Export | What |
+| --- | --- | --- |
+| `@minekube/network/LabelSelector` | `parse`, `format`, `matches`, `FromString`, `Labels`, `LabelSelector`, `InvalidSelector` | Label selectors as in Kubernetes. See [Labels and selectors](/networks/labels). |
+| `@minekube/network/Registry` | | The messages between connectors, relays and the Minekube API, as Effect Schemas. |
+| `@minekube/network/MinekubeApi` | | The Minekube API, an Effect `HttpApi`. |
+| `@minekube/network/Instances` | `Spec`, `EnsureRequest`, `Change`, `Managed`, `InstanceRecord`, `InstanceList`, `Grant`, refusals (`NoHost`, `OverQuota`, `Occupied`, `Conflict`, `Unsupported`) | A network's managed instances as Effect Schemas, and the API's instances endpoints. |
+| `@minekube/network/InstancesClient` | `Instances`, `Instances.layer({ api, network })`, `Instances.layerSelf`, `bearer(token)`, `signed({ id, sign })`, `ApiError`, `Failed`, `Rejoined`, `Timeout` | The `Instances` service: over HTTP with a credential, for scripts and the CLI, or through a server's connector in a bundle. `watch` long-polls, and a `429` is waited out and asked again. |
+| `@minekube/network/Connector` | `Connector`, `NoNetwork`, `ApiRefused`, `ApiUnreachable` | The server's connector as a bundle reaches it. Every bundle has it, so `Instances.layerSelf` works without wiring; a test provides its own. |
+
+## @minekube/client
+
+Bundles for test players in the Minecraft client. See [Test with bot clients](/clients/bots).
+
+| Entry point | Export | What |
+| --- | --- | --- |
+| `@minekube/client` | `Client.make(program)` | Defines a client bundle, run once per revision on the client thread. |
+| | `Client.mount`, `Client.component`, `Client.vocabulary` | Mount a component into the client. |
+| | `MinecraftClient` | The service with `minecraft` (`net.minecraft.client.Minecraft`) and `host`. |
+| | `Jvm` | As in `@minekube/paper`. |
+| | `Instance` | As in `@minekube/paper`; a client is in no network, so `Instance.token` fails with `NoNetwork`. |
+| `@minekube/client/prelude` | | Web globals for the bundle. |
+
+## @minekube/runtime
+
+The shared core under the platform packages. You rarely import it directly.
+
+| Export | What |
+| --- | --- |
+| `Bundle` | Runs an Effect program as a bundle, once per revision, until it ends or the revision stops |
+| `Mount` | Mounting a component into a host, with its recording |
+| `Recording` | The recording format and how many are kept |
+| `Supervisor` | Restarts a failed game, and stops it after too many failures |
+| `Tree` | The tree a bundle's view renders into, in the shape `effect/ui/testing` locators read |
+| `Jvm`, `Values` | Java calls and value conversion |
+| `Instance` | The server's identity in its network: `token`, `network`, `self`, `define`, `apiRequest`, re-exported by each platform package |
+| `Sleep` | `Sleep.whenEmpty(after, players)`: a managed instance that stops itself once empty, re-exported by `@minekube/paper` and `@minekube/minestom` |
+| `currentHost` | The platform host of the running bundle |
