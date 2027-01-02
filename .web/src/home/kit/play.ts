@@ -71,6 +71,7 @@ export async function play<S extends Show>(box: HTMLElement, load: (canvas: HTML
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5 }, {passive: true})
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); delete box.dataset.live; box.dataset.plain = '' })
   fit(); theme(show, light())
+  if (calm.matches) show.live(clock, 0) // nothing moves, so everything takes its place here
   draw(performance.now())
   box.dataset.live = ''
   return {

@@ -31,7 +31,7 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2):has(.home-
 .home-page h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; color: inherit; }
 .home-page .under { max-width: 42rem; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); text-wrap: pretty; }
 .home-page :not(pre) > code { font-family: var(--sl-font-mono); font-size: 0.9em; padding: 0.1em 0.4em; border-radius: 0.4rem; color: var(--ink); background: var(--panel-2); }
-.home-page a:focus-visible, .home-page button:focus-visible, .home-page summary:focus-visible, .home-page input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.home-page :is(a, button, summary, input):focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 3px !important; }
 .home-page .wrap { padding-inline: var(--edge); box-sizing: border-box; }
 .home-page .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .home-page svg.i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }

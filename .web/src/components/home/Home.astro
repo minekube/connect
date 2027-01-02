@@ -78,6 +78,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
 
   <section class="products" aria-labelledby="products-title">
     <h2 id="products-title">What gets them in.</h2>
+    <p class="under">Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Gate connects your servers to one network, and Geyserite and Vivianite let players of Bedrock and every Java version in. Minekube Cloud runs the servers, on your machines or ours.</p>
     <div class="grid">
       {tiles.map((t) => <Tile {...t} picture={`/home/${t.id}.webp`} film={`/home/${t.id}.mp4`} />)}
       <slot />
@@ -98,6 +99,9 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
         <ul>
           <li><a class="more" href="/connect/">About Connect<Fragment set:html={arrow} /></a></li>
           <li><a class="more" href="/connect/topologies">Every setup with Connect<Fragment set:html={arrow} /></a></li>
+          <li><a class="more" href="/connect/bedrock">Bedrock players, with no Geyser<Fragment set:html={arrow} /></a></li>
+          <li><a class="more" href="/gate/install/">Install Gate<Fragment set:html={arrow} /></a></li>
+          <li><a class="more" href="/cloud/servers/paper-quickstart">Start a free trial server<Fragment set:html={arrow} /></a></li>
           <li><a class="more" href="/cloud/clusters/network">Host your network<Fragment set:html={arrow} /></a></li>
         </ul>
       </div>
@@ -158,6 +162,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   .products, .how, .open, .hb .end { --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 112rem) / 2)); }
   .products, .how, .open { padding: clamp(4.5rem, 9vw, 9rem) var(--edge) 0; }
   .hb h2 { font-size: clamp(2.875rem, 9vw, 11rem); line-height: 0.9; }
+  .products .under { max-width: 58rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.45; }
   .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4.5vw, 4.5rem); }
 
   /* ---- three steps ---- */
@@ -183,7 +188,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   .all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-top: clamp(1.25rem, 2vw, 2rem); color: var(--soft); } .all a { color: var(--ink); }
   /* the film, and the way on */
   .see { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 5rem); align-items: center; margin-top: clamp(4rem, 7vw, 8rem); }
-  .hb .see h3 { font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3.5rem); } .see p { margin-top: 1.1rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); color: var(--soft); text-wrap: pretty; } .see ul { display: grid; gap: 0.35rem; margin-top: 1.25rem; }
+  .hb .see h3 { font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3.5rem); } .see p { margin-top: 1.1rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); color: var(--soft); text-wrap: pretty; } .see ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem 1.5rem; margin-top: 1.25rem; }
   .open ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   .open li a { display: flex; flex-direction: column; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: clamp(1.25rem, 2vw, 2rem); border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.15s ease; } .open li a:hover { box-shadow: inset 0 0 0 2.5px var(--orange); } .open li p { color: var(--soft); text-wrap: pretty; }
   .ico { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem; border-radius: 0.95rem; color: var(--black); background: var(--orange); } .ico svg:not([fill]) { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

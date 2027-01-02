@@ -30,7 +30,7 @@ const {id, name, title, text, href, size: [width, height], picture, film} = Astr
   .tile { background: var(--ground); position: relative; isolation: isolate; display: block; grid-column: span 7; height: clamp(30rem, 46vw, 51rem); overflow: hidden; border-radius: clamp(1.25rem, 2.4vw, 2.5rem); text-decoration: none; }
   .scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   /* the world comes out of the colour of its tile; a mask on a playing video would cost frames */
-  .tile::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 12%; background: linear-gradient(var(--ground), transparent); }
+  .tile::after { content: ''; position: absolute; z-index: -1; inset: var(--from, 0) 0 auto; height: 12%; background: linear-gradient(var(--ground), transparent); }
   a.tile, a.tile:hover { color: var(--text); }
   .tile:hover .scene { transform: scale(1.025); }
   .tile:focus-visible { outline-color: var(--mk-orange); }
@@ -50,10 +50,10 @@ const {id, name, title, text, href, size: [width, height], picture, film} = Astr
   .geyserite .words, .vivianite .words { padding-right: 4.5rem; }
   /* Minekube Games shares the last row with Cloud */
   .tile.games { --text: #26090a; --ground: #ff8a5c; }
-  :global(.grid:has(.games)) .tile.cloud { grid-column: span 5; height: clamp(30rem, 46vw, 51rem); } :global(.grid:has(.games)) .cloud .words { max-width: none; } :global(.grid:has(.games)) .tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 62%; }
+  :global(.grid:has(.games)) .tile.cloud { grid-column: span 5; height: clamp(30rem, 46vw, 51rem); } :global(.grid:has(.games)) .cloud .words { max-width: none; } :global(.grid:has(.games)) .tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } :global(.grid:has(.games)) .tile.cloud { --from: 37.5%; } :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 62%; }
   @media (max-width: 60rem) { .tile:is(.connect, .gate, .games) { grid-column: 1 / -1; height: 78vw; } .tile:is(.geyserite, .vivianite) { grid-column: span 6; height: 34rem; } :global(.grid:has(.games)) .tile.cloud { grid-column: 1 / -1; height: 78vw; } }
   @media (max-width: 40rem) {
     .grid .tile, .tile.tile, :global(.grid:has(.games)) .tile.cloud { grid-column: auto; height: 31rem; }
-    .cloud .scene { object-position: 72% 100%; top: auto; height: 66%; } .cloud .words { max-width: none; }
+    .tile.tile.cloud, :global(.grid:has(.games)) .tile.cloud { --from: 33.5%; } .cloud .scene, :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 66%; } .cloud .words { max-width: none; }
   }
 </style>

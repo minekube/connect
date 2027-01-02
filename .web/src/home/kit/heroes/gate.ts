@@ -37,6 +37,8 @@ export class Scene extends Isles {
   private dots: InstancedMesh
   private dummy = new Object3D()
   private count = 0
+  /** 1 when there are more than the first two servers: they stand in front, so the camera steps back */
+  private back = 0
 
   constructor(canvas: HTMLCanvasElement, {shadow = 2048} = {}) {
     super(canvas, {shadow, night: 1})
@@ -64,6 +66,12 @@ export class Scene extends Isles {
     this.moves.push((t) => this.float(t))
     this.float(0)
   }
+
+  override live(t: number, dt: number) {
+    this.back += (Number(this.servers.slice(2).some((s) => this.there(s))) - this.back) * (1 - Math.exp(-dt * 3.5))
+    return super.live(t, dt)
+  }
+  override show(t: number, px = 0, py = 0) { this.high = 23 + this.back * 6.5; this.eye.at[1] = 1.9 - this.back * 2; super.show(t, px, py) }
 
   private there(s: Server) { return s.born <= this.now && !s.gone }
   private place(s: Server): Place { return s.group.position.toArray() as Place }
