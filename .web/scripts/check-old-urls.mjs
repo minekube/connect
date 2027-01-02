@@ -96,4 +96,4 @@ if (errors.length) {
   console.error(errors.join('\n'))
   console.error(`\n${errors.length} answers of ${asked} are wrong.`)
   process.exitCode = 1
-} else console.log(`All ${lines.length} old addresses answer as they should (${stages.join(', ')}).`)
+} else console.log(`All ${asked / stages.length} old addresses answer as they should (${stages.join(', ')}).`)
