@@ -73,182 +73,27 @@ onMounted(async () => {
     instance.controls().autoRotate = !still;
     instance.controls().autoRotateSpeed = 0.5;
 
-    // Locations from fly platform regions --json
+    // The locations of connect/locations.mdx
     const connectLocations = [
-      {
-        lat: 39.02214,
-        lng: -77.462555,
-        label: 'Ashburn, Virginia (US)',
-        color: '#4285F4',
-        size: 0.05,
-      }, // iad
-      {
-        lat: 51.516434,
-        lng: -0.125656,
-        label: 'London, United Kingdom',
-        color: '#DB4437',
-        size: 0.05,
-      }, // lhr
-      {
-        lat: 20.5217,
-        lng: -103.3109,
-        label: 'Guadalajara, Mexico',
-        color: '#F4B400',
-        size: 0.05,
-      }, // gdl
-      {
-        lat: 52.1657,
-        lng: 20.9671,
-        label: 'Warsaw, Poland',
-        color: '#0F9D58',
-        size: 0.05,
-      }, // waw
-      {
-        lat: 33.9416,
-        lng: -118.4085,
-        label: 'Los Angeles, California (US)',
-        color: '#4285F4',
-        size: 0.05,
-      }, // lax
-      {
-        lat: 52.374344,
-        lng: 4.895439,
-        label: 'Amsterdam, Netherlands',
-        color: '#DB4437',
-        size: 0.05,
-      }, // ams
-      {
-        lat: 35.62161,
-        lng: 139.74185,
-        label: 'Tokyo, Japan',
-        color: '#F4B400',
-        size: 0.06,
-      }, // nrt
-      {
-        lat: -23.549664,
-        lng: -46.65435,
-        label: 'Sao Paulo, Brazil',
-        color: '#0F9D58',
-        size: 0.05,
-      }, // gru
-      {
-        lat: 44.4325,
-        lng: 26.1039,
-        label: 'Bucharest, Romania',
-        color: '#4285F4',
-        size: 0.05,
-      }, // otp
-      {
-        lat: 22.25097,
-        lng: 114.203224,
-        label: 'Hong Kong, Hong Kong',
-        color: '#DB4437',
-        size: 0.05,
-      }, // hkg
-      {
-        lat: 1.3,
-        lng: 103.8,
-        label: 'Singapore, Singapore',
-        color: '#F4B400',
-        size: 0.05,
-      }, // sin
+      { lat: 39.02214, lng: -77.462555, label: 'Ashburn, Virginia (US)', color: '#4285F4', size: 0.05 }, // iad
+      { lat: 33.9416, lng: -118.4085, label: 'Los Angeles, California (US)', color: '#DB4437', size: 0.05 }, // lax
+      { lat: 52.374344, lng: 4.895439, label: 'Amsterdam, Netherlands', color: '#F4B400', size: 0.05 }, // ams
+      { lat: 50.1167, lng: 8.6833, label: 'Frankfurt, Germany', color: '#0F9D58', size: 0.05 }, // fra
+      { lat: 48.860875, lng: 2.353477, label: 'Paris, France', color: '#4285F4', size: 0.05 }, // cdg
+      { lat: 35.62161, lng: 139.74185, label: 'Tokyo, Japan', color: '#DB4437', size: 0.05 }, // nrt
+      { lat: 1.3, lng: 103.8, label: 'Singapore, Singapore', color: '#F4B400', size: 0.05 }, // sin
     ];
 
-    // Define a more comprehensive set of arcs connecting your locations
+    // The arcs between them
     const connectArcs = [
-      // North America to Europe & South America
-      {
-        startLat: 39.02214, // Ashburn (iad)
-        startLng: -77.462555,
-        endLat: 51.516434, // London (lhr)
-        endLng: -0.125656,
-        color: 'rgba(76, 175, 80, 0.7)', // Greenish
-        label: 'Ashburn to London',
-      },
-      {
-        startLat: 39.02214, // Ashburn (iad)
-        startLng: -77.462555,
-        endLat: -23.549664, // Sao Paulo (gru)
-        endLng: -46.65435,
-        color: 'rgba(33, 150, 243, 0.7)', // Bluish
-        label: 'Ashburn to Sao Paulo',
-      },
-      // West Coast US to Asia & Mexico
-      {
-        startLat: 33.9416, // Los Angeles (lax)
-        startLng: -118.4085,
-        endLat: 35.62161, // Tokyo (nrt)
-        endLng: 139.74185,
-        color: 'rgba(255, 193, 7, 0.7)', // Amber
-        label: 'LA to Tokyo',
-      },
-      {
-        startLat: 33.9416, // Los Angeles (lax)
-        startLng: -118.4085,
-        endLat: 20.5217, // Guadalajara (gdl)
-        endLng: -103.3109,
-        color: 'rgba(255, 87, 34, 0.7)', // Deep Orange
-        label: 'LA to Guadalajara',
-      },
-      // Intra-Europe
-      {
-        startLat: 51.516434, // London (lhr)
-        startLng: -0.125656,
-        endLat: 52.374344, // Amsterdam (ams)
-        endLng: 4.895439,
-        color: 'rgba(156, 39, 176, 0.7)', // Purple
-        label: 'London to Amsterdam',
-      },
-      {
-        startLat: 51.516434, // London (lhr)
-        startLng: -0.125656,
-        endLat: 52.1657, // Warsaw (waw)
-        endLng: 20.9671,
-        color: 'rgba(233, 30, 99, 0.7)', // Pink
-        label: 'London to Warsaw',
-      },
-      {
-        startLat: 52.374344, // Amsterdam (ams)
-        startLng: 4.895439,
-        endLat: 44.4325, // Bucharest (otp)
-        endLng: 26.1039,
-        color: 'rgba(0, 188, 212, 0.7)', // Cyan
-        label: 'Amsterdam to Bucharest',
-      },
-      // Intra-Asia & Asia-Europe
-      {
-        startLat: 35.62161, // Tokyo (nrt)
-        startLng: 139.74185,
-        endLat: 22.25097, // Hong Kong (hkg)
-        endLng: 114.203224,
-        color: 'rgba(255, 235, 59, 0.7)', // Yellow
-        label: 'Tokyo to Hong Kong',
-      },
-      {
-        startLat: 22.25097, // Hong Kong (hkg)
-        startLng: 114.203224,
-        endLat: 1.3, // Singapore (sin)
-        endLng: 103.8,
-        color: 'rgba(121, 85, 72, 0.7)', // Brown
-        label: 'Hong Kong to Singapore',
-      },
-      {
-        startLat: 1.3, // Singapore (sin)
-        startLng: 103.8,
-        endLat: 52.1657, // Warsaw (waw)
-        endLng: 20.9671,
-        color: 'rgba(96, 125, 139, 0.7)', // Blue Grey
-        label: 'Singapore to Warsaw',
-      },
-      // Intra-South America
-      {
-        startLat: -23.549664, // Sao Paulo (gru)
-        startLng: -46.65435,
-        endLat: 20.5217, // Guadalajara (gdl)
-        endLng: -103.3109,
-        color: 'rgba(255, 152, 0, 0.7)', // Orange
-        label: 'Sao Paulo to Guadalajara',
-      },
+      { startLat: 33.9416, startLng: -118.4085, endLat: 39.02214, endLng: -77.462555, color: 'rgba(76, 175, 80, 0.7)', label: 'Los Angeles to Ashburn' },
+      { startLat: 39.02214, startLng: -77.462555, endLat: 52.374344, endLng: 4.895439, color: 'rgba(33, 150, 243, 0.7)', label: 'Ashburn to Amsterdam' },
+      { startLat: 52.374344, startLng: 4.895439, endLat: 50.1167, endLng: 8.6833, color: 'rgba(255, 193, 7, 0.7)', label: 'Amsterdam to Frankfurt' },
+      { startLat: 50.1167, startLng: 8.6833, endLat: 48.860875, endLng: 2.353477, color: 'rgba(233, 30, 99, 0.7)', label: 'Frankfurt to Paris' },
+      { startLat: 39.02214, startLng: -77.462555, endLat: 48.860875, endLng: 2.353477, color: 'rgba(76, 175, 80, 0.7)', label: 'Ashburn to Paris' },
+      { startLat: 33.9416, startLng: -118.4085, endLat: 35.62161, endLng: 139.74185, color: 'rgba(33, 150, 243, 0.7)', label: 'Los Angeles to Tokyo' },
+      { startLat: 35.62161, startLng: 139.74185, endLat: 1.3, endLng: 103.8, color: 'rgba(255, 193, 7, 0.7)', label: 'Tokyo to Singapore' },
+      { startLat: 1.3, startLng: 103.8, endLat: 50.1167, endLng: 8.6833, color: 'rgba(233, 30, 99, 0.7)', label: 'Singapore to Frankfurt' },
     ];
 
     instance
