@@ -151,7 +151,7 @@ export default defineConfig(({ mode }) => ({
 - **`vite dev` runs both:** the Worker in `workerd`, as Cloudflare's plugin does, and the bundles installed on every save. Run it with Node (`bun run dev` with `"dev": "vite dev"` in `package.json`): Cloudflare's plugin cannot start `workerd` from Bun, so `mk dev` installs the bundles but leaves the Worker out.
 - **`issuer(options, { network, mode })`** is the issuer of the network's [instance tokens](/identity/instance-tokens) at the Minekube API the project uses: `MINEKUBE_API`, else `api`, else the one this release was built for, as `mk deploy` picks it (`mk deploy --api` builds with it as `MINEKUBE_API`). In the `development` mode, without `MINEKUBE_API`, it is the API your dev servers join: `dev.join`'s, else the one on your machine. A Worker that trusts it knows which server of the network calls it. It throws outside `development` when nothing names an API, as in a checkout, and for a registry over plain HTTP that is not on your machine. The issuer is the registry's origin and `/n/<network>`, so write the Minekube API URL as the servers' `connector.json` does: `localhost` and `127.0.0.1` are two issuers.
 
-The [friends example](https://github.com/minekube/minekube/tree/main/examples/friends) is a complete project: a Worker with a Durable Object, and a lobby bundle that calls it with Effect RPC over a WebSocket.
+The [friends example](https://github.com/minekube/minekube/tree/b264dc79a8ecf0ea00b48e2e6abc2df0fa15d341/examples/friends) is a complete project: a Worker with a Durable Object, and a lobby bundle that calls it with Effect RPC over a WebSocket.
 
 ## Commands
 

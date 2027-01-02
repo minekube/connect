@@ -44,7 +44,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   );
   assert.equal(
     packageJson.scripts['deploy:worker'],
-    'bun run build && wrangler deploy'
+    'node scripts/check-switch.mjs && bun run build && wrangler deploy'
   );
   assert.equal(
     packageJson.scripts['deploy:worker:canary'],
@@ -82,10 +82,16 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     /\/\*\n  Access-Control-Allow-Origin: \*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin/
   );
 
-  // the old hosts redirect, unless the switch of minekube.com still has to happen
-  assert.deepEqual(production.vars, { OLD_HOSTS: 'redirect' });
-  process.env.CONNECT_OLD_HOSTS = 'serve';
-  assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: 'serve' });
+  // connect.minekube.com redirects only where somebody says so: before minekube.com is switched it would be a loop
+  for (const unset of [undefined, '']) {
+    if (unset === undefined) delete process.env.CONNECT_OLD_HOSTS;
+    else process.env.CONNECT_OLD_HOSTS = unset;
+    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: 'serve' });
+  }
+  for (const stage of ['serve', 'try', 'redirect']) {
+    process.env.CONNECT_OLD_HOSTS = stage;
+    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: stage });
+  }
   process.env.CONNECT_OLD_HOSTS = 'off';
   assert.throws(() => workerConfig('production'), /CONNECT_OLD_HOSTS/);
   delete process.env.CONNECT_OLD_HOSTS;
@@ -261,20 +267,65 @@ test('the old hosts answer with the file itself where programs read', async () =
   assert.equal(plans.headers.get('location'), 'https://minekube.com/plans');
 });
 
-test('until minekube.com is switched, the old hosts serve every page and never send anybody there', async () => {
-  const assets = site('/connect/', '/connect/quick-start', '/blog/', '/plans');
+test('until minekube.com is switched, connect.minekube.com serves every page and never sends anybody there', async () => {
+  const assets = site('/connect/', '/connect/quick-start', '/blog/', '/plans', '/cloud/');
   for (const [path, status, location] of [
-    ['/', 301, '/connect/'],
-    ['/guide/quick-start', 301, '/connect/quick-start'],
+    ['/', 302, '/connect/'],
+    ['/games/', 302, '/cloud/'],
+    ['/guide/quick-start', 302, '/connect/quick-start'],
     ['/connect/quick-start', 200, null],
     ['/blog/', 200, null],
-    ['/blog', 301, '/blog/'],
+    ['/blog', 302, '/blog/'],
     ['/plans', 200, null],
   ]) {
-    const response = await ask(`https://connect.minekube.com${path}`, assets, { OLD_HOSTS: 'serve' });
-    assert.equal(response.status, status, path);
-    assert.equal(response.headers.get('location'), location);
+    for (const OLD_HOSTS of ['serve', undefined]) {
+      const response = OLD_HOSTS
+        ? await ask(`https://connect.minekube.com${path}`, assets, { OLD_HOSTS })
+        : await worker.fetch(new Request(`https://connect.minekube.com${path}`, { redirect: 'manual' }), { ASSETS: assets });
+      assert.equal(response.status, status, path);
+      assert.equal(response.headers.get('location'), location);
+      // nobody may remember it: the merge can still be taken back, and the site before has no /connect/
+      if (location) assert.equal(response.headers.get('cache-control'), 'no-store', path);
+    }
   }
+  // the other names have always sent everybody to minekube.com
+  const www = await ask('https://www.minekube.com/plans', assets, { OLD_HOSTS: 'serve' });
+  assert.equal(www.status, 302);
+  assert.equal(www.headers.get('location'), 'https://minekube.com/plans');
+  assert.equal(www.headers.get('cache-control'), 'no-store');
+});
+
+test('while the move is tried, every redirect goes where it will go, and nobody remembers it', async () => {
+  const assets = site('/connect/', '/connect/quick-start', '/gate/');
+  for (const [url, location] of [
+    ['https://connect.minekube.com/', 'https://minekube.com/connect/'],
+    ['https://connect.minekube.com/gate/', 'https://minekube.com/gate/'],
+    ['https://connect.minekube.com/guide/quick-start?a=1', 'https://minekube.com/connect/quick-start?a=1'],
+    ['https://minekube.com/guide/quick-start', '/connect/quick-start'],
+    ['https://minekube.com/gate', '/gate/'],
+  ]) {
+    const response = await ask(url, assets, { OLD_HOSTS: 'try' });
+    assert.equal(response.status, 302, url);
+    assert.equal(response.headers.get('location'), location);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+});
+
+test('each host goes on naming the items of a feed as it did', async () => {
+  const feed = '<atom:link href="https://minekube.com/feed.rss" rel="self"/><link>https://minekube.com/blog/a</link><guid isPermaLink="true">https://minekube.com/blog/a</guid>';
+  const assets = { fetch: async () => new Response(feed, { headers: { 'content-type': 'application/rss+xml', 'content-length': String(feed.length) } }) };
+  for (const OLD_HOSTS of ['serve', 'try', 'redirect']) {
+    assert.equal(await (await ask('https://minekube.com/feed.rss', assets, { OLD_HOSTS })).text(), feed);
+    const connect = await ask('https://connect.minekube.com/feed.rss', assets, { OLD_HOSTS });
+    assert.equal(connect.status, 200);
+    assert.equal(connect.headers.get('content-length'), null);
+    assert.equal(
+      await connect.text(),
+      '<atom:link href="https://connect.minekube.com/feed.rss" rel="self"/><link>https://minekube.com/blog/a</link><guid isPermaLink="false">https://connect.minekube.com/blog/a</guid>'
+    );
+  }
+  const unchanged = await ask('https://connect.minekube.com/feed.rss', { fetch: async () => new Response(null, { status: 304 }) });
+  assert.equal(unchanged.status, 304);
 });
 
 test('an unknown address is a 404 and redirects nowhere', async () => {

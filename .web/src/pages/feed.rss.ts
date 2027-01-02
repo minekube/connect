@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss'
 import type {APIRoute} from 'astro'
 import {getCollection} from 'astro:content'
-import {feedId, site} from '../plugins/llms'
+import {site} from '../plugins/llms'
 
 const authorName = (a: unknown) => (typeof a === 'string' ? a : (a as {name?: string})?.name ?? 'Minekube')
 
@@ -17,7 +17,6 @@ export const GET: APIRoute = async () => {
     items: posts.map((p) => ({
       title: p.data.title,
       link: `${site}/${p.id}`,
-      customData: feedId(`/${p.id}`),
       pubDate: p.data.date,
       description: p.data.description,
       content: p.rendered?.html,

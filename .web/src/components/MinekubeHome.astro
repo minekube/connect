@@ -268,7 +268,8 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   .vrow .v.ok { color: var(--ok-text); }
 
   /* ---------------- together: three numbered steps on one line ---------------- */
-  .together :global(.scene) { margin: 0 0 3rem; }
+  /* the scene is a component of its own, which the rule for what follows a section head doesn't reach */
+  .together :global(.scene) { margin: 2.25rem 0 3rem; }
   .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; position: relative; }
   .steps::before { content: ''; position: absolute; top: 0.9375rem; left: 1.875rem; right: 0; height: 1px; background: linear-gradient(90deg, var(--line-2) 80%, transparent); }
   .steps li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }

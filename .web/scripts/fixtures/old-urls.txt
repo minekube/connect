@@ -159,7 +159,7 @@ https://connect.minekube.com/changelog/post/2027-01-02-the-docs-of-gate-have-mov
 https://connect.minekube.com/changelog/post/2027-01-02-vialite-is-retired-and-vivianite-takes-its-place/ 301 https://minekube.com/changelog/post/2027-01-02-vialite-is-retired-and-vivianite-takes-its-place/
 https://connect.minekube.com/changelog/post/2027-01-02-vivianite-fixes-boss-bars-items-name-tags-and-teleports-with/ 301 https://minekube.com/changelog/post/2027-01-02-vivianite-fixes-boss-bars-items-name-tags-and-teleports-with/
 https://connect.minekube.com/changelog/post/2027-01-02-vivianite-translates-between-minecraft-versions-without-java/ 301 https://minekube.com/changelog/post/2027-01-02-vivianite-translates-between-minecraft-versions-without-java/
-https://connect.minekube.com/games/ 301 https://minekube.com/games/
+https://connect.minekube.com/games/ 301 https://minekube.com/cloud/
 https://connect.minekube.com/games/get-players 301 https://minekube.com/cloud/servers/get-players
 https://connect.minekube.com/games/hosting 301 https://minekube.com/cloud/
 https://connect.minekube.com/games/kubernetes 301 https://minekube.com/cloud/clusters/kubernetes
@@ -338,9 +338,9 @@ https://minekube.dev/discord/ 302 https://discord.com/invite/6vMDqWE
 https://connect.minekube.com/browser 302 https://minekube.com/connect/advertising#browser-hub
 https://connect.minekube.com/browser/some-server 302 https://minekube.com/connect/advertising#browser-hub
 https://connect.minekube.com/credits 301 https://minekube.com/blog/minekube-and-akua
-https://connect.minekube.com/guide/games 301 https://minekube.com/games/
-https://connect.minekube.com/guide/games/ 301 https://minekube.com/games/
-https://connect.minekube.com/guide/games.html 301 https://minekube.com/games/
+https://connect.minekube.com/guide/games 301 https://minekube.com/cloud/
+https://connect.minekube.com/guide/games/ 301 https://minekube.com/cloud/
+https://connect.minekube.com/guide/games.html 301 https://minekube.com/cloud/
 https://connect.minekube.com/guide/changelog 301 https://minekube.com/changelog/
 https://connect.minekube.com/guide/changelog.html 301 https://minekube.com/changelog/
 https://connect.minekube.com/guide/includes/downloads 301 https://minekube.com/connect/downloads
@@ -770,3 +770,8 @@ https://minekube.com/gate/security/ddos 200
 https://minekube.com/gate/troubleshooting 200
 https://minekube.com/gate/vialite 200
 https://minekube.com/gate/why 200
+
+# Headings that are linked from elsewhere and have another place today
+https://connect.minekube.com/guide/auth-api#authsession-api-coming-soon 301 https://minekube.com/connect/auth-api
+https://connect.minekube.com/games/hosting#test-locally-with-docker 301 https://minekube.com/cloud/
+https://connect.minekube.com/games/hosting#admin-access-at-every-level 301 https://minekube.com/cloud/

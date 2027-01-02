@@ -24,5 +24,5 @@ const [members, stars] = await Promise.all([
 
 export const community = [
   members && {value: members.toLocaleString('en-US'), text: 'members on Discord', href: discordLink},
-  stars && {value: stars < 1000 ? String(stars) : `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k`, text: 'stars on GitHub', href: 'https://github.com/minekube/gate/stargazers'},
+  stars && {value: stars < 1000 ? String(stars) : `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k`, text: 'stars on GitHub', href: 'https://github.com/minekube/gate'},
 ].filter((n) => !!n)

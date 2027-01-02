@@ -18,7 +18,7 @@ Minekube is open source and we welcome developers who want to work on this: [joi
 -> Only useful if you want to use Connect with online mode players.
 :::
 
-## Current status
+## <a id="authsession-api-coming-soon"></a>Current status
 
 The AuthSession API is not available in production yet. The commands on this page show the shape of the configuration; `<authsession-api-url>` has no value yet.
 

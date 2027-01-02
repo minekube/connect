@@ -110,7 +110,7 @@ const others = {
 
 // Hosts the site had before, with the pages that were something else there than they are on minekube.com today.
 export const oldHosts = {
-  'connect.minekube.com': {pages: {'/': '/connect/', '/games/overview': '/cloud/concepts'}},
+  'connect.minekube.com': {pages: {'/': '/connect/', '/games': '/cloud/', '/guide/games': '/cloud/', '/games/overview': '/cloud/concepts'}},
   'www.minekube.com': {pages: {}},
   'minekube.dev': {pages: {}},
   'www.minekube.dev': {pages: {}},
@@ -135,8 +135,9 @@ const oldOrigin = /^https?:\/\/connect\.minekube\.com(?=[/?#]|$)/
 export function currentHref(href) {
   let link = href
   if (oldOrigin.test(link)) {
-    // the home page there was the landing page of Connect
-    link = link.replace(oldOrigin, '').replace(/^\/?(?=[?#]|$)/, '/connect/')
+    // the home page there was the landing page of Connect, and the Games pages were about hosting
+    const [, path, rest] = link.replace(oldOrigin, '').match(/^([^?#]*)(.*)$/)
+    link = (oldHosts['connect.minekube.com'].pages[path.replace(/(.)\/+$/, '$1') || '/'] ?? path) + rest
   } else if (link.startsWith(siteOrigin + '/')) link = link.slice(siteOrigin.length)
   if (!/^\/(?!\/)/.test(link) || link.startsWith('/.well-known/')) return href
   const [, path, rest] = link.match(/^([^?#]*)(.*)$/)

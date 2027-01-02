@@ -14,6 +14,8 @@ const errors = new Set()
 const fail = (source, target, reason) => errors.add(`${source} -> ${target}: ${reason}`)
 const internal = (url) => url.origin === origin || url.origin === 'https://connect.minekube.com'
 
+// search results show the title, so each page has one of its own
+const titles = new Map()
 const pages = new Map()
 for (const file of assets) {
   if (!file.endsWith('.html')) continue
@@ -34,6 +36,11 @@ for (const file of assets) {
         if (!url.endsWith(',')) candidates = candidates.replace(/^[^,]*/, '')
         candidates = candidates.replace(/^[,\s]+/, '')
       }
+    }
+    if (node.tagName === 'title' && node.parentNode.tagName === 'head') {
+      const title = node.childNodes.map(({ value }) => value).join('')
+      if (titles.has(title)) fail(file, title, `is the title of ${titles.get(title)} too`)
+      titles.set(title, file)
     }
     if (node.tagName === 'meta' && attrs.content) {
       const key = attrs.property ?? attrs.name ?? ''

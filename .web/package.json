@@ -18,7 +18,7 @@
     "sync:gate": "bun scripts/sync-gate.ts",
     "test:worker": "node --test scripts/workers-migration.test.mjs",
     "test:scenes": "bun test src/scenes",
-    "deploy:worker": "bun run build && wrangler deploy",
+    "deploy:worker": "node scripts/check-switch.mjs && bun run build && wrangler deploy",
     "deploy:worker:canary": "CONNECT_DOCS_TARGET=canary bun run build && wrangler deploy",
     "preview": "astro preview",
     "serve": "astro preview"

@@ -20,9 +20,6 @@ import {currentHref, siteOrigin as site} from '../../moved.mjs'
 
 export {site}
 
-/** The id of a feed item: its address on the site's first host, so that no reader of a feed gets the old items again. */
-export const feedId = (path: string) => `<guid isPermaLink="false">https://connect.minekube.com${path}</guid>`
-
 // A scene on a page is a short film; its Markdown twin says in words what it shows.
 const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: replayLabel, AgentScene: agentLabel, RouteScene: routeLabel}
 

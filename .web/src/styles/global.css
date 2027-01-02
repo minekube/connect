@@ -170,8 +170,8 @@ header.header {
 .expressive-code .ec-line mark { display: inline; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* inline code never breaks inside a token (plugins/inline-code.ts marks it): short code stays whole, long code wraps only at spaces and after a slash */
 .sl-markdown-content code.mk-nowrap, .sl-markdown-content code .mk-nowrap { white-space: nowrap; }
-/* a phone too narrow for a whole token breaks it rather than scrolling the page sideways */
-@media (max-width: 22rem) { .sl-markdown-content code.mk-nowrap, .sl-markdown-content code .mk-nowrap { white-space: normal; overflow-wrap: anywhere; } }
+/* a phone's line has no room for a long token, which then wraps as usual; tables scroll sideways inside their own box */
+@media (max-width: 30rem) { .sl-markdown-content code .mk-long:not(:where(table *)) { white-space: normal; overflow-wrap: anywhere; } }
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;

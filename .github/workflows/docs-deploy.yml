@@ -69,10 +69,12 @@ jobs:
 
       - name: Build for ${{ env.TARGET }}
         env:
-          # The old hosts answer themselves ("serve") until the repository variable says "redirect", which is for the time
-          # minekube.com is this Worker's: before that the two addresses would redirect to each other (worker.config.mjs)
-          CONNECT_OLD_HOSTS: ${{ vars.CONNECT_OLD_HOSTS || 'serve' }}
-        run: CONNECT_DOCS_TARGET="$TARGET" bun run build
+          # the stage of the move to minekube.com, "serve" without the variable (.web/worker.config.mjs)
+          CONNECT_OLD_HOSTS: ${{ vars.CONNECT_OLD_HOSTS }}
+        run: |
+          export CONNECT_DOCS_TARGET="$TARGET"
+          node scripts/check-switch.mjs
+          bun run build
 
       - name: Deploy to ${{ env.TARGET }}
         env:

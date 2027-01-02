@@ -3,17 +3,19 @@ import { normalizePagesResponse } from './worker-response.mjs';
 
 const discord = 'https://discord.com/invite/6vMDqWE';
 
-// A redirect keeps the query of the request, before the #anchor of its target. Browsers keep it for an hour: without a
-// limit they would keep a 301 for good, and a move that is taken back would leave them going round in circles.
-const createRedirect = (request, status, destination, search = '') => {
+// A redirect keeps the query of the request, before the #anchor of its target. Until the move is accepted (OLD_HOSTS is
+// "redirect", see worker.config.mjs) every redirect is a temporary one that nobody keeps, so each step can be taken back
+// at once. After that it is permanent, and kept for an hour: without a limit browsers would keep it for good.
+const createRedirect = (request, env, status, destination, search = '') => {
+  const accepted = env.OLD_HOSTS === 'redirect';
   const [page, hash] = destination.split('#');
   const location = `${page}${search}${hash ? `#${hash}` : ''}`;
   const body = `Redirecting to ${location}`;
   return new Response(request.method === 'HEAD' ? null : body, {
-    status,
+    status: accepted ? status : 302,
     headers: {
       'access-control-allow-origin': '*',
-      'cache-control': 'public, max-age=3600',
+      'cache-control': accepted ? 'public, max-age=3600' : 'no-store',
       'content-type': 'text/plain;charset=UTF-8',
       location,
       'referrer-policy': 'strict-origin-when-cross-origin',
@@ -89,6 +91,17 @@ const normalizeMarkdownResponse = (response, path) => {
   });
 };
 
+// The feeds name their items by their address on minekube.com. Readers of the feed on connect.minekube.com know the same
+// items by their address there, and would get every one of them again as new.
+const feedOfConnect = async (response) => {
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  const feed = (await response.text())
+    .replaceAll(`<guid isPermaLink="true">${siteOrigin}/`, '<guid isPermaLink="false">https://connect.minekube.com/')
+    .replace(/(<atom:link href=")https:\/\/[^/"]+/, '$1https://connect.minekube.com');
+  return new Response(response.status === 200 ? feed : null, { status: response.status, headers });
+};
+
 const notFound = async (request, env) => {
   const page = await env.ASSETS.fetch(
     new Request(new URL('/404', request.url), { method: 'GET' })
@@ -131,7 +144,7 @@ export default {
     }
 
     if (/^\/discord\/?$/.test(url.pathname)) {
-      return createRedirect(request, 302, discord, url.search);
+      return createRedirect(request, env, 302, discord, url.search);
     }
 
     // The addresses the site had before. Their pages are on minekube.com now, in one hop: the address of the page today,
@@ -140,11 +153,14 @@ export default {
     const host = Object.hasOwn(oldHosts, url.hostname) ? url.hostname : undefined;
     const path = currentPath(url.pathname, host);
     const isFile = /\.\w+$/.test(path);
-    const origin = host && env.OLD_HOSTS !== 'serve' ? siteOrigin : '';
+    // connect.minekube.com serves the pages itself until minekube.com is this Worker's: the site there before sends some
+    // pages to connect.minekube.com, and the two would send them back and forth
+    const serves = host === 'connect.minekube.com' && !['try', 'redirect'].includes(env.OLD_HOSTS);
+    const origin = host && !serves ? siteOrigin : '';
     const redirectTo = async (status) => {
       const page = await findPage(path, request, env);
       return page
-        ? createRedirect(request, status, origin + page, url.search)
+        ? createRedirect(request, env, status, origin + page, url.search)
         : notFound(request, env);
     };
     if (isFile ? path !== url.pathname && !host : origin || path !== url.pathname) {
@@ -160,7 +176,10 @@ export default {
     }
     // Static Assets sends an address with a missing or an extra slash to the right one, for the moment only (307).
     const location = response.headers.get('location');
-    if (location) return createRedirect(request, 301, new URL(location, url).pathname, url.search);
+    if (location) return createRedirect(request, env, 301, new URL(location, url).pathname, url.search);
+    if (host === 'connect.minekube.com' && path.endsWith('.rss') && request.method === 'GET') {
+      return normalizePagesResponse(await feedOfConnect(response));
+    }
     return path.endsWith('.md')
       ? normalizeMarkdownResponse(response, path)
       : normalizePagesResponse(response);

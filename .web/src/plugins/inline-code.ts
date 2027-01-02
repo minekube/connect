@@ -1,9 +1,12 @@
 // Inline code in prose never breaks inside a token: `--accept-eula` must not wrap after `--`, nor `Score: 2`
 // after its colon. Short code stays on one line whole. Longer code (paths, messages, commands with flags) may
 // wrap only at its spaces and after a `/`, and each piece between them stays whole. A piece too long for a
-// phone's line keeps the browser's normal wrapping, so it never overflows the page.
+// phone's line keeps the browser's normal wrapping there (`.mk-long`), and one too long for any line has it everywhere, so
+// neither overflows the page.
 
 const SHORT = 24
+/** What fits into a line of a list on a phone 320px wide. */
+const LONGEST_ON_PHONES = 26
 const LONGEST_PIECE = 40
 
 /** The parts of a hast node this plugin reads and writes. */
@@ -18,7 +21,7 @@ type HNode = {
 const textOf = (node: HNode): string => (node.children ?? []).map((child) => (child.type === 'text' ? (child.value ?? '') : textOf(child))).join('')
 const onlyText = (node: HNode) => (node.children ?? []).every((child) => child.type === 'text')
 const text = (value: string): HNode => ({type: 'text', value})
-const whole = (value: string): HNode => ({type: 'element', tagName: 'span', properties: {className: ['mk-nowrap']}, children: [text(value)]})
+const whole = (value: string): HNode => ({type: 'element', tagName: 'span', properties: {className: value.length > LONGEST_ON_PHONES ? ['mk-nowrap', 'mk-long'] : ['mk-nowrap']}, children: [text(value)]})
 const wbr: HNode = {type: 'element', tagName: 'wbr', properties: {}, children: []}
 
 const classNames = (properties: Record<string, unknown> | undefined): unknown[] => {
