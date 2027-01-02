@@ -40,7 +40,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
-    'node --test scripts/workers-migration.test.mjs'
+    'node --test scripts/workers-migration.test.mjs scripts/check-switch.test.mjs'
   );
   assert.equal(
     packageJson.scripts['deploy:worker'],
@@ -326,6 +326,17 @@ test('each host goes on naming the items of a feed as it did', async () => {
   }
   const unchanged = await ask('https://connect.minekube.com/feed.rss', { fetch: async () => new Response(null, { status: 304 }) });
   assert.equal(unchanged.status, 304);
+});
+
+test('an unknown page under /guide/ leads to the overview of Connect, but for connect.minekube.com', async () => {
+  const assets = site('/connect/overview', '/404');
+  for (const host of ['minekube.com', 'www.minekube.com', 'minekube.dev', 'www.minekube.dev'])
+    for (const path of ['/guide/nothing', '/guide/nothing/deeper', '/guide/nothing.html', '/guide/nothing.md']) {
+      const response = await ask(`https://${host}${path}?a=1`, assets);
+      assert.equal(response.status, 301, host + path);
+      assert.equal(response.headers.get('location'), `${host === 'minekube.com' ? '' : 'https://minekube.com'}/connect/overview?a=1`);
+    }
+  assert.equal((await ask('https://minekube.com/guide/nothing.png', assets)).status, 404);
 });
 
 test('an unknown address is a 404 and redirects nowhere', async () => {

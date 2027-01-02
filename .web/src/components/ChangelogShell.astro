@@ -202,7 +202,7 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserit
 
 <style is:global>
 .changelog-shell {
-  --changelog-column-width: min(768px, calc(100vw - 3rem));
+  --changelog-column-width: min(768px, 100%);
   --changelog-outer-width: 680px;
   --changelog-border: color-mix(in srgb, var(--vp-c-divider) 82%, transparent);
   --changelog-border-strong: color-mix(in srgb, var(--vp-c-text-3) 72%, var(--vp-c-divider));
@@ -551,10 +551,6 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserit
 }
 
 @media (max-width: 767px) {
-  .changelog-shell {
-    --changelog-column-width: calc(100vw - 2rem);
-  }
-
   .changelog-header {
     padding-top: 36px;
   }
@@ -648,7 +644,7 @@ const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserit
 }
 .changelog-shell .changelog-policy > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1rem 1.25rem; border-radius: 16px; font-weight: 650; color: var(--sl-color-white);
+  margin: 0; padding: 1rem 1.25rem; border-radius: 16px; font-weight: 650; color: var(--sl-color-white);
 }
 .changelog-shell .changelog-policy > summary::-webkit-details-marker { display: none; }
 /* one chevron only (on the right), title left-aligned */

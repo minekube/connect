@@ -271,6 +271,12 @@ try {
     'mobile: entry content uses the full narrow column',
   )
 
+  const margins = await page.evaluate(() => {
+    const {left, right} = document.querySelector('.changelog-column').getBoundingClientRect()
+    return [left, document.documentElement.clientWidth - right]
+  })
+  assert(Math.abs(margins[0] - margins[1]) <= 1, `mobile: the margins are equal, got ${margins.join(' and ')}`)
+
   console.log('Changelog matches Cloudflare rail geometry on desktop, filtering, sticky dates, and mobile.')
 } finally {
   await browser?.close()

@@ -368,7 +368,6 @@ https://connect.minekube.com/guide/api/authentication 404
 https://connect.minekube.com/schema/bedrock-principal/v2 404
 https://connect.minekube.com/no-such-page.md 404
 https://minekube.com/no-such-page 404
-https://minekube.com/guide/no-such-page 404
 https://minekube.com/login 404
 https://www.minekube.com/no-such-page 404
 
@@ -775,3 +774,19 @@ https://minekube.com/gate/why 200
 https://connect.minekube.com/guide/auth-api#authsession-api-coming-soon 301 https://minekube.com/connect/auth-api
 https://connect.minekube.com/games/hosting#test-locally-with-docker 301 https://minekube.com/cloud/
 https://connect.minekube.com/games/hosting#admin-access-at-every-level 301 https://minekube.com/cloud/
+
+# An unknown page under /guide/: the overview of Connect, but for connect.minekube.com, where it was always a 404
+https://minekube.com/guide/nothing-here 301 https://minekube.com/connect/overview
+https://minekube.com/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://minekube.com/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing-here 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing-here 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing-here 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://connect.minekube.com/guide/nothing-here 404
+https://connect.minekube.com/guide/nothing-here.md 404

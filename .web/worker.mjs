@@ -158,7 +158,9 @@ export default {
     const serves = host === 'connect.minekube.com' && !['try', 'redirect'].includes(env.OLD_HOSTS);
     const origin = host && !serves ? siteOrigin : '';
     const redirectTo = async (status) => {
-      const page = await findPage(path, request, env);
+      // minekube.com and its other names never had an unknown page under /guide/: it led to the overview of Connect
+      const guide = /^\/guide\/(?:[^.]*|.*\.(?:html|md))$/.test(url.pathname) && host !== 'connect.minekube.com';
+      const page = (await findPage(path, request, env)) ?? (guide ? '/connect/overview' : undefined);
       return page
         ? createRedirect(request, env, status, origin + page, url.search)
         : notFound(request, env);

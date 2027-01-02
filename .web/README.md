@@ -108,8 +108,8 @@ rewritten during the build.
 ### The move to minekube.com
 
 Three things decide who answers what: the Worker that is deployed, the routes in the Cloudflare dashboard, and the
-repository variable `CONNECT_OLD_HOSTS`. The variable is built into the Worker: **a new value does nothing until
-`docs-deploy` runs again.** Without it the stage is `serve`.
+repository variable `CONNECT_OLD_HOSTS`. The variable is built into the Worker: **a new value does nothing until the
+production deployment runs again.** Without it the stage is `serve`.
 
 | Stage | connect.minekube.com | Redirects |
 | --- | --- | --- |
@@ -119,39 +119,71 @@ repository variable `CONNECT_OLD_HOSTS`. The variable is built into the Worker: 
 
 www.minekube.com, minekube.dev and www.minekube.dev send their pages to minekube.com in every stage.
 
-**Never leave `serve` before step 2 is done.** The site that was on minekube.com before sends pages such as `/gate/` to
-connect.minekube.com, so the two would send them back and forth without end. Any deployment after the variable was set
-would start that, also one a bot triggers. `scripts/check-switch.mjs` stops such a deployment.
+"Deploy production" below is always this command. Without `target=production` it deploys only the canary:
 
-Each step can be taken back on its own, in the reverse order. Only step 5 needs waiting. Routes win over custom domains
-of the same name, so no DNS record and no custom domain changes, and the Worker of the site before stays as it is.
+```sh
+$ gh workflow run docs-deploy.yml -R minekube/connect --ref main -f target=production
+# wait for this run to succeed before the next check
+$ gh run watch -R minekube/connect --exit-status
+```
 
-1. **Merge.** `docs-deploy` puts the whole site on connect.minekube.com, in the stage `serve`.
+Two things that must not happen:
+
+- **Never leave `serve` before step 4 is done.** The site that was on minekube.com before sends pages such as `/gate/` to
+  connect.minekube.com, so the two would send them back and forth without end. Any deployment after the variable was set
+  would start that, also one a bot triggers. `scripts/check-switch.mjs` stops such a deployment when it can see it.
+- **Never deploy and never remove the site before**, the stack `minekube-website` of the repository minekube/minekube,
+  until www.minekube.com, minekube.dev, www.minekube.dev and developers.minekube.com have all moved elsewhere. It holds
+  the custom domains of these four names. The DNS records that the routes of steps 3 and 5 need come from them, and older
+  Connect plugins download through developers.minekube.com. It also declares the route `minekube.com/*`: deploying it
+  takes that route back, which starts the loop in the stages `try` and `redirect`.
+
+Each step can be taken back, in the reverse order. Routes win over custom domains of the same name, so no DNS record and
+no custom domain changes, and the Worker of the site before stays as it is.
+
+1. **Make the Worker public.** Make sure that `connect-minekube-worker` is public at Worker level, not only for its
+   hostname; www.minekube.com and the minekube.dev names need it.
+   Back: undo it, after everything below.
+2. **Merge.** The merge deploys production by itself: the whole site is on connect.minekube.com, in the stage `serve`.
    Check: `node scripts/check-old-urls.mjs live serve`.
-   Back: revert the merge; `docs-deploy` brings the site before back. No browser keeps a redirect from this stage, so
-   `/` and `/guide/*` work again at once.
-2. **Point minekube.com to this Worker.** Cloudflare dashboard, zone minekube.com, Workers Routes: write down which Worker
-   the route `minekube.com/*` has, then edit it and choose `connect-minekube-worker`.
-   Check `/`, `/gate/`, `/games/`, `/install` and `/feed.rss` on minekube.com.
+   Back: revert the merge, which deploys the site before. `/` and `/guide/*` work again at once, as no browser keeps a
+   redirect of this stage. The new addresses on connect.minekube.com, such as `/connect/quick-start`, are a 404 then.
+3. **Try one name.** Cloudflare dashboard, zone minekube.com, Workers Routes: add `www.minekube.com/*` with
+   `connect-minekube-worker`.
+   Check in a private window that `https://www.minekube.com/plans` leads to `https://minekube.com/plans` without a login
+   page, and that `curl -sI https://www.minekube.com/plans` answers 302 with `cache-control: no-store`.
+   Back: delete the route. The custom domain answers again.
+4. **Point minekube.com to this Worker.** In the same list, write down which Worker the route `minekube.com/*` has, then
+   edit it and choose `connect-minekube-worker`.
+   Check `/`, `/gate/`, `/games/`, `/install` and `/feed.rss` on minekube.com, in a private window.
    Back: choose the Worker written down.
-3. **Point the other names to this Worker.** In the zone minekube.com add the route `www.minekube.com/*`; in the zone
-   minekube.dev add `minekube.dev/*` and `www.minekube.dev/*`; each with `connect-minekube-worker`.
-   Check that `https://www.minekube.com/plans` and both others go to `https://minekube.com/plans`.
-   Back: delete the three routes. The custom domains of the Worker before answer again.
-4. **Try the redirects.** Set `CONNECT_OLD_HOSTS` to `try`, then run `docs-deploy` by hand on `main` with the target
-   `production`. Check: `node scripts/check-old-urls.mjs live try`.
-   Back: set it to `serve` and run `docs-deploy` again. It works at once.
-5. **Accept the move.** Set `CONNECT_OLD_HOSTS` to `redirect` and run `docs-deploy`.
-   Check: `node scripts/check-old-urls.mjs live`.
-   Back: set it to `serve`, run `docs-deploy`, and **wait an hour**, until browsers have dropped the 301s. Only then take
-   back steps 3 and 2, or visitors with a kept redirect go in circles.
-
-The deployment of the site before, the stack `minekube-website` of the repository minekube/minekube, declares the route
-`minekube.com/*` itself. Running it takes the route back, and removing the stack deletes it, so leave it alone until the
-route is no longer part of it.
-
-After step 5, gate.minekube.com can go to minekube.com directly (`docs` in `.web/redirects.mjs` of the Gate repository),
-and `algolia-crawler.config.js` goes into the Algolia dashboard, followed by a recrawl.
+5. **Point minekube.dev to this Worker.** In the zone minekube.dev add `minekube.dev/*` and `www.minekube.dev/*` with
+   `connect-minekube-worker`. Check `/plans` on both, as in step 3.
+   Back: delete the two routes.
+6. **Try the redirects.** Set the variable, then deploy production:
+   ```sh
+   $ gh variable set CONNECT_OLD_HOSTS -R minekube/connect --body try
+   $ gh workflow run docs-deploy.yml -R minekube/connect --ref main -f target=production
+   ```
+   Wait for the run. Check: `node scripts/check-old-urls.mjs live try`.
+   Back: the same with `--body serve`, wait for the run, and `node scripts/check-old-urls.mjs live serve` has to pass.
+7. **Accept the move.** Set the variable, then deploy production:
+   ```sh
+   $ gh variable set CONNECT_OLD_HOSTS -R minekube/connect --body redirect
+   $ gh workflow run docs-deploy.yml -R minekube/connect --ref main -f target=production
+   ```
+   Wait for the run. Check: `node scripts/check-old-urls.mjs live`.
+   Back, in this order:
+   1. `gh variable set CONNECT_OLD_HOSTS -R minekube/connect --body serve`
+   2. `gh workflow run docs-deploy.yml -R minekube/connect --ref main -f target=production`, and wait for the run.
+   3. `node scripts/check-old-urls.mjs live serve` has to pass. Until it does, browsers still get new 301s.
+   4. **Only now the hour starts.** Wait for it, until browsers have dropped the 301s.
+   5. Only then take back steps 5, 4 and 3, or visitors with a kept redirect go in circles.
+8. **Gate.** Only after the check of step 7 has passed: merge the change that sends gate.minekube.com to minekube.com
+   directly (`docs` in `.web/redirects.mjs` of the Gate repository).
+   Back: revert it. Browsers keep these redirects for an hour.
+9. **Search.** Save the configuration that the Algolia dashboard has, paste `algolia-crawler.config.js` and recrawl.
+   Back: paste the saved one and recrawl.
 
 ### Deployment
 

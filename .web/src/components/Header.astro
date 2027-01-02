@@ -307,7 +307,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
 
 <script is:inline>
   // Mobile menu. Inline, so the button works as soon as it is on screen without waiting for other scripts.
-  // The button swaps burger and X; Escape, a link click or a tap outside closes it.
+  // The button swaps burger and X; Escape, a link click, a tap outside or tabbing out of it closes it.
   ;(() => {
     const picker = document.querySelector('.product-picker')
     document.addEventListener('click', (e) => { if (!picker.contains(e.target)) picker.open = false })
@@ -333,6 +333,8 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
     const set = (open) => { wrap.toggleAttribute('data-open', open); btn.setAttribute('aria-expanded', String(open)) }
     btn.addEventListener('click', () => set(!wrap.hasAttribute('data-open')))
     wrap.querySelector('nav').addEventListener('click', (e) => { if (e.target.closest('a')) set(false) })
+    // tabbing out of the menu closes it, or the focus would go on behind it
+    wrap.addEventListener('focusout', (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) set(false) })
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !wrap.hasAttribute('data-open')) return
       const inside = wrap.contains(document.activeElement)
