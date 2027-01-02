@@ -173,7 +173,7 @@ const trusted = [
         <p class="kicker">Bedrock Edition</p>
         <div class="friends" aria-hidden="true"><div><img src={phone.src} width="420" height="420" alt="" loading="lazy" /><img src={tablet.src} width="420" height="420" alt="" loading="lazy" /></div></div>
         <p class="verdict">Phones, tablets and Windows PCs join the same address, on port 19132.</p>
-        <p class="own">Consoles can't add an address, but there are <a href="/geyserite/troubleshooting#consoles">other ways in</a>. On your own server: <a href="/geyserite/">Geyserite</a></p>
+        <p class="own">Consoles can't add an address. On your own server with <a href="/geyserite/">Geyserite</a>, they can join from the <a href="/geyserite/friends">Friends tab</a>.</p>
       </div>
     </div>
   </section>
@@ -185,7 +185,7 @@ const trusted = [
       {features.map((f) => (
         <li class:list={[f.key && ['large', f.key]]}><a href={f.link}>
           {f.who ? <img src={f.who.src} width="420" height="420" alt="" loading="lazy" decoding="async" /> : <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={icon(f.icon!)} />}
-          <h3>{f.title}</h3><p>{f.text}</p>
+          <h3>{f.title}</h3><p set:html={f.text.replace('.play.', '.play.<wbr>')} />
         </a></li>
       ))}
     </ul>
@@ -233,6 +233,7 @@ const trusted = [
 
   <section class="found wrap" aria-labelledby="discover-title">
     <div class="list" role="img" aria-label="Your server in the list that players browse, next to three made-up ones">
+      <small class="example">Example</small>
       <div class="crowd"><img src={cubePurple.src} width="420" height="420" alt="" loading="lazy" /><img src={crt.src} width="420" height="420" alt="" loading="lazy" /><img src={cubeYellow.src} width="420" height="420" alt="" loading="lazy" /></div>
       <ul aria-hidden="true">
         {found.map((s) => (
@@ -290,7 +291,7 @@ const trusted = [
   <section class="team wrap" aria-labelledby="mission-title">
     <h2 id="mission-title">Meet the team</h2>
     <p class="under">An international group of contributors and a dedicated core team build Minekube’s open source projects and services.</p>
-    <Team showLead={false} />
+    <div class="people" tabindex="0" role="region" aria-label="Meet the team"><Team showLead={false} /></div>
   </section>
 
   <section class="end wrap" aria-labelledby="last-title">
@@ -426,12 +427,14 @@ const trusted = [
 
   /* ---- found by players, seen by others ---- */
   .watch figure { width: 100%; height: auto; border-radius: var(--round); }
-  .list { container-type: inline-size; padding: clamp(1rem, 2.4vw, 2.25rem); border-radius: var(--round); color: #0b2340; background: linear-gradient(#7cc6fa, #b3dffb 60%, #cfeafc); }
+  .example { position: absolute; top: 0.8rem; right: 1.1rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
+  .list { position: relative; container-type: inline-size; padding: clamp(1rem, 2.4vw, 2.25rem); border-radius: var(--round); color: #0b2340; background: linear-gradient(#7cc6fa, #b3dffb 60%, #cfeafc); }
   .list ul { display: grid; gap: 0.6rem; } .list li { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; border-radius: 1.1rem; background: #fffaf0; }
   .list .yours { color: #1b0d00; background: var(--mk-orange); }
   .face { display: grid; flex: none; width: clamp(2.75rem, 10cqw, 3.75rem); aspect-ratio: 1; border-radius: 0.7rem; overflow: hidden; background: #ffc35c; } .face svg { width: 100%; height: 100%; } .face img { width: 150%; height: auto; margin: -25% -25%; }
   .list .what strong { font-family: var(--display); font-weight: 900; font-size: clamp(1.125rem, 4.1cqw, 1.625rem); letter-spacing: -0.03em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .list li:not(.yours) .what small { color: #47607c; } .list .yours .what small { color: inherit; }
   .in { display: flex; flex: none; padding-right: 0.3rem; } .in img { width: clamp(2.6rem, 9.4cqw, 3.5rem); height: auto; margin: -0.35rem -0.5rem -0.35rem -0.55rem; }
+  @container (max-width: 19.5rem) { .in img:nth-child(n + 3) { display: none; } } @container (max-width: 16.5rem) { .in img:nth-child(n + 2) { display: none; } }
   /* some of the players sit on the list */
   .list .crowd { --w: clamp(6.5rem, 24cqw, 9.5rem); display: flex; align-items: flex-end; justify-content: space-evenly; padding-top: 0.25rem; } .list .crowd img { width: var(--w); height: auto; margin: -0.1rem calc(-0.1 * var(--w)) calc(-0.262 * var(--w)); animation: bob 4.2s ease-in-out infinite; } .list .crowd img:nth-child(2) { margin-bottom: calc(-0.155 * var(--w)); animation-delay: 1.4s; } .list .crowd img:nth-child(3) { animation-delay: 2.6s; }
   .found { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
@@ -457,14 +460,15 @@ const trusted = [
   @media (max-width: 40rem) {
     .ask { flex-direction: column; align-self: stretch; width: 100%; box-sizing: border-box; } .field { height: 2.9rem; justify-content: center; padding-inline: 0.4rem; font-size: clamp(0.9375rem, 4.5vw, 1.125rem); }
     .get ul { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.6rem; } .get a { padding: 0.6rem; gap: 0.7rem; } .get a :global(svg), .get .what small { display: none; } .get .what strong { font-size: 0.9375rem; } .logo { width: 2.5rem; height: 2.5rem; } .logo img { width: 1.6rem; height: 1.6rem; }
+    @media (max-width: 23rem) { .get a { padding: 0.5rem; gap: 0.4rem; } .get .what strong { font-size: 0.875rem; letter-spacing: -0.02em; } .logo { width: 1.75rem; height: 1.75rem; } .logo img { width: 1.25rem; height: 1.25rem; } }
     .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pair { grid-template-columns: minmax(0, 1fr); }
-    .get ul, .can ul { grid-template-columns: minmax(0, 1fr); } .can .large a { min-height: 12.5rem; align-content: start; padding-right: 8.75rem; } .can .large img { right: -1.6rem; bottom: -1.5rem; width: 10.5rem; } .can .everybody img { right: -0.6rem; } .can .large p { font-size: 1.0625rem; }
+    .get ul, .can ul { grid-template-columns: minmax(0, 1fr); } .can .large a { min-height: 12.5rem; align-content: start; padding-right: 8.75rem; } .can .large img { right: -1.6rem; bottom: -1.5rem; width: 10.5rem; } .can .everybody img { right: -0.6rem; } .can .home img { width: 9.5rem; } .can .large p { font-size: 1.0625rem; }
     /* the smaller ones become lines: the icon at the side */
     .can li:not(.large) a { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0.15rem; padding-block: 1rem; } .can li:not(.large) .ico { grid-row: 1 / 3; margin: 0.15rem 0 0; width: 1.75rem; height: 1.75rem; }
     /* the quotes go sideways instead of down */
     .quotes { columns: auto; display: flex; align-items: flex-start; gap: 0.75rem; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .quotes figure { flex: none; width: 82%; box-sizing: border-box; margin: 0; scroll-snap-align: start; }
     .map { gap: 1.25rem; min-height: 0; align-content: start; padding: 1.1rem; grid-template-columns: minmax(0, 1fr); } .gate { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 0.25rem; text-align: left; } .gate img { grid-row: 1 / 3; width: 7.5rem; margin: -1.2rem 0 -1.4rem -1rem; } .gate b { align-self: end; } .servers { padding-left: 1.75rem; } .servers li::before { width: 1rem; margin-right: 0.35rem; }
     .log { min-height: 21em; }
-    .team :global(.mk-team ul) { display: flex; gap: 0.75rem; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .team :global(.member) { flex: none; width: 74%; scroll-snap-align: start; }
+    .people { display: flex; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .team :global(.mk-team) { flex: none; } .team :global(.mk-team ul) { display: flex; gap: 0.75rem; } .team :global(.member) { flex: none; width: calc(0.74 * (100vw - 2 * var(--edge))); scroll-snap-align: start; }
   }
 </style>
