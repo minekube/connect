@@ -6,10 +6,13 @@
 //   node scripts/check-old-urls.mjs live                  the real addresses
 // The last two take the stage of the move (CONNECT_OLD_HOSTS, see worker.config.mjs) as a second argument: serve, try or
 // redirect, which is the default. In the stage "serve" only connect.minekube.com is asked, as the other hosts may still
-// belong to the site before.
+// belong to the site before. They expect Minekube Games in the position MINEKUBE_GAMES has, off without it; the build
+// knows its own (games-switch.mjs).
 import { readFileSync } from 'node:fs'
 import http from 'node:http'
 import { join } from 'node:path'
+import { gamesOn, withoutGames } from '../games-switch.mjs'
+import { movedPath, oldHosts } from '../moved.mjs'
 
 const [target, only = 'redirect'] = process.argv.slice(2)
 const stages = target ? [only] : ['serve', 'try', 'redirect']
@@ -52,9 +55,24 @@ if (!target) {
   }
 }
 
+const games = site ? site.games : gamesOn()
+/** The line of the list while Minekube Games is off: its pages lead to another one, for the moment only. */
+function withoutGamesLine([url, status, to]) {
+  if (to === 'proxy') return [url, status, to]
+  const page = new URL(to ?? url)
+  // an old address that answers with the file itself has the file of the page today
+  const path = page.pathname.replace(/\.md$/, '')
+  const instead = withoutGames(oldHosts[page.hostname]?.pages[path] ?? movedPath(path) ?? path)
+  if (!instead) return [url, /^\/(guide\/)?games(\/|$)/.test(new URL(url).pathname) && status === '301' ? '302' : status, to]
+  // a program that asked for the Markdown of a page gets that of the other page, or the index of the site for the home page
+  const markdown = { '/': '/llms.txt', '/connect/tunnels': '/connect/tunnels.md', '/cloud/': '/cloud.md', '/products': '/products.md' }[instead]
+  return [url.replace(/#.*$/, ''), '302', 'https://minekube.com' + ((page.pathname.endsWith('.md') && markdown) || instead) + page.search]
+}
+
 const connect = 'https://connect.minekube.com/'
 /** What an address answers in a stage: the list says what it answers once the move is accepted. */
-function expected([url, status, to], stage) {
+function expected(line, stage) {
+  let [url, status, to] = games ? line : withoutGamesLine(line)
   if (to === 'proxy' || stage === 'redirect') return [url, status, to]
   if (stage === 'serve' && url.startsWith(connect)) {
     to = to?.replace('https://minekube.com/', connect)

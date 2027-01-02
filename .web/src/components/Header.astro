@@ -6,6 +6,7 @@ import ThemeSwitch from './ThemeSwitch.astro'
 import logo from '../assets/minekube-logo.png'
 import {discordLink} from '../shared'
 import {icon} from '../icons'
+import {gamesOn, withoutGames} from '../../games-switch.mjs'
 import {groups, navigationOf, productOf, productsOf, urlOf, type Group, type Product} from '../directory'
 
 const path = Astro.url.pathname
@@ -21,6 +22,8 @@ const product: Product | undefined = productOf(norm(path) === '/plans' ? '/conne
 type NavLink = {text: string; link: string}
 type Nav = {links: NavLink[]; cta: NavLink; github?: string}
 const github = 'https://github.com/minekube'
+// the repository of Minekube Games, with the products that need it
+const platform = gamesOn() ? `${github}/minekube` : github
 const dashboard = {text: 'Dashboard', link: 'https://app.minekube.com'}
 const blog = {text: 'Blog', link: '/blog/'}
 const shared = [{text: 'Changelog', link: '/changelog/'}, blog]
@@ -30,7 +33,7 @@ const groupNav: Record<Group, Nav> = {
   Proxy: {links: shared, cta: {text: 'Install', link: '/gate/install/'}},
   Identity: {links: shared, cta: {text: 'Get started', link: '/networks/get-started'}, github: `${github}/minekube`},
   Games: {links: shared, cta: {text: 'Get started', link: '/games/quick-start'}, github: `${github}/minekube`},
-  Cloud: {links: [{text: 'Hosts', link: '/cloud/hosts/'}, {text: 'Servers', link: '/cloud/servers/'}, {text: 'Clusters', link: '/cloud/clusters/'}, {text: 'Packages', link: '/cloud/packages/'}, ...shared], cta: {text: 'Start a server', link: '/cloud/servers/paper-quickstart'}, github: `${github}/minekube`},
+  Cloud: {links: [{text: 'Hosts', link: '/cloud/hosts/'}, {text: 'Servers', link: '/cloud/servers/'}, {text: 'Clusters', link: '/cloud/clusters/'}, {text: 'Packages', link: '/cloud/packages/'}, ...shared], cta: {text: 'Start a server', link: '/cloud/servers/paper-quickstart'}, github: platform},
   Platform: {links: shared, cta: {text: 'Get started', link: '/games/quick-start'}, github: `${github}/minekube`},
 }
 const productNav: Record<string, Nav> = {
@@ -60,8 +63,8 @@ const ofGroup = (p: Product): Nav => ({
 })
 const own: Nav = product
   ? productNav[product.id] ?? ofGroup(product)
-  : {links: [{text: 'Connect', link: '/connect/'}, {text: 'Gate', link: '/gate/'}, {text: 'Games', link: '/games/'}, {text: 'Cloud', link: '/cloud/'}, ...shared], cta: dashboard}
-const nav = own.links
+  : {links: [{text: 'Connect', link: '/connect/'}, {text: 'Gate', link: '/gate/'}, ...(gamesOn() ? [{text: 'Games', link: '/games/'}] : [{text: 'Geyserite', link: '/geyserite/'}, {text: 'Vivianite', link: '/vivianite/'}]), {text: 'Cloud', link: '/cloud/'}, ...shared], cta: dashboard}
+const nav = own.links.filter((n) => gamesOn() || !withoutGames(n.link))
 // The current link is the most specific match. On the other docs pages of a product with a landing page it is Docs.
 const inDocs = !!product?.docs && under(urlOf(product)) && norm(path) !== norm(urlOf(product))
 const current = nav.filter((n) => under(n.link) && !(inDocs && n.link === urlOf(product!))).sort((x, y) => y.link.length - x.link.length)[0]
@@ -135,7 +138,7 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
           {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/products" aria-current={norm(path) === '/products' ? 'page' : undefined}>All products</a>
           <a href="/team">Team</a>
-          <a href="/philosophy">How we build Minekube</a>
+          {gamesOn() && <a href="/philosophy">How we build Minekube</a>}
           <div class="mobile-theme"><span>Theme</span><ThemeSwitch /></div>
           <a href={own.cta.link} class="dash">{own.cta.text}</a>
           {docGroups.length > 0 && (

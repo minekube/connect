@@ -25,4 +25,6 @@ This step focuses on the Connect Browser: an interactive in-game server list whe
 
 The third audience is developers who want to extend the Connect Platform and build their own plugins and services on top of supported Connect capabilities.
 
+<!-- games: on -->
 That is the new Minekube platform: open-source SDKs, an API and a CLI to build games and networks, the same ones Minekube builds its own on. See [Game developers](/fundamentals/paths/game-developers).
+<!-- games: end -->

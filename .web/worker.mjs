@@ -1,3 +1,4 @@
+import { gamesOn, withoutGames } from './games-switch.mjs';
 import { movedPath, oldHosts, siteOrigin } from './moved.mjs';
 import { normalizePagesResponse } from './worker-response.mjs';
 
@@ -22,6 +23,13 @@ const createRedirect = (request, env, status, destination, search = '') => {
       'x-content-type-options': 'nosniff',
     },
   });
+};
+
+// Pages that are switched off come back, so nobody keeps the redirect to the page shown instead, in no stage of the move.
+// A program that asked for the Markdown of one gets the Markdown of that page; the home page's is the index of the site.
+const redirectWithoutGames = async (request, env, origin, instead, search) => {
+  const markdown = new URL(request.url).pathname.endsWith('.md') && (await findPage(instead === '/' ? '/llms.txt' : `${instead.replace(/\/$/, '')}.md`, request, env));
+  return createRedirect(request, {}, 302, origin + (markdown || instead), search);
 };
 
 // Where a path is today, without asking Static Assets: an old address of moved.mjs, or one with .html, which stays a path
@@ -157,6 +165,10 @@ export default {
     // pages to connect.minekube.com, and the two would send them back and forth
     const serves = host === 'connect.minekube.com' && !['try', 'redirect'].includes(env.OLD_HOSTS);
     const origin = host && !serves ? siteOrigin : '';
+    if (!gamesOn(env.MINEKUBE_GAMES)) {
+      const instead = withoutGames(path);
+      if (instead) return redirectWithoutGames(request, env, origin, instead, url.search);
+    }
     const redirectTo = async (status) => {
       // minekube.com and its other names never had an unknown page under /guide/: it led to the overview of Connect
       const guide = /^\/guide\/(?:[^.]*|.*\.(?:html|md))$/.test(url.pathname) && host !== 'connect.minekube.com';
@@ -166,8 +178,10 @@ export default {
         : notFound(request, env);
     };
     if (isFile ? path !== url.pathname && !host : origin || path !== url.pathname) {
-      // Interim until minekube/website#116 routes /browser to the directory: not a permanent move.
-      return redirectTo(/^\/browser(\/|$)/.test(url.pathname) ? 302 : 301);
+      // Interim until minekube/website#116 routes /browser to the directory: not a permanent move. Nor is one from an
+      // address of Minekube Games while that is off.
+      const interim = gamesOn(env.MINEKUBE_GAMES) ? /^\/browser(\/|$)/ : /^\/(browser|(guide\/)?games)(\/|$)/;
+      return redirectTo(interim.test(url.pathname) ? 302 : 301);
     }
 
     const response = await env.ASSETS.fetch(

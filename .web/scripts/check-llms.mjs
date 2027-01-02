@@ -23,6 +23,8 @@ function assertNotIncludes(content, unexpected, file) {
   }
 }
 
+// the build knows whether it has Minekube Games (games-switch.mjs)
+const games = JSON.parse(read('worker/wrangler.json')).vars.MINEKUBE_GAMES === 'on'
 const index = read('llms.txt')
 const full = read('llms-full.txt')
 const joining = read('connect/joining.md')
@@ -30,7 +32,7 @@ const bedrock = read('connect/bedrock.md')
 const offline = read('connect/offline-mode.md')
 
 for (const [file, content, required] of [
-  ['llms.txt', index, ['# Minekube', 'https://minekube.com/connect/joining.md', 'https://minekube.com/gate/quick-start.md', 'https://minekube.com/games/quick-start.md']],
+  ['llms.txt', index, ['# Minekube', 'https://minekube.com/connect/joining.md', 'https://minekube.com/gate/quick-start.md', ...(games ? ['https://minekube.com/games/quick-start.md'] : [])]],
   ['llms-full.txt', full, ['## Who Can Join', '## Allowing Offline Java on an Endpoint']],
   ['connect/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['connect/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
@@ -44,11 +46,13 @@ for (const [file, content, required] of [
   ['vivianite.md', read('vivianite.md'), ['# Vivianite', 'https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl', 'https://minekube.com/vivianite/downloads']],
   ['vivianite/overview.md', read('vivianite/overview.md'), ['# Vivianite overview', '## Which one do I need?']],
   ['vivianite/downloads.md', read('vivianite/downloads.md'), ['vivianite-windows-amd64.exe)', 'vivianite-linux-arm64-musl)']],
-  ['games.md', read('games.md'), ['# Minekube Games: ', '> Diagram: ', 'mk init']],
-  ['games/quick-start.md', read('games/quick-start.md'), ['https://minekube.com/install']],
-  ['games/get-started.md', read('games/get-started.md'), ['- [Quick start](https://minekube.com/games/quick-start)']],
+  ...(games ? [
+    ['games.md', read('games.md'), ['# Minekube Games: ', '> Diagram: ', 'mk init']],
+    ['games/quick-start.md', read('games/quick-start.md'), ['https://minekube.com/install']],
+    ['games/get-started.md', read('games/get-started.md'), ['- [Quick start](https://minekube.com/games/quick-start)']],
+  ] : []),
   ['cloud/concepts.md', read('cloud/concepts.md'), ['# ']],
-  ['products.md', read('products.md'), ['## Proxy', '- [Geyserite](https://minekube.com/geyserite/)', '(Preview)']],
+  ['products.md', read('products.md'), ['## Proxy', '- [Geyserite](https://minekube.com/geyserite/)', ...(games ? ['(Preview)'] : [])]],
   ['install', read('install'), ['#!/usr/bin/env bash', 'https://github.com/minekube/minekube/releases']],
   ['install.ps1', read('install.ps1'), ['https://github.com/minekube/minekube/releases']],
 ]) {

@@ -98,6 +98,9 @@ jobs:
       - name: Build docs
         run: bun run build
 
+      - name: Check that Minekube Games is off everywhere
+        run: MINEKUBE_GAMES=off bun run check:games
+
       - name: Check crawler records
         run: bun run check:crawler-records
 
@@ -121,3 +124,44 @@ jobs:
 
       - name: Check changelog in Chrome
         run: node scripts/check-changelog-layout.mjs
+
+  # The same site with the switch for Minekube Games on (.web/games-switch.mjs), so it can be turned on at any time.
+  docs-with-games:
+    runs-on: ubuntu-latest
+    env:
+      MINEKUBE_GAMES: 'on'
+    defaults:
+      run:
+        working-directory: .web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      # Bun installs and runs the scripts; Astro itself runs on Node.
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install docs dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build docs
+        run: bun run build
+
+      - name: Check that Minekube Games is on
+        run: bun run check:games
+
+      - name: Check crawler records
+        run: bun run check:crawler-records
+
+      - name: Check built docs links
+        run: node scripts/check-links.mjs
+
+      - name: Check old addresses
+        run: bun run check:old-urls

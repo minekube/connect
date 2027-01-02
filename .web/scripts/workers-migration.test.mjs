@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { forGames } from '../games-switch.mjs';
 import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
 import { isWorkerFirst, workerConfig } from '../worker.config.mjs';
@@ -86,12 +87,17 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   for (const unset of [undefined, '']) {
     if (unset === undefined) delete process.env.CONNECT_OLD_HOSTS;
     else process.env.CONNECT_OLD_HOSTS = unset;
-    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: 'serve' });
+    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: 'serve', MINEKUBE_GAMES: 'off' });
   }
   for (const stage of ['serve', 'try', 'redirect']) {
     process.env.CONNECT_OLD_HOSTS = stage;
-    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: stage });
+    assert.deepEqual(workerConfig('production').vars, { OLD_HOSTS: stage, MINEKUBE_GAMES: 'off' });
   }
+  process.env.MINEKUBE_GAMES = 'on';
+  assert.equal(workerConfig('production').vars.MINEKUBE_GAMES, 'on');
+  process.env.MINEKUBE_GAMES = 'yes';
+  assert.throws(() => workerConfig('production'), /MINEKUBE_GAMES/);
+  delete process.env.MINEKUBE_GAMES;
   process.env.CONNECT_OLD_HOSTS = 'off';
   assert.throws(() => workerConfig('production'), /CONNECT_OLD_HOSTS/);
   delete process.env.CONNECT_OLD_HOSTS;
@@ -212,11 +218,11 @@ const site = (...files) => ({
       : new Response(other);
   },
 });
-const ask = (url, ASSETS, { OLD_HOSTS = 'redirect', ...init } = {}) =>
-  worker.fetch(new Request(url, { redirect: 'manual', ...init }), { ASSETS, OLD_HOSTS });
+const ask = (url, ASSETS, { OLD_HOSTS = 'redirect', MINEKUBE_GAMES, ...init } = {}) =>
+  worker.fetch(new Request(url, { redirect: 'manual', ...init }), { ASSETS, OLD_HOSTS, MINEKUBE_GAMES });
 
 test('a moved page redirects once, to its address with the right slash, and keeps the query', async () => {
-  const assets = site('/connect/quick-start', '/connect/connectors/', '/connect/advertising', '/games.md', '/plans', '/');
+  const assets = site('/connect/quick-start', '/connect/connectors/', '/connect/advertising', '/gate/', '/plans', '/');
   for (const [url, status, location] of [
     ['https://connect.minekube.com/guide/quick-start?a=1', 301, 'https://minekube.com/connect/quick-start?a=1'],
     ['https://connect.minekube.com/guide/connectors', 301, 'https://minekube.com/connect/connectors/'],
@@ -225,7 +231,7 @@ test('a moved page redirects once, to its address with the right slash, and keep
     ['https://www.minekube.com/', 301, 'https://minekube.com/'],
     ['https://minekube.dev/plans/', 301, 'https://minekube.com/plans'],
     ['https://minekube.com/guide/quick-start?a=1', 301, '/connect/quick-start?a=1'],
-    ['https://minekube.com/guide/games.md', 301, '/games.md'],
+    ['https://minekube.com/gate/index.html', 301, '/gate/'],
     ['https://minekube.com/plans.md', 301, '/plans'],
     ['https://minekube.com/plans/?a=1', 301, '/plans?a=1'],
     ['https://minekube.com/index.html', 301, '/'],
@@ -247,6 +253,59 @@ test('a moved page redirects once, to its address with the right slash, and keep
     assert.equal(head.headers.get('location'), location);
     assert.equal(await head.text(), '');
   }
+});
+
+test('without Minekube Games its addresses lead to another page on every host, and nobody remembers it', async () => {
+  const assets = site('/', '/llms.txt', '/connect/', '/connect/tunnels', '/connect/tunnels.md', '/cloud/', '/cloud.md', '/cloud/clusters/kubernetes', '/products', '/games/', '/games/overview', '/cli/');
+  for (const OLD_HOSTS of ['serve', 'try', 'redirect']) {
+    const connect = OLD_HOSTS === 'serve' ? '' : 'https://minekube.com';
+    for (const [url, location] of [
+      ['https://minekube.com/games/', '/'],
+      ['https://minekube.com/games', '/'],
+      ['https://minekube.com/games/any/old-page?a=1', '/?a=1'],
+      ['https://minekube.com/games/overview.html', '/'],
+      ['https://minekube.com/games/overview.md', '/llms.txt'],
+      ['https://minekube.com/games/devtools', '/'],
+      ['https://minekube.com/games/reference/cli', '/'],
+      ['https://minekube.com/cli/', '/'],
+      ['https://minekube.com/overview', '/products'],
+      ['https://minekube.com/networks/get-started', '/connect/'],
+      ['https://minekube.com/networks.md', '/connect/'],
+      ['https://minekube.com/relays/self-host.md', '/connect/tunnels.md'],
+      ['https://minekube.com/cloud/hosts/cloud-games', '/cloud/'],
+      ['https://minekube.com/cloud/limits.md', '/cloud.md'],
+      ['https://www.minekube.com/games/', 'https://minekube.com/'],
+      ['https://minekube.dev/games/overview.md', 'https://minekube.com/llms.txt'],
+      ['https://connect.minekube.com/guide/networks/labels', `${connect}/connect/`],
+      ['https://connect.minekube.com/games/write/game-structure', `${connect}/`],
+    ]) {
+      const response = await ask(url, assets, { OLD_HOSTS });
+      assert.equal(response.status, 302, url);
+      assert.equal(response.headers.get('location'), location, url);
+      assert.equal(response.headers.get('cache-control'), 'no-store', url);
+    }
+    // an old address of the hosting guides still leads to its guide
+    const hosting = await ask('https://minekube.com/games/kubernetes', assets, { OLD_HOSTS });
+    assert.equal(hosting.status, 302);
+    assert.equal(hosting.headers.get('location'), '/cloud/clusters/kubernetes');
+  }
+  for (const [url, status, location] of [
+    ['https://minekube.com/games/', 200, null],
+    ['https://minekube.com/games/overview', 200, null],
+    ['https://minekube.com/games/kubernetes', 301, '/cloud/clusters/kubernetes'],
+    ['https://minekube.com/games/no-such-page', 404, null],
+  ]) {
+    const response = await ask(url, assets, { MINEKUBE_GAMES: 'on' });
+    assert.equal(response.status, status, url);
+    assert.equal(response.headers.get('location'), location, url);
+  }
+});
+
+test('Markdown has the text for the position of the switch', () => {
+  const source = ['---', '# games: on', 'title: A', '# games: off', '# title: B', '# games: end', '---', '| a |', '<!-- games: on -->', '| b |', '<!-- games: end -->', '{/* games: off */}', 'c', '{/* games: end */}', 'd'].join('\n');
+  assert.equal(forGames(source, true), '---\ntitle: A\n---\n| a |\n| b |\nd');
+  assert.equal(forGames(source, false), '---\ntitle: B\n---\n| a |\nc\nd');
+  assert.throws(() => forGames('<!-- games: on -->\na\n<!-- games: end -->\n<!-- games: off -->\nb'), /no "games: end"/);
 });
 
 test('the old hosts answer with the file itself where programs read', async () => {

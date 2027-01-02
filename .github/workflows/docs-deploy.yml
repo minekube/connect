@@ -71,6 +71,8 @@ jobs:
         env:
           # the stage of the move to minekube.com, "serve" without the variable (.web/worker.config.mjs)
           CONNECT_OLD_HOSTS: ${{ vars.CONNECT_OLD_HOSTS }}
+          # the switch for Minekube Games, "off" without the variable (.web/games-switch.mjs)
+          MINEKUBE_GAMES: ${{ vars.MINEKUBE_GAMES }}
         run: |
           export CONNECT_DOCS_TARGET="$TARGET"
           node scripts/check-switch.mjs

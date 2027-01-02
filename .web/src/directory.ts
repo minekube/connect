@@ -2,10 +2,11 @@
 // overview when it has no landing), where its docs start when it has a landing, its group and any further groups whose
 // navigation links to it. The header's product menu, /products, the sidebars (astro.config.mjs) and llms.txt read it, so a product is
 // added here and gets its sidebar in src/sidebars.ts. Groups are the product menu and /products, never a URL level.
-// Only products with real content go in.
+// Only products with real content go in. Minekube Games and the products that need it are in it while its switch is on.
 
-/** The groups, in menu order, each with the product it leads with. */
-export const groups = [
+import {gamesOn, withoutGames} from '../games-switch.mjs'
+
+const allGroups = [
   {name: 'Connect', lead: 'connect'},
   {name: 'Proxy', lead: 'gate'},
   {name: 'Games', lead: 'games'},
@@ -13,7 +14,7 @@ export const groups = [
   {name: 'Identity', lead: 'identity'},
   {name: 'Platform', lead: 'fundamentals'},
 ] as const
-export type Group = (typeof groups)[number]['name']
+export type Group = (typeof allGroups)[number]['name']
 
 export type Product = {
   /** the first segment of its URLs */
@@ -31,7 +32,7 @@ export type Product = {
   description: string
 }
 
-export const products: Product[] = [
+const allProducts: Product[] = [
   {id: 'connect', name: 'Connect', icon: 'plug', docs: '/connect/overview', group: 'Connect',
     description: 'Give any Minecraft server a public address and DDoS protection with the Connect plugin or Gate, with no open port.'},
   {id: 'networks', name: 'Networks', icon: 'network', group: 'Connect', status: 'Preview',
@@ -63,6 +64,11 @@ export const products: Product[] = [
   {id: 'cli', name: 'CLI', icon: 'terminal', group: 'Platform', additionalGroups: ['Games'],
     description: 'Every command and flag of mk, the Minekube CLI that creates, runs, builds and deploys your projects.'},
 ]
+
+export const products = allProducts.filter((p) => gamesOn() || !withoutGames(`/${p.id}`))
+
+/** The groups, in menu order, each with the product it leads with. */
+export const groups = allGroups.filter((group) => products.some((p) => p.group === group.name))
 
 /** Where a product opens: its landing page, or the overview of its docs. */
 export const urlOf = (product: Product) => `/${product.id}/`

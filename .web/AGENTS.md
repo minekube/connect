@@ -23,6 +23,8 @@ in [README.md](README.md).
   Files of the Gate repository that pages show (`<!--@include: @gate/config.yml-->`) are copies in `src/gate-files/`:
   never edit them, `bun run sync:gate <checkout of Gate>` fetches them, and `docs-sync-gate.yml` does so every day.
 - Changes outside `.web` may belong to the Connect codebase, not the docs site.
+- Minekube Games is hidden while `MINEKUBE_GAMES` is not `on` (`games-switch.mjs`, README "Minekube Games"). Links to its
+  pages from other pages stand between `games: on` markers; `bun run check:games` fails on any other.
 
 ## RSS And Static File Links
 

@@ -1,11 +1,16 @@
 // The built site (dist/) as Cloudflare answers it: worker.mjs in front of Static Assets, without a server. check-links.mjs and
 // check-old-urls.mjs send their requests here.
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { buildAssetManifest } from 'miniflare'
 import { isWorkerFirst } from '../worker.config.mjs'
 import worker from '../worker.mjs'
 
 export const dist = resolve(process.env.DIST ?? join(import.meta.dirname, '../dist'))
+
+const { vars } = JSON.parse(readFileSync(join(dist, 'worker/wrangler.json'), 'utf8'))
+/** Whether this build has Minekube Games (games-switch.mjs). */
+export const games = vars.MINEKUBE_GAMES === 'on'
 
 // Miniflare applies the same .assetsignore patterns and reserved filenames as Wrangler.
 const { assetsReverseMap } = await buildAssetManifest(dist)
@@ -48,5 +53,5 @@ function redirect(location) {
 /** The answer to a request for `url` in a stage of the move (worker.config.mjs); a file's path is in its x-asset-path header. */
 export async function route(url, stage = 'redirect') {
   const request = new Request(url, { method: 'HEAD', redirect: 'manual' })
-  return isWorkerFirst(new URL(url).pathname) ? worker.fetch(request, { ASSETS, OLD_HOSTS: stage }) : ASSETS.fetch(request)
+  return isWorkerFirst(new URL(url).pathname) ? worker.fetch(request, { ...vars, ASSETS, OLD_HOSTS: stage }) : ASSETS.fetch(request)
 }

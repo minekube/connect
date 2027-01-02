@@ -11,6 +11,7 @@
     "check:changelog-layout": "bun run build && node scripts/check-changelog-layout.mjs",
     "check:links": "bun run build && node scripts/check-links.mjs",
     "check:old-urls": "node scripts/check-old-urls.mjs",
+    "check:games": "node scripts/check-games.mjs",
     "check:llms": "node scripts/check-llms.mjs",
     "check:plugin-download": "node scripts/check-plugin-download.mjs",
     "build": "astro build && node scripts/check-llms.mjs",

@@ -2,9 +2,10 @@
 // Site search: Algolia DocSearch (the index the VitePress site used), loaded on first use.
 // The button and the Ctrl/⌘ K and / shortcuts are plain HTML and a few lines of script; the
 // DocSearch script and stylesheet only download when someone opens search.
+import {gamesOn} from '../../games-switch.mjs'
 ---
 
-<site-search class="mk-search">
+<site-search class="mk-search" data-games={gamesOn() ? 'on' : 'off'}>
   <button type="button" data-open-modal aria-label="Search" aria-keyshortcuts="Control+K Meta+K /">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
     <span class="mk-search-label">Search</span>
@@ -17,6 +18,7 @@
   // ?url keeps the stylesheet out of the page head (Astro hoists CSS that scripts import); it is linked on first use
   import modalCss from '@docsearch/css/dist/modal.css?url'
   import {currentHref} from '../../moved.mjs'
+  import {withoutGames} from '../../games-switch.mjs'
 
   const options = {appId: 'HW90LFDYFK', apiKey: 'ab80354b5109dc434cd770cb3db6cb2d', indexName: 'connect-minekube'}
 
@@ -46,7 +48,9 @@
           ...options,
           container: host,
           // the index stores production URLs (of the site's old address until it is crawled again); keep visitors on the host they are on (canary, local)
-          transformItems: (items) => items.map((item) => ({...item, url: currentHref(item.url)})),
+          // and until then it may still have pages that are switched off
+          transformItems: (items) => items.map((item) => ({...item, url: currentHref(item.url)}))
+            .filter(({url}) => this.dataset.games === 'on' || !withoutGames(new URL(url, location.href).pathname)),
         })
         removeEventListener('keydown', onKey)
       }).catch((error) => {

@@ -2,6 +2,7 @@ import type {APIRoute} from 'astro'
 import {llmsPages, mdPath, site} from '../plugins/llms'
 import {plans} from '../components/vue/plans/settings'
 import {products} from '../directory'
+import {forGames} from '../../games-switch.mjs'
 
 // llms.txt (https://llmstxt.org): what the Minekube products are and the facts people ask about most, then every page
 // under its product (src/directory.ts), each linking to its Markdown twin.
@@ -21,9 +22,13 @@ export const GET: APIRoute = async () => {
     list.forEach((e) => used.add(e.id))
     return list.length ? `## ${name}\n\n${list.map(line).join('\n')}` : ''
   }).filter(Boolean).join('\n\n')
-  const intro = `# Minekube
+  const intro = forGames(`# Minekube
 
+<!-- games: on -->
 > Minekube puts Minecraft servers online and makes them programmable. Minekube Connect gives any Minecraft server or proxy a public address and DDoS protection without port forwarding. Gate is the lightweight Minecraft proxy for your own network, with Geyserite for Bedrock players and Vivianite for other Java versions. Minekube Games lets you write Minecraft games and networks in TypeScript and Effect against Paper's and Velocity's real API, and swaps them on save while players stay connected. Minekube Cloud runs the servers on the Akua platform, on your machines or ours.
+<!-- games: off -->
+> Minekube puts Minecraft servers online. Minekube Connect gives any Minecraft server or proxy a public address and DDoS protection without port forwarding. Gate is the lightweight Minecraft proxy for your own network, with Geyserite for Bedrock players and Vivianite for other Java versions. Minekube Cloud runs the servers on the Akua platform, on your machines or ours.
+<!-- games: end -->
 
 Minekube Connect: a small Connector (the Connect plugin for Paper, Spigot, Velocity or BungeeCord, or the Gate proxy with Connect switched on) opens an outbound tunnel to the Connect edge network, and Java and Bedrock players join by name, for example \`live-beru.play.minekube.net\`. Key facts:
 
@@ -38,6 +43,7 @@ Open source, on your own machine: each is one program, and Gate has the other tw
 - Geyserite (Bedrock players on any Java server, without Connect): ${site}/geyserite.md
 - Vivianite (Java players and servers of different Minecraft versions together): ${site}/vivianite.md
 
+<!-- games: on -->
 Minekube Games: the Minekube plugin on Paper (and on Velocity for networks) hosts your TypeScript bundle, records every session, and serves devtools with an MCP server for coding agents. Key facts:
 
 - Get started: ${site}/games/quick-start.md
@@ -50,8 +56,14 @@ Servers and networks:
 - Networks in the Minekube plugin (preview): ${site}/networks.md
 - Minekube Cloud, servers on the Akua platform: ${site}/cloud.md
 - How the products fit together: ${site}/fundamentals.md. Every product: ${site}/products.md
+<!-- games: off -->
+Servers:
+
+- Minekube Cloud, servers on the Akua platform: ${site}/cloud.md
+- Every product: ${site}/products.md
+<!-- games: end -->
 
 Every docs page as Markdown: append \`.md\` to its URL. All docs in one file: ${site}/llms-full.txt
-`
+`)
   return new Response(`${intro}\n${body}\n`, {headers: {'content-type': 'text/plain; charset=utf-8'}})
 }

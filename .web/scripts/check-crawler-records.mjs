@@ -3,10 +3,19 @@ import { runInNewContext } from "node:vm";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
-import { productOf } from "../src/directory.ts";
+import { gamesPages } from "../games-switch.mjs";
+import { games as gamesOn } from "./built-site.mjs";
 
+// the directory of products follows the position of the build, whatever the shell says
+process.env.MINEKUBE_GAMES = gamesOn ? "on" : "off";
+const { productOf } = await import("../src/directory.ts");
+
+// The file has the position by hand, as the dashboard needs it. Both are checked, each with its build.
+const source = await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text();
+const position = /^const games = (true|false)$/m;
+assert.match(source, position);
 const config = runInNewContext(
-  await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text(),
+  source.replace(position, `const games = ${gamesOn}`),
   {
     Crawler: function (options) {
       return options;
@@ -24,7 +33,7 @@ const dist = new URL("../dist/", import.meta.url);
 const text = (node) => (node ? toString(node) : "");
 const typesByPath = new Map();
 const knownGroups = new Map([
-  ["/games/quick-start", "Games / Get started"],
+  ...(gamesOn ? [["/games/quick-start", "Games / Get started"]] : []),
   ["/cloud/clusters/network", "Cloud / Clusters"],
   ["/gate/lite", "Gate / Features"],
   ["/geyserite/plugin", "Geyserite / Get started"],
@@ -33,6 +42,11 @@ const knownGroups = new Map([
   ["/blog/", "Blog"],
   ["/changelog/", "Changelog"],
 ]);
+// Without Minekube Games the crawler leaves out its pages, which the index may still have.
+for (const page of Object.keys(gamesPages)) for (const url of [page, `${page}/`, `${page}/x`]) {
+  const excluded = config.exclusionPatterns.some((pattern) => new Bun.Glob(pattern).match("https://minekube.com" + url));
+  assert.equal(excluded, !gamesOn, `${url} is ${excluded ? "" : "not "}excluded`);
+}
 let games = 0;
 for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   const path = "/" + file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
@@ -111,6 +125,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   }
   if (records.length) typesByPath.set(path, new Set(records.map((record) => record.type)));
 }
+assert.equal(games > 0, gamesOn);
 for (const path of knownGroups.keys()) {
   const types = typesByPath.get(path);
   assert(types?.has("lvl2"), `${path}: missing lvl2 record`);

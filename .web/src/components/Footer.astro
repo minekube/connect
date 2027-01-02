@@ -3,6 +3,7 @@ import Default from '@astrojs/starlight/components/Footer.astro'
 import {Icon} from '@astrojs/starlight/components'
 import {discordLink} from '../shared'
 import PageFeedback from './PageFeedback.astro'
+import {gamesOn} from '../../games-switch.mjs'
 
 // Docs pages keep Starlight's pagination above; every page then ends with one bar
 // styled like the header: copyright left, socials centre, disclaimer right.
@@ -24,7 +25,7 @@ const socials = [
 <!-- id: the render-blocking marker Head.astro waits for (rel="expect"), so a page paints complete -->
 <footer class="mk-site-footer" id="mk-site-footer">
   <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
-  <span class="links"><a href="/philosophy">How we build Minekube</a><a href="/team">Team</a></span>
+  <span class="links">{gamesOn() ? <a href="/philosophy">How we build Minekube</a> : <a href="/products">Products</a>}<a href="/team">Team</a></span>
   <ul class="socials">
     {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}
   </ul>

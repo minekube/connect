@@ -18,10 +18,12 @@ The core features are free and will stay free.
 
 <video class="mk-film not-content" src="/films/connect.mp4" poster="/films/connect.jpeg" aria-label="The film about Connect, 50 seconds long" width="1600" height="900" controls playsinline preload="none"></video>
 
+<!-- games: on -->
 :::tip[Preview: the next generation of Connect]
 Connect is also built into the Minekube plugin, where servers join networks by their key and players reach them through relays. It is in preview, and everything on this page stays as it is. See [Networks in the Minekube plugin](/networks/).
 :::
 
+<!-- games: end -->
 ## How it works
 
 1. **Install a Connector.** The Connect plugin for Paper, Spigot, Velocity or BungeeCord, or Gate with Connect switched on.

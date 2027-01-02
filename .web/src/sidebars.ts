@@ -9,6 +9,8 @@
 // concepts, design decisions, how-to guides, configuration, platform (limits, plans, changelog), reference,
 // troubleshooting and FAQ.
 
+import {gamesOn, withoutGames} from '../games-switch.mjs'
+
 const planned = {text: 'Planned', variant: 'caution'}
 const preview = {text: 'Preview', variant: 'note'}
 const external = {target: '_blank', rel: 'noopener noreferrer'}
@@ -592,10 +594,20 @@ export type SidebarItem = {
   items?: SidebarItem[]
 }
 
-/** Each product's sidebar, by its id in the directory (src/directory.ts). */
-export const sidebars: Record<string, SidebarItem[]> = {
+const allSidebars: Record<string, SidebarItem[]> = {
   connect, networks, relays, gate, geyserite, vivianite, games, clients, deployments, cloud, identity, accounts, fundamentals, api, cli,
 }
+
+/** A sidebar without the pages that are switched off with Minekube Games, and without the groups that leaves empty. */
+const shown = (items: SidebarItem[]): SidebarItem[] => items.flatMap((item) => {
+  if (!item.items) return item.link && withoutGames(item.link) ? [] : [item]
+  const rest = shown(item.items)
+  return rest.length ? [{...item, items: rest}] : []
+})
+
+/** Each product's sidebar, by its id in the directory (src/directory.ts). */
+export const sidebars: Record<string, SidebarItem[]> = gamesOn() ? allSidebars
+  : Object.fromEntries(Object.entries(allSidebars).filter(([id]) => !withoutGames(`/${id}`)).map(([id, items]) => [id, shown(items)]))
 
 /** A page's link as a page id: no leading or trailing slash. */
 export const pageId = (link: string) => link.replace(/^\/|\/$/g, '')

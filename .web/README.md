@@ -29,6 +29,7 @@ are reflected live without having to restart the server.
   as `/connect/supported-versions` (`src/content.config.ts`).
 - `src/directory.ts` - the products: URL, name, group and description. The menu in the header, `/products` and
   `llms.txt` read it. `src/sidebars.ts` has the sidebar of each.
+- `games-switch.mjs` - the switch for Minekube Games and the pages it hides (see [Minekube Games](#minekube-games)).
 - `moved.mjs` - every address that changed, and the old hosts of the site (see [Addresses](#addresses)).
 - `src/gate-files/` - copies of files of the [Gate repository](https://github.com/minekube/gate) that the pages in
   `gate/` show. `bun run sync:gate <checkout of Gate>` updates them, and the workflow `docs-sync-gate` opens a pull
@@ -75,6 +76,7 @@ a page must be renamed, keep the old URL working.
 ```sh
 $ bun run check:docs
 $ bun run build
+$ bun run check:games
 $ bun run check:old-urls
 $ bun run test:worker
 $ bun run test:scenes
@@ -88,6 +90,49 @@ layout check uses an installed Chrome browser to
 verify Cloudflare-style entry-by-entry rail continuity, exact rail/node/date
 geometry, sticky entry-date boundaries, product filtering, and the rail-free
 mobile layout against the built site.
+
+### Minekube Games
+
+Minekube Games isn't ready yet, so the site is built without it. `MINEKUBE_GAMES` is the switch, `on` or `off`, and `off`
+without it. Like `CONNECT_OLD_HOSTS` it is a repository variable that is built into the site and the Worker: a new value does
+nothing until the production deployment runs again.
+
+- **Off** hides Minekube Games and everything that only works with it, the `mk` CLI and the Minekube plugin. The list is
+  `gamesPages` in `games-switch.mjs`. These pages are not built and nothing on the site names or links them: not the home
+  page, the menus, the sitemap, the feeds, `llms.txt` or the `.md` pages. Their addresses, old ones included, lead to the
+  page named in that list with a 302 that no browser keeps.
+- **On** brings all of it back. The content stays in the repository.
+- `/install` and `/install.ps1`, the installers of the CLI, are served in both positions. Off, nothing links them.
+
+Text on other pages that only fits one position stands between markers, on lines of their own. In MDX a marker is
+`{/* games: on */}`. In frontmatter it is `# games: on`, and the lines for `off` are comments:
+
+```md
+<!-- games: on -->
+Read more about [Minekube Games](/games/).
+<!-- games: off -->
+Read more about [Gate](/gate/).
+<!-- games: end -->
+```
+
+`bun run check:games` checks a build in the position it was built in: off, that no page, feed or script still names or links
+any of it. The other checks follow the position of the build as well, and CI builds and checks both:
+
+```sh
+$ MINEKUBE_GAMES=on bun run build && bun run check:games
+```
+
+To turn it on:
+
+1. Set the variable and deploy production:
+   ```sh
+   $ gh variable set MINEKUBE_GAMES -R minekube/connect --body on
+   $ gh workflow run docs-deploy.yml -R minekube/connect --ref main -f target=production
+   ```
+   Wait for the run. Check: `MINEKUBE_GAMES=on node scripts/check-old-urls.mjs live`.
+2. Set `games` to `true` in `algolia-crawler.config.js`, paste it into the Algolia dashboard and recrawl.
+
+Back: the same with `--body off` and `false`.
 
 ### Addresses
 
@@ -155,7 +200,7 @@ no custom domain changes, and the Worker of the site before stays as it is.
    Back: delete the route. The custom domain answers again.
 4. **Point minekube.com to this Worker.** In the same list, write down which Worker the route `minekube.com/*` has, then
    edit it and choose `connect-minekube-worker`.
-   Check `/`, `/gate/`, `/games/`, `/install` and `/feed.rss` on minekube.com, in a private window.
+   Check `/`, `/gate/`, `/install` and `/feed.rss` on minekube.com, in a private window, and that `/games/` leads to `/`.
    Back: choose the Worker written down.
 5. **Point minekube.dev to this Worker.** In the zone minekube.dev add `minekube.dev/*` and `www.minekube.dev/*` with
    `connect-minekube-worker`. Check `/plans` on both, as in step 3.
@@ -218,8 +263,9 @@ token with "Individual Workers: Editor" for only these two Workers) and the
 up in the Cloudflare dashboard.
 
 `bun run deploy:worker:canary` and `bun run deploy:worker` do the same from a
-logged-in machine. There `CONNECT_OLD_HOSTS` is a variable of the shell: once the site has left the stage `serve`, set it
-to the stage of the repository variable, or the deployment puts connect.minekube.com back to `serve`.
+logged-in machine. There `CONNECT_OLD_HOSTS` and `MINEKUBE_GAMES` are variables of the shell: once the
+site has left the stage `serve`, or has Minekube Games, set them to the values of the repository variables, or the
+deployment puts connect.minekube.com back to `serve` and hides Minekube Games.
 
 Search results come from Algolia's crawler, which reads the live production
 site. Its configuration is kept in `algolia-crawler.config.js` and applied by

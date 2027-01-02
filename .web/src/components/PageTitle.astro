@@ -3,6 +3,7 @@ import {vitepressSlug} from '../plugins/markdown.mjs'
 import {icon} from '../icons'
 import {productOf, urlOf} from '../directory'
 import {isLlmsPage, mdPath} from '../plugins/llms'
+import {gamesOn} from '../../games-switch.mjs'
 import {getCollection} from 'astro:content'
 import ConnectorDownload from './ConnectorDownload.astro'
 
@@ -39,7 +40,9 @@ const md = docs && !data.draft && isLlmsPage(id) ? mdPath(id) : undefined
 const paths = [
   {icon: 'rocket', title: 'Quick start', text: 'A running server to a public address in minutes.', link: '/connect/quick-start'},
   {icon: 'compass', title: 'Guides', text: 'Host at home, custom domains, Bedrock, networks.', link: '/connect/localhost'},
-  {icon: 'box', title: 'Games', text: 'Minecraft games in TypeScript, changed while you play.', link: '/games/'},
+  gamesOn()
+    ? {icon: 'box', title: 'Games', text: 'Minecraft games in TypeScript, changed while you play.', link: '/games/'}
+    : {icon: 'server', title: 'Cloud', text: 'Servers on your machines or ours.', link: '/cloud/'},
   {icon: 'layers', title: 'Concepts', text: 'Tunnels, edge locations and protection.', link: '/connect/tunnels'},
   {icon: 'book', title: 'Reference', text: 'Compatibility and login plugin integration.', link: '/connect/compatibility'},
 ]

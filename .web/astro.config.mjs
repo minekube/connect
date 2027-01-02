@@ -5,6 +5,7 @@ import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import {cloudflare} from '@cloudflare/vite-plugin'
 import {siteOrigin} from './moved.mjs'
+import {forGames, gamesOn} from './games-switch.mjs'
 import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {remarkConnectorMeta} from './src/plugins/connector-meta'
@@ -13,9 +14,10 @@ import {checkResults} from './src/plugins/benchmark.mjs'
 import {changelogPosts} from './src/plugins/changelog-posts.mjs'
 import {rehypeInlineCode} from './src/plugins/inline-code'
 import {products, urlOf} from './src/directory'
+import {description} from './src/shared'
 import {sidebars} from './src/sidebars'
 import sitemap from '@astrojs/sitemap'
-import {readdirSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 
 // Directories that hold an index page are served with a trailing slash (/games/, /blog/).
 const indexDirs = new Set(
@@ -43,6 +45,10 @@ const topics = products.map((p) => {
 })
 const topicPages = Object.fromEntries(products.map((p) => [p.id, [urlOf(p), `${urlOf(p)}**`]]))
 
+// An MDX page is compiled from its file, so it gets the text for the position of the switch here; for the other pages and
+// all frontmatter src/content.config.ts does it.
+const mdxForGames = {name: 'mdx-for-games', enforce: 'pre', load: (id) => (id.endsWith('.mdx') ? forGames(readFileSync(id, 'utf8')) : undefined)}
+
 export default defineConfig({
   site,
   trailingSlash: 'ignore',
@@ -58,7 +64,7 @@ export default defineConfig({
   // The Cloudflare plugin bundles worker.mjs into dist/worker/ (kept out of the public assets by
   // public/.assetsignore) and runs it in `astro dev`. Its config lives in worker.config.mjs;
   // CONNECT_DOCS_TARGET=canary selects the canary Worker.
-  vite: {plugins: [tailwindcss(), cloudflare({viteEnvironment: {name: 'worker'}, config: workerConfig()})]},
+  vite: {plugins: [mdxForGames, tailwindcss(), cloudflare({viteEnvironment: {name: 'worker'}, config: workerConfig()})]},
   integrations: [
     // moves connect/connectors.html back to connect/connectors/index.html (the VitePress layout)
     indexPages(),
@@ -79,7 +85,7 @@ export default defineConfig({
       title: 'Minekube',
       // Search is Algolia DocSearch (src/components/Search.astro), so no Pagefind index is built.
       pagefind: false,
-      description: 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while you play.',
+      description,
       logo: {src: './src/assets/minekube-logo.png', replacesTitle: false},
       favicon: '/favicon.png',
       editLink: {baseUrl: 'https://github.com/minekube/connect/edit/main/.web/'},

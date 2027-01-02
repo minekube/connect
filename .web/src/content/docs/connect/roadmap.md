@@ -17,8 +17,12 @@ Connect runs our open source Gate proxy as an edge network for Minecraft. It is 
 | Product | Status | What it does |
 | --- | --- | --- |
 | Minekube Connect | Live now | You run the Connector, we run the edge network behind it. |
+<!-- games: on -->
 | [Minekube Games](/games/) | Available | Build Minecraft games and networks in TypeScript, changed live while you play. |
 | [Minekube Cloud](/cloud/) | Available; Cloud Games in preview | Run servers on Akua, on your machines or ours, and on Cloud Games, which wakes them when players join. |
+<!-- games: off -->
+| [Minekube Cloud](/cloud/) | Available | Run servers on Akua, on your machines or ours. |
+<!-- games: end -->
 | Minekube Analytics | Planned | Learn who your players are and what they want to play next. |
 | Discovery | Planned | A public directory that networks opt into, with live player counts, for players to browse in the hub. |
 
@@ -63,6 +67,7 @@ You design the gate of your game server to make it appealing to players walking 
 You get an area, limited only by the Minecraft blocks available and your imagination,
 to capture the spirit of your games and advertise your server to new players.
 
+<!-- games: on -->
 ### Games
 
 [Minekube Games](/games/) lets you write games and networks in TypeScript and Effect against Paper's and Velocity's real API, swap them on save while players stay connected, and replay recorded sessions in tests. Its [hosting guides](/cloud/) run your servers on a Cluster with Akua and give players a Connect address.
@@ -70,6 +75,11 @@ to capture the spirit of your games and advertise your server to new players.
 ### Cloud
 
 [Minekube Cloud](/cloud/) runs servers on the Akua platform, on your machines or ours, and on [Cloud Games](/cloud/hosts/cloud-games), which starts servers when players join and lets them sleep when nobody plays. Each account's first network gets Cloud Games with a free quota; paid tiers are planned. Controlling your servers in game from the hub and a new dashboard is planned.
+<!-- games: off -->
+### Cloud
+
+[Minekube Cloud](/cloud/) runs servers on the Akua platform, on your machines or ours, and players join them through Connect. Controlling your servers in game from the hub and a new dashboard is planned.
+<!-- games: end -->
 
 ## <a id="reminders"></a>Other ideas
 

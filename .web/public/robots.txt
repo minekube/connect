@@ -1,4 +1,4 @@
-# Minekube: Connect, Gate, Geyserite, Vivianite, Games and Cloud
+# minekube.com: Minekube and the docs of its products
 User-agent: *
 Allow: /
 

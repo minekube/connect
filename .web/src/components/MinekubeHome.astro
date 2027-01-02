@@ -1,19 +1,22 @@
 ---
 // The Minekube home page (/): what Minekube is, in the language of the landings of Connect and Games. Each
 // section answers one question: what is Minekube (hero and the path from your editor to players), which product do I
-// need (Connect, Games, Cloud), how do they work together, what is open source, and where do I start. The page follows
+// need (Connect, Games or Gate, Cloud), how do they work together, what is open source, and where do I start. The page follows
 // the principles on /philosophy.
 import {Icon} from '@astrojs/starlight/components'
 import MinekubeStage from './MinekubeStage.astro'
-import SwapScene from './scenes/SwapScene.astro'
 import {discordLink} from '../shared'
 import {icon} from '../icons'
+import {gamesOn} from '../../games-switch.mjs'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // `code` in a line is shown as code (kept together with the punctuation after it)
 const rich = (s: string) => esc(s).replace(/`([^`]+)`([.,;:]?)/g, (_, c: string, p: string) => p ? `<span class="nw"><code>${c}</code>${p}</span>` : `<code>${c}</code>`)
 const svg = (name: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
 const arrow = svg('arrow')
+
+// Without Minekube Games (games-switch.mjs) the page is about servers: Gate takes its place next to Connect and Cloud.
+const games = gamesOn()
 
 const products = [
   {
@@ -22,33 +25,55 @@ const products = [
     points: ['A free `play.minekube.net` address, or your own domain', 'Bedrock players on the same address, no Geyser needed', 'Your IP stays hidden, floods stop at the edge'],
     start: '/connect/quick-start', more: {text: 'About Connect', href: '/connect/'},
   },
-  {
+  ...(games ? [{
     id: 'games', icon: 'box', name: 'Minekube Games', title: 'Change your game while you play',
     text: 'Write Minecraft games and networks in TypeScript and Effect, typed from the server\'s own jars. Save, and the running server swaps in your change while everyone stays connected.',
     points: ["Paper's and Velocity's real API, typed", 'Every session recorded, replayed by `bun test`', 'Devtools and MCP for your coding agent'],
     start: '/games/quick-start', more: {text: 'About Games', href: '/games/'},
-  },
+  }] : [{
+    id: 'gate', icon: 'door', name: 'Gate', title: 'One address for all your servers',
+    text: 'The lightweight Minecraft proxy takes the place of BungeeCord and Velocity, for Java and Bedrock players of any version.',
+    points: ['About 10 MB of memory, and no Java', 'Geyserite and Vivianite built in, for Bedrock players and other versions', 'Connect built in, for a public address'],
+    start: '/gate/quick-start', more: {text: 'About Gate', href: '/gate/'},
+  }]),
   {
     id: 'cloud', icon: 'server', name: 'Minekube Cloud', title: 'Run servers on your machines or ours',
-    text: 'Minekube Cloud runs your Minecraft servers on the Akua platform, from a free trial server to your own Kubernetes cluster. They join your network and run your games.',
+    text: `Minekube Cloud runs your Minecraft servers on the Akua platform, from a free trial server to your own Kubernetes cluster. ${games ? 'They join your network and run your games.' : 'Players reach them through Connect.'}`,
     points: ['A free trial server to start with', 'Your own Linux server or Kubernetes cluster', 'Admin access at every level'],
     start: '/cloud/servers/paper-quickstart', more: {text: 'About Cloud', href: '/cloud/'},
   },
 ]
 
-// From your editor to players: the order the two products meet in.
-const steps = [
-  {title: 'Build it', text: 'Create a project with `mk init`, and `mk dev .` swaps every save into your server while you play.', link: {text: 'Games quick start', href: '/games/quick-start'}},
-  {title: 'Put it online', text: 'Minekube Connect gives your server a public address through an outbound tunnel, with no open port.', link: {text: 'Connect quick start', href: '/connect/quick-start'}},
-  {title: 'Players join', text: 'Java and Bedrock players add the address like any server. You keep changing the game while they play.', link: {text: 'Run it for players', href: '/cloud/'}},
-]
+const words = games ? {
+  sub: 'Minecraft, online and programmable',
+  lead: 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Minekube Games lets you and your coding agent write its games and network in TypeScript, and change them while everyone plays. Minekube Cloud runs the servers, on your machines or ours.',
+  second: {text: 'Build a game', href: '/games/quick-start'},
+  closing: 'Put it online in a few minutes, or create a game and change it while you play.',
+  // From your editor to players: the order the two products meet in.
+  steps: [
+    {title: 'Build it', text: 'Create a project with `mk init`, and `mk dev .` swaps every save into your server while you play.', link: {text: 'Games quick start', href: '/games/quick-start'}},
+    {title: 'Put it online', text: 'Minekube Connect gives your server a public address through an outbound tunnel, with no open port.', link: {text: 'Connect quick start', href: '/connect/quick-start'}},
+    {title: 'Players join', text: 'Java and Bedrock players add the address like any server. You keep changing the game while they play.', link: {text: 'Run it for players', href: '/cloud/'}},
+  ],
+} : {
+  sub: 'Minecraft, online for everyone',
+  lead: 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Gate connects your servers to one network, and Geyserite and Vivianite let players of Bedrock and every Java version in. Minekube Cloud runs the servers, on your machines or ours.',
+  second: {text: 'Install Gate', href: '/gate/install/'},
+  closing: 'Put it online in a few minutes, or connect several servers to one network with Gate.',
+  // From your server to players: what each product adds on the way.
+  steps: [
+    {title: 'Put it online', text: 'Minekube Connect gives your server a public address through an outbound tunnel, with no open port.', link: {text: 'Connect quick start', href: '/connect/quick-start'}},
+    {title: 'Let everybody in', text: 'Bedrock players and players of other Java versions join the same address. Connect translates at the edge, so you run nothing for it.', link: {text: 'Bedrock players', href: '/connect/bedrock'}},
+    {title: 'Add servers', text: 'Gate connects your servers to one network, and Minekube Cloud runs them on your machines or ours.', link: {text: 'Host your network', href: '/cloud/clusters/network'}},
+  ],
+}
 
 const open = [
   {icon: 'door', title: 'Gate', text: 'Our Minecraft proxy, one small program for your whole network, with Connect built in. Connect runs it as its edge network.', href: '/gate/', label: 'About Gate'},
   {icon: 'phone', title: 'Geyserite', text: 'Bedrock players on your Java server: Geyser as one native program, a plugin, or built into Gate.', href: '/geyserite/', label: 'About Geyserite'},
   {icon: 'gem', title: 'Vivianite', text: 'Players and servers of different Minecraft versions together: Via as one native program, or built into Gate.', href: '/vivianite/', label: 'About Vivianite'},
   {icon: 'plug', title: 'Connect plugin', text: 'The plugin for Paper, Spigot, Velocity and BungeeCord that opens the tunnel and prints your address.', href: '/connect/downloads', label: 'Download the plugin'},
-  {starlight: 'github', title: 'GitHub', text: 'The Minekube plugin, the SDKs, the CLI, the Minekube API and the relay, and the Connect plugins.', href: 'https://github.com/minekube', label: 'github.com/minekube'},
+  {starlight: 'github', title: 'GitHub', text: games ? 'The Minekube plugin, the SDKs, the CLI, the Minekube API and the relay, and the Connect plugins.' : 'The source code and every release of Gate, Geyserite, Vivianite and the Connect plugins.', href: 'https://github.com/minekube', label: 'github.com/minekube'},
   {starlight: 'discord', title: 'Discord', text: 'Ask questions, share what you build and talk to the team.', href: discordLink, label: 'Join the community'},
 ] as const
 
@@ -65,11 +90,11 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   <section class="hero-band wrap" aria-labelledby="_top">
     <div class="hero">
       <div class="hero-copy">
-        <h1 id="_top">Minekube <span class="h1-sub">Minecraft, online and programmable</span></h1>
-        <p class="lead">Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Minekube Games lets you and your coding agent write its games and network in TypeScript, and change them while everyone plays. Minekube Cloud runs the servers, on your machines or ours.</p>
+        <h1 id="_top">Minekube <span class="h1-sub">{words.sub}</span></h1>
+        <p class="lead">{words.lead}</p>
         <div class="actions">
           <a class="btn primary" href="/connect/quick-start">Put your server online<span set:html={arrow} /></a>
-          <a class="btn" href="/games/quick-start">Build a game</a>
+          <a class="btn" href={words.second.href}>{words.second.text}</a>
         </div>
       </div>
       <figure class="hero-visual"><MinekubeStage /></figure>
@@ -79,8 +104,10 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   <!-- ============ The three products ============ -->
   <section class="products wrap" aria-labelledby="products-title">
     <div class="sec-head">
-      <h2 id="products-title">Three products, alone or together</h2>
-      <p>Use one of them or all three. Take what we run, or bring your own servers, relay or API at any layer. <a href="/philosophy#take-what-you-want-bring-what-you-want">Take what you want, bring what you want</a></p>
+      <h2 id="products-title">{games ? 'Three products, alone or together' : 'Use one, or all of them together'}</h2>
+      {games
+        ? <p>Use one of them or all three. Take what we run, or bring your own servers, relay or API at any layer. <a href="/philosophy#take-what-you-want-bring-what-you-want">Take what you want, bring what you want</a></p>
+        : <p>Each works on its own, and they are built to work together. <a href="/products">All products</a></p>}
     </div>
     <div class="prod-grid">
       {products.map((p) => (
@@ -96,6 +123,12 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
               <span class="bar"><span class="live"></span><span><span class="nm">lobby-1</span> · Paper</span><span class="tag">Running</span></span>
               <span class="vrow"><span>Runs on</span><span class="v">your machines or ours</span></span>
               <span class="vrow"><span>Admin access</span><span class="v ok">yours</span></span>
+            </span>
+          ) : p.id === 'gate' ? (
+            <span class="viz cloud-viz" aria-hidden="true">
+              <span class="bar"><span class="live"></span><span><span class="nm">gate</span> · :25565</span><span class="tag">Running</span></span>
+              <span class="vrow"><span>Servers behind it</span><span class="v">lobby, survival</span></span>
+              <span class="vrow"><span>Java and Bedrock</span><span class="v ok">any version</span></span>
             </span>
           ) : (
             <span class="viz swap-viz" aria-hidden="true">
@@ -124,12 +157,15 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   <!-- ============ Together: from your editor to players ============ -->
   <section class="together wrap" aria-labelledby="together-title">
     <div class="sec-head">
-      <h2 id="together-title">From your editor to players</h2>
-      <p>Build the game with Games, open the server with Connect, run it on Minekube Cloud, and keep changing it while people play. <a href="/fundamentals/">How the products fit together</a></p>
+      <h2 id="together-title">{games ? 'From your editor to players' : 'From your server to players'}</h2>
+      {games
+        ? <p>Build the game with Games, open the server with Connect, run it on Minekube Cloud, and keep changing it while people play. <a href="/fundamentals/">How the products fit together</a></p>
+        : <p>Start with one server and its address, and add what you need as more people play. <a href="/connect/topologies">Every setup, from one server to a network</a></p>}
     </div>
-    <SwapScene cut="short" />
+    {/* the scene or film of the page (content/docs/index.mdx), so only the one shown is built */}
+    <slot />
     <ol class="steps">
-      {steps.map((s, i) => (
+      {words.steps.map((s, i) => (
         <li>
           <span class="n" aria-hidden="true">{i + 1}</span>
           <h3>{s.title}</h3>
@@ -144,7 +180,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   <section class="open wrap" aria-labelledby="open-title">
     <div class="sec-head">
       <h2 id="open-title">Built in the open</h2>
-      <p>An international group of contributors and a core team build Minekube's open source projects and services. You can run the Minekube API and relay yourself. <a href="/philosophy">How we build Minekube</a></p>
+      <p>An international group of contributors and a core team build Minekube's open source projects and services. {games ? <>You can run the Minekube API and relay yourself. <a href="/philosophy">How we build Minekube</a></> : <a href="/team">Meet the team</a>}</p>
     </div>
     <ul class="open-grid">
       {open.map((o) => (
@@ -163,10 +199,10 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   <!-- ============ Where to start ============ -->
   <section class="closing wrap" aria-labelledby="closing-title">
     <h2 id="closing-title">Start with the server you have</h2>
-    <p>Put it online in a few minutes, or create a game and change it while you play.</p>
+    <p>{words.closing}</p>
     <div class="actions">
       <a class="btn primary" href="/connect/quick-start">Put your server online<span set:html={arrow} /></a>
-      <a class="btn" href="/games/quick-start">Build a game</a>
+      <a class="btn" href={words.second.href}>{words.second.text}</a>
     </div>
   </section>
 </div>
@@ -270,6 +306,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   /* ---------------- together: three numbered steps on one line ---------------- */
   /* the scene is a component of its own, which the rule for what follows a section head doesn't reach */
   .together :global(.scene) { margin: 2.25rem 0 3rem; }
+  .together :global(.film) { display: block; width: 100%; max-width: 56rem; height: auto; aspect-ratio: 16 / 9; margin: 2.25rem auto 3rem; border: 1px solid var(--line-2); border-radius: 0.75rem; background: #17181b; }
   .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; position: relative; }
   .steps::before { content: ''; position: absolute; top: 0.9375rem; left: 1.875rem; right: 0; height: 1px; background: linear-gradient(90deg, var(--line-2) 80%, transparent); }
   .steps li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }

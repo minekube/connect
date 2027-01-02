@@ -14,7 +14,11 @@ author:
   imageUrl: 'https://github.com/robinbraemer.png'
 ---
 
+<!-- games: on -->
 In January 2024 we wrote one line for an idea called Minekube Games: "You create the game experience, we bring the players and infrastructure." Today both halves of that line exist, and you can use them together.
+<!-- games: off -->
+In January 2024 we wrote one line for an idea: "You create the game experience, we bring the players and infrastructure." Today both halves of that line exist, and you can use them together.
+<!-- games: end -->
 
 <!-- more -->
 
@@ -34,7 +38,11 @@ The infrastructure half grew into Akua, and the players half is Minekube Connect
 <ol class="mk-timeline not-content" role="list" aria-label="From Gate to Akua, and back to Minecraft">
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2020-08">August 2020</time><strong>Gate</strong><span class="t-note">Minekube’s open-source Minecraft proxy.</span></div></li>
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2022">2022</time><strong>Minekube Connect</strong><span class="t-note">Any Minecraft server online through Minekube’s edge, and the Browser Hub for players.</span></div></li>
+<!-- games: on -->
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2024-01-18">January 2024</time><strong>The Minekube Games idea</strong><span class="t-note">“You create the game experience, we bring the players and infrastructure.”</span></div></li>
+<!-- games: off -->
+<li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2024-01-18">January 2024</time><strong>The idea for games</strong><span class="t-note">“You create the game experience, we bring the players and infrastructure.”</span></div></li>
+<!-- games: end -->
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2024-06">June 2024</time><strong>CNAP</strong><span class="t-note">cnap.tech called it a “Cloud Native Apps Platform”.</span></div></li>
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2025-07">July 2025</time><strong>CNAP, for any software</strong><span class="t-note">cnap.tech led with “Sell and Host Software Products with Ease”.</span></div></li>
 <li><span class="t-dot" aria-hidden="true"></span><div><time datetime="2026-11">November 2026</time><strong>Akua, live in alpha</strong><span class="t-note">Package once, send one link, and everyone who opens it gets their own install.</span></div></li>
@@ -47,9 +55,15 @@ Minekube's open-source Minecraft proxy, [Gate](https://github.com/minekube/gate)
 
 Connect also gave players a place to find servers. In the Connect Browser Hub, which they open in-game with `/browser` or by joining `minekube.net`, players discover servers on the network and join them.
 
+<!-- games: on -->
 ## The idea behind Minekube Games
 
 By the start of 2024, Connect carried players to any server that ran its plugin or Gate. Minekube Games was meant to be the next step on top of it, for the people who make games.
+<!-- games: off -->
+## <a id="the-idea-behind-minekube-games"></a>The idea for games
+
+By the start of 2024, Connect carried players to any server that ran its plugin or Gate. The idea was the next step on top of it, for the people who make games.
+<!-- games: end -->
 
 You build a Minecraft game, such as a minigame, a server with your plugins or a whole network. Minekube would run it for you, and Minekube Connect would bring the players to it.
 
@@ -83,7 +97,11 @@ The [Akua launch post](https://akua.dev/blog/introducing-akua?ref=minekube) foll
 
 ## Both halves, together
 
+<!-- games: on -->
 Akua exists because of Minekube Games, and now it comes back to its roots, Minecraft and this community.
+<!-- games: off -->
+Akua exists because of that idea, and now it comes back to its roots, Minecraft and this community.
+<!-- games: end -->
 
 For the infrastructure, you package your server, your plugin setup or your network once, and every server owner who opens your link runs their own copy.
 

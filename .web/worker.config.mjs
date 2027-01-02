@@ -16,6 +16,10 @@
 // the deployment may only change the two Workers, and wrangler leaves domains as they are that the configuration
 // doesn't name.
 
+// MINEKUBE_GAMES is the switch for Minekube Games, off or on (games-switch.mjs), and built into the Worker as well.
+
+import {gamesOn} from './games-switch.mjs'
+
 const targets = {
   production: 'connect-minekube-worker',
   canary: 'connect-minekube-worker-canary',
@@ -45,7 +49,7 @@ export function workerConfig(target) {
     compatibility_date: '2026-08-07',
     workers_dev: false,
     preview_urls: false,
-    vars: {OLD_HOSTS: oldHosts()},
+    vars: {OLD_HOSTS: oldHosts(), MINEKUBE_GAMES: gamesOn() ? 'on' : 'off'},
     assets: {binding: 'ASSETS', run_worker_first: runWorkerFirst},
     // the plugin bundles worker.mjs into one file; nothing else in dist/worker/ is a Worker module
     find_additional_modules: false,

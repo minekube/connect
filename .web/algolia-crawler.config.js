@@ -5,6 +5,11 @@
 // index settings are the dashboard's; the record extractor follows the DocSearch Astro Starlight
 // template (https://docsearch.algolia.com/docs/templates/) with Starlight's content selectors.
 
+// Minekube Games, as its switch in the repository has it (MINEKUBE_GAMES, games-switch.mjs). While it is off its pages
+// redirect elsewhere, and this leaves them out of the search too. Set it to true together with the switch.
+const games = false
+const gamesPages = ['games', 'clients', 'deployments', 'cli', 'api', 'philosophy', 'fundamentals', 'networks', 'relays', 'identity', 'accounts', 'cloud/hosts', 'cloud/design', 'cloud/limits', 'cloud/troubleshooting']
+
 new Crawler({
   appId: 'HW90LFDYFK',
   // apiKey: the crawler's own key, set in the dashboard only; never commit it.
@@ -21,6 +26,7 @@ new Crawler({
     'https://minekube.com/changelog/20*',
     // Markdown twins of the HTML pages, for agents and LLM tools
     'https://minekube.com/**.md',
+    ...(games ? [] : gamesPages.flatMap((page) => [`https://minekube.com/${page}`, `https://minekube.com/${page}/**`])),
   ],
   actions: [
     {

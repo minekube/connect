@@ -1,6 +1,7 @@
 // Markdown features carried over from the VitePress site.
 import fs from 'node:fs'
 import path from 'node:path'
+import {forGames} from '../../games-switch.mjs'
 import {currentHref} from '../../moved.mjs'
 import {icon} from '../icons'
 import {loadChangelog} from './changelog-entries.mjs'
@@ -32,7 +33,7 @@ export function readInclude(fromFile, rel) {
   const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
   // only Markdown has frontmatter; in other files (YAML) such lines belong to the file
   if (!/\.mdx?$/.test(file)) return {file, src: src.trimEnd()}
-  return {file, src: namedAnchors(src.replace(/^---\n[\s\S]*?\n---\n/, ''))}
+  return {file, src: namedAnchors(forGames(src).replace(/^---\n[\s\S]*?\n---\n/, ''))}
 }
 
 /** The API definition that is generated in the Gate repository marks its places with `<a name="x"></a>`. */

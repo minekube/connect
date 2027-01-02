@@ -1,14 +1,20 @@
 ---
 // The Minekube picture for the home page: where the two products meet. You (or your agent) write a game with
 // Minekube Games, your server runs it, and Minekube Connect carries players to that server through an outbound
-// tunnel. The same visual language as GamesStage.astro.
+// tunnel. The same visual language as GamesStage.astro. Without Minekube Games (games-switch.mjs) your servers stand
+// behind Gate instead, and Connect carries players to it.
 import {icon} from '../icons'
+import {gamesOn} from '../../games-switch.mjs'
 
-const stageLabel = 'You or your coding agent write the game in TypeScript with Minekube Games and save, and your Paper or Velocity server swaps it in. Minekube Connect gives that server a public address through an outbound tunnel, with no open port, and Java and Bedrock players join it by name.'
+const games = gamesOn()
+const stageLabel = games
+  ? 'You or your coding agent write the game in TypeScript with Minekube Games and save, and your Paper or Velocity server swaps it in. Minekube Connect gives that server a public address through an outbound tunnel, with no open port, and Java and Bedrock players join it by name.'
+  : 'Your servers stand at home, on a VM or on a cluster. Gate in front of them makes them one network, with Geyserite for Bedrock players and Vivianite for other Minecraft versions built in. Minekube Connect gives it a public address through an outbound tunnel, with no open port, and Java and Bedrock players join it by name.'
 const svg = (name: string) => `<svg viewBox="0 0 24 24">${icon(name)}</svg>`
 ---
 
 <div class="stage" role="img" aria-label={stageLabel}>
+  {games ? <>
   <div class="ms-node"><span class="ms-ico" set:html={svg('terminal')} /><span class="ms-txt"><strong>You or your agent</strong><small>write the game in TypeScript and save</small></span></div>
   <div class="ms-link"><span>Minekube Games: swapped on save</span></div>
   <div class="ms-node ms-server">
@@ -19,6 +25,18 @@ const svg = (name: string) => `<svg viewBox="0 0 24 24">${icon(name)}</svg>`
       <small>at home, on a VM or on a cluster</small>
     </span>
   </div>
+  </> : <>
+  <div class="ms-node"><span class="ms-ico" set:html={svg('server')} /><span class="ms-txt"><strong>Your servers</strong><small>at home, on a VM or on a cluster</small></span></div>
+  <div class="ms-link ms-up"><span>one network</span></div>
+  <div class="ms-node ms-server">
+    <span class="ms-ico" set:html={svg('door')} />
+    <span class="ms-txt">
+      <strong>Gate</strong>
+      <span class="ms-chips"><span>Geyserite: Bedrock</span><span>Vivianite: any version</span></span>
+      <small>the proxy in front of them, with both built in</small>
+    </span>
+  </div>
+  </>}
   <div class="ms-link ms-tunnel"><span>Minekube Connect: outbound tunnel</span></div>
   <div class="ms-node"><span class="ms-ico" set:html={svg('shield')} /><span class="ms-txt"><strong>Connect edge</strong><small><code>live-beru.play.minekube.net</code>, DDoS protected</small></span></div>
   <div class="ms-link ms-up"></div>

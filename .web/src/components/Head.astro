@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/Head.astro'
 import {isLlmsPage, mdPath, site} from '../plugins/llms'
 import {productOf} from '../directory'
+import {description as siteDescription} from '../shared'
 // the font every page shows above the fold, fetched before the CSS asks for it
 import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
 
@@ -40,7 +41,7 @@ const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
 const image = new URL(d.imageUrl ?? productImage[product?.id ?? ''] ?? '/og-image.png', site).href
-const description = d.description ?? 'Minekube Connect puts any Minecraft server online with a public address and DDoS protection. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while you play.'
+const description = d.description ?? siteDescription
 const home = path === '/'
 // the landing page of Connect, with the setup video
 const connectHome = id === 'connect'

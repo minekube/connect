@@ -1,10 +1,18 @@
 ---
 title: Servers and clusters on Akua
 type: concept
+# games: on
 description: "How Minekube Cloud runs Minecraft servers - an Akua Cluster on our machines or yours, at four levels of control, with Packages and Installs for your server images - and how those servers join Connect networks and run Games bundles."
+# games: off
+# description: "How Minekube Cloud runs Minecraft servers - an Akua Cluster on our machines or yours, at four levels of control, with Packages and Installs for your server images - and how players reach those servers through Connect."
+# games: end
 ---
 
+{/* games: on */}
 Minekube Cloud runs your Minecraft servers on the [Akua](https://akua.dev) platform. It is the hosting product of Minekube, next to Connect for networking and Games for code. A server on Minekube Cloud is an ordinary Minecraft server in a container, so it joins Connect networks and runs Games bundles like a server anywhere else.
+{/* games: off */}
+Minekube Cloud runs your Minecraft servers on the [Akua](https://akua.dev) platform. It is the hosting product of Minekube, next to Connect for networking. A server on Minekube Cloud is an ordinary Minecraft server in a container, so players reach it through Connect like a server anywhere else.
+{/* games: end */}
 
 ## Clusters
 
@@ -36,6 +44,7 @@ The levels differ in whose machines run your servers and how much Akua does for 
 
 ## Joining Connect
 
+{/* games: on */}
 A server on Minekube Cloud reaches players through Connect, so it needs no open port. Which Connect depends on the plugin in its image:
 
 - **With the Connect plugin,** today's production Connect, the server gets its own `<endpoint>.play.minekube.net` address. Put the plugin on the proxy when several servers stand behind one.
@@ -48,6 +57,11 @@ A server uses one of the two, never both: the Minekube plugin brings its own con
 A server whose image includes the Minekube plugin runs [Games bundles](/games/concepts/bundle). When it is a member of a network, it installs the bundles of the network's [deployments](/deployments/concepts) that match its labels, and swaps them in while players stay connected. Labels from the invite or trust rule it joined with decide which deployments reach it.
 
 Two kinds of update stay apart. A new version of your Package changes the server image and reaches an Install when its owner updates it. A new version of your bundles changes the code a running server loads, and reaches it through a deployment.
+{/* games: off */}
+A server on Minekube Cloud reaches players through Connect, so it needs no open port. With the [Connect plugin](/connect/connectors/plugin) in its image, the server gets its own `<endpoint>.play.minekube.net` address. Put the plugin on the proxy when several servers stand behind one.
+
+A new version of your Package changes the server image and reaches an Install when its owner updates it.
+{/* games: end */}
 
 ## Related
 
