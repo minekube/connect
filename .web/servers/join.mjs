@@ -8,6 +8,9 @@
 //   Modrinth App       opens .mrpack files; its links only know projects on Modrinth
 //   Bedrock Edition    minecraft://connect and minecraft://?addExternalServer=...
 //                      https://learn.microsoft.com/minecraft/creator/reference/content/deep-links
+//     Tested with the real game (26.71.1): connect joins on Wi-Fi, whether the game was open or not. On mobile data it says
+//     "Unable to connect" when the profile of the player blocks mobile data, because this link never asks. A server from the
+//     list asks ("Play using data") and gets in. So both links are on the page, connect first.
 // The Minecraft Launcher documents no link for a server. MultiMC and ATLauncher register no link at all.
 
 export const bedrockPort = 19132

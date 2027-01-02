@@ -72,8 +72,7 @@
 .servers .launchers [data-last] .way { color: var(--go-ink); background: var(--go); box-shadow: none; }
 .servers .launchers [data-last] .way:hover { background: var(--go-hover); }
 .servers .maybe { margin-bottom: 1rem; color: var(--soft); text-wrap: pretty; }
-.servers .both { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.servers .both > * { flex: 1 1 12rem; }
+.servers .both { display: grid; gap: 0.6rem; }
 .servers .opened { margin-top: 1rem; font-size: 0.9375rem; font-weight: 550; }
 .servers .opened:empty { margin-top: 0; }
 .servers :is(.java-only, .on-phone) { display: none; color: var(--soft); }
