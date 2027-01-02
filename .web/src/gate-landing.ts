@@ -12,7 +12,7 @@ export const landing: Landing = {
   hero: {
     eyebrow: 'Gate',
     title: 'The lightweight Minecraft proxy',
-    lede: 'One address for all your servers, for Java and Bedrock players of any version. Gate takes the place of BungeeCord and Velocity, needs about 10 MB of memory and no Java.',
+    lede: 'One address for all your servers, for Java players of any version and Bedrock players. Gate takes the place of BungeeCord and Velocity, needs about 10 MB of memory and no Java.',
     primary: {text: 'Install', link: '#download'},
     secondary: {text: 'Read the docs', link: '/gate/overview'},
   },
