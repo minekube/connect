@@ -21,7 +21,7 @@ const time = `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padSt
 ---
 
 <figure class="film">
-  <button type="button" data-film={src} data-label={label} aria-label={`Play the film with sound, ${Math.round(length)} seconds: ${label}`}>
+  <button type="button" data-film={src} data-label={label} aria-label={`Watch the film with sound, ${Math.round(length)} seconds: ${label}`}>
     <img src={`${poster}-1600.webp`} srcset={`${poster}-800.webp 800w, ${poster}-1600.webp 1600w`} sizes={sizes} alt={alt} width="1600" height="900" {...(first ? {fetchpriority: 'high'} : {loading: 'lazy', decoding: 'async'})} />
     <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" /></svg>Watch the film<small>{time}<svg class="sound" viewBox="0 0 24 24" set:html={icon('voice')} /></small></span>
   </button>
@@ -45,5 +45,7 @@ const time = `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padSt
   .play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
   .play small { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.15rem; padding-left: 0.75rem; border-left: 2px solid rgb(27 13 0 / 0.25); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .play .sound { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 30rem) { .play { height: 2.85rem; font-size: 0.9375rem; } }
+  /* a small film keeps its picture free */
+  .film button { container-type: inline-size; }
+  @container (max-width: 27rem) { .play { left: 0.6rem; bottom: 0.6rem; gap: 0.45rem; height: 2.5rem; padding: 0 0.8rem 0 0.65rem; border-radius: 0.7rem; font-size: 0.875rem; } .play svg { width: 1.1rem; height: 1.1rem; } .play small { padding-left: 0.55rem; font-size: 0.8125rem; } }
 </style>

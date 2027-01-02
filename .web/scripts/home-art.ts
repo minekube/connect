@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core'
 import sharp from 'sharp'
 
 type Job = {name: string; query: string; width: number; height: number; quality?: number; to?: number; trim?: boolean}
-const mascots = [['hero', 'cyan'], ['phone', 'coral'], ['pad', 'pink'], ['monitor', 'purple'], ['crt', 'green'], ['cube', 'coral'], ['cube', 'yellow'], ['cube', 'pink'], ['cube', 'purple'], ['cube', 'green']]
+const mascots = [['hero', 'cyan'], ['phone', 'coral'], ['pad', 'pink'], ['tablet', 'yellow'], ['monitor', 'purple'], ['crt', 'green'], ['cube', 'coral'], ['cube', 'yellow'], ['cube', 'pink'], ['cube', 'purple'], ['cube', 'green']]
 const jobs: Job[] = [
   ...[0, 1].flatMap((night) => {
     const time = night ? 'night' : 'day', paper = night ? 'dark' : 'light'
@@ -17,7 +17,7 @@ const jobs: Job[] = [
     ]
   }),
   {name: 'giant', query: 'scene=giant', width: 1700, height: 1300, quality: 80},
-  {name: 'giant-tall', query: 'scene=giant&wide=8.8', width: 1000, height: 660, quality: 78},
+  {name: 'giant-tall', query: 'scene=giant&wide=10.4', width: 1000, height: 660, quality: 78},
   ...['gate', 'geyserite', 'vivianite', 'cloud'].flatMap((name) => [
     {name: `scene-${name}`, query: `scene=hero&name=${name}`, width: 2600, height: 650, quality: 76},
     {name: `scene-${name}-tall`, query: `scene=hero&name=${name}`, width: 960, height: 620, quality: 74},

@@ -69,7 +69,7 @@ export class Isles implements Show {
     this.stage.scene.add(device.root); if (cube !== device) { cube.root.visible = false; this.stage.scene.add(cube.root) }
     const trip: Trip = {device, cube, m: device, legs: [], start: this.now, at: [...at], turn: 0, size, home, seat, seed: this.made++ * 1.3}
     trip.legs = legs(trip, seats[seat])
-    trip.legs.at(-1)!.then = () => this.arrived.push({html: tag(trip), spot: () => this.head(trip.m)})
+    trip.legs.at(-1)!.then = () => this.arrived.push({html: tag(trip), under: true, spot: () => this.feet(trip.m)})
     this.trips.push(trip)
     return trip
   }
@@ -126,9 +126,9 @@ export class Isles implements Show {
   /** for places that move */
   protected settle(_trip: Trip) {}
 
-  /** the head of somebody on the picture, in pixels */
-  protected head(m: Mascot): [number, number] {
-    const p = m.root.getWorldPosition(this.point); p.y += (m.height + 0.45) * 1.35; p.project(this.stage.camera)
+  /** just below the feet of somebody on the picture, in pixels: the signs of the islands stand behind the players, so nothing is covered there */
+  protected feet(m: Mascot): [number, number] {
+    const p = m.root.getWorldPosition(this.point); p.y -= 0.5; p.project(this.stage.camera)
     return [(p.x * 0.5 + 0.5) * this.stage.width, (0.5 - p.y * 0.5) * this.stage.height]
   }
 

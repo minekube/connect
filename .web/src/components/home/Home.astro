@@ -31,9 +31,9 @@ const second = games ? {text: 'Build a game', href: '/games/quick-start'} : {tex
 const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
 const tiles = [
   {id: 'connect', name: 'Connect', title: 'Online from your own PC.', text: 'One plugin gives it a public address. No open port, and your IP stays hidden.', href: '/connect/', size: [1280, 1000]},
-  {id: 'geyserite', name: 'Geyserite', title: 'Phones and consoles get in.', text: 'Bedrock players cross over to your Java server.', href: '/geyserite/', size: [960, 1040]},
+  {id: 'geyserite', name: 'Geyserite', title: 'Phones and tablets get in.', text: 'Bedrock players cross over to your Java server.', href: '/geyserite/', size: [960, 1040]},
   {id: 'vivianite', name: 'Vivianite', title: '1.8 plays with 26.4.', text: 'Java versions from 1.7.2 to 26.4.1 on one server.', href: '/vivianite/', size: [960, 1040]},
-  {id: 'gate', name: 'Gate', title: 'One door to all your servers.', text: 'From the lobby to survival without leaving. About 10 MB of memory, no Java.', href: '/gate/', size: [1280, 1000]},
+  {id: 'gate', name: 'Gate', title: 'One door to all your servers.', text: 'From the lobby to survival without leaving. About 10 MB of memory, no Java.', href: '/gate/', size: [1280, 1000]},
   {id: 'cloud', name: 'Cloud', title: 'Or let it run up here.', text: 'Start with a free trial server on the Akua platform, or bring your own Linux machine.', href: '/cloud/', size: [1760, 760]},
 ]
 // how much air each picture has on the left, on the right and below, so that all stand on one line
@@ -67,7 +67,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
     <div class="pitch">
       {games
         ? <p>Put your Minecraft server online, and change its games while everybody plays.</p>
-        : <p>Put your Minecraft server online. Friends join by name, from PC, phone and console.</p>}
+        : <p>Put your Minecraft server online. Friends join by name, from PC, phone and tablet.</p>}
       <div class="actions">
         <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
         <a class="way" href={second.href}>{second.text}</a>
@@ -92,7 +92,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
       {steps.map((s, i) => <li><img src={s.who.src} width="420" height="420" alt="" loading="lazy" decoding="async" style={stand(s.who)} /><span aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p set:html={s.text} /></li>)}
     </ol>
     <div class="see">
-      <Film src="/films/connect.mp4" poster="/films/connect" label="what Connect does" length={50} alt="Players with phones, old and new PCs go through the orange gate of Connect, over a bridge to a house." sizes="(min-width: 56rem) 60vw, 92vw" />
+      <Film src="/films/connect.mp4" poster="/films/connect" label="what Connect does" length={50} alt="Friends join from anywhere. Around a globe of blocks, players with phones, PCs and controllers are on their way to one server." sizes="(min-width: 56rem) 60vw, 92vw" />
       <div>
         <h3>See how it gets there</h3>
         <p>Your server opens a tunnel to us, so your home network stays closed. Players come through the edge next to them.</p>
@@ -160,7 +160,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
 
   /* ---- the products ---- */
   .products, .how, .open, .hb .end { --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 112rem) / 2)); }
-  .products, .how, .open { padding: clamp(4.5rem, 9vw, 9rem) var(--edge) 0; }
+  .products, .how, .open { padding: clamp(4rem, 6.6vw, 7rem) var(--edge) 0; }
   .hb h2 { font-size: clamp(2.875rem, 9vw, 11rem); line-height: 0.9; }
   .products .under { max-width: 58rem; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.45; }
   .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4.5vw, 4.5rem); }
@@ -169,7 +169,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
   .how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.4vw, 4rem); margin-top: clamp(7rem, 11vw, 13rem); }
   .how ol li { position: relative; border-top: 6px solid var(--ink); padding-top: 1.1rem; }
   .how ol img { position: absolute; --size: clamp(8rem, 14vw, 16rem); width: var(--size); height: var(--size); right: calc(-1 * var(--r) * var(--size)); bottom: calc(100% + 6px - var(--b) * var(--size)); }
-  .how ol span { display: block; font-size: clamp(6rem, 17vw, 19rem); line-height: 0.82; letter-spacing: -0.07em; color: var(--orange); }
+  .how ol span { display: block; font-size: clamp(6rem, 17vw, 19rem); line-height: 0.82; letter-spacing: -0.07em; color: var(--count); }
   .how ol h3 { font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; word-spacing: 0.1em; line-height: 0.95; font-size: clamp(1.625rem, 1rem + 1.7vw, 2.75rem); margin-top: 0.7em; }
   .how ol p { margin-top: 0.8rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--soft); overflow-wrap: anywhere; }
   .how ol p :global(b) { font-weight: 650; color: var(--ink); }
@@ -182,7 +182,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
     .hb h1 { font-size: min(var(--fit), max(5rem, 32svh)); }
     .pitch .actions { flex-direction: row; }
     .pitch { position: static; width: auto; max-width: 34rem; margin-top: 1.25rem; } .pitch p { max-width: none; }
-    .crowd { position: relative; width: auto; --wide: 8.8; height: 66vw; margin: 0.5rem calc(-1 * var(--edge)) 0; }
+    .crowd { position: relative; width: auto; --wide: 10.4; height: 66vw; margin: 0.5rem calc(-1 * var(--edge)) 0; }
     .picture { background-image: url('../../home/art/giant-tall.webp'); background-size: auto 100%; }
   }
   .all { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 2rem; margin-top: clamp(1.25rem, 2vw, 2rem); color: var(--soft); } .all a { color: var(--ink); }

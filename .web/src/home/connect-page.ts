@@ -4,7 +4,7 @@ import type {Kind} from './kit/cast'
 import {play} from './kit/play'
 
 const names = ['Mia', 'Leo', 'Noor', 'Kai', 'Ida', 'Tom', 'Zoe', 'Ben', 'Ana', 'Max']
-const from: Record<string, string> = {crt: 'Java 1.8', monitor: 'Java 26.4', phone: 'Bedrock, phone', pad: 'Bedrock, console'}
+const from: Record<string, string> = {crt: 'Java 1.8', monitor: 'Java 26.4', phone: 'Bedrock, phone', tablet: 'Bedrock, tablet', pad: 'Bedrock'}
 const clean = (s: string) => s.toLowerCase().replace(/[\s_.]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+/, '').replace(/-{2,}/g, '-').slice(0, 18)
 
 export function start(root: HTMLElement) {
@@ -52,7 +52,7 @@ export function start(root: HTMLElement) {
   root.querySelector('[data-video]')!.addEventListener('click', (e) => {
     const button = e.currentTarget as HTMLElement, frame = document.createElement('iframe')
     frame.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1`; frame.allow = 'autoplay; encrypted-media; picture-in-picture'; frame.allowFullscreen = true
-    frame.title = button.getAttribute('aria-label')!.replace(/^Play video from YouTube: /, ''); button.replaceWith(frame); frame.focus()
+    frame.title = button.getAttribute('aria-label')!.replace(/^Play the video from YouTube: /, ''); button.replaceWith(frame); frame.focus()
   })
 
   // ---- the versions ----
@@ -88,7 +88,9 @@ export function start(root: HTMLElement) {
     return show
   }, {soon, clock: 5, theme: (show, light) => show.paper(light)})
   let written = 'our-world'
-  onWord = async () => (await run)?.act((show, now) => { if (written === word) return; written = word; show.next = Math.max(show.next, now + 4); show.write(word, now) })
+  const named = () => box.toggleAttribute('data-named', word !== 'our-world')
+  named()
+  onWord = async () => { named(); (await run)?.act((show, now) => { if (written === word) return; written = word; show.next = Math.max(show.next, now + 4); show.write(word, now) }) }
   if (word !== written) onWord()
   buttons.forEach((b) => b.addEventListener('click', async () => {
     const kind = b.dataset.kind!, who = names[next % names.length], sign = tag(kind)

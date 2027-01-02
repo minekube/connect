@@ -80,7 +80,7 @@ const parts = [
   .prose :global(.mk-levels td + td) { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .prose :global(.mk-levels td + td::before) { display: block; margin-bottom: 0.15rem; font-size: 0.875rem; font-weight: 700; opacity: 0.8; content: 'What you do'; } .prose :global(.mk-levels td:nth-child(3)::before) { content: 'What Akua does'; }
   /* the steps */
   .prose > :global(ol) { counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2.4vw, 2.5rem); margin-top: clamp(1.75rem, 3vw, 3rem); padding: 0; list-style: none; }
-  .prose > :global(ol > li) { counter-increment: step; margin: 0; padding: 0; color: var(--soft); } .prose > :global(ol > li::before) { content: counter(step); display: block; margin-bottom: 0.75rem; font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 6.4vw, 6.5rem); line-height: 0.85; letter-spacing: -0.06em; color: var(--mk-orange); }
+  .prose > :global(ol > li) { counter-increment: step; margin: 0; padding: 0; color: var(--soft); } .prose > :global(ol > li::before) { content: counter(step); display: block; margin-bottom: 0.75rem; font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 6.4vw, 6.5rem); line-height: 0.85; letter-spacing: -0.06em; color: var(--count); }
   .prose > :global(ol > li > a:first-child) { font-weight: 650; }
 
   .parts { margin-top: var(--gap); } .parts ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(1.75rem, 3vw, 3rem); }

@@ -8,7 +8,7 @@ import {discordLink} from './shared'
 const hero = {
   eyebrow: 'Geyserite',
   title: 'Bedrock players on your Java server',
-  lede: 'Phones, tablets, consoles and Windows PCs join your Java server. Geyserite is GeyserMC\'s Geyser, ported to Rust, in one small program that needs no Java.',
+  lede: 'Phones, tablets and Windows PCs join your Java server, and consoles through the Friends tab. Geyserite is GeyserMC\'s Geyser, ported to Rust, in one small program that needs no Java.',
   primary: {text: 'Download', link: '#download'},
   secondary: {text: 'Read the docs', link: '/geyserite/overview'},
 }

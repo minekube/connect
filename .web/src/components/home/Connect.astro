@@ -16,18 +16,21 @@ import akuaLogo from '../../assets/trusted/akua.svg?raw'
 import hero from '../../home/art/hero-cyan.webp'
 import phone from '../../home/art/phone-coral.webp'
 import pad from '../../home/art/pad-pink.webp'
+import tablet from '../../home/art/tablet-yellow.webp'
 import monitor from '../../home/art/monitor-purple.webp'
 import crt from '../../home/art/crt-green.webp'
 import cubeCoral from '../../home/art/cube-coral.webp'
 import cubeYellow from '../../home/art/cube-yellow.webp'
 import cubePink from '../../home/art/cube-pink.webp'
+import cubeGreen from '../../home/art/cube-green.webp'
+import cubePurple from '../../home/art/cube-purple.webp'
 
 const svg = (name: string, more = '') => `<svg class="i ${more}" viewBox="0 0 24 24" aria-hidden="true">${icon(name)}</svg>`
 const arrow = svg('arrow')
 const first = 'our-world'
 const guests = [
   {kind: 'crt', label: 'Java 1.8', img: crt}, {kind: 'monitor', label: 'Java 26.4', img: monitor},
-  {kind: 'phone', label: 'Phone', img: phone}, {kind: 'pad', label: 'Console', img: pad},
+  {kind: 'phone', label: 'Phone', img: phone}, {kind: 'tablet', label: 'Tablet', img: tablet},
 ]
 const versions = ['1.7', '1.8', '1.9', '1.10', '1.11', '1.12', '1.13', '1.14', '1.15', '1.16', '1.17', '1.18', '1.19', '1.20', '1.21', '26.1', '26.2', '26.3', '26.4']
 const grounds = [
@@ -55,6 +58,17 @@ const platforms = [
   {id: 'gate', label: 'Gate', icon: '/images/logos/minekube-96.webp', folder: 'gate', add: 'Gate has Connect built in. Switch it on in config.yml, no download needed.',
     log: [['gate', 'Starting Gate proxy'], ['connect', 'Connect enabled'], ['connect', 'Endpoint name: NAME'], ['connect', 'Public address: NAME.play.minekube.net'], ['gate', 'Listening on 0.0.0.0:25565']]},
 ]
+
+// The list of servers, as players see it: the one of the visitor, and made-up ones next to it. An icon is 8 x 8 signs, each a pixel.
+const inks: Record<string, string> = {'.': '#8fd0fb', g: '#57a84c', t: '#7a5230', d: '#8a5a34', b: '#ffffff', n: '#2c2461', w: '#f4ead2', k: '#c9b98f', r: '#3a1016', o: '#ff7a1a', y: '#ffd25e', s: '#55505c'}
+const found: {name?: string; icon?: string[]; img?: {src: string}; text: string; players: {src: string}[]}[] = [
+  {img: hero, text: 'Java and Bedrock', players: [cubeCoral, cubePink]},
+  {name: 'little-isle', icon: ['........', '..ggg.b.', '.ggggg..', '...t....', '.ggtggg.', 'gggggggg', '.dddddd.', '...dd...'], text: 'Java and Bedrock', players: [cubeYellow]},
+  {name: 'moon-rabbit', icon: ['nnnwwnnn', 'nnwwnnnn', 'nwwwnnkn', 'nwwwnnnn', 'nwwwwnnn', 'nnwwwwwn', 'nnnwwwnn', 'nnnnnnnn'], text: 'Java 1.20 and newer', players: [cubeGreen, cubePurple, cubeCoral]},
+  {name: 'ember-keep', icon: ['rrrorrrr', 'rrroorrr', 'rroyorrr', 'rrooyorr', 'roooyyor', 'royyyyor', 'rroyyorr', 'ssssssss'], text: 'Java and Bedrock', players: [pad]},
+]
+// where a player can see it; the list on the web gets its own page, and then this leads there
+const list = {text: 'How advertising works', href: '/connect/advertising'}
 
 // What you can do, each card linking its guide: the first three are large, with somebody on them
 const features = [
@@ -89,7 +103,7 @@ const trusted = [
 <div class="home-page hl not-content">
   <Hero name="connect" news={{title: 'Minekube and Akua: back to the roots', link: '/blog/minekube-and-akua'}}
     hero={{eyebrow: 'Connect', title: 'Name your server.\nEverybody can join.', lede: 'Put your Minecraft server online with a free address, for Java players of any version and Bedrock players. No open port, and DDoS protection is built in.', primary: {text: 'Put it online', link: '/connect/quick-start'}, secondary: {text: 'Open dashboard', link: 'https://app.minekube.com/'}}}
-    film={{src: '/films/connect.mp4', poster: '/films/connect', label: 'what Connect does', length: 50, alt: 'Players with phones, old and new PCs go through the orange gate of Connect, over a bridge to a house.'}}>
+    film={{src: '/films/connect.mp4', poster: '/films/connect', label: 'what Connect does', length: 50, alt: 'Friends join from anywhere. Around a globe of blocks, players with phones, PCs and controllers are on their way to one server.'}}>
     <form slot="acts" class="ask" action="/connect/quick-start">
       <label class="field">
         <span class="sr">The name of your server</span>
@@ -157,9 +171,9 @@ const trusted = [
       </div>
       <div class="bedrock">
         <p class="kicker">Bedrock Edition</p>
-        <div class="friends" aria-hidden="true"><img src={phone.src} width="420" height="420" alt="" loading="lazy" /><img src={pad.src} width="420" height="420" alt="" loading="lazy" /></div>
-        <p class="verdict">Phones, tablets, consoles and Windows PCs join the same address.</p>
-        <p class="own">On your own server: <a href="/geyserite/">Geyserite</a></p>
+        <div class="friends" aria-hidden="true"><div><img src={phone.src} width="420" height="420" alt="" loading="lazy" /><img src={tablet.src} width="420" height="420" alt="" loading="lazy" /></div></div>
+        <p class="verdict">Phones, tablets and Windows PCs join the same address, on port 19132.</p>
+        <p class="own">Consoles can't add an address, but there are <a href="/geyserite/troubleshooting#consoles">other ways in</a>. On your own server: <a href="/geyserite/">Geyserite</a></p>
       </div>
     </div>
   </section>
@@ -180,7 +194,7 @@ const trusted = [
   <section class="grow wrap" aria-labelledby="grow-title">
     <div class="say">
       <h2 id="grow-title">Need more room? Add a server.</h2>
-      <p>Gate puts one address in front of all your servers. Players switch with <code>/server</code> and stay connected. It needs about 10 MB of memory and no Java.</p>
+      <p>Gate puts one address in front of all your servers. Players switch with <code>/server</code> and stay connected. It needs about 10 MB of memory and no Java.</p>
       <div class="acts"><button class="go add" type="button">Add a server</button><a class="more" href="/gate/">About Gate<Fragment set:html={arrow} /></a></div>
     </div>
     <div class="net">
@@ -218,12 +232,23 @@ const trusted = [
   </section>
 
   <section class="found wrap" aria-labelledby="discover-title">
-    <img src="/images/browser-hub.webp" width="1600" height="922" decoding="async" loading="lazy" alt="The Browser Hub in Minecraft: a lobby with the banner ‘Browse localhost & public servers!’ and links to the website, the download and Discord" />
+    <div class="list" role="img" aria-label="Your server in the list that players browse, next to three made-up ones">
+      <div class="crowd"><img src={cubePurple.src} width="420" height="420" alt="" loading="lazy" /><img src={crt.src} width="420" height="420" alt="" loading="lazy" /><img src={cubeYellow.src} width="420" height="420" alt="" loading="lazy" /></div>
+      <ul aria-hidden="true">
+        {found.map((s) => (
+          <li class:list={{yours: !s.name}}>
+            <span class="face">{s.img ? <img src={s.img.src} width="420" height="420" alt="" loading="lazy" /> : <svg viewBox="0 0 8 8" shape-rendering="crispEdges">{s.icon!.flatMap((row, y) => [...row].map((c, x) => <rect x={x} y={y} width="1.02" height="1.02" fill={inks[c]} />))}</svg>}</span>
+            <span class="what"><strong>{s.name ?? <span data-name>{first}</span>}</strong><small>{s.text}</small></span>
+            <span class="in">{s.players.map((p) => <img src={p.src} width="420" height="420" alt="" loading="lazy" />)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
     <div class="say">
       <h2 id="discover-title">Get discovered</h2>
       <p>Players browse servers in the Browser Hub. Anyone who joins <strong>minekube.net</strong>, or types <code>/browser</code> on a connected server, lands in one lobby that lists localhost and public servers side by side.</p>
       <p>Listing is free and favours new and smaller servers, so a fresh SMP gets seen too.</p>
-      <a class="more" href="/connect/advertising">How advertising works<Fragment set:html={arrow} /></a>
+      <a class="more" href={list.href}>{list.text}<Fragment set:html={arrow} /></a>
     </div>
   </section>
 
@@ -234,8 +259,8 @@ const trusted = [
       <a class="more" href="https://www.youtube.com/watch?v=jcN9Dvt1zLk">Watch on YouTube<Fragment set:html={arrow} /></a>
     </div>
     <figure>
-      <button type="button" data-video="jcN9Dvt1zLk" aria-label="Play video from YouTube: Self-host a Minecraft server without port forwarding using Minekube Connect">
-        <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxresdefault.webp 1280w" sizes="(min-width: 56rem) 50vw, 92vw" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+      <button type="button" data-video="jcN9Dvt1zLk" aria-label="Play the video from YouTube: Self-host a Minecraft server without port forwarding using Minekube Connect">
+        <img src="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxres3.webp" srcset="https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/mq3.webp 320w, https://i.ytimg.com/vi_webp/jcN9Dvt1zLk/maxres3.webp 1280w" sizes="(min-width: 56rem) 50vw, 92vw" alt="" width="1280" height="720" loading="lazy" decoding="async" />
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" /></svg>Play the video</span>
       </button>
     </figure>
@@ -244,7 +269,7 @@ const trusted = [
   <section class="words wrap" aria-labelledby="words-title">
     <h2 id="words-title">What the community says</h2>
     <p class="under">Server owners and developers who build with Minekube and Gate.</p>
-    <div class="quotes">
+    <div class="quotes" tabindex="0" role="region" aria-label="What the community says">
       {testimonials.map((t) => (
         <figure>
           <blockquote><p>“{t.body}”</p></blockquote>
@@ -299,10 +324,12 @@ const trusted = [
   .sizer input { all: unset; grid-area: 1 / 1; width: 100%; min-width: 0; font: inherit; font-weight: 600; letter-spacing: inherit; text-align: left; color: #b45700; caret-color: #ff9800; }
   .sizer input::selection { background: #ffe0ad; }
   .ask .go { flex: none; border-radius: 0.95rem; }
+  .hint a { white-space: nowrap; }
   .hint { flex-basis: 100%; font-size: 0.9375rem; color: var(--soft); }
   .plain { display: none; position: absolute; inset: 0; place-content: center; font-family: var(--sl-font-mono); font-size: clamp(1.25rem, 5vw, 4.5rem); letter-spacing: -0.05em; white-space: nowrap; }
   .plain b { color: var(--tint); }
-  :global(.stage[data-plain]) .plain { display: grid; grid-auto-flow: column; } :global(.stage[data-plain]:has(.plain) .picture) { opacity: 0; }
+  /* without 3D the picture stays, it says our-world; another name stands there in plain letters */
+  :global(.stage[data-plain][data-named]) .plain { display: grid; grid-auto-flow: column; } :global(.stage[data-plain][data-named] .picture) { opacity: 0; }
 
   /* ---- the downloads ---- */
   .get h2 { font-size: clamp(1.75rem, 1.1rem + 1.8vw, 3rem); } .get h2 small { font-family: var(--sl-font-mono); font-size: 0.4em; font-weight: 500; letter-spacing: -0.02em; vertical-align: middle; color: var(--soft); }
@@ -321,12 +348,12 @@ const trusted = [
   .tabs button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.5rem; height: 2.9rem; padding: 0 1rem 0 0.75rem; border-radius: 0.95rem; font-size: 0.9375rem; font-weight: 650; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: background-color 0.15s ease; }
   .tabs button:hover { background: var(--panel-2); } .tabs button[aria-pressed='true'] { color: var(--paper); background: var(--ink); } .tabs img { width: 1.4rem; height: 1.4rem; padding: 0.15rem; border-radius: 0.35rem; background: #f8f5ee; object-fit: contain; }
   .setup ol { counter-reset: step; display: grid; gap: 1.25rem; margin-top: 2rem; }
-  .setup li { counter-increment: step; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 1rem; } .setup li::before { content: counter(step); grid-row: span 2; font-family: var(--display); font-weight: 900; font-size: 3.75rem; line-height: 0.85; letter-spacing: -0.06em; color: var(--mk-orange); } .setup li p { margin-top: 0.25rem; color: var(--soft); text-wrap: pretty; }
+  .setup li { counter-increment: step; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 1rem; } .setup li::before { content: counter(step); grid-row: span 2; font-family: var(--display); font-weight: 900; font-size: 3.75rem; line-height: 0.85; letter-spacing: -0.06em; color: var(--count); } .setup li p { margin-top: 0.25rem; color: var(--soft); text-wrap: pretty; }
   .console { min-width: 0; border-radius: var(--round); overflow: hidden; color: #e9e7e1; background: #16181d; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 80px rgb(0 0 0 / 0.25); font-family: var(--sl-font-mono); font-size: clamp(0.8125rem, 0.7rem + 0.45vw, 1rem); }
   .bar { display: flex; align-items: center; gap: 0.45rem; padding: 0.9rem 1.2rem; font-size: 0.8125rem; color: #8b8f9b; background: #1f2229; }
   .bar i { width: 0.7rem; height: 0.7rem; border-radius: 3px; background: #3a3f4b; } .bar i:first-child { background: var(--mk-orange); } .bar span { margin-left: 0.5rem; }
   .log { padding: 1.4rem 1.2rem 1.8rem; display: grid; gap: 0.55rem; min-height: 17.5em; align-content: start; line-height: 1.5; }
-  .log p { overflow-wrap: anywhere; } .log em { font-style: normal; color: #7d828f; } .log b { font-weight: 600; color: #ffb13d; }
+  .log p { overflow-wrap: anywhere; } .log em { font-style: normal; color: #9da3b1; } .log b { font-weight: 600; color: #ffb13d; }
   .log .hit { margin-inline: -0.6rem; padding: 0.5rem 0.6rem; border-radius: 0.6rem; background: rgb(255 152 0 / 0.13); }
   .console.wait .log p { opacity: 0; }
   .console.run .log p { animation: line 0.3s ease both; animation-delay: calc(var(--i) * 0.42s); }
@@ -354,9 +381,9 @@ const trusted = [
   .verdict b { font-weight: inherit; font-variant-numeric: tabular-nums; }
   .own { margin-top: 0.75rem; font-size: 1rem; }
   .java .own a, .bedrock .own a { color: inherit; text-decoration-color: currentColor; font-weight: 650; }
-  .friends { position: relative; flex: 1; min-height: clamp(12rem, 24vw, 21rem); }
-  .friends img { position: absolute; width: clamp(9.5rem, 21vw, 19rem); height: auto; }
-  .friends img:first-child { left: -7%; bottom: 2%; animation: bob 3.4s ease-in-out infinite; } .friends img:last-child { right: -8%; bottom: -3%; animation: bob 3.4s ease-in-out 1.2s infinite; }
+  /* the pictures have air around the figures: both stand in the middle, next to each other, and nobody is cut off */
+  .friends { container-type: inline-size; flex: 1; display: grid; align-items: end; justify-content: center; min-height: clamp(11rem, 23vw, 20rem); }
+  .friends div { --w: min(68cqw, 21rem); display: flex; margin-bottom: calc(-0.13 * var(--w)); } .friends img { width: var(--w); height: auto; margin-inline: calc(-0.29 * var(--w)) calc(-0.22 * var(--w)); animation: bob 3.4s ease-in-out infinite; } .friends img + img { margin-inline: 0 calc(-0.06 * var(--w)); animation-delay: 1.2s; }
   @keyframes bob { 0%, 62%, 100% { transform: none; } 72% { transform: translateY(3%) scale(1.04, 0.95); } 82% { transform: translateY(-11%) rotate(-2deg); } 93% { transform: translateY(1%) scale(1.03, 0.97); } }
 
 
@@ -364,9 +391,9 @@ const trusted = [
   .can ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   .can a { position: relative; display: grid; align-content: start; gap: 0.5rem; height: 100%; box-sizing: border-box; padding: clamp(1.25rem, 1.8vw, 1.75rem); border-radius: var(--round); overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.15s ease; }
   .can a:hover { box-shadow: inset 0 0 0 2.5px var(--mk-orange); } .can p { color: var(--soft); text-wrap: pretty; } .ico { width: 2rem; height: 2rem; margin-bottom: 1rem; fill: none; stroke: var(--link); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .can .large a { align-content: start; min-height: clamp(22rem, 30vw, 32rem); padding: clamp(1.4rem, 2.2vw, 2.25rem); box-shadow: none; } .can .large p { color: inherit; font-size: 1.125rem; font-weight: 500; }
+  .can .large a { align-content: start; min-height: clamp(21rem, 26vw, 30rem); padding: clamp(1.4rem, 2.2vw, 2.25rem); box-shadow: none; } .can .large p { color: inherit; font-size: 1.125rem; font-weight: 500; }
   .can .large h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.75rem, 1.1rem + 1.7vw, 3rem); line-height: 0.96; letter-spacing: -0.035em; word-spacing: 0.1em; }
-  .can .large img { position: absolute; right: -4%; bottom: -7%; width: clamp(12rem, 20vw, 21rem); height: auto; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); } .can .large a:hover img { transform: translateY(-6%) rotate(-3deg); }
+  .can .large img { position: absolute; right: -4%; bottom: -6%; width: clamp(10.5rem, 15.5vw, 18.5rem); height: auto; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); } .can .large a:hover img { transform: translateY(-6%) rotate(-3deg); }
   .can .attacks a { color: #fff6e8; background: #14255c; } .can .everybody a { color: #1a0e03; background: #ffc83d; } .can .home a { color: #eafff1; background: #0f5a45; }
 
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.9rem; } .acts .more { margin-top: 0; }
@@ -398,11 +425,20 @@ const trusted = [
 
 
   /* ---- found by players, seen by others ---- */
-  .found img, .watch figure { width: 100%; height: auto; border-radius: var(--round); }
+  .watch figure { width: 100%; height: auto; border-radius: var(--round); }
+  .list { container-type: inline-size; padding: clamp(1rem, 2.4vw, 2.25rem); border-radius: var(--round); color: #0b2340; background: linear-gradient(#7cc6fa, #b3dffb 60%, #cfeafc); }
+  .list ul { display: grid; gap: 0.6rem; } .list li { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; border-radius: 1.1rem; background: #fffaf0; }
+  .list .yours { color: #1b0d00; background: var(--mk-orange); }
+  .face { display: grid; flex: none; width: clamp(2.75rem, 10cqw, 3.75rem); aspect-ratio: 1; border-radius: 0.7rem; overflow: hidden; background: #ffc35c; } .face svg { width: 100%; height: 100%; } .face img { width: 150%; height: auto; margin: -25% -25%; }
+  .list .what strong { font-family: var(--display); font-weight: 900; font-size: clamp(1.125rem, 4.1cqw, 1.625rem); letter-spacing: -0.03em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .list li:not(.yours) .what small { color: #47607c; } .list .yours .what small { color: inherit; }
+  .in { display: flex; flex: none; padding-right: 0.3rem; } .in img { width: clamp(2.6rem, 9.4cqw, 3.5rem); height: auto; margin: -0.35rem -0.5rem -0.35rem -0.55rem; }
+  /* some of the players sit on the list */
+  .list .crowd { --w: clamp(6.5rem, 24cqw, 9.5rem); display: flex; align-items: flex-end; justify-content: space-evenly; padding-top: 0.25rem; } .list .crowd img { width: var(--w); height: auto; margin: -0.1rem calc(-0.1 * var(--w)) calc(-0.262 * var(--w)); animation: bob 4.2s ease-in-out infinite; } .list .crowd img:nth-child(2) { margin-bottom: calc(-0.155 * var(--w)); animation-delay: 1.4s; } .list .crowd img:nth-child(3) { animation-delay: 2.6s; }
   .found { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
   .watch figure { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0d1020; } .watch button { all: unset; position: absolute; inset: 0; cursor: pointer; } .watch button img, .watch :global(iframe) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
   .watch button:focus-visible { outline: 4px solid var(--mk-orange); outline-offset: -4px; border-radius: var(--round); }
-  .play { position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.6rem; height: 3.25rem; padding: 0 1.1rem 0 0.95rem; border-radius: 0.85rem; font-weight: 700; line-height: 1; color: #1b0d00; background: var(--mk-orange); } .play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; } .watch button:hover .play { background: #ffad33; }
+  .play { position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.6rem; height: 3.25rem; padding: 0 1.1rem 0 0.95rem; border-radius: 0.85rem; font-weight: 700; line-height: 1; color: #1b0d00; background: var(--mk-orange); } .watch button { container-type: inline-size; } @container (max-width: 30rem) { .play { width: 3.25rem; padding: 0; justify-content: center; font-size: 0; gap: 0; } }
+  .play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; } .watch button:hover .play { background: #ffad33; }
   .quotes { columns: 3; column-gap: clamp(0.75rem, 1.2vw, 1.25rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   .quotes figure { break-inside: avoid; display: grid; gap: 1.25rem; margin-bottom: clamp(0.75rem, 1.2vw, 1.25rem); padding: clamp(1.25rem, 1.8vw, 1.75rem); border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
   .quotes figcaption { display: flex; align-items: center; gap: 0.75rem; } .quotes figcaption > span:last-child { display: grid; line-height: 1.3; } .quotes strong { font-size: 0.9375rem; font-weight: 650; } .quotes small { font-size: 0.875rem; color: var(--soft); } .quotes :is(img, .ph) { width: 2.5rem; height: 2.5rem; border-radius: 0.7rem; } .ph { display: grid; place-items: center; font-weight: 700; background: var(--mk-orange); color: #1b0d00; }
@@ -410,15 +446,25 @@ const trusted = [
   .team :global(.mk-team) { margin-top: clamp(2rem, 4vw, 3.5rem); } .team :global(.member) { border-radius: var(--round); }
 
   @media (min-width: 40.01rem) and (max-width: 75rem) { .field { padding: 0 0.75rem 0 0.7rem; font-size: clamp(0.9375rem, 1.55vw, 1.125rem); } .ask .go { padding-inline: 1rem; font-size: 1rem; } }
+  /* four tabs: in one row, or two by two, and never three and one */
+  @media (min-width: 62.01rem) and (max-width: 92rem) { .tabs { display: grid; grid-template-columns: repeat(2, max-content); } }
   @media (max-width: 75rem) { .get ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 62rem) {
-    .setup, .grow, .pair, .found, .watch { grid-template-columns: minmax(0, 1fr); } .quotes { columns: 2; } .can ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .can .attacks { grid-column: 1 / -1; }
+    .setup, .grow, .found, .watch { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; } .found .say { order: -1; } .pair { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .quotes { columns: 2; } .can ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* across the whole width, the first card lies: words on the left, the figure on the right */
+    .can .attacks { grid-column: 1 / -1; } .can .attacks a { min-height: 15rem; align-content: center; padding-right: 20rem; } .can .attacks img { right: 1%; bottom: -12%; width: 19rem; } .can .everybody a, .can .home a { min-height: 21rem; }
   }
   @media (max-width: 40rem) {
     .ask { flex-direction: column; align-self: stretch; width: 100%; box-sizing: border-box; } .field { height: 2.9rem; justify-content: center; padding-inline: 0.4rem; font-size: clamp(0.9375rem, 4.5vw, 1.125rem); }
-    .get ul, .can ul { grid-template-columns: minmax(0, 1fr); } .quotes { columns: 1; } .can .large a { min-height: 21rem; }
-    .map { gap: 1.5rem; min-height: 32rem; align-content: start; padding: 1.1rem; grid-template-columns: minmax(0, 1fr); } .gate img { width: 11rem; margin: -1rem 0 -1.4rem; } .servers { padding-left: 1.75rem; } .servers li::before { width: 1rem; margin-right: 0.35rem; }
-    .friends img:first-child { left: 2%; } .friends img:last-child { right: 0; } .friends img { width: 11rem; }
-    .log { min-height: 24em; }
+    .get ul { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.6rem; } .get a { padding: 0.6rem; gap: 0.7rem; } .get a :global(svg), .get .what small { display: none; } .get .what strong { font-size: 0.9375rem; } .logo { width: 2.5rem; height: 2.5rem; } .logo img { width: 1.6rem; height: 1.6rem; }
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pair { grid-template-columns: minmax(0, 1fr); }
+    .get ul, .can ul { grid-template-columns: minmax(0, 1fr); } .can .large a { min-height: 12.5rem; align-content: start; padding-right: 8.75rem; } .can .large img { right: -1.6rem; bottom: -1.5rem; width: 10.5rem; } .can .everybody img { right: -0.6rem; } .can .large p { font-size: 1.0625rem; }
+    /* the smaller ones become lines: the icon at the side */
+    .can li:not(.large) a { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0.15rem; padding-block: 1rem; } .can li:not(.large) .ico { grid-row: 1 / 3; margin: 0.15rem 0 0; width: 1.75rem; height: 1.75rem; }
+    /* the quotes go sideways instead of down */
+    .quotes { columns: auto; display: flex; align-items: flex-start; gap: 0.75rem; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .quotes figure { flex: none; width: 82%; box-sizing: border-box; margin: 0; scroll-snap-align: start; }
+    .map { gap: 1.25rem; min-height: 0; align-content: start; padding: 1.1rem; grid-template-columns: minmax(0, 1fr); } .gate { grid-template-columns: auto minmax(0, 1fr); justify-items: start; column-gap: 0.25rem; text-align: left; } .gate img { grid-row: 1 / 3; width: 7.5rem; margin: -1.2rem 0 -1.4rem -1rem; } .gate b { align-self: end; } .servers { padding-left: 1.75rem; } .servers li::before { width: 1rem; margin-right: 0.35rem; }
+    .log { min-height: 21em; }
+    .team :global(.mk-team ul) { display: flex; gap: 0.75rem; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; } .team :global(.member) { flex: none; width: 74%; scroll-snap-align: start; }
   }
 </style>

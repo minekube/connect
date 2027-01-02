@@ -34,13 +34,18 @@ import {icon} from '../icons'
   .mk-products li { margin: 0; }
   .mk-products a { --tone: var(--mk-orange); --on: #1b0d00; display: flex; gap: 1.1rem; height: 100%; box-sizing: border-box; padding: clamp(1.1rem, 1.6vw, 1.5rem); border-radius: var(--round); text-decoration: none; color: var(--soft); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.15s ease; }
   .mk-products a:hover { box-shadow: inset 0 0 0 2.5px var(--tone); }
-  .mk-products .p-gate { --tone: #8f5cf6; --on: #fff; } .mk-products .p-geyserite { --tone: #ffcf52; } .mk-products .p-vivianite { --tone: #1f9486; --on: #fff; } .mk-products .p-cloud { --tone: #8fd0fb; --on: #0b2340; }
+  .mk-products .p-gate { --tone: #7c48e8; --on: #fff; } .mk-products .p-geyserite { --tone: #ffcf52; } .mk-products .p-vivianite { --tone: #157468; --on: #fff; } .mk-products .p-cloud { --tone: #8fd0fb; --on: #0b2340; }
   .ico { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: 0.95rem; color: var(--on); background: var(--tone); }
   .ico svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .txt { display: grid; align-content: start; gap: 0.35rem; min-width: 0; }
   .txt strong { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); }
   .txt .mk-badge { font-size: 0.75rem; letter-spacing: 0; }
   .txt small { font-size: 1rem; line-height: 1.5; }
+  /* few groups: those of one product share a row, and no card is left alone next to an empty place */
+  @media (min-width: 48rem) {
+    .mk-products:not(:has(section:nth-child(4))) { grid-auto-flow: dense; } .mk-products:not(:has(section:nth-child(4))) section:not(:has(li:nth-child(2))) { grid-column: span 6; } .mk-products:not(:has(section:nth-child(4))) section:not(:has(li:nth-child(2))) ul { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 48rem) and (max-width: 70rem) { .mk-products ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mk-products li:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; } }
   /* a group of one or two stands next to another one where there is room */
-  @media (min-width: 80rem) { .mk-products section:not(:has(li:nth-child(2))) { grid-column: span 4; } .mk-products section:not(:has(li:nth-child(2))) ul { grid-template-columns: minmax(0, 1fr); } }
+  @media (min-width: 80rem) { .mk-products:has(section:nth-child(4)) section:not(:has(li:nth-child(2))) { grid-column: span 4; } .mk-products section:not(:has(li:nth-child(2))) ul { grid-template-columns: minmax(0, 1fr); } }
 </style>

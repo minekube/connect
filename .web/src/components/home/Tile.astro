@@ -32,6 +32,8 @@ const {id, name, title, text, href, size: [width, height], picture, film} = Astr
   /* the world comes out of the colour of its tile; a mask on a playing video would cost frames */
   .tile::after { content: ''; position: absolute; z-index: -1; inset: var(--from, 0) 0 auto; height: 12%; background: linear-gradient(var(--ground), transparent); }
   a.tile, a.tile:hover { color: var(--text); }
+  /* until it plays the picture below it is seen, and without scripts always */
+  video.scene:not([data-on]) { visibility: hidden; }
   .tile:hover .scene { transform: scale(1.025); }
   .tile:focus-visible { outline-color: var(--mk-orange); }
   .words { max-width: clamp(35rem, 30vw, 44rem); padding: clamp(1.4rem, 2.6vw, 2.75rem); }
@@ -51,6 +53,7 @@ const {id, name, title, text, href, size: [width, height], picture, film} = Astr
   /* Minekube Games shares the last row with Cloud */
   .tile.games { --text: #26090a; --ground: #ff8a5c; }
   :global(.grid:has(.games)) .tile.cloud { grid-column: span 5; height: clamp(30rem, 46vw, 51rem); } :global(.grid:has(.games)) .cloud .words { max-width: none; } :global(.grid:has(.games)) .tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } :global(.grid:has(.games)) .tile.cloud { --from: 37.5%; } :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 62%; }
+  @media (min-width: 40.01rem) and (max-width: 60rem) { .tile.tile.cloud { --from: 30%; height: 66vw; } .cloud .scene { object-position: 100% 100%; top: auto; height: 70%; } .tile.cloud .words { max-width: 36rem; } .tile.tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } }
   @media (max-width: 60rem) { .tile:is(.connect, .gate, .games) { grid-column: 1 / -1; height: 78vw; } .tile:is(.geyserite, .vivianite) { grid-column: span 6; height: 34rem; } :global(.grid:has(.games)) .tile.cloud { grid-column: 1 / -1; height: 78vw; } }
   @media (max-width: 40rem) {
     .grid .tile, .tile.tile, :global(.grid:has(.games)) .tile.cloud { grid-column: auto; height: 31rem; }

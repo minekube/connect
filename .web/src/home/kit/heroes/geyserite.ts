@@ -13,13 +13,13 @@ export class Scene extends Isles {
   private count = 0
   constructor(canvas: HTMLCanvasElement, {shadow = 2048} = {}) {
     super(canvas, {shadow, night: 0})
-    this.high = 21.5; this.wide = 58; this.narrow = 40; this.reach = 30; this.pause = 2.9
-    this.eye = {at: [0.4, 0.8, 0], yaw: 29, pitch: 20}
+    this.high = 21.5; this.wide = 58; this.narrow = 45; this.reach = 30; this.pause = 2.9
+    this.eye = {at: [0.8, 0.8, 0], yaw: 29, pitch: 20}
     this.build((b, m) => {
       P.island(b, -13, 0, 7.6, 6, P.slate, {spots: '#6fa4cf', under: ['#3a5674', '#345070'], below: ['#2b4059', '#263a52'], seed: 2})
       P.island(b, 13, 0, 7.4, 6, P.grass, {spots: '#a8d763', seed: 4})
       P.planks(m, left, right, 0, 0, {wide: 3.2, colors: ['#ff9a10', '#f58f08', '#ffa92b'], sag: 0.3}); P.arch(m, 0.4, -0.3, 0)
-      P.sign(m, 'bedrock', -13.6, 0, -3.6, {cell: 0.42, post: 1.6, turn: 0.3, board: '#1d3247'}); P.sign(m, 'java', 10.6, 0, -3.4, {cell: 0.46, post: 1.6, turn: 0.3})
+      P.sign(m, 'bedrock', -13.6, 0, -3.6, {cell: 0.42, post: 2, turn: 0.3, board: '#1d3247'}); P.sign(m, 'java', 10.6, 0, -3.4, {cell: 0.46, post: 2.3, turn: 0.3})
       P.rack(m, 15.2, 0, -3, 3.6, -0.1); P.rack(m, 17.2, 0, -2.2, 2.8, -0.2); P.tree(m, 18.4, 0, 1.6, 0.7)
       // further out, for wide screens
       P.island(b, -29, 7, 4, 3.4, P.slate, {y: -2, spots: '#6fa4cf', under: ['#3a5674', '#345070'], below: ['#2b4059', '#263a52'], deep: 3, seed: 21}); P.island(b, 29, -6, 4.4, 3.6, P.grass, {y: 1, spots: '#a8d763', deep: 3, seed: 23}); P.tree(m, 29.6, 1, -6.4, 0.95)

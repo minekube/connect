@@ -18,8 +18,8 @@ export class Scene extends Isles {
 
   constructor(canvas: HTMLCanvasElement, {shadow = 2048} = {}) {
     super(canvas, {shadow, night: 0.35})
-    this.high = 20.5; this.wide = 60; this.narrow = 41; this.reach = 30; this.pause = 3
-    this.eye = {at: [0, 1.8, 0], yaw: 14, pitch: 20}
+    this.high = 20.5; this.wide = 60; this.narrow = 45; this.reach = 30; this.pause = 3
+    this.eye = {at: [0.3, 1.8, 0], yaw: 14, pitch: 20}
     this.build((b, m) => {
       P.island(b, -13, 0, 7, 5.8, moss, {spots: '#b9c76a', seed: 2}); P.tree(m, -17.4, 0, -1.4, 0.8, ['#5b8a3c', '#67984a', '#527f36'])
       P.island(b, 12.4, 0, 7.2, 6, stone, {spots: '#6fd6c8', under: ['#33384f', '#2e3247'], below: ['#262a3c', '#212534'], seed: 7})
@@ -28,8 +28,8 @@ export class Scene extends Isles {
       P.island(b, 0, -5.4, 4.6, 3, ['#2c8480', '#277875', '#329089'], {y: -1, spots: '#5fd6c4', deep: 5, under: ['#24605f', '#205655'], below: ['#1b4747', '#183f40'], seed: 17})
       ;[[-1.6, -5.6, 8.4, 1.9], [1.6, -5.2, 6.4, 1.6], [-4, -4.6, 4, 1.1], [3.8, -4.6, 3.8, 1.1]].forEach(([x, z, h, w], i) => P.crystal(m, x, -1.1, z, h, w, 0.4 + i * 0.5))
       // further out, for wide screens
-      P.island(b, -29, 5, 4.4, 3.6, ['#d96f4a', '#cf6643', '#e27a55'], {y: -1, deep: 3, seed: 21}); P.sign(m, '1.12', -29.6, -1, 3, {cell: 0.34, post: 1.3})
-      P.island(b, 29, -3, 4.4, 3.6, ['#c98ba4', '#c07f9a', '#d297ae'], {y: 0, deep: 3, seed: 23}); P.sign(m, '1.20', 28.4, 0, -5, {cell: 0.34, post: 1.3})
+      P.island(b, -29, 5, 4.4, 3.6, ['#d96f4a', '#cf6643', '#e27a55'], {y: -1, deep: 3, seed: 21}); P.sign(m, '1.12', -29.6, -1, 3, {cell: 0.34, post: 1.9})
+      P.island(b, 29, -3, 4.4, 3.6, ['#c98ba4', '#c07f9a', '#d297ae'], {y: 0, deep: 3, seed: 23}); P.sign(m, '1.20', 28.4, 0, -5, {cell: 0.34, post: 1.9})
     })
     this.stay('cube', 'green', [-16.6, 0, 1.2], 0.5); this.stay('cube', 'yellow', [-12.8, 0, 3.8], 0.2, {hop: true})
     this.stay('crt', 'coral', [-28, -1, 6.2], 0.4, {hop: true}); this.stay('monitor', 'pink', [29.6, 0, -1.6], 0, {hop: true, size: 1.2})

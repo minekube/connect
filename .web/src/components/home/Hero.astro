@@ -54,9 +54,9 @@ const down = hero.primary.link.startsWith('#')
     <canvas aria-hidden="true"></canvas>
     <slot name="plain" />
     <div class="tags" aria-hidden="true"></div>
+    <p class="sr" role="status"></p>
   </div>
   <div class="strip"><slot /></div>
-  <p class="sr" role="status"></p>
 </section>
 
 <script>
@@ -99,8 +99,11 @@ const down = hero.primary.link.startsWith('#')
   .of-gate .stage::before { content: ''; position: absolute; inset: -3rem 0 -6rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='%23fff'%3E%3Cpath opacity='.6' d='M31 44h2v2h-2zM207 91h3v3h-3zM402 37h2v2h-2zM486 170h2v2h-2zM118 203h2v2h-2zM300 262h3v3h-3zM52 331h2v2h-2zM431 352h2v2h-2zM199 377h2v2h-2z'/%3E%3Cpath opacity='.28' d='M91 120h2v2h-2zM263 30h2v2h-2zM342 158h2v2h-2zM161 300h2v2h-2zM378 295h2v2h-2zM499 62h2v2h-2zM12 246h2v2h-2zM251 196h2v2h-2zM476 268h2v2h-2z'/%3E%3C/svg%3E"); mask-image: linear-gradient(transparent, #000 5rem); }
   .stage > :is(.picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .picture { background: var(--wide) 50% 50% / auto min(100cqh, 100cqw * var(--share)) no-repeat; transition: opacity 0.2s ease 0.2s; }
-  @container (max-aspect-ratio: 1999/1000) { .picture { background-image: var(--tall); background-size: 100% auto; } }
+  @container (max-aspect-ratio: 1999/1000) { .hero:not(.of-connect) .picture { background-image: var(--tall); background-size: 100% auto; } }
+  @container (max-aspect-ratio: 2399/1000) { .of-connect .picture { background-image: var(--tall); background-size: 100% auto; } }
   canvas { opacity: 0; transition: opacity 0.2s ease; }
+  /* where only the picture can stand, the buttons answer in words */
+  .stage[data-plain] > [role=status]:not(:empty) { left: 50%; bottom: 0; z-index: 2; width: max-content; max-width: 90%; height: auto; margin: 0; padding: 0.4rem 0.9rem; border-radius: 0.75rem; clip-path: none; transform: translateX(-50%); color: #1a0e03; background: #ffffff; box-shadow: 0 0.25rem 1rem rgb(26 14 3 / 0.18); font-size: 0.9375rem; font-weight: 600; white-space: normal; text-align: center; text-wrap: balance; }
   .stage[data-live] canvas { opacity: 1; } .stage[data-live] .picture { opacity: 0; }
   .tags :global(span) { position: absolute; left: 0; top: 0; padding: 0.35rem 0.75rem; border-radius: 0.6rem; font-size: 0.875rem; line-height: 1.3; white-space: nowrap; color: #14161c; background: #fff; box-shadow: 0 4px 18px rgb(0 0 0 / 0.22); }
   .tags :global(b) { font-weight: 650; } .tags :global(small) { font-size: 0.8125rem; color: #5f6270; }
@@ -116,15 +119,22 @@ const down = hero.primary.link.startsWith('#')
   .strip :global(button.main), .strip :global(button[aria-pressed='true']) { color: var(--go-ink); background: var(--go); } .strip :global(button.main:hover) { background: var(--go-hover); }
 
   /* low screens: what can be tried out stays above the fold */
-  @media (min-width: 56.01rem) and (max-height: 52rem) { .hero { min-height: calc(100svh - var(--sl-nav-height)); padding-block: 1.25rem 0.75rem; } .stage { min-height: 11.5rem; } .hero h1 { font-size: clamp(2.125rem, min(0.8rem + 3.5vw, 7.2svh), 6rem); } .of-connect h1 { font-size: clamp(2.125rem, min(4.3vw, 7.2svh), 4.85rem); } .acts { margin-top: 1rem; } }
+  @media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) and (max-height: 56rem) { .hero { min-height: calc(100svh - var(--sl-nav-height)); padding-block: 1.25rem 0.75rem; } .stage { min-height: 11.5rem; } .hero h1 { font-size: clamp(2.125rem, min(0.8rem + 3.5vw, 7.2svh), 6rem); } .of-connect h1 { font-size: clamp(2.125rem, min(4.3vw, 7.2svh), 4.85rem); } .acts { margin-top: 1rem; } }
 
-  @media (max-width: 56rem) {
+  /* upright screens: the scene takes the height it needs, not what is left */
+  @media (min-width: 48.01rem) and (max-aspect-ratio: 1/1) { .hero { min-height: 0; } .stage { flex: none; height: 54vw; min-height: 0; margin-block: 0.5rem 1rem; } .of-connect .stage { height: 43vw; } }
+  @media (min-width: 48.01rem) and (max-width: 62rem) {
+    .film .top { grid-template-rows: none; column-gap: 2rem; } .film .screen { grid-row: 1; max-width: none; min-width: 0; } .film .acts { grid-column: 1 / -1; }
+    .hero h1 { font-size: clamp(2.25rem, 4.9vw, 3rem); } .of-connect h1 { font-size: 4.1vw; }
+  }
+  @media (max-width: 48rem) {
     .hero { min-height: 0; padding-top: 1.35rem; }
     .film .top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .screen { grid-column: 1; grid-row: auto; max-width: none; margin-top: 1rem; }
     h1 { font-size: clamp(2.125rem, 9.4vw, 4rem); }
     .lede { margin-top: 0.75rem; line-height: 1.4; }
-    .stage { flex: none; height: clamp(15rem, 62vw, 30rem); min-height: 0; margin-block: 0.75rem; }
+    .stage { flex: none; height: 62vw; min-height: 0; margin-block: 0.75rem; } .of-connect .stage { height: 46vw; }
   }
-  @media (max-width: 30rem) { .lede { font-size: 1rem; } .news { font-size: 0.8125rem; } .news > span { display: none; } .of-connect h1 { font-size: 8.1vw; } .acts { display: grid; } .acts :is(.go, .way) { height: 3.25rem; } .actions { grid-template-columns: 1fr 1fr; } .acts :is(.go, .way) { padding-inline: 0.75rem; } .strip { align-self: stretch; margin-inline: 1rem; max-width: none; } .strip :global(.pick) { display: grid !important; grid-template-columns: 1fr 1fr; } .strip :global(.pick > span) { grid-column: 1 / -1; padding: 0.3rem 0.5rem; } }
+  @media (max-width: 30rem) { .lede { font-size: 1rem; } .news { font-size: 0.8125rem; } .news > span { display: none; } .of-connect h1 { font-size: 8.1vw; } .acts { display: grid; } .acts :is(.go, .way) { height: 3.25rem; } .actions { grid-template-columns: 1fr 1fr !important; } .acts :is(.go, .way) { padding-inline: 0.75rem; } .strip { align-self: stretch; margin-inline: 1rem; max-width: none; } .strip :global(.pick) { display: grid !important; grid-template-columns: 1fr 1fr; } .strip :global(.pick > span) { grid-column: 1 / -1; padding: 0.3rem 0.5rem; } .strip :global(.pick > button:last-child:nth-child(even)) { grid-column: 1 / -1; } }
+  @media (max-width: 22.5rem) { .actions { grid-template-columns: minmax(0, 1fr) !important; } .strip :global(button) { padding-inline: 0.6rem; font-size: 0.875rem; } }
 </style>

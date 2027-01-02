@@ -23,7 +23,7 @@ const drop = (t: number) => {
 }
 
 const colours: Colour[] = ['yellow', 'green', 'coral', 'purple', 'cyan', 'pink']
-const kinds: Kind[] = ['phone', 'crt', 'pad', 'monitor']
+const kinds: Kind[] = ['phone', 'crt', 'tablet', 'monitor']
 export class Address implements Show {
   auto = true
   /** when the next player comes by themselves, and what stands over them when they are there */
@@ -172,7 +172,7 @@ export class Address implements Show {
     return [(p.x * 0.5 + 0.5) * this.stage.width, (0.5 - p.y * 0.5) * this.stage.height]
   }
 
-  resize(aspect: number) { this.tall = aspect < 2 }
+  resize(aspect: number) { this.tall = aspect < 2.4 }
   show(now: number, px = 0, py = 0) {
     const {width, height} = this.stage, aspect = width / height
     const fit = Math.max(this.shownWidth + (this.tall ? 3 : 9), 36 * (this.tall ? 0.95 : 1.2)), size = Math.max(fit / aspect, this.tall ? 14 : 15.6)

@@ -38,7 +38,7 @@ locations globe does not load assets from a third-party CDN.
 
 ## Lucide icons
 
-The feature icons on the home page (`src/components/Home.astro`) are outlines
+The outline icons of the pages (`src/icons.ts`) are
 from [Lucide](https://lucide.dev) (ISC License, Copyright (c) for portions of
 Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
 copyright (c) for Lucide are held by Lucide Contributors 2022).

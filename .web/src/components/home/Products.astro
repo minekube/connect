@@ -12,14 +12,14 @@ const stops = [
   {id: 'connect', name: 'Connect', title: 'Your server stays home. Its address goes public.',
     text: 'Add one plugin, and your server opens a tunnel to us. Players join at <b>your-name.play.minekube.net</b>. You open no port, and your IP stays hidden.',
     more: 'About Connect', href: '/connect/'},
-  {id: 'geyserite', name: 'Geyserite', title: 'Phone and console players cross over.',
+  {id: 'geyserite', name: 'Geyserite', title: 'Phone and tablet players cross over.',
     text: 'Bedrock players join your Java server at the same address. Connect translates for them. On a server of your own, Geyserite does it, as a plugin or one small program.',
     more: 'About Geyserite', href: '/geyserite/'},
   {id: 'vivianite', name: 'Vivianite', title: 'Java 1.8 meets Java 26.4.',
     text: 'Your friend never updates? They still get in. Java players from 1.7.2 to 26.4.1 play on one server. Vivianite does the same for your own network.',
     more: 'About Vivianite', href: '/vivianite/'},
   {id: 'gate', name: 'Gate', title: 'One server becomes a network.',
-    text: 'Gate is one entrance for all your servers. Players go from the lobby to survival and stay connected. It needs about 10 MB of memory and no Java.',
+    text: 'Gate is one entrance for all your servers. Players go from the lobby to survival and stay connected. It needs about 10 MB of memory and no Java.',
     more: 'About Gate', href: '/gate/'},
   {id: 'cloud', name: 'Cloud', title: 'No computer to spare? Take a cloud.',
     text: 'Minekube Cloud runs your server on the Akua platform. Start with a free trial server, or bring your own Linux machine.',
@@ -37,7 +37,7 @@ const stops = [
       <canvas></canvas>
       <div class="labels">
         <span data-spot="3.2,8.2,-4.6">Your server</span>
-        <span data-spot="-53.6,6.6,9">Phone and console</span>
+        <span data-spot="-53.6,6.6,9">Phone and tablet</span>
         <span data-spot="-50,6.4,-14">Old and new versions</span>
       </div>
     </div>
@@ -130,7 +130,7 @@ const stops = [
   .journey .go { box-shadow: 0 8px 24px rgb(160 80 0 / 0.25); } .journey .way { background: var(--pill); backdrop-filter: blur(8px); } .journey .way:hover { background: color-mix(in srgb, var(--pill) 70%, var(--ink) 12%); }
 
   /* ---- the stops ---- */
-  .stop { height: 145svh; display: flex; align-items: center; padding-inline: max(var(--mk-gutter), calc((100vw - 104rem) / 2)); scroll-margin-top: 0; }
+  .stop { height: 115svh; display: flex; align-items: center; padding-inline: max(var(--mk-gutter), calc((100vw - 104rem) / 2)); scroll-margin-top: 0; }
   .words { max-width: clamp(29rem, 24vw, 36rem); }
   .name { display: inline-block; padding: 0.3rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: #1b0d00; background: var(--mk-orange); }
   .stop h2 { margin-top: 1.1rem; font-size: clamp(2rem, 1.1rem + 2.7vw, 4.5rem); line-height: 1.04; }
@@ -138,7 +138,7 @@ const stops = [
   .stop .text :global(b) { font-weight: 600; color: var(--ink); white-space: nowrap; }
   .journey .more { margin-top: 1rem; }
 
-  .finish { height: var(--view); min-height: 30rem; margin-top: 30svh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(2rem, 9svh, 6rem) var(--mk-gutter) 0; }
+  .finish { height: var(--view); min-height: 30rem; margin-top: 12svh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(2rem, 9svh, 6rem) var(--mk-gutter) 0; }
   .finish h2 { font-size: clamp(2.375rem, min(1.2rem + 4.4vw, 11svh), 5.5rem); }
   .finish p { margin-top: 1rem; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); font-weight: 500; color: var(--soft); }
 
@@ -153,13 +153,13 @@ const stops = [
   .rail a:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
 
   /* ---- the list ---- */
-  .all { padding-block: clamp(4rem, 8vw, 8rem); scroll-margin-top: var(--sl-nav-height); color: var(--page-ink); background: var(--paper); --ink: var(--page-ink); --soft: var(--page-soft); }
+  .all { padding-block: clamp(4rem, 6.6vw, 7rem); scroll-margin-top: var(--sl-nav-height); color: var(--page-ink); background: var(--paper); --ink: var(--page-ink); --soft: var(--page-soft); }
   .hw { --page-ink: #fff6e8; --page-soft: #c4b8a8; } :global(:root[data-theme='light']) .hw { --page-ink: #1a0e03; --page-soft: #6b5a48; }
   .all > :global(p) { max-width: 46rem; margin-top: 1.5rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); color: var(--soft); }
 
   @media (max-width: 56rem), (max-aspect-ratio: 4/5) {
     .rail { display: none; }
-    .stop { height: 130svh; align-items: flex-end; padding-bottom: 8svh; }
+    .stop { height: 105svh; align-items: flex-end; padding-bottom: 8svh; }
     .words { max-width: 34rem; }
     .view > :is(.poster, canvas) { mask-image: linear-gradient(0deg, rgb(0 0 0 / var(--fade)) 38%, rgb(0 0 0 / calc(0.2 + 0.8 * var(--fade))) 50%, #000 64%); }
     .start p br { display: none; }

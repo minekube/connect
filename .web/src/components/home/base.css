@@ -14,15 +14,15 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2):has(.home-
 
 .home-page {
   --display: 'Archivo Poster', 'Archivo Poster Fallback', sans-serif;
-  --paper: #161312; --panel: #211d1b; --panel-2: #2d2825; --ink: #fff6e8; --soft: #c4b8a8; --line: #3a332e; --link: var(--mk-orange);
+  --paper: #161312; --panel: #211d1b; --panel-2: #2d2825; --ink: #fff6e8; --soft: #c4b8a8; --line: #3a332e; --link: var(--mk-orange); --count: var(--mk-orange);
   /* the button: what is pressed first, and the second one next to it */
   --go: var(--mk-orange); --go-ink: #1b0d00; --go-hover: #ffad33; --way: currentColor; --focus: var(--mk-orange);
   /* the parts that the docs use as well take the colours of the page */
   --sl-color-white: var(--ink); --sl-color-gray-1: var(--ink); --sl-color-gray-2: var(--soft); --sl-color-gray-3: var(--soft); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--panel-2); --sl-color-black: var(--panel); --sl-color-hairline: var(--line); --sl-color-hairline-light: var(--line); --mk-hover: var(--panel-2); --mk-orange-text: var(--link);
-  --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 104rem) / 2)); --gap: clamp(5.5rem, 10vw, 10rem); --round: clamp(1.25rem, 1.8vw, 1.75rem);
+  --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 104rem) / 2)); --gap: clamp(4rem, 6.6vw, 7rem); --round: clamp(1.25rem, 1.8vw, 1.75rem);
   color: var(--ink); background: var(--paper); overflow-x: clip; font-size: 1.0625rem; line-height: 1.55;
 }
-:root[data-theme='light'] .home-page { --paper: #fff6e6; --panel: #ffffff; --panel-2: #f8ead2; --ink: #1a0e03; --soft: #6b5a48; --line: #ecdcc2; --link: #b45700; }
+:root[data-theme='light'] .home-page { --paper: #fff6e6; --panel: #ffffff; --panel-2: #f8ead2; --ink: #1a0e03; --soft: #6b5a48; --line: #ecdcc2; --link: #b45700; --count: #cf7000; }
 .home-page :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; }
 .home-page :where(ul, ol) { list-style: none; }
 .home-page a { color: inherit; }
@@ -50,11 +50,11 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2):has(.home-
 .home-page p:not(.more) > a:not([class]) { text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; }
 
 /* the end of each page: the orange of Minekube from edge to edge */
-.home-page .end { --go: #1a0e03; --go-ink: #fff6e8; --go-hover: #40230a; --focus: #1a0e03; margin-top: var(--gap); padding-block: clamp(3.5rem, 8vw, 8rem); color: #1a0e03; background: var(--mk-orange); }
+.home-page .end { --go: #1a0e03; --go-ink: #fff6e8; --go-hover: #40230a; --focus: #1a0e03; margin-top: var(--gap); padding-block: clamp(3rem, 6vw, 6.5rem); color: #1a0e03; background: var(--mk-orange); }
 .home-page .end h2 { max-width: 100%; font-size: clamp(2.75rem, 1rem + 8vw, 11rem); overflow-wrap: anywhere; }
 .home-page .end > p { max-width: 38rem; margin-top: 1.25rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem); font-weight: 500; text-wrap: pretty; }
 .home-page .end > p a { text-decoration-color: currentColor; }
 .home-page .end .actions { margin-top: clamp(1.75rem, 3.4vw, 3rem); }
 
-@media (max-width: 30rem) { .home-page .actions { display: grid; } .home-page .actions :is(.go, .way) { width: 100%; } }
+@media (max-width: 30rem) { .home-page .actions { display: grid; grid-template-columns: minmax(0, 1fr); } .home-page .actions :is(.go, .way) { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .home-page * { transition: none !important; } }

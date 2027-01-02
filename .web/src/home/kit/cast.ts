@@ -7,7 +7,7 @@ export const palette = {
   cyan: '#2ba7e6', coral: '#f0605a', yellow: '#f6c945', pink: '#f29ad2', purple: '#9a63f0', green: '#2fa873', orange: '#ff9800', cream: '#f4ead2',
 }
 export type Colour = keyof typeof palette
-export type Kind = 'cube' | 'hero' | 'phone' | 'pad' | 'monitor' | 'crt'
+export type Kind = 'cube' | 'hero' | 'phone' | 'tablet' | 'pad' | 'monitor' | 'crt'
 
 export function geometryOf(g: Geometry) {
   const geometry = new BufferGeometry()
@@ -99,6 +99,16 @@ function bodyOf(kind: Kind, colour: Colour, fine: boolean): Body {
     body.box(0, 0.31, -0.11, 1.0, 1.72, 0.08, mix(c, '#ffffff', 0.05), {r: 0.035}); body.box(-0.24, 1.5, -0.15, 0.4, 0.42, 0.08, '#1c2036', {r: 0.05}); body.box(-0.24, 1.6, -0.18, 0.2, 0.2, 0.06, '#7fb6d8', {r: 0.05})
     body.box(0.575, 1.35, 0, 0.05, 0.3, 0.1, '#2b3050', {r: 0.02})
     return {body, foot, feet: 0.28, hip: 0.24, depth: 0, face: {y: 1.1, z: 0.153, size: 0.98}, cheek, height: 2.1}
+  }
+  if (kind === 'tablet') {
+    feet(0.34, 0.36, mix(c, '#101828', 0.15))
+    body.box(0, 0.24, 0, 2.06, 1.5, 0.24, '#1c2036', {r: 0.07})
+    body.box(0, 0.36, 0.09, 1.82, 1.26, 0.1, c, {r: 0.035})
+    // apps on its screen, and the button at its side
+    ;['#ff9800', '#2ba7e6', '#f6f3ee', '#2fa873'].forEach((app, i) => body.box((i - 1.5) * 0.27, 0.43, 0.13, 0.17, 0.17, 0.05, app, {r: 0.03}))
+    body.box(0.945, 0.9, 0.11, 0.05, 0.2, 0.05, '#3a3f5c', {r: 0.02})
+    body.box(0, 0.32, -0.1, 1.9, 1.34, 0.08, mix(c, '#ffffff', 0.05), {r: 0.035}); body.box(0.68, 1.3, -0.14, 0.26, 0.26, 0.06, '#1c2036', {r: 0.04})
+    return {body, foot, feet: 0.34, hip: 0.24, depth: 0, face: {y: 1.1, z: 0.143, size: 1.06}, cheek, height: 1.74}
   }
   if (kind === 'pad') {
     feet(0.34, 0.36)
