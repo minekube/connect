@@ -1,0 +1,195 @@
+---
+// Draft C, "Bold": a poster. Orange from edge to edge, type as wide as the page and one big group of mascots that looks at
+// the pointer. Below it a grid with a small world in motion for each product, in strong colours that stay the same by day and
+// by night. The worlds are videos drawn with the same mascots (scripts/home-art.ts); src/home/bold-page.ts starts them.
+import './base.css'
+import {icon} from '../../icons'
+import blue from '../../home/art/hero-cyan.webp'
+import coral from '../../home/art/cube-coral.webp'
+import crt from '../../home/art/crt-green.webp'
+import green from '../../home/art/cube-green.webp'
+import monitor from '../../home/art/monitor-purple.webp'
+import pad from '../../home/art/pad-pink.webp'
+import phone from '../../home/art/phone-coral.webp'
+import pink from '../../home/art/cube-pink.webp'
+import purple from '../../home/art/cube-purple.webp'
+import yellow from '../../home/art/cube-yellow.webp'
+import giant from '../../home/art/giant.webp'
+import giantTall from '../../home/art/giant-tall.webp'
+import font from '../../home/fonts/archivo-black.woff2?url'
+
+const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const tiles = [
+  {id: 'connect', name: 'Connect', title: 'Online from your own PC.', text: 'One plugin gives it a public address. No open port, and your IP stays hidden.', href: '/connect/', size: [1280, 1000]},
+  {id: 'geyserite', name: 'Geyserite', title: 'Phones and consoles get in.', text: 'Bedrock players cross over to your Java server.', href: '/geyserite/', size: [960, 1040]},
+  {id: 'vivianite', name: 'Vivianite', title: '1.8 plays with 26.4.', text: 'Java versions from 1.7.2 to 26.4.1 on one server.', href: '/vivianite/', size: [960, 1040]},
+  {id: 'gate', name: 'Gate', title: 'One door to all your servers.', text: 'From the lobby to survival without leaving. About 10 MB of memory, no Java.', href: '/gate/', size: [1280, 1000]},
+  {id: 'cloud', name: 'Cloud', title: 'Or let it run up here.', text: 'Start with a free trial server on the Akua platform, or bring your own Linux machine.', href: '/cloud/', size: [1760, 760]},
+]
+// how much air each picture has on the left, on the right and below, so that all stand on one line
+const air = (m: {src: string}) => (m === phone ? [0.31, 0.3, 0.133] : m === crt ? [0.18, 0.19, 0.176] : m === monitor ? [0.17, 0.15, 0.164] : m === pad ? [0.145, 0.13, 0.281] : [0.25, 0.25, 0.281])
+const stand = (m: {src: string}) => { const [l, r, b] = air(m); return `--l: ${l}; --r: ${r}; --b: ${b}` }
+const line = [blue, yellow, phone, purple, pad, coral, monitor, green, crt, pink, blue, phone]
+const steps = [
+  {title: 'Add the plugin', who: monitor, text: 'For Paper, Spigot, Velocity and BungeeCord. Gate has it built in.'},
+  {title: 'Start the server', who: crt, text: 'The console prints your address, like <b>your-name.play.minekube.net</b>.'},
+  {title: 'Send it to your friends', who: phone, text: 'They add it like any other server, on Java and on Bedrock.'},
+]
+---
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={giantTall.src} as="image" media="(max-width: 56rem), (max-aspect-ratio: 1/1)" />
+<link rel="preload" href={giant.src} as="image" media="(min-width: 56.01rem) and (min-aspect-ratio: 1001/1000)" />
+<div class="home-page hb not-content">
+  <section class="poster" aria-labelledby="_top">
+    <h1 id="_top"><span>Everybody</span> <span>joins.</span></h1>
+    <div class="pitch">
+      <p>Put your Minecraft server online. Friends join by name, from PC, phone and console.</p>
+      <div class="actions">
+        <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+        <a class="way" href="/gate/">Build a network</a>
+      </div>
+    </div>
+    <div class="crowd" aria-hidden="true"><div class="picture"></div><canvas></canvas></div>
+  </section>
+
+  <section class="products" aria-labelledby="products-title">
+    <h2 id="products-title">What gets them in.</h2>
+    <div class="grid">
+      {tiles.map((t) => (
+        <a class:list={['tile', t.id]} href={t.href}>
+          <img class="scene" src={`/home/${t.id}.webp`} width={t.size[0]} height={t.size[1]} alt="" loading="lazy" decoding="async" />
+          <video class="scene" width={t.size[0]} height={t.size[1]} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={`/home/${t.id}.mp4`}></video>
+          <div class="words">
+            <p class="name">{t.name}</p>
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </div>
+          <span class="to" aria-hidden="true" set:html={arrow} />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">Three steps. No router.</h2>
+    <ol>
+      {steps.map((s, i) => <li><img src={s.who.src} width="420" height="420" alt="" loading="lazy" decoding="async" style={stand(s.who)} /><span aria-hidden="true">{i + 1}</span><h3>{s.title}</h3><p set:html={s.text} /></li>)}
+    </ol>
+  </section>
+
+  <section class="end" aria-labelledby="end-title">
+    <h2 id="end-title">Who joins first?</h2>
+    <div class="actions">
+      <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+      <a class="way" href="https://minekube.com/discord">Ask on Discord</a>
+    </div>
+    <div class="line" aria-hidden="true">{line.map((m, i) => <img src={m.src} width="420" height="420" alt="" loading="lazy" decoding="async" style={`--i: ${i}; ${stand(m)}`} />)}</div>
+  </section>
+</div>
+
+<script>
+  import {start} from '../../home/bold-page'
+  start(document.querySelector('.hb')!)
+</script>
+
+<style>
+  @font-face { font-family: 'Archivo Poster'; src: url('../../home/fonts/archivo-black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+  @font-face { font-family: 'Archivo Poster Fallback'; src: local('Arial Black'), local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 92%; ascent-override: 95%; descent-override: 23%; line-gap-override: 0%; }
+  .hb {
+    --orange: #ff9800; --black: #1a0e03; --paper: #161312; --ink: #fff6e8; --soft: #c4b8a8;
+    --edge: clamp(1.25rem, 3.4vw, 4rem);
+    color: var(--ink); background: var(--paper); overflow-x: clip;
+  }
+  :global(:root[data-theme='light']) .hb { --paper: #fff3df; --ink: #1a0e03; --soft: #6b5a48; }
+  .hb :is(h1, h2, h3, ol span, .name) { font-family: 'Archivo Poster', 'Archivo Poster Fallback', sans-serif; font-weight: 900; letter-spacing: -0.04em; word-spacing: 0.1em; line-height: 0.9; }
+  .hb :global(svg) { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .hb a:focus-visible { outline: 4px solid var(--black); outline-offset: 4px; }
+
+  /* ---- the poster ---- */
+  .poster {
+    --pad: clamp(1rem, 2.6vw, 2.5rem); --high: max(36rem, min(100svh - var(--sl-nav-height), 64vw)); --fit: calc((100vw - 2 * var(--edge)) / 5.5); --type: max(10rem, min(var(--fit), (100svh - var(--room, 21rem)) / 1.76));
+    position: relative; isolation: isolate; height: var(--high); padding: var(--pad) var(--edge) var(--edge); box-sizing: border-box; overflow: hidden; color: var(--black); background: var(--orange); }
+  h1 { font-size: var(--type); white-space: nowrap; margin-left: -0.05em !important; color: var(--black); }
+  h1 span { display: block; }
+  h1 span + span { margin-top: -0.06em; }
+  .pitch { position: absolute; left: var(--edge); bottom: var(--edge); width: 30rem; }
+  .pitch p { max-width: min(27rem, 32vw); font-size: clamp(1.1875rem, 0.8rem + 0.95vw, 1.75rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: clamp(1.1rem, 2.6svh, 1.9rem); }
+  .go, .way { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; height: 3.5rem; padding: 0 1.6rem; box-sizing: border-box; border-radius: 0.9rem; font-size: 1.125rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color 0.15s ease, transform 0.12s ease; }
+  .hb .go { color: #fff6e8; background: var(--black); } .go:hover { background: #40230a; } .go:active, .way:active { transform: translateY(2px); }
+  .hb .way { color: var(--black); box-shadow: inset 0 0 0 3px var(--black); } .way:hover { background: rgb(26 14 3 / 0.1); }
+  .go:hover :global(svg) { transform: translateX(4px); }
+  .crowd { --wide: 10.6; position: absolute; z-index: 1; right: 0; bottom: 0; container-type: size; width: 66%; height: min(78%, (var(--high) - var(--pad) - 1.63 * var(--type)) / 0.625); cursor: pointer; }
+  .crowd > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the same size as the scene: 6 blocks high, or --wide across (kit/giant.ts) */
+  .picture { background: url('../../home/art/giant.webp') 50% 58% / min(100cqw, 176.7cqh) auto no-repeat; transition: opacity 0.2s ease 0.2s; }
+  .crowd canvas { opacity: 0; transition: opacity 0.2s ease; }
+  .crowd[data-live] canvas { opacity: 1; } .crowd[data-live] .picture { opacity: 0; }
+  .pitch { z-index: 2; }
+
+  /* ---- the products ---- */
+  .products, .how, .end { --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100vw - 112rem) / 2)); }
+  .products, .how { padding: clamp(4.5rem, 9vw, 9rem) var(--edge) 0; }
+  .hb h2 { font-size: clamp(2.875rem, 9vw, 11rem); text-wrap: balance; color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.5rem); margin-top: clamp(2rem, 4.5vw, 4.5rem); }
+  .tile { position: relative; isolation: isolate; display: block; grid-column: span 7; height: clamp(30rem, 46vw, 51rem); overflow: hidden; border-radius: clamp(1.25rem, 2.4vw, 2.5rem); text-decoration: none; }
+  .scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; mask-image: linear-gradient(transparent, #000 12%); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .hb a.tile, .hb a.tile:hover { color: var(--text); }
+  .tile:hover .scene { transform: scale(1.025); }
+  .tile:focus-visible { outline-color: var(--mk-orange); }
+  .words { max-width: clamp(35rem, 30vw, 44rem); padding: clamp(1.4rem, 2.6vw, 2.75rem); }
+  .hb .name { font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .hb h3 { margin-top: 0.35em; font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); line-height: 0.94; text-wrap: balance; }
+  .words p:last-child { max-width: 29rem; margin-top: 0.9rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+  .to { position: absolute; right: clamp(1rem, 2vw, 2rem); top: clamp(1rem, 2vw, 2rem); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.8rem; font-size: 1.25rem; background: color-mix(in srgb, currentColor 14%, transparent); transition: background-color 0.15s ease; }
+  .tile:hover .to { background: color-mix(in srgb, currentColor 26%, transparent); } .tile:hover .to :global(svg) { transform: translateX(3px); }
+  .hb .connect { --text: #fff6e8; background: #14255c; }
+  .hb .geyserite { grid-column: span 5; --text: #1a0e03; background: #ffd25e; }
+  .hb .vivianite { grid-column: span 5; --text: #eafff9; background: #0f4a4c; }
+  .hb .gate { --text: #fff6ff; background: #3a1f78; }
+  .hb .cloud { grid-column: 1 / -1; height: clamp(24rem, 40vw, 40rem); --text: #0b2340; background: #8fd0fb; }
+  .hb .cloud .scene { object-position: 100% 100%; }
+  .cloud .words { max-width: 44%; } .cloud h3 { font-size: clamp(2.25rem, 1rem + 4.2vw, 5.5rem); }
+  .geyserite .words, .vivianite .words { padding-right: 4.5rem; }
+
+  /* ---- three steps ---- */
+  .how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3.4vw, 4rem); margin-top: clamp(7rem, 11vw, 13rem); }
+  .how li { position: relative; border-top: 6px solid var(--ink); padding-top: 1.1rem; }
+  .how li img { position: absolute; --size: clamp(8rem, 14vw, 16rem); width: var(--size); height: var(--size); right: calc(-1 * var(--r) * var(--size)); bottom: calc(100% + 6px - var(--b) * var(--size)); }
+  .how ol span { display: block; font-size: clamp(6rem, 17vw, 19rem); line-height: 0.82; letter-spacing: -0.07em; color: var(--orange); }
+  .how h3 { font-size: clamp(1.625rem, 1rem + 1.7vw, 2.75rem); margin-top: 0.7em; }
+  .how p { margin-top: 0.8rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); line-height: 1.45; color: var(--soft); overflow-wrap: anywhere; }
+  .how p :global(b) { font-weight: 650; color: var(--ink); }
+
+  .end { margin-top: clamp(5rem, 10vw, 10rem); padding: clamp(3.5rem, 8vw, 8rem) var(--edge); background: var(--orange); }
+  .hb .end h2 { color: var(--black); font-size: clamp(3rem, 12.4vw, 15rem); } .end .actions { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
+
+  @media (max-width: 90rem) { .go, .way { padding-inline: 1.3rem; font-size: 1.0625rem; } }
+  @media (max-width: 78rem) { .poster { --room: 25rem; } .pitch .actions { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 56rem), (max-aspect-ratio: 1/1) {
+    .poster { height: auto; padding-bottom: 0; }
+    h1 { font-size: min(var(--fit), max(5rem, 32svh)); }
+    .pitch .actions { flex-direction: row; }
+    .pitch { position: static; width: auto; max-width: 34rem; margin-top: 1.25rem; } .pitch p { max-width: none; }
+    .crowd { position: relative; width: auto; --wide: 8.8; height: 66vw; margin: 0.5rem calc(-1 * var(--edge)) 0; }
+    .picture { background-image: url('../../home/art/giant-tall.webp'); background-size: auto 100%; }
+  }
+  @media (max-width: 60rem) { .hb :is(.connect, .gate) { grid-column: 1 / -1; height: 78vw; } .hb :is(.geyserite, .vivianite) { grid-column: span 6; height: 34rem; } }
+  @media (max-width: 40rem) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .hb .tile { grid-column: auto; height: 31rem; }
+    .hb .cloud .scene { object-position: 72% 100%; top: auto; height: 66%; } .cloud .words { max-width: none; }
+  }
+  @media (max-width: 52rem) {
+    .how ol { grid-template-columns: minmax(0, 1fr); gap: 6.75rem; margin-top: 6.5rem; } .how li img { --size: 8rem; }
+    .how li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1rem; } .how ol span { grid-row: 1 / 3; font-size: 7.5rem; } .how h3 { margin-top: 0.2rem; }
+  }
+  .end { overflow: hidden; padding-bottom: 0; }
+  /* they stand in line, the last ones walk out of the picture */
+  .line { display: flex; width: max-content; align-items: flex-end; margin-top: clamp(1rem, 2vw, 2rem); --size: clamp(9.5rem, 19vw, 24rem); }
+  .line img { width: var(--size); height: var(--size); margin: 0 calc((0.07 - var(--r)) * var(--size)) calc((0.1 - var(--b)) * var(--size)) calc(-1 * var(--l) * var(--size)); animation: hop 5s calc(var(--i) * 0.16s) infinite; }
+  @keyframes hop { 0%, 12%, 100% { transform: none; } 2% { transform: scale(1.05, 0.93) translateY(3.5%); } 6% { transform: translateY(-15%); animation-timing-function: ease-in; } 10% { transform: scale(1.03, 0.95) translateY(2.5%); } }
+  @media (prefers-reduced-motion: reduce) { .line img { animation: none; } .hb * { transition: none !important; } }
+  @media (max-width: 30rem) { .actions { display: grid; } }
+</style>

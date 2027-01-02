@@ -1,0 +1,13 @@
+/* What the three drafts of the home page share: they use the full width under the header of the site. */
+.content-panel:has(.home-page) { padding: 0 !important; border: 0; }
+:root:not([data-has-sidebar]) .content-panel:has(.home-page) .sl-container { max-width: none !important; margin: 0; padding-inline: 0; }
+.content-panel:has(.home-page) .sl-markdown-content { margin: 0; }
+.content-panel .sl-markdown-content .home-page { margin: 0 !important; }
+/* the empty panel that Starlight keeps for the title of a page */
+.content-panel:has(+ .content-panel .home-page) { display: none; }
+.home-page :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; }
+.home-page :where(ul, ol) { list-style: none; }
+.home-page a { color: inherit; }
+
+/* the last section goes down to the footer */
+main > .content-panel:last-child > .sl-container > :nth-last-child(2):has(.home-page) { margin-bottom: 0; }

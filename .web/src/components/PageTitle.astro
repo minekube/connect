@@ -16,7 +16,7 @@ const author = typeof data.author === 'string' ? {name: data.author} : data.auth
 // Pages that render their own header (changelog) hide the default title.
 const own = id === 'changelog'
 // The home page and the product landings (Connect, Games, Gate, Geyserite, Vivianite) render their own hero.
-const home = id === '' || id === 'index' || id === 'connect' || id === 'games' || id === 'gate' || id === 'geyserite' || id === 'vivianite'
+const home = id === '' || id === 'index' || id === 'connect' || id === 'games' || id === 'gate' || id === 'geyserite' || id === 'vivianite' || id.startsWith('design/')
 // The overview of Connect's docs (/connect/overview), after Cloudflare's docs home: title and search, the fastest first step per platform,
 // the paths into the docs, popular guides with their use-case visuals, and the latest posts. The page's own prose follows.
 const overview = id === 'connect/overview'

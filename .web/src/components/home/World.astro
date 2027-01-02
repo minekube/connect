@@ -1,0 +1,167 @@
+---
+// Draft A, "World": the page is a trip through a living voxel world. The picture stays on the screen while the text scrolls,
+// and the camera flies from place to place: the tunnel of Connect, the bridge of Geyserite, the crystals of Vivianite, the
+// portal of Gate and the cloud. src/home/world-page.ts moves it; without WebGL the picture of the start stays.
+import './base.css'
+import {icon} from '../../icons'
+import font from '../../home/fonts/archivo-expanded.woff2?url'
+
+const arrow = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const stops = [
+  {id: 'connect', name: 'Connect', title: 'Your server stays home. Its address goes public.',
+    text: 'Add one plugin, and your server opens a tunnel to us. Players join at <b>your-name.play.minekube.net</b>. You open no port, and your IP stays hidden.',
+    more: 'About Connect', href: '/connect/'},
+  {id: 'geyserite', name: 'Geyserite', title: 'Phone and console players cross over.',
+    text: 'Bedrock players join your Java server at the same address. Connect translates for them. On a server of your own, Geyserite does it, as a plugin or one small program.',
+    more: 'About Geyserite', href: '/geyserite/'},
+  {id: 'vivianite', name: 'Vivianite', title: 'Java 1.8 meets Java 26.4.',
+    text: 'Your friend never updates? They still get in. Java players from 1.7.2 to 26.4.1 play on one server. Vivianite does the same for your own network.',
+    more: 'About Vivianite', href: '/vivianite/'},
+  {id: 'gate', name: 'Gate', title: 'One server becomes a network.',
+    text: 'Gate is one entrance for all your servers. Players go from the lobby to survival and stay connected. It needs about 10 MB of memory and no Java.',
+    more: 'About Gate', href: '/gate/'},
+  {id: 'cloud', name: 'Cloud', title: 'No computer to spare? Take a cloud.',
+    text: 'Minekube Cloud runs your server on the Akua platform. Start with a free trial server, or bring your own Linux machine.',
+    more: 'About Cloud', href: '/cloud/'},
+]
+---
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<div class="home-page hw not-content">
+  <div class="journey">
+    <div class="view" aria-hidden="true">
+      <div class="sky day"></div>
+      <div class="sky night"></div>
+      <div class="poster"></div>
+      <canvas></canvas>
+      <div class="labels">
+        <span data-spot="3.2,8.2,-4.6">Your server</span>
+        <span data-spot="-53.6,6.6,9">Phone and console</span>
+        <span data-spot="-50,6.4,-14">Old and new versions</span>
+      </div>
+    </div>
+
+    <section class="start" aria-labelledby="_top">
+      <h1 id="_top">Your Minecraft server, open to&nbsp;everybody.</h1>
+      <p>Friends join by name, from PC, phone and console.<br /> No open port, no IP to share.</p>
+      <div class="actions">
+        <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+        <a class="way" href="/gate/">Build a network</a>
+      </div>
+    </section>
+
+    {stops.map((s) => (
+      <section class="stop" id={s.id} aria-labelledby={`${s.id}-title`}>
+        <div class="words">
+          <p class="name">{s.name}</p>
+          <h2 id={`${s.id}-title`}>{s.title}</h2>
+          <p class="text" set:html={s.text} />
+          <a class="more" href={s.href}>{s.more}<Fragment set:html={arrow} /></a>
+        </div>
+      </section>
+    ))}
+
+    <section class="finish" aria-labelledby="finish-title">
+      <h2 id="finish-title">Open yours today.</h2>
+      <p>Connect is free, and your server can stay where it is.</p>
+      <div class="actions">
+        <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+        <a class="way" href="/gate/">Build a network</a>
+      </div>
+    </section>
+
+    <nav class="rail" aria-label="Places on this page">
+      <ul>
+        {[{id: '_top', name: 'Start'}, ...stops].map((s) => <li><a href={`#${s.id}`} data-stop={s.id}><span>{s.name}</span></a></li>)}
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<script>
+  import {start} from '../../home/world-page'
+  start(document.querySelector('.hw')!)
+</script>
+
+<style>
+  @font-face { font-family: 'Archivo Home'; src: url('../../home/fonts/archivo-expanded.woff2') format('woff2'); font-weight: 750; font-display: swap; }
+  @font-face { font-family: 'Archivo Home Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 113%; ascent-override: 78%; descent-override: 19%; line-gap-override: 0%; }
+  .hw {
+    --night: 1; --ink: #fffaf0; --soft: #c9d5f2; --sky: #10214a; --pill: rgb(255 255 255 / 0.12); --pill-line: rgb(255 255 255 / 0.28);
+    --view: calc(100svh - var(--sl-nav-height));
+    color: var(--ink); overflow-x: clip;
+  }
+  :global(:root[data-theme='light']) .hw { --night: 0; --ink: #122036; --soft: #33455f; --sky: #c4e6ff; --pill: rgb(255 255 255 / 0.62); --pill-line: rgb(18 32 54 / 0.16); }
+  .hw :is(h1, h2) { font-family: 'Archivo Home', 'Archivo Home Fallback', sans-serif; font-weight: 750; letter-spacing: -0.03em; line-height: 1.02; color: var(--ink); text-wrap: balance; }
+
+  /* ---- the picture, which stays while the text scrolls ---- */
+  .journey { position: relative; }
+  .view { position: sticky; top: var(--sl-nav-height); height: var(--view); min-height: 30rem; overflow: hidden; background: var(--sky); }
+  .view > * { position: absolute; inset: 0; }
+  .sky.day { background: linear-gradient(#8fd0fb 0%, #c5e7fb 42%, #fbf1dc 88%); }
+  .sky.night { opacity: var(--night); background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='%23fff'%3E%3Cpath opacity='.75' d='M31 44h2v2h-2zM207 91h3v3h-3zM402 37h2v2h-2zM486 170h2v2h-2zM118 203h2v2h-2zM300 262h3v3h-3zM52 331h2v2h-2zM431 352h2v2h-2zM199 377h2v2h-2z'/%3E%3Cpath opacity='.35' d='M91 120h2v2h-2zM263 30h2v2h-2zM342 158h2v2h-2zM161 300h2v2h-2zM378 295h2v2h-2zM499 62h2v2h-2zM12 246h2v2h-2zM251 196h2v2h-2zM476 268h2v2h-2z'/%3E%3C/svg%3E"),
+    radial-gradient(90% 90% at 60% 62%, #24468a 0%, #14285a 45%, #0a1432 100%); }
+  .poster { background: var(--poster-day) 50% 50% / cover no-repeat; transition: opacity 0.35s ease; }
+  :global(:root:not([data-theme='light'])) .poster { background-image: var(--poster-night); }
+  .view { --poster-day: url('../../home/art/world-day.webp'); --poster-night: url('../../home/art/world-night.webp'); }
+  @media (max-aspect-ratio: 4/5) { .view { --poster-day: url('../../home/art/world-day-tall.webp'); --poster-night: url('../../home/art/world-night-tall.webp'); } }
+  canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s ease; }
+  .view[data-live] canvas { opacity: 1; }
+  .view[data-live] .poster { opacity: 0; transition-delay: 0.3s; }
+  /* the islands fade into the sky behind the text, so that it can be read */
+  .view > :is(.poster, canvas) { --fade: calc(1 - var(--veil, 0)); mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--fade)) 27%, rgb(0 0 0 / calc(0.3 + 0.7 * var(--fade))) 37%, #000 48%); }
+
+  .labels { opacity: var(--labels, 0); transition: opacity 0.3s ease; }
+  .labels span { position: absolute; left: 0; top: 0; padding: 0.3rem 0.7rem; border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; color: #122036; background: #fffaf0; box-shadow: 0 2px 10px rgb(10 20 50 / 0.18); will-change: transform; }
+  .labels span::after { content: ''; position: absolute; left: 50%; bottom: -0.3rem; width: 0.6rem; height: 0.6rem; margin-left: -0.3rem; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px 0; }
+
+  /* ---- start ---- */
+  .start, .stop, .finish { position: relative; z-index: 1; box-sizing: border-box; pointer-events: none; }
+  .start > *, .stop .words, .finish > * { pointer-events: auto; }
+  .start { height: var(--view); min-height: 30rem; margin-top: calc(-1 * max(var(--view), 30rem)); padding: clamp(1.75rem, 6.2svh, 4.5rem) var(--mk-gutter) 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  h1 { max-width: 20ch; font-size: clamp(2.375rem, min(1.1rem + 4.3vw, 10svh), 6rem); }
+  .start p { margin-top: clamp(0.9rem, 2.2svh, 1.5rem); font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); line-height: 1.45; font-weight: 500; color: var(--soft); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: clamp(1.1rem, 3svh, 2rem); }
+  .go, .way { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; height: 3.25rem; padding: 0 1.6rem; box-sizing: border-box; border-radius: 0.875rem; font-size: 1.0625rem; font-weight: 650; text-decoration: none; white-space: nowrap; transition: transform 0.15s ease, background-color 0.15s ease; }
+  .hw .go { color: #1b0d00; background: var(--mk-orange); box-shadow: inset 0 -4px 0 #d97700, 0 8px 24px rgb(160 80 0 / 0.25); }
+  .go:hover { background: #ffa620; transform: translateY(-1px); }
+  .go:active { transform: translateY(2px); }
+  .hw .way { color: var(--ink); background: var(--pill); box-shadow: inset 0 0 0 1px var(--pill-line); backdrop-filter: blur(8px); }
+  .way:hover { background: color-mix(in srgb, var(--pill) 70%, var(--ink) 12%); }
+  .hw :global(a svg) { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+  .hw a:hover :global(svg) { transform: translateX(3px); }
+  .hw a:focus-visible { outline: 3px solid var(--mk-orange); outline-offset: 3px; border-radius: 0.875rem; }
+
+  /* ---- the stops ---- */
+  .stop { height: 145svh; display: flex; align-items: center; padding-inline: max(var(--mk-gutter), calc((100vw - 104rem) / 2)); scroll-margin-top: 0; }
+  .words { max-width: clamp(29rem, 24vw, 36rem); }
+  .name { display: inline-block; padding: 0.3rem 0.75rem; border-radius: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: #1b0d00; background: var(--mk-orange); }
+  .stop h2 { margin-top: 1.1rem; font-size: clamp(2rem, 1.1rem + 2.7vw, 4.5rem); line-height: 1.04; }
+  .stop .text { margin-top: 1.1rem; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--soft); text-wrap: pretty; }
+  .stop .text :global(b) { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .more { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.4rem; padding-block: 0.4rem; font-size: 1.0625rem; font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--mk-orange); text-underline-offset: 0.35em; }
+
+  .finish { height: var(--view); min-height: 30rem; margin-top: 30svh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(2rem, 9svh, 6rem) var(--mk-gutter) 0; }
+  .finish h2 { font-size: clamp(2.375rem, min(1.2rem + 4.4vw, 11svh), 5.5rem); }
+  .finish p { margin-top: 1rem; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); font-weight: 500; color: var(--soft); }
+
+  /* ---- where you are ---- */
+  .rail { position: absolute; z-index: 2; inset: 0 0 0 auto; width: 0; }
+  .rail ul { position: sticky; top: calc(var(--sl-nav-height) + var(--view) / 2); transform: translateY(-50%); display: grid; gap: 0.15rem; width: max-content; margin-left: -2.9rem; }
+  .rail a { position: relative; display: grid; place-items: center; width: 2rem; height: 1.75rem; text-decoration: none; }
+  .rail a::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--ink); opacity: 0.45; transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease; }
+  .rail a[aria-current]::before { background: var(--mk-orange); opacity: 1; transform: scale(1.75); }
+  .rail a:hover::before { opacity: 1; }
+  .rail span { position: absolute; right: 2.1rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; font-size: 0.8125rem; font-weight: 600; color: #122036; background: #fffaf0; opacity: 0; transform: translateX(4px); transition: opacity 0.15s ease, transform 0.15s ease; pointer-events: none; }
+  .rail a:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
+
+  @media (max-width: 56rem), (max-aspect-ratio: 4/5) {
+    .rail { display: none; }
+    .stop { height: 130svh; align-items: flex-end; padding-bottom: 8svh; }
+    .words { max-width: 34rem; }
+    .view > :is(.poster, canvas) { mask-image: linear-gradient(0deg, rgb(0 0 0 / var(--fade)) 38%, rgb(0 0 0 / calc(0.2 + 0.8 * var(--fade))) 50%, #000 64%); }
+    .start p br { display: none; }
+  }
+  @media (max-width: 30rem) { .actions { width: 100%; display: grid; } .labels span { font-size: 0.75rem; padding: 0.22rem 0.55rem; } }
+</style>

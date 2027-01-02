@@ -36,7 +36,8 @@ if (product && !longTitle && id.includes('/') && !d.title.includes(product.name)
 // Geyserite and Vivianite share the picture of their story, Gate has its own.
 const productImage: Record<string, string> = {gate: '/images/gate/og-image.png', geyserite: '/blog/geyserite/preview.jpeg', vivianite: '/blog/vivianite/preview.jpeg'}
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
-const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
+// The drafts of the home page (src/pages/design) are only there to be looked at.
+const noindex = /^changelog\/20\d\d-/.test(id) || id === '404' || id.startsWith('design/')
 
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}

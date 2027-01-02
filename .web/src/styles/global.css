@@ -587,7 +587,7 @@ header.header { view-transition-name: mk-header; }
 .mk-posts .rss {
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .node, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .socials a, .mk-tree a, .mk-dlb):hover,
+:is(.sl-markdown-content, .mk-site-footer, starlight-toc, mobile-starlight-toc) a:not(.sl-link-button, .btn, .node, .card, .cta, .t-cta, .lead-post, .row, .changelog-rss-link, .changelog-minimal-link, .socials a, .mk-tree a, .mk-dlb, .home-page a):hover,
 .mk-home :is(.hero-video figcaption a, .tag a, .sec-head a):hover,
 .mk-posts .rss:hover {
   color: var(--mk-orange-text) !important;

@@ -58,3 +58,9 @@ The marks belong to their owners.
 The Linux, Alpine Linux, Apple and Docker marks on the Geyserite and Vivianite pages
 (`public/images/logos/*.svg`) are from [Simple Icons](https://simpleicons.org)
 (CC0 1.0). The marks belong to their owners.
+
+## Archivo
+
+The headlines of the home page drafts A and C use [Archivo](https://github.com/Omnibus-Type/Archivo), cut down to one
+weight and the letters of English (`src/home/fonts/archivo-{expanded,black}.woff2`), under the SIL Open Font License 1.1,
+Copyright 2020 The Archivo Project Authors. Its text is in `src/home/fonts/OFL.txt`.

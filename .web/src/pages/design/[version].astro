@@ -1,0 +1,19 @@
+---
+// Three drafts of the home page to choose from: /design/a, /design/b and /design/c. They are not in the sitemap and not
+// indexed (astro.config.mjs, components/Head.astro).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import Bold from '../../components/home/Bold.astro'
+import Live from '../../components/home/Live.astro'
+import World from '../../components/home/World.astro'
+import {description} from '../../shared'
+
+export const getStaticPaths = () => ['a', 'b', 'c'].map((version) => ({params: {version}}))
+const {version} = Astro.params
+const title = `Draft ${version!.toUpperCase()} of the home page | Minekube`
+---
+
+<StarlightPage frontmatter={{title: 'Minekube', description, template: 'splash', tableOfContents: false, editUrl: false, head: [{tag: 'title', content: title}]}} hasSidebar={false} sidebar={[]}>
+  {version === 'a' && <World />}
+  {version === 'b' && <Live />}
+  {version === 'c' && <Bold />}
+</StarlightPage>
