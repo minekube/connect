@@ -17,9 +17,11 @@ export const landing: Landing = {
     secondary: {text: 'Read the docs', link: '/gate/overview'},
   },
   news: {title: 'Every Minecraft version, built into Gate', link: '/blog/vivianite'},
-  picture: {
-    dark: '/images/gate/portal-dark.svg', light: '/images/gate/portal-light.svg', width: 420, height: 340,
-    alt: 'A portal of blocks in a stone gate. A blue and a purple player stand on both sides of it.',
+  film: {
+    src: '/films/gate.mp4',
+    poster: '/films/gate',
+    label: 'Play video: what Gate does',
+    alt: 'A portal of blocks on a stone island. Glowing paths lead from it to four smaller islands with players, each a server behind Gate.',
   },
   start: {
     id: 'get-started-in-minutes',
