@@ -45,7 +45,8 @@ const one = async (job: Job) => {
 }
 
 // the loops on the home page: every frame is drawn and saved, then they become one video without sound, and a picture of its start
-const fps = 30, seconds = 6
+// 60 frames a second: Chrome slows the whole page down to the rate of a video that plays
+const fps = 60, seconds = 6
 const loops = [
   {name: 'connect', ground: '14255c', width: 1280, height: 1000}, {name: 'geyserite', ground: 'ffd25e', width: 960, height: 1040}, {name: 'vivianite', ground: '0f4a4c', width: 960, height: 1040},
   {name: 'gate', ground: '3a1f78', width: 1280, height: 1000}, {name: 'cloud', ground: '8fd0fb', width: 1760, height: 760},
@@ -57,7 +58,7 @@ await Promise.all(loops.map(async (l) => {
   tab.on('pageerror', (e) => console.error(l.name, e.message))
   await tab.goto(`http://127.0.0.1:${server.port}/?scene=tile&name=${l.name}&ground=${l.ground}`)
   await tab.waitForFunction('window.done', null, {timeout: 60_000})
-  const video = Bun.spawn(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-threads', '2', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', `${out}.mp4`], {stdin: 'pipe'})
+  const video = Bun.spawn(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-threads', '2', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', `${out}.mp4`], {stdin: 'pipe'})
   for (let i = 0; i < fps * seconds; i++) {
     await tab.evaluate((t) => (window as any).at(t), i / fps)
     const shot = await tab.screenshot({type: 'jpeg', quality: 97})

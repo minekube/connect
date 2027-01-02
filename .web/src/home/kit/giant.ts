@@ -1,4 +1,4 @@
-// The big group of draft C: the mascot and its friends, larger than life. They look at the pointer and hop.
+// The big group on the home page: the mascot and its friends, larger than life. They look at the pointer and hop.
 import {Group, Mesh, PlaneGeometry, ShadowMaterial} from 'three'
 import {Mascot, type Colour, type Kind} from './cast'
 import {Stage} from './stage'

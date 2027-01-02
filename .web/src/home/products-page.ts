@@ -1,4 +1,4 @@
-// Connects the page of draft A with its world: loads it after the page is there, moves the camera with the scroll position,
+// Connects the page of all products with its world: loads it after the page is there, moves the camera with the scroll position,
 // turns day into night with the theme, and rests while nobody looks.
 import type {World} from './kit/world'
 

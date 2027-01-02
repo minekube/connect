@@ -61,6 +61,6 @@ The Linux, Alpine Linux, Apple and Docker marks on the Geyserite and Vivianite p
 
 ## Archivo
 
-The headlines of the home page drafts A and C use [Archivo](https://github.com/Omnibus-Type/Archivo), cut down to one
-weight and the letters of English (`src/home/fonts/archivo-{expanded,black}.woff2`), under the SIL Open Font License 1.1,
+The headlines of the home page and the landings of the products use [Archivo](https://github.com/Omnibus-Type/Archivo), cut down
+to one weight and the letters of English (`src/home/fonts/archivo-black.woff2`), under the SIL Open Font License 1.1,
 Copyright 2020 The Archivo Project Authors. Its text is in `src/home/fonts/OFL.txt`.

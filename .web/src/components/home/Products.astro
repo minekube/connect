@@ -1,7 +1,7 @@
 ---
 // All products (/products): a trip through a living voxel world. The picture stays on the screen while the text scrolls, and
 // the camera flies from product to product: the tunnel of Connect, the bridge of Geyserite, the crystals of Vivianite, the
-// portal of Gate and the cloud. src/home/world-page.ts moves it; without WebGL the picture of the start stays. Below it is
+// portal of Gate and the cloud. src/home/products-page.ts moves it; without WebGL the picture of the start stays. Below it is
 // the plain list (content/docs/products.mdx), for who wants to go straight to a product.
 import './base.css'
 import {icon} from '../../icons'
@@ -85,7 +85,7 @@ const stops = [
 </div>
 
 <script>
-  import {start} from '../../home/world-page'
+  import {start} from '../../home/products-page'
   start(document.querySelector('.hw')!)
 </script>
 

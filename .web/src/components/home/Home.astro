@@ -2,7 +2,7 @@
 // The home page (/): a poster. Orange from edge to edge, type as wide as the page and one big group of mascots that looks at
 // the pointer. Below it a grid with a small world in motion for each product, in strong colours that stay the same by day and
 // by night, then the three steps with the film about Connect, what is open source, and where to start. The worlds are videos
-// drawn with the same mascots (scripts/home-art.ts); src/home/bold-page.ts starts them.
+// drawn with the same mascots (scripts/home-art.ts); src/home/home-page.ts starts them.
 // The slot is the tile of Minekube Games, which only the page with its switch on builds (content/docs/index.mdx).
 import './base.css'
 import Film from './Film.astro'
@@ -128,7 +128,7 @@ const connectAnchors = ['features-title', 'how-title', 'discover-title', 'words-
 </div>
 
 <script>
-  import {start} from '../../home/bold-page'
+  import {start} from '../../home/home-page'
   start(document.querySelector('.hb')!)
 </script>
 

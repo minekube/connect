@@ -1,4 +1,4 @@
-// The stage of draft B: the address of a server in letters made of blocks. Players run in and jump up on it.
+// The stage of Connect: the address of a server in letters made of blocks. Players run in and jump up on it.
 import {InstancedMesh, Matrix4, Mesh, Object3D, PlaneGeometry, ShadowMaterial, Vector3} from 'three'
 import type {Show, Tag} from './play'
 import {geometryOf, Mascot, type Colour, type Kind} from './cast'

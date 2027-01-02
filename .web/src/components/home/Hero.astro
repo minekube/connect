@@ -86,6 +86,7 @@ const down = hero.primary.link.startsWith('#')
   .film .top { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); }
   .screen { grid-column: 2; grid-row: 1 / 3; max-width: calc((100svh - 25rem) * 16 / 9); width: 100%; justify-self: end; min-width: min(100%, 30rem); }
   h1 { white-space: pre-line; font-size: clamp(2.5rem, min(0.8rem + 3.5vw, 8.4svh), 6rem); }
+  .of-connect h1 { font-size: clamp(2.125rem, min(4.3vw, 8.4svh), 4.85rem); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-bottom: clamp(0.75rem, 1.8svh, 1.25rem); }
   .brand { padding: 0.38em 0.6em 0.42em; border-radius: 0.4em; font-family: var(--display); font-weight: 900; font-size: clamp(1.0625rem, 0.9rem + 0.4vw, 1.5rem); letter-spacing: -0.02em; line-height: 1; color: #1b0d00; background: var(--mk-orange); }
   .of-geyserite .brand, .of-cloud .brand { color: var(--go-ink); background: var(--go); }
@@ -113,6 +114,9 @@ const down = hero.primary.link.startsWith('#')
   .strip :global(button:hover) { background: var(--chip-hover); } .strip :global(button:active) { transform: scale(0.96); }
   .strip :global(button:has(img)) { padding-left: 0.35rem; } .strip :global(button img) { width: 2.6rem; height: 2.6rem; }
   .strip :global(button.main), .strip :global(button[aria-pressed='true']) { color: var(--go-ink); background: var(--go); } .strip :global(button.main:hover) { background: var(--go-hover); }
+
+  /* low screens: what can be tried out stays above the fold */
+  @media (min-width: 56.01rem) and (max-height: 52rem) { .hero { min-height: calc(100svh - var(--sl-nav-height)); padding-block: 1.25rem 0.75rem; } .stage { min-height: 11.5rem; } .hero h1 { font-size: clamp(2.125rem, min(0.8rem + 3.5vw, 7.2svh), 6rem); } .of-connect h1 { font-size: clamp(2.125rem, min(4.3vw, 7.2svh), 4.85rem); } .acts { margin-top: 1rem; } }
 
   @media (max-width: 56rem) {
     .hero { min-height: 0; padding-top: 1.35rem; }

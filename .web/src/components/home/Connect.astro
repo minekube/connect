@@ -1,7 +1,7 @@
 ---
 // The page of Connect (/connect/): the product at work. The visitor types the name of a server, its address stands there
 // in blocks, and players jump up on it. The same name goes through the whole page: the console, the config of Gate, the
-// last line (src/home/live-page.ts). Then everything a visitor needs to choose Connect: the downloads, the three steps for
+// last line (src/home/connect-page.ts). Then everything a visitor needs to choose Connect: the downloads, the three steps for
 // each platform, who can join, every feature with its guide, where it can run, how players find a server, who uses it and
 // who builds it.
 // The ids of the headings are addresses that others link to; the home page sends the old ones here.
@@ -279,7 +279,7 @@ const trusted = [
 </div>
 
 <script>
-  import {start} from '../../home/live-page'
+  import {start} from '../../home/connect-page'
   start(document.querySelector('.hl')!)
 </script>
 
@@ -293,7 +293,8 @@ const trusted = [
   .ask { position: relative; z-index: 2; display: flex; max-width: 100%; padding: 0.4rem; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px rgb(20 20 30 / 0.1), 0 18px 50px rgb(0 0 0 / 0.16); }
   .ask:focus-within { box-shadow: 0 0 0 3px var(--mk-orange), 0 18px 50px rgb(0 0 0 / 0.16); }
   .field { display: flex; align-items: center; min-width: 0; padding: 0 1.1rem 0 0.9rem; font-family: var(--sl-font-mono); font-size: clamp(1.0625rem, 0.75rem + 0.6vw, 1.375rem); letter-spacing: -0.02em; color: #6a6d78; cursor: text; }
-  .sizer { position: relative; display: inline-grid; min-width: 2ch; }
+  /* a long name scrolls inside its field */
+  .sizer { position: relative; display: inline-grid; grid-template-columns: minmax(0, auto); flex: 0 1 auto; min-width: 2ch; overflow: hidden; } .rest { flex: none; }
   .ghost { visibility: hidden; white-space: pre; font-weight: 600; grid-area: 1 / 1; padding-right: 2px; }
   .sizer input { all: unset; grid-area: 1 / 1; width: 100%; min-width: 0; font: inherit; font-weight: 600; letter-spacing: inherit; text-align: left; color: #b45700; caret-color: #ff9800; }
   .sizer input::selection { background: #ffe0ad; }
@@ -408,6 +409,7 @@ const trusted = [
   .trusted { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 3rem; } .hl > section.trusted { margin-top: clamp(3rem, 5vw, 5rem); } .trusted p { color: var(--soft); } .trusted li a { display: block; padding-block: 0.5rem; } .trusted :global(svg) { display: block; width: auto; height: 2rem; }
   .team :global(.mk-team) { margin-top: clamp(2rem, 4vw, 3.5rem); } .team :global(.member) { border-radius: var(--round); }
 
+  @media (min-width: 40.01rem) and (max-width: 75rem) { .field { padding: 0 0.75rem 0 0.7rem; font-size: clamp(0.9375rem, 1.55vw, 1.125rem); } .ask .go { padding-inline: 1rem; font-size: 1rem; } }
   @media (max-width: 75rem) { .get ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 62rem) {
     .setup, .grow, .pair, .found, .watch { grid-template-columns: minmax(0, 1fr); } .quotes { columns: 2; } .can ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .can .attacks { grid-column: 1 / -1; }
