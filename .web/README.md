@@ -164,6 +164,21 @@ When a page moves, add its old path to `moved.mjs` and a line to `scripts/fixtur
 `node scripts/check-old-urls.mjs live` against the real addresses. Links in the content that still use an old address are
 rewritten during the build.
 
+### The server list
+
+`/servers/` shows the servers on Connect, and `/servers/<name>` one of them. The pages are built like all others
+(`src/content/docs/servers/`), and the Worker fills in the servers (`servers/`). The list is a public API of the
+dashboard, `https://app.minekube.com/api/servers`; each data center keeps it for a minute, and for an hour when the API
+does not answer. When the API answers 404, the list is switched off, and `/servers/` leads to the page about the Browser Hub.
+
+To see the pages with made-up servers, without the API:
+
+```sh
+$ bun run build && bun run preview:servers
+```
+
+Then open http://localhost:8794/servers/.
+
 ### The move to minekube.com
 
 Three things decide who answers what: the Worker that is deployed, the routes in the Cloudflare dashboard, and the

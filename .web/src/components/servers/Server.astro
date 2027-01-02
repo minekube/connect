@@ -1,0 +1,30 @@
+---
+// The page of one server (/servers/<name>). The Worker fills in the %words% (servers/worker.mjs).
+import '../home/base.css'
+import './servers.css'
+import Join from './Join.astro'
+import font from '../../home/fonts/archivo-black.woff2?url'
+
+const report = `mailto:support@minekube.com?subject=${encodeURIComponent('Report a server: ')}%name%&body=${encodeURIComponent('What is wrong with this server?\n\n')}`
+---
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<div class="home-page servers one not-content">
+  <section class="who" aria-labelledby="_top">
+    <p class="back"><a href="/servers/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>All servers</a></p>
+    <Fragment set:html="%icon%" />
+    <h1 id="_top">%name%</h1>
+    <p class="stats"><Fragment set:html="%playing%" /><span>%editions%</span></p>
+    <p class="motd" set:html="%motd%" />
+  </section>
+  <section class="how" id="join" aria-labelledby="how">
+    <h2 id="how">Join</h2>
+    <Join filled />
+  </section>
+  <p class="foot">This server is run by its owner, not by Minekube. Something wrong with it? <a href={report}>Report this server</a></p>
+</div>
+
+<script>
+  import {one} from '../../servers/page'
+  one(document.querySelector('.servers')!)
+</script>

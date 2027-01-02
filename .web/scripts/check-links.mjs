@@ -19,6 +19,8 @@ const titles = new Map()
 const pages = new Map()
 for (const file of assets) {
   if (!file.endsWith('.html')) continue
+  // no pages of their own: the Worker answers with them for the servers (servers/worker.mjs, scripts/servers.test.mjs)
+  if (['/servers/server.html', '/servers/offline.html'].includes(file)) continue
   const ids = new Set()
   const links = new Set()
   const base = new URL(file.replace(/\/index\.html$/, '/').replace(/\.html$/, ''), origin)

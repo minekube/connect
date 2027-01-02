@@ -335,8 +335,8 @@ https://www.minekube.com/discord 302 https://discord.com/invite/6vMDqWE
 https://www.minekube.com/discord/ 302 https://discord.com/invite/6vMDqWE
 https://minekube.dev/discord 302 https://discord.com/invite/6vMDqWE
 https://minekube.dev/discord/ 302 https://discord.com/invite/6vMDqWE
-https://connect.minekube.com/browser 302 https://minekube.com/connect/advertising#browser-hub
-https://connect.minekube.com/browser/some-server 302 https://minekube.com/connect/advertising#browser-hub
+https://connect.minekube.com/browser 302 https://minekube.com/servers/
+https://connect.minekube.com/browser/some-server 302 https://minekube.com/servers/
 https://connect.minekube.com/credits 301 https://minekube.com/blog/minekube-and-akua
 https://connect.minekube.com/guide/games 301 https://minekube.com/cloud/
 https://connect.minekube.com/guide/games/ 301 https://minekube.com/cloud/
@@ -359,7 +359,7 @@ https://connect.minekube.com/blog 301 https://minekube.com/blog/
 https://connect.minekube.com/plans/ 301 https://minekube.com/plans
 https://connect.minekube.com/changelog/?product=geyserite 301 https://minekube.com/changelog/?product=geyserite
 https://connect.minekube.com/guide/quick-start?utm_source=plugin&a=1 301 https://minekube.com/connect/quick-start?utm_source=plugin&a=1
-https://connect.minekube.com/browser?x=1 302 https://minekube.com/connect/advertising?x=1#browser-hub
+https://connect.minekube.com/browser?x=1 302 https://minekube.com/servers/?x=1
 
 # Addresses that were never there stay a 404 and redirect nowhere
 https://connect.minekube.com/no-such-page 404
@@ -690,7 +690,7 @@ https://minekube.com/vivianite/gate 200
 https://minekube.com/blog/geyserite 200
 https://minekube.com/docs 301 https://minekube.com/products
 https://minekube.com/pricing 301 https://minekube.com/plans
-https://minekube.com/browser 302 https://minekube.com/connect/advertising#browser-hub
+https://minekube.com/browser 302 https://minekube.com/servers/
 
 # The other names of the site
 https://www.minekube.com/ 301 https://minekube.com/

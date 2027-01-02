@@ -1,0 +1,20 @@
+---
+# The page of one server. The Worker fills in the %words% (servers/worker.mjs).
+title: "%name%"
+description: "%about%"
+imageUrl: "%image%"
+template: splash
+tableOfContents: false
+editUrl: false
+prev: false
+next: false
+head:
+  - tag: title
+    content: "%name% | Minecraft server on Minekube"
+  - tag: meta
+    attrs: {name: twitter:card, content: summary}
+---
+
+import Server from "../../../components/servers/Server.astro"
+
+<Server />

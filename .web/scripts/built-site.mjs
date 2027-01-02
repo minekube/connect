@@ -50,8 +50,11 @@ function redirect(location) {
   return new Response(null, { status: 307, headers: { location } })
 }
 
+// The checks ask nobody: to them the list of servers is empty.
+const SERVERS_API = 'data:application/json,{"servers":[]}'
+
 /** The answer to a request for `url` in a stage of the move (worker.config.mjs); a file's path is in its x-asset-path header. */
 export async function route(url, stage = 'redirect') {
   const request = new Request(url, { method: 'HEAD', redirect: 'manual' })
-  return isWorkerFirst(new URL(url).pathname) ? worker.fetch(request, { ...vars, ASSETS, OLD_HOSTS: stage }) : ASSETS.fetch(request)
+  return isWorkerFirst(new URL(url).pathname) ? worker.fetch(request, { ...vars, SERVERS_API, ASSETS, OLD_HOSTS: stage }) : ASSETS.fetch(request)
 }

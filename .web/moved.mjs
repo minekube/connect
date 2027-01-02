@@ -122,7 +122,7 @@ const moved = new Map(Object.entries({...pages, ...guide, ...others}))
 export function movedPath(path) {
   const to = moved.get(path)
   if (to) return to
-  if (/^\/browser(\/|$)/.test(path)) return '/connect/advertising#browser-hub'
+  if (/^\/browser(\/|$)/.test(path)) return '/servers/'
   return path.startsWith('/guide/') ? path.replace('/guide/', '/connect/') : undefined
 }
 

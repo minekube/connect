@@ -1,0 +1,62 @@
+---
+// The list of servers (/servers/). The Worker fills in the %words% and the rows (servers/worker.mjs, servers/html.mjs), so the
+// search and the pages work without a script.
+import '../home/base.css'
+import './servers.css'
+import Join from './Join.astro'
+import {icon} from '../../icons'
+import blue from '../../home/art/hero-cyan.webp'
+import coral from '../../home/art/cube-coral.webp'
+import green from '../../home/art/cube-green.webp'
+import pink from '../../home/art/cube-pink.webp'
+import purple from '../../home/art/cube-purple.webp'
+import yellow from '../../home/art/cube-yellow.webp'
+import font from '../../home/fonts/archivo-black.woff2?url'
+
+const arrow = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('arrow')}</svg>`
+const queue = [green, yellow, pink, blue, purple, coral]
+---
+
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<div class="home-page servers not-content">
+  <section class="top" aria-labelledby="_top">
+    <div>
+      <h1 id="_top"><span>Pick a server.</span> <span>Press Join.</span></h1>
+      <form action="/servers/" role="search">
+        <label class="sr" for="q">Search by name or message</label>
+        <input id="q" name="q" type="search" value="%query%" placeholder="Search by name or message" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <button class="go">Search</button>
+      </form>
+    </div>
+    <div class="queue" aria-hidden="true">{queue.map((m) => <img src={m.src} width="420" height="420" alt="" decoding="async" />)}</div>
+  </section>
+
+  <section class="list" aria-label="Servers">
+    <p class="state"><span role="status">%state%</span> <Fragment set:html="%clear%" /><Fragment set:html="%note%" /></p>
+    <ul class="rows" set:html="%rows%" />
+    <Fragment set:html="%pages%" />
+  </section>
+
+  <section class="end" aria-labelledby="yours">
+    <h2 id="yours">Your server here?</h2>
+    <p>Put it online with Connect. It is in this list while it is online, for free. With the <a href="/plans">Plus plan</a> you can take it off the list.</p>
+    <div class="actions">
+      <a class="go" href="/connect/quick-start">Put your server online<Fragment set:html={arrow} /></a>
+      <a class="way" href="/connect/advertising#server-list">How the list works</a>
+    </div>
+  </section>
+
+  <dialog class="sheet" aria-labelledby="sheet-title">
+    <header>
+      <span class="sheet-icon"></span>
+      <h2 id="sheet-title"></h2>
+      <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    </header>
+    <Join />
+  </dialog>
+</div>
+
+<script>
+  import {list} from '../../servers/page'
+  list(document.querySelector('.servers')!)
+</script>

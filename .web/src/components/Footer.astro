@@ -30,7 +30,7 @@ const socials = [
   {night && <NightFooter />}
   <div class="bar">
     <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
-    {!night && <><span class="links">{gamesOn() ? <a href="/philosophy">How we build Minekube</a> : <a href="/products">Products</a>}<a href="/team">Team</a></span>
+    {!night && <><span class="links">{gamesOn() ? <a href="/philosophy">How we build Minekube</a> : <a href="/products">Products</a>}<a href="/servers/">Servers</a><a href="/team">Team</a></span>
     <ul class="socials">
       {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}
     </ul></>}

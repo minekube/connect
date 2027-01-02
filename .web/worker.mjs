@@ -1,5 +1,6 @@
 import { gamesOn, withoutGames } from './games-switch.mjs';
 import { movedPath, oldHosts, siteOrigin } from './moved.mjs';
+import { handleServers } from './servers/worker.mjs';
 import { normalizePagesResponse } from './worker-response.mjs';
 
 const discord = 'https://discord.com/invite/6vMDqWE';
@@ -124,7 +125,7 @@ const notFound = async (request, env) => {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // Public Bedrock verifier metadata is proxied to the Connect watch so the
@@ -165,6 +166,10 @@ export default {
     // pages to connect.minekube.com, and the two would send them back and forth
     const serves = host === 'connect.minekube.com' && !['try', 'redirect'].includes(env.OLD_HOSTS);
     const origin = host && !serves ? siteOrigin : '';
+    if (!origin && /^\/servers(\/|$)/.test(url.pathname)) {
+      const response = await handleServers(request, env, ctx);
+      if (response) return normalizePagesResponse(response);
+    }
     if (!gamesOn(env.MINEKUBE_GAMES)) {
       const instead = withoutGames(path);
       if (instead) return redirectWithoutGames(request, env, origin, instead, url.search);
@@ -178,8 +183,8 @@ export default {
         : notFound(request, env);
     };
     if (isFile ? path !== url.pathname && !host : origin || path !== url.pathname) {
-      // Interim until minekube/website#116 routes /browser to the directory: not a permanent move. Nor is one from an
-      // address of Minekube Games while that is off.
+      // Not a permanent move: /browser was announced as an address of its own. Nor is one from an address of Minekube Games
+      // while that is off.
       const interim = gamesOn(env.MINEKUBE_GAMES) ? /^\/browser(\/|$)/ : /^\/(browser|(guide\/)?games)(\/|$)/;
       return redirectTo(interim.test(url.pathname) ? 302 : 301);
     }

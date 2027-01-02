@@ -1,0 +1,70 @@
+---
+// Every way into one server. Without a script all of it is on the page, one part below the other; the script makes tabs of
+// the parts, copies the address and remembers the launcher (src/servers/page.ts). In the list the script fills in the
+// server, on the page of a server the Worker does (`filled`, servers/worker.mjs).
+import {bedrockPort} from '../../../servers/join.mjs'
+import {icon} from '../../icons'
+
+const {filled = false} = Astro.props
+const fill = (word: string) => (filled ? `%${word}%` : undefined)
+const launchers = [
+  {id: 'lunar', name: 'Lunar Client', text: 'Starts the game and joins the server.', action: 'Open and join'},
+  {id: 'prism', name: 'Prism Launcher', text: 'Adds an instance for this server. Press Launch and you are in. Needs version 11 or newer.', action: 'Add instance'},
+  {id: 'modrinth', name: 'Modrinth App', text: 'Download the file and open it. The server is then in your list under Multiplayer.', action: 'Download'},
+] as const
+const parts = [{id: 'java', text: 'PC'}, {id: 'bedrock', text: 'Phone and Bedrock'}, {id: 'console', text: 'Console'}]
+const copy = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon('copy')}</svg>`
+---
+
+<div class="join" data-name={fill('name')} data-editions={fill('plays')}>
+  <div class="tabs" role="tablist" aria-label="Where do you play?" hidden>
+    {parts.map((p) => <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`part-${p.id}`}>{p.text}</button>)}
+  </div>
+
+  <section id="part-java" data-part="java">
+    <h3>Java Edition on a PC</h3>
+    <p class="java-only">Phones and consoles can't join this server, because it is for Java Edition only.</p>
+    <div class="copy">
+      <code data-address>{fill('address')}</code>
+      <button type="button" class="go" data-copy={filled ? '%address%' : ''} hidden><Fragment set:html={copy} /><span>Copy address</span></button>
+    </div>
+    <p class="hint">Works with every launcher. In Minecraft: Multiplayer, Add Server, paste the address.</p>
+    <p class="on-phone">On your PC this page can also open Lunar Client and Prism Launcher.</p>
+    <h4 class="launchers-title">Or open it in your launcher</h4>
+    <ul class="launchers">
+      {launchers.map((l) => (
+        <li data-launcher={l.id}>
+          <div><strong>{l.name}</strong><span>{l.text}</span></div>
+          <a class="way" href={fill(l.id)} data-link={l.id} data-name={l.name} data-astro-prefetch="false">{l.action}<span class="sr"> with {l.name}</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="part-bedrock" data-part="bedrock">
+    <h3>Bedrock Edition on a phone, tablet or Windows</h3>
+    <div class="both">
+      <a class="go" href={fill('bedrock')} data-link="bedrock" data-name="Minecraft" data-astro-prefetch="false">Join in Minecraft</a>
+      <a class="way" href={fill('add')} data-link="add" data-name="Minecraft" data-astro-prefetch="false">Add to my servers</a>
+    </div>
+    <p class="hint">The buttons open Minecraft on this device. You need to be signed in there with your Microsoft account.</p>
+    <h4>Or type it in yourself</h4>
+    <div class="copy">
+      <code data-address>{fill('address')}</code>
+      <button type="button" class="way" data-copy={filled ? '%address%' : ''} hidden><Fragment set:html={copy} /><span>Copy address</span></button>
+    </div>
+    <p class="hint">In Minecraft: Play, Servers, Add Server. The port is {bedrockPort}, which is already filled in.</p>
+  </section>
+
+  <section id="part-console" data-part="console">
+    <h3>Xbox, PlayStation and Switch</h3>
+    <p>Minecraft on a console has no field for the address of a server, and no website can open one there.</p>
+    <p>Some players get in with an app or a DNS setting from the community. The Geyser project <a href="https://geysermc.org/wiki/geyser/using-geyser-with-consoles/">lists these ways</a>. Use this address and the port {bedrockPort}:</p>
+    <div class="copy">
+      <code data-address>{fill('address')}</code>
+      <button type="button" class="way" data-copy={filled ? '%address%' : ''} hidden><Fragment set:html={copy} /><span>Copy address</span></button>
+    </div>
+  </section>
+
+  <p class="opened" role="status"></p>
+</div>

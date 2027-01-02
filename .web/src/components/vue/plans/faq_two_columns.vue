@@ -34,8 +34,8 @@ const faqs = [
   },
   {
     id: 2,
-    question: "What does 'Prevent Browser Endpoint Listing' mean?",
-    answer: "This option controls whether the endpoint should be listed on the Browser for advertising purposes. Enabling this option could reduce the visibility of the endpoint to potential players."
+    question: "What does 'Hide From Server Lists' mean?",
+    answer: "Every endpoint that is online is in the public list at minekube.com/servers and in the in-game Browser Hub. With this option your endpoints are in neither. Players can still join them by their address."
   },
   {
     id: 3,
