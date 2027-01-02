@@ -7,11 +7,11 @@ import {join} from 'node:path'
 import {afterEach, test} from 'node:test'
 import {escape, motdHtml, readable} from '../servers/html.mjs'
 import {addressOf, linksOf} from '../servers/join.mjs'
-import {inOrder} from '../servers/worker.mjs'
+import {inOrder, versionFor} from '../servers/worker.mjs'
 import worker from '../worker.mjs'
 
 const icon = 'a'.repeat(64)
-const server = (name, more = {}) => ({name, motd: [{text: `Hello from ${name}`}], icon: null, players: 0, version: '1.21.4', bedrock: true, ...more})
+const server = (name, more = {}) => ({name, motd: [{text: `Hello from ${name}`}], icon: null, players: 0, version: '1.21.4', allowsBedrock: true, ...more})
 const templates = {
   '/servers/': '<a>%query%</a><p>%state%</p>%clear%%note%<ul>%rows%</ul>%pages%',
   '/servers/server': '<title>%name%</title><meta content="%about%"><img src="%image%">%icon%%motd%%playing%%editions%<div data-name="%name%" data-editions="%plays%"><code>%address%</code><a href="%lunar%"></a><a href="%prism%"></a><a href="%modrinth%"></a><a href="%bedrock%"></a><a href="%add%"></a>',
@@ -53,18 +53,23 @@ test('what strangers write can not become HTML or a link of its own', async () =
 })
 
 test('a name that is no name of an endpoint is not listed', async () => {
-  const {ask} = world([server('good-one'), server('../bad'), server('a b'), server('x".y'), server('Upper')])
+  const {ask} = world([server('good-one'), server('../bad'), server('a b'), server('x".y'), server('.hidden'), server('dot.'), server('Upper'), server('a_b.c-d')])
   const html = await (await ask('/servers/')).text()
-  assert.deepEqual([...html.matchAll(/data-join="([^"]*)"/g)].map((m) => m[1]).sort(), ['good-one', 'upper'])
+  assert.deepEqual([...html.matchAll(/data-join="([^"]*)"/g)].map((m) => m[1]).sort(), ['a_b.c-d', 'good-one', 'upper'])
+  // Connect lets names with a dot or an underscore in, so they have all the rest as well
+  const page = await ask('/servers/a_b.c-d')
+  assert.equal(page.status, 200)
+  assert.match(await page.text(), /a_b\.c-d\.play\.minekube\.net/)
+  assert.equal((await ask('/servers/a_b.c-d/a_b.c-d.zip')).status, 200)
 })
 
 test('the page of a server says what there is to say, and nothing else', async () => {
-  const {ask} = world([server('moon', {players: 1, icon, secret: 'owner@example.com'}), server('java-only', {bedrock: false, version: null, motd: [{text: 'A Minecraft Server'}]})])
+  const {ask} = world([server('moon', {players: 1, icon, secret: 'owner@example.com'}), server('java-only', {allowsBedrock: false, version: null, motd: [{text: 'A Minecraft Server'}]})])
   const response = await ask('/servers/moon'), html = await response.text()
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('etag'), null)
   assert.equal(response.headers.get('x-robots-tag'), null)
-  for (const part of ['<title>moon</title>', 'Hello from moon - Join moon on Minecraft Java and Bedrock Edition.', '1 playing', 'Java 1.21.4 and Bedrock', 'data-editions="java bedrock"', `servers/icons/${icon}.png`, 'moon.play.minekube.net']) assert.ok(html.includes(part), part)
+  for (const part of ['<title>moon</title>', 'Hello from moon - Join moon on Minecraft.', '1 playing', 'Java 1.21.4', 'data-editions="java bedrock"', `servers/icons/${icon}.png`, 'moon.play.minekube.net']) assert.ok(html.includes(part), part)
   assert.ok(!html.includes('owner@example.com') && !/%[a-z]+%/.test(html))
   const plain = await ask('/servers/java-only')
   assert.equal(plain.headers.get('x-robots-tag'), 'noindex')
@@ -77,7 +82,7 @@ test('unknown, hidden and offline servers look the same', async () => {
   assert.equal(response.status, 404)
   assert.match(await response.text(), /sun is not online/)
   // files of the site and odd paths are not the business of the list
-  for (const path of ['/servers/moon/other.zip', '/servers/moon/moon.zip/x', '/servers/a.b', '/servers/%3Cb%3E']) assert.match(await (await ask(path)).text(), /no such page/)
+  for (const path of ['/servers/moon/other.zip', '/servers/moon/moon.zip/x', '/servers/nothing.png', '/servers/%3Cb%3E']) assert.match(await (await ask(path)).text(), /no such page/)
   assert.equal((await ask('/servers/MOON')).headers.get('location'), '/servers/moon')
 })
 
@@ -107,21 +112,54 @@ test('the order does not reward many players, and plain servers come last', () =
 
 test('the dashboard is asked once a minute at most, and not needed for an hour', async (t) => {
   t.mock.timers.enable({apis: ['Date'], now: 1_000_000})
+  const error = t.mock.method(console, 'error', () => {})
   const state = world([server('moon')]), {ask} = state
   for (let i = 0; i < 5; i++) await ask(i % 2 ? '/servers/' : '/servers/moon')
   assert.equal(state.asked, 1)
-  t.mock.timers.tick(61_000)
+  // it is down: whoever comes gets the old list, and only one in 30 seconds asks
   state.answer = () => new Response(null, {status: 500})
-  const error = t.mock.method(console, 'error', () => {})
-  assert.equal((await ask('/servers/moon')).status, 200)
-  assert.equal((await ask('/servers/moon')).status, 200)
-  assert.ok(error.mock.callCount() > 0)
-  t.mock.timers.tick(600_000)
-  assert.equal((await ask('/servers/moon')).status, 200)
+  for (const [wait, asked] of [[61_000, 2], [1_000, 2], [28_000, 2], [2_000, 3], [600_000, 4], [1_000, 4]]) {
+    t.mock.timers.tick(wait)
+    assert.equal((await ask('/servers/moon')).status, 200)
+    assert.equal(state.asked, asked, `after ${wait} ms`)
+  }
+  assert.equal(error.mock.callCount(), 3)
   // and a server that was taken off is gone for the first one who asks after a while
   state.answer = [server('sun')]
+  t.mock.timers.tick(31_000)
   assert.equal((await ask('/servers/moon')).status, 404)
   assert.equal((await ask('/servers/sun')).status, 200)
+  // after an hour without an answer nobody knows any more
+  state.answer = () => new Response(null, {status: 500})
+  t.mock.timers.tick(3_601_000)
+  assert.equal((await ask('/servers/sun')).status, 503)
+})
+
+test('while the dashboard hangs, only the one who asked waits for it', async (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: 1_000_000})
+  t.mock.method(console, 'error', () => {})
+  const state = world([server('moon')]), {ask} = state
+  await ask('/servers/')
+  t.mock.timers.tick(600_000)
+  let fail
+  globalThis.fetch = () => { state.asked++; return new Promise((_, reject) => { fail = reject }) }
+  const first = ask('/servers/moon')
+  while (!fail) await new Promise((resolve) => setImmediate(resolve))
+  for (let i = 0; i < 5; i++) assert.equal((await ask('/servers/moon')).status, 200)
+  assert.equal(state.asked, 2)
+  fail(new Error('Timeout'))
+  assert.equal((await first).status, 200)
+})
+
+test('without any list, one answer that fails is enough for 30 seconds', async (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: 1_000_000})
+  t.mock.method(console, 'error', () => {})
+  const state = world(() => { throw new TypeError('down') })
+  for (let i = 0; i < 5; i++) assert.equal((await state.ask('/servers/')).status, 503)
+  assert.equal(state.asked, 1)
+  t.mock.timers.tick(31_000)
+  state.answer = [server('moon')]
+  assert.equal((await state.ask('/servers/moon')).status, 200)
 })
 
 test('without an answer the list says so, and a server is not reported as gone', async (t) => {
@@ -144,11 +182,22 @@ test('a list that is switched off leads to the page about the Browser Hub', asyn
   }
 })
 
-test('icons are pictures of our own address, whatever the answer calls them', async () => {
-  const {ask} = world([])
-  const response = await ask(`/servers/icons/${icon}.png`)
-  assert.equal(response.headers.get('content-type'), 'image/png')
-  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+test('icons are pictures of our own address, and only those of the list', async (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: 1_000_000})
+  const state = world([server('moon', {icon})]), {ask} = state
+  for (let i = 0; i < 3; i++) {
+    const response = await ask(`/servers/icons/${icon}.png`)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'image/png')
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  }
+  assert.equal(state.asked, 2)
+  for (let i = 0; i < 5; i++) assert.equal((await ask(`/servers/icons/${String(i).repeat(64)}.png`)).status, 404)
+  assert.equal(state.asked, 2, 'made-up icons are asked for')
+  // a server that was taken off takes its icon with it, also out of the cache
+  state.answer = [server('sun')]
+  t.mock.timers.tick(121_000)
+  assert.equal((await ask(`/servers/icons/${icon}.png`)).status, 404)
   assert.match(await (await ask('/servers/icons/nothing.png')).text(), /no such page|not online/)
 })
 
@@ -180,6 +229,8 @@ test('links and colours', () => {
   assert.equal(new URL(links.prism).searchParams.get('url'), 'https://minekube.com/servers/moon/moon.zip')
   assert.equal(links.bedrock, 'minecraft://connect?serverUrl=moon.play.minekube.net&serverPort=19132')
   assert.equal(decodeURIComponent(links.add), 'minecraft://?addExternalServer=moon|moon.play.minekube.net:19132')
+  for (const [version, pack] of [['1.21.4', '1.21.4'], ['1.7.2-1.20', '1.20'], ['1.8.x', '1.8'], ['1.7.2-26.4.1', '26.4.1']]) assert.equal(versionFor(version), pack)
+  assert.equal(versionFor(null), versionFor('nonsense'))
   assert.equal(readable('#ffffff'), '#ffffff')
   assert.notEqual(readable('#000000'), '#000000')
   assert.equal(readable('blue'), undefined)

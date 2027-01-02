@@ -7,7 +7,7 @@ import {deflateSync} from 'node:zlib'
 import {crc32} from '../../servers/pack.mjs'
 import {icons, type Icon} from './icons.ts'
 
-const [port, apiPort] = [8794, 8795]
+const port = Number(process.env.PORT ?? 8794), apiPort = port + 1
 
 /** 16 by 16 pixels, mirrored, as the 64 by 64 PNG that a server sends. */
 function png({ground, colours, half}: Icon) {
@@ -34,8 +34,8 @@ const picture = (icon?: keyof typeof icons) => {
 }
 type Part = {text: string; color?: string; bold?: boolean}
 const t = (text: string, color?: string, bold?: boolean): Part => ({text, color, bold})
-const server = (name: string, icon: keyof typeof icons | undefined, players: number, version: string | null, bedrock: boolean, ...motd: Part[]) =>
-  ({name, icon: picture(icon), players, version, bedrock, motd})
+const server = (name: string, icon: keyof typeof icons | undefined, players: number, version: string | null, allowsBedrock: boolean, ...motd: Part[]) =>
+  ({name, icon: picture(icon), players, version, allowsBedrock, motd})
 
 // Names of more than 16 characters can't be endpoints, so none of these can be a real server
 const servers = [

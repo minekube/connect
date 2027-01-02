@@ -16,12 +16,18 @@ Every endpoint that is online is in the public list at [minekube.com/servers](/s
 or message, and join with a click from Lunar Client, Prism Launcher, the Modrinth App or Bedrock Edition. Everybody else copies the address.
 
 There is nothing to set up. The list shows what your server already tells every Minecraft client: its icon, its message
-(MOTD) and its version, next to the name of the endpoint and the number of players. It never shows who plays, who owns
-the server or where it runs. A server with a message and an icon of its own comes before one without.
+(MOTD) and its version, next to the name of the endpoint and the number of players. It does not show who plays or who owns
+the server. A server with a message and an icon of its own comes before one without.
 
-The list asks your server for its status every half hour, while somebody reads the list, so a new message takes a while
-to show. A server that has just come online for the first time shows up after a few minutes. Addresses are taken out of
-messages, and servers with offensive words are not shown.
+The list asks your server for its status once an hour, so a new message takes a while to show. Servers with offensive words
+are not shown.
+
+The list does not show the address of your machine. We also take IP addresses, names with a port, and names of common
+dynamic DNS services out of messages, but not every spelling can be found. Your message is public, so don't put anything into
+it that nobody should know.
+
+Bedrock players can join from the list when your server has a recent [Connect plugin](/connect/downloads) and lets them in, see
+[Bedrock](/connect/bedrock).
 
 ### Hide from server lists <Badge type="caution">Plus plan</Badge>
 

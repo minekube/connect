@@ -71,6 +71,7 @@
 .servers .launchers .way { height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; }
 .servers .launchers [data-last] .way { color: var(--go-ink); background: var(--go); box-shadow: none; }
 .servers .launchers [data-last] .way:hover { background: var(--go-hover); }
+.servers .maybe { margin-bottom: 1rem; color: var(--soft); text-wrap: pretty; }
 .servers .both { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .servers .both > * { flex: 1 1 12rem; }
 .servers .opened { margin-top: 1rem; font-size: 0.9375rem; font-weight: 550; }

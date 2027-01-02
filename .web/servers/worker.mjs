@@ -2,7 +2,7 @@
 //
 // The pages are built like all others, with %placeholders% that are filled in here. The data is a public API of the
 // dashboard. Each data center of Cloudflare asks it once a minute at most, and only while somebody looks at the pages. If
-// it doesn't answer, the last list stays for an hour.
+// it doesn't answer, the last list stays for an hour, and nobody waits for it: it is asked again after 30 seconds.
 import {motdHtml, editions, escape, iconHtml, plain, playing, rowHtml} from './html.mjs'
 import {addressOf, linksOf, pageOf} from './join.mjs'
 import {modrinthPack, prismPack} from './pack.mjs'
@@ -11,6 +11,11 @@ const api = 'https://app.minekube.com/api/servers'
 const freshFor = 60_000
 /** After this nobody gets the old list before the new one was asked for, so that a server taken off the list is gone soon. */
 const staleFor = 120_000
+const keepFor = 3_600_000
+/** How long nobody asks again after no answer. */
+const restFor = 30_000
+/** A name of an endpoint as Connect lets it in: letters, digits, - and _, also in parts with dots. */
+const nameOf = /^[a-z0-9][a-z0-9_-]{0,62}(\.[a-z0-9_][a-z0-9_-]{0,62})*$/i
 const perPage = 48
 /** For a server that says no single version: the newest one that Connect lets in (content/docs/guide/supported-versions.md). */
 const newest = '26.4.1'
@@ -19,28 +24,40 @@ const store = () => globalThis.caches?.default
 const keyOf = (url) => `https://servers.invalid/?${encodeURIComponent(url)}`
 
 async function load(url) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(6000), headers: {accept: 'application/json'}})
+  const response = await fetch(url, {signal: AbortSignal.timeout(3000), headers: {accept: 'application/json'}})
   // the list is switched off
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`The server list answered ${response.status}`)
   const {servers} = await response.json()
   // the name is part of addresses and file names here
-  return servers.filter(({name}) => /^[a-z0-9][a-z0-9-]{0,62}$/i.test(name)).map((server) => ({...server, name: server.name.toLowerCase()}))
+  return servers.filter(({name}) => nameOf.test(name)).map((server) => ({...server, name: server.name.toLowerCase()}))
 }
 
 /** The servers, null while the list is switched off, or undefined when nobody knows them. */
 async function serversOf(env, ctx) {
   const url = env.SERVERS_API || api, cache = store(), key = keyOf(url)
+  // {servers, time: when they came, asked: when somebody asked last}
+  const save = (state) => cache?.put(key, Response.json(state, {headers: {'cache-control': 'public, max-age=3600'}}))
+  let known = await cache?.match(key).then((hit) => hit?.json()).catch(() => undefined)
+  const now = Date.now()
+  if (known && now - known.time > keepFor) known = {asked: known.asked}
+  const age = known?.time ? now - known.time : Infinity
+  if (age <= freshFor || now - known?.asked < restFor) return known.servers
   const refresh = async () => {
-    const servers = await load(url)
-    await cache?.put(key, Response.json({servers, time: Date.now()}, {headers: {'cache-control': 'public, max-age=3600'}}))
-    return servers
+    try {
+      const servers = await load(url)
+      await save({servers, time: Date.now(), asked: now})
+      return servers
+    } catch (error) {
+      console.error('[servers]', error instanceof Error ? error.message : error)
+      await save({...known, asked: Date.now()})
+      return known?.servers
+    }
   }
-  const known = await cache?.match(key).then((hit) => hit?.json()).catch(() => undefined)
-  const failed = (error) => console.error('[servers]', error instanceof Error ? error.message : error)
-  const age = known ? Date.now() - known.time : Infinity
-  if (age > staleFor) return refresh().catch((error) => { failed(error); return known?.servers })
-  if (age > freshFor) ctx?.waitUntil(refresh().catch(failed))
+  // whoever comes while one asks gets the list as it is
+  if (known?.time !== undefined) await save({...known, asked: now})
+  if (age > staleFor) return refresh()
+  ctx?.waitUntil(refresh())
   return known.servers
 }
 
@@ -100,20 +117,23 @@ function serverPage(request, env, server) {
   return page(request, env, '/servers/server', {
     name,
     address: escape(addressOf(server.name)),
-    about: escape(`${motd ? `${motd} - ` : ''}Join ${server.name} on Minecraft ${server.bedrock ? 'Java and Bedrock Edition' : 'Java Edition'}.`),
+    about: escape(`${motd ? `${motd} - ` : ''}Join ${server.name} on Minecraft.`),
     icon: iconHtml(server, 128),
     image: server.icon ? `servers/icons/${server.icon}.png` : 'og-image.png',
     motd: motdHtml(server.motd),
     playing: playing(server.players),
     editions: editions(server),
-    plays: server.bedrock ? 'java bedrock' : 'java',
+    plays: server.allowsBedrock ? 'java bedrock' : 'java',
     ...Object.fromEntries(Object.entries(linksOf(server.name, new URL(request.url).origin)).map(([id, link]) => [id, escape(link)])),
   }, {index: ownLook(server)})
 }
 
+/** The newest of its versions, such as 26.4.1 for 1.7.2-26.4.1, and 1.8 for 1.8.x, which the launchers know as well. */
+export const versionFor = (version) => /^\d+(\.\d+){1,2}$/.exec(version?.split('-').at(-1).replace(/\.x$/, '') ?? '')?.[0] ?? newest
+
 async function file(server, type, env) {
   const icon = server.icon && await iconOf(server.icon, env)
-  const data = {name: server.name, ip: addressOf(server.name), version: /^\d+(\.\d+){1,2}$/.test(server.version ?? '') ? server.version : newest, icon: icon?.ok ? new Uint8Array(await icon.arrayBuffer()) : undefined}
+  const data = {name: server.name, ip: addressOf(server.name), version: versionFor(server.version), icon: icon?.ok ? new Uint8Array(await icon.arrayBuffer()) : undefined}
   return new Response(type === 'zip' ? prismPack(data) : modrinthPack(data), {headers: {
     'content-type': type === 'zip' ? 'application/zip' : 'application/x-modrinth-modpack+zip',
     'content-disposition': `attachment; filename="${server.name}.${type}"`,
@@ -122,14 +142,15 @@ async function file(server, type, env) {
   }})
 }
 
+/** The icon of a server on the list. Whoever asks for another one has to be stopped before this. */
 async function iconOf(hash, env, ctx) {
   const url = `${env.SERVERS_API || api}/icons/${hash}`, cache = store(), key = keyOf(url)
   const hit = await cache?.match(key)
   if (hit) return hit
-  const answer = await fetch(url, {signal: AbortSignal.timeout(6000)}).catch(() => undefined)
+  const answer = await fetch(url, {signal: AbortSignal.timeout(3000)}).catch(() => undefined)
   if (!answer?.ok) return new Response(null, {status: 404, headers: {'cache-control': 'no-store'}})
   // only a picture, whatever the answer says it is
-  const icon = new Response(await answer.arrayBuffer(), {headers: {'content-type': 'image/png', 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'"}})
+  const icon = new Response(await answer.arrayBuffer(), {headers: {'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'"}})
   const put = cache?.put(key, icon.clone())
   if (ctx) ctx.waitUntil(put); else await put
   return icon
@@ -141,16 +162,17 @@ export async function handleServers(request, env, ctx) {
   const [name, rest, ...more] = url.pathname.replace(/^\/servers\/?/, '').split('/')
   if (more.length || !['GET', 'HEAD'].includes(request.method)) return undefined
   const picture = name === 'icons' && /^([0-9a-f]{64})\.png$/.exec(rest ?? '')
-  if (picture) return iconOf(picture[1], env, ctx)
-
   const servers = await serversOf(env, ctx)
+  // only what the list shows, so that the icon of a server is gone with it, and nobody can make us ask for others
+  if (picture) return servers?.some(({icon}) => icon === picture[1]) ? iconOf(picture[1], env, ctx) : new Response(null, {status: 404, headers: {'cache-control': 'no-store'}})
   // off: the page about the list in the game is the next best, and nobody keeps the redirect
   if (servers === null) return new Response(null, {status: 302, headers: {location: '/connect/advertising#browser-hub', 'cache-control': 'no-store'}})
   if (!name) return url.pathname === '/servers' ? undefined : listPage(request, env, servers)
 
   const server = servers?.find((one) => one.name === name.toLowerCase())
   if (!server) {
-    if (rest || !/^[a-z0-9-]{1,63}$/i.test(name)) return undefined
+    // a file that is not there is a page that is not there, and no server that is offline
+    if (rest || !nameOf.test(name) || /\.(html|md|txt|xml|png|ico|zip|mrpack)$/i.test(name)) return undefined
     return page(request, env, '/servers/offline', {name: escape(name.toLowerCase())}, {status: servers ? 404 : 503, index: false})
   }
   if (rest === undefined) return name === server.name ? serverPage(request, env, server) : new Response(null, {status: 301, headers: {location: pageOf(server.name)}})

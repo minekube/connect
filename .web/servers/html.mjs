@@ -32,9 +32,9 @@ export const iconHtml = ({name, icon}, size, lazy) => icon
   : `<span class="srv-icon none" aria-hidden="true">${escape([...name][0].toUpperCase())}</span>`
 
 export const playing = (count) => count ? `<span class="on">${count} playing</span>` : '<span>Nobody on yet</span>'
-export const editions = ({version, bedrock}) => `Java${version ? ` ${escape(version)}` : ''}${bedrock ? ' and Bedrock' : ''}`
+export const editions = ({version}) => `Java${version ? ` ${escape(version)}` : ''}`
 
 export const rowHtml = (server, i) => {
   const name = escape(server.name), motd = motdHtml(server.motd)
-  return `<li class="srv">${iconHtml(server, 72, i > 7)}<div class="srv-who"><h2><a href="${pageOf(name)}">${name}</a></h2><p>${playing(server.players)}<span>${editions(server)}</span></p></div>${motd ? `<p class="motd">${motd}</p>` : ''}<a class="go" href="${pageOf(name)}#join" data-join="${name}"${server.bedrock ? ' data-bedrock' : ''}>Join<span class="sr"> ${name}</span></a></li>`
+  return `<li class="srv">${iconHtml(server, 72, i > 7)}<div class="srv-who"><h2><a href="${pageOf(name)}">${name}</a></h2><p>${playing(server.players)}<span>${editions(server)}</span></p></div>${motd ? `<p class="motd">${motd}</p>` : ''}<a class="go" href="${pageOf(name)}#join" data-join="${name}"${server.allowsBedrock ? ' data-bedrock' : ''}>Join<span class="sr"> ${name}</span></a></li>`
 }
