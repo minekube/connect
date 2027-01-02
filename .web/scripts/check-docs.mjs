@@ -475,6 +475,7 @@ assertAll('src/content/docs/changelog/2027-01-02.md', [
   // Every product in the batch links a release that has downloadable assets.
   'gate/releases/tag/v0.90.0',
   'gate/releases/tag/v0.90.1',
+  'gate/releases/tag/v0.91.0',
   'geyserite/releases/tag/v0.5.2',
   'vivianite/releases/tag/v0.1.1',
   'vivianite/releases/tag/v0.1.2',
