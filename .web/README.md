@@ -35,9 +35,8 @@ are reflected live without having to restart the server.
   `gate/` show. `bun run sync:gate <checkout of Gate>` updates them, and the workflow `docs-sync-gate` opens a pull
   request when they changed. Never edit them here.
 - `src/components/` - Starlight overrides (`Header`, `Head`, `PageTitle`,
-  `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the home page (`MinekubeHome.astro`) and the landing pages of
-  the products (`Home.astro` is the one of Connect), changelog shell, blog list, team and the Vue components for
-  plans, positions and the globe (`vue/`).
+  `MarkdownContent`, `Footer`, `Search`, `ThemeSwitch`), the landings (`home/`, see [Landings](#landings)), changelog
+  shell, blog list, team and the Vue components for plans, positions and the globe (`vue/`).
 - `src/plugins/markdown.mjs` - the markdown features kept from the VitePress
   site: `<!--@include: ./file.md-->`, `:::code-group`, `:::details[Title]`,
   `<Badge type="tip|note|caution|danger">` and VitePress-compatible heading ids.
@@ -53,6 +52,21 @@ so search results show production content in every environment.
 
 Asides use Starlight syntax: `:::note`, `:::tip`, `:::caution`, `:::danger`,
 with an optional title in brackets (`:::tip[Title]`).
+
+### Landings
+
+The home page, `/products`, `/connect/`, `/gate/`, `/geyserite/`, `/vivianite/` and `/cloud/` are one family. Their
+components are in `src/components/home/`, and `base.css` there has what they share: type, buttons, colours and spacing.
+The words of Gate, Geyserite and Vivianite are in `src/<product>-landing.ts`, which their `.md` versions read as well.
+
+The 3D scenes are built in code with three.js (`src/home/kit/`, the one of each product in `kit/heroes/`). A page
+shows a picture first and loads its scene when it is idle. The picture comes from the same code, so after a change there
+run `bun scripts/home-art.ts [part of a name]`. It also renders the loops of the home page. `bun scripts/share-images.ts`
+renders the pictures for shared links (`public/share/`). Both need Chrome, and the loops need ffmpeg.
+
+Every page without a sidebar ends with the night footer (`src/components/NightFooter.astro`, `src/home/night.ts`): the
+links of the site and the name in blocks, with guests who wake up when somebody comes near. Docs pages keep the slim bar
+of `Footer.astro`. Its pictures are `letter-*` and `*-asleep` in `src/home/art/`, from `home-art.ts` as well.
 
 ### Docs structure
 

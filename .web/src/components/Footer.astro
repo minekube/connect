@@ -3,16 +3,19 @@ import Default from '@astrojs/starlight/components/Footer.astro'
 import {Icon} from '@astrojs/starlight/components'
 import {discordLink} from '../shared'
 import PageFeedback from './PageFeedback.astro'
+import NightFooter from './NightFooter.astro'
 import {gamesOn} from '../../games-switch.mjs'
 
-// Docs pages keep Starlight's pagination above; every page then ends with one bar
-// styled like the header: copyright left, socials centre, disclaimer right.
+// Docs pages keep Starlight's pagination above, and end with one bar styled like the header: copyright left, socials
+// centre, disclaimer right. On all other pages that bar closes the big footer of NightFooter.astro.
 const {id} = Astro.locals.starlightRoute
 const home = id === '' || id === 'index' || id === 'connect' || id === 'games' || id === 'geyserite' || id === 'vivianite'
 const route = Astro.locals.starlightRoute
 const toc = !!route.toc
 // Starlight's footer (edit link, last updated, pager) only when it has something to show; empty it is a gap
 const meta = toc || !!route.editUrl || !!route.lastUpdated || !!route.pagination.prev || !!route.pagination.next
+// every page without a sidebar ends with the night, the docs with the bar alone
+const night = !route.hasSidebar
 const socials = [
   {label: 'Discord', href: discordLink, icon: 'discord'},
   {label: 'GitHub', href: 'https://github.com/minekube', icon: 'github'},
@@ -23,21 +26,26 @@ const socials = [
 {toc && <PageFeedback class="mk-feedback-inline" />}
 {!home && meta && <Default />}
 <!-- id: the render-blocking marker Head.astro waits for (rel="expect"), so a page paints complete -->
-<footer class="mk-site-footer" id="mk-site-footer">
-  <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
-  <span class="links">{gamesOn() ? <a href="/philosophy">How we build Minekube</a> : <a href="/products">Products</a>}<a href="/team">Team</a></span>
-  <ul class="socials">
-    {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}
-  </ul>
-  <span class="note">Not affiliated with Mojang nor Minecraft</span>
+<footer class:list={['mk-site-footer', {night}]} id="mk-site-footer">
+  {night && <NightFooter />}
+  <div class="bar">
+    <span class="copy">© {new Date().getFullYear()} Minekube and Contributors</span>
+    {!night && <><span class="links">{gamesOn() ? <a href="/philosophy">How we build Minekube</a> : <a href="/products">Products</a>}<a href="/team">Team</a></span>
+    <ul class="socials">
+      {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.1rem" /></a></li>)}
+    </ul></>}
+    <span class="note">Not affiliated with Mojang nor Minecraft</span>
+  </div>
 </footer>
 
 <style>
-  .mk-site-footer {
+  .mk-site-footer { margin-top: 4rem; border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-bg-nav); }
+  .mk-site-footer.night { padding-inline: 0; border: 0; background: #0b1638; }
+  .night .bar { position: relative; z-index: 1; padding: 0.9rem max(clamp(1.25rem, 3.4vw, 4rem), calc((100cqw - 104rem) / 2)); color: #b4c2e6; background: #081029; }
+  .bar {
     /* whole items move to a new line when the column is narrow, never a broken phrase */
     display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; row-gap: 0.5rem;
-    min-height: var(--sl-nav-height); margin-top: 4rem; padding-block: 0.75rem;
-    border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-bg-nav);
+    min-height: var(--sl-nav-height); box-sizing: border-box; padding-block: 0.75rem;
     font-size: 0.875rem; color: var(--sl-color-gray-2);
   }
   .copy, .note, .links a { white-space: nowrap; }
@@ -49,7 +57,7 @@ const socials = [
   .socials a { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.5rem; color: var(--sl-color-gray-3); transition: background-color 0.15s ease, color 0.15s ease; }
   .socials a:hover { background: var(--sl-color-gray-6); color: var(--sl-color-white); }
   @media (max-width: 40rem) {
-    .mk-site-footer { flex-direction: column; text-align: center; gap: 0.6rem; padding-block: 1.25rem; }
+    .bar { flex-direction: column; text-align: center; gap: 0.6rem; padding-block: 1.25rem; }
     .socials { order: -1; }
     .note { margin-left: 0; }
   }

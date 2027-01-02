@@ -21,7 +21,7 @@ for (const tag of route.head) {
   if (tag.tag === 'link' && tag.attrs?.rel === 'canonical') tag.attrs.href = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:url') tag.attrs.content = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && isPost) tag.attrs.content = 'article'
-  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['connect', 'connect/overview', 'games', 'gate', 'geyserite', 'vivianite', 'blog', 'changelog', 'plans', 'team'].includes(id))) tag.attrs.content = 'website'
+  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['connect', 'connect/overview', 'games', 'gate', 'geyserite', 'vivianite', 'blog', 'changelog', 'plans', 'team', 'products', 'cloud'].includes(id))) tag.attrs.content = 'website'
 }
 // The pages of Gate have a longer title for search results than their heading. Links that are shared show it as well.
 const gate = /^gate(\/|$)/.test(id)
@@ -35,15 +35,18 @@ if (product && !longTitle && id.includes('/') && !d.title.includes(product.name)
 }
 // Geyserite and Vivianite share the picture of their story, Gate has its own.
 const productImage: Record<string, string> = {gate: '/images/gate/og-image.png', geyserite: '/blog/geyserite/preview.jpeg', vivianite: '/blog/vivianite/preview.jpeg'}
+// The landings have a picture each, drawn from their scene (scripts/share-images.ts).
+const landings = ['products', 'connect', 'gate', 'geyserite', 'vivianite', 'cloud']
+const landingImage = path === '/' ? '/share/home.png' : landings.includes(id) ? `/share/${id}.png` : undefined
 // Include fragments and the 404 page exist as files but are not pages people should land on from search.
 const noindex = /^changelog\/20\d\d-/.test(id) || id === '404'
 
 const post = id.startsWith('blog/') && d.date ? d : undefined
 const author = typeof d.author === 'string' ? {name: d.author, href: undefined} : {name: d.author?.name ?? 'Minekube', href: d.author?.href}
-const image = new URL(d.imageUrl ?? productImage[product?.id ?? ''] ?? '/og-image.png', site).href
+const image = new URL(d.imageUrl ?? landingImage ?? productImage[product?.id ?? ''] ?? '/og-image.png', site).href
 const description = d.description ?? siteDescription
 const home = path === '/'
-// the landing page of Connect, with the setup video
+// the landing page of Connect
 const connectHome = id === 'connect'
 // a docs page: one of a product's (src/directory.ts)
 const docs = product !== undefined
@@ -114,7 +117,6 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={d.imageAlt ?? d.title} />
 <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-{connectHome && <link rel="preconnect" href="https://i.ytimg.com" crossorigin />}
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 <link rel="alternate" type="text/plain" title="LLM index" href={`${site}/llms.txt`} />
 {!d.draft && isLlmsPage(id) && <link rel="alternate" type="text/markdown" title="Markdown version" href={site + mdPath(id)} />}

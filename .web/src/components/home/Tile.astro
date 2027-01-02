@@ -1,0 +1,62 @@
+---
+// A product on the home page: a small world in motion on its own colour, which leads to the page of the product.
+import {icon} from '../../icons'
+
+interface Props {
+  id: string
+  name: string
+  title: string
+  text: string
+  href: string
+  size: number[]
+  picture: string
+  film: string
+}
+const {id, name, title, text, href, size: [width, height], picture, film} = Astro.props
+---
+
+<a class:list={['tile', id]} href={href}>
+  <img class="scene" src={picture} width={width} height={height} alt="" loading="lazy" decoding="async" />
+  <video class="scene" width={width} height={height} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={film}></video>
+  <div class="words">
+    <p class="name">{name}</p>
+    <h3>{title}</h3>
+    <p>{text}</p>
+  </div>
+  <span class="to" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" set:html={icon('arrow')} /></span>
+</a>
+
+<style>
+  .tile { background: var(--ground); position: relative; isolation: isolate; display: block; grid-column: span 7; height: clamp(30rem, 46vw, 51rem); overflow: hidden; border-radius: clamp(1.25rem, 2.4vw, 2.5rem); text-decoration: none; }
+  .scene { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* the world comes out of the colour of its tile; a mask on a playing video would cost frames */
+  .tile::after { content: ''; position: absolute; z-index: -1; inset: var(--from, 0) 0 auto; height: 12%; background: linear-gradient(var(--ground), transparent); }
+  a.tile, a.tile:hover { color: var(--text); }
+  /* until it plays the picture below it is seen, and without scripts always */
+  video.scene:not([data-on]) { visibility: hidden; }
+  .tile:hover .scene { transform: scale(1.025); }
+  .tile:focus-visible { outline-color: var(--mk-orange); }
+  .words { max-width: clamp(35rem, 30vw, 44rem); padding: clamp(1.4rem, 2.6vw, 2.75rem); }
+  .tile .name { font-family: var(--display); font-weight: 900; font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .tile h3 { font-family: var(--display); font-weight: 900; letter-spacing: -0.035em; word-spacing: 0.1em; margin-top: 0.35em; font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); line-height: 0.94; text-wrap: balance; }
+  .words p:last-child { max-width: 29rem; margin-top: 0.9rem; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.375rem); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
+  .to { position: absolute; right: clamp(1rem, 2vw, 2rem); top: clamp(1rem, 2vw, 2rem); display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.8rem; font-size: 1.25rem; background: color-mix(in srgb, currentColor 14%, transparent); transition: background-color 0.15s ease; }
+  .tile:hover .to { background: color-mix(in srgb, currentColor 26%, transparent); } .tile:hover .to svg { transform: translateX(3px); }
+  .tile.connect { --text: #fff6e8; --ground: #14255c; }
+  .tile.geyserite { grid-column: span 5; --text: #1a0e03; --ground: #ffd25e; }
+  .tile.vivianite { grid-column: span 5; --text: #eafff9; --ground: #0f4a4c; }
+  .tile.gate { --text: #fff6ff; --ground: #3a1f78; }
+  .tile.cloud { grid-column: 1 / -1; height: clamp(24rem, 40vw, 40rem); --text: #0b2340; --ground: #8fd0fb; }
+  .cloud .scene { object-position: 100% 100%; }
+  .cloud .words { max-width: 44%; } .tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 4.2vw, 5.5rem); }
+  .geyserite .words, .vivianite .words { padding-right: 4.5rem; }
+  /* Minekube Games shares the last row with Cloud */
+  .tile.games { --text: #26090a; --ground: #ff8a5c; }
+  :global(.grid:has(.games)) .tile.cloud { grid-column: span 5; height: clamp(30rem, 46vw, 51rem); } :global(.grid:has(.games)) .cloud .words { max-width: none; } :global(.grid:has(.games)) .tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } :global(.grid:has(.games)) .tile.cloud { --from: 37.5%; } :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 62%; }
+  @media (min-width: 40.01rem) and (max-width: 60rem) { .tile.tile.cloud { --from: 30%; height: 66vw; } .cloud .scene { object-position: 100% 100%; top: auto; height: 70%; } .tile.cloud .words { max-width: 36rem; } .tile.tile.cloud h3 { font-size: clamp(2.25rem, 1rem + 3.3vw, 4.75rem); } }
+  @media (max-width: 60rem) { .tile:is(.connect, .gate, .games) { grid-column: 1 / -1; height: 78vw; } .tile:is(.geyserite, .vivianite) { grid-column: span 6; height: 34rem; } :global(.grid:has(.games)) .tile.cloud { grid-column: 1 / -1; height: 78vw; } }
+  @media (max-width: 40rem) {
+    .grid .tile, .tile.tile, :global(.grid:has(.games)) .tile.cloud { grid-column: auto; height: 31rem; }
+    .tile.tile.cloud, :global(.grid:has(.games)) .tile.cloud { --from: 33.5%; } .cloud .scene, :global(.grid:has(.games)) .cloud .scene { object-position: 72% 100%; top: auto; height: 66%; } .cloud .words { max-width: none; }
+  }
+</style>

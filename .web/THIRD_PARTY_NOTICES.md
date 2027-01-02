@@ -38,7 +38,7 @@ locations globe does not load assets from a third-party CDN.
 
 ## Lucide icons
 
-The feature icons on the home page (`src/components/Home.astro`) are outlines
+The outline icons of the pages (`src/icons.ts`) are
 from [Lucide](https://lucide.dev) (ISC License, Copyright (c) for portions of
 Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
 copyright (c) for Lucide are held by Lucide Contributors 2022).
@@ -58,3 +58,9 @@ The marks belong to their owners.
 The Linux, Alpine Linux, Apple and Docker marks on the Geyserite and Vivianite pages
 (`public/images/logos/*.svg`) are from [Simple Icons](https://simpleicons.org)
 (CC0 1.0). The marks belong to their owners.
+
+## Archivo
+
+The headlines of the home page and the landings of the products use [Archivo](https://github.com/Omnibus-Type/Archivo), cut down
+to one weight and the letters of English (`src/home/fonts/archivo-black.woff2`), under the SIL Open Font License 1.1,
+Copyright 2020 The Archivo Project Authors. Its text is in `src/home/fonts/OFL.txt`.

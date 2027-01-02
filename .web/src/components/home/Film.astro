@@ -1,0 +1,51 @@
+---
+// A film of a product: its picture with a play button, which the player with sound takes the place of. Nothing of the
+// film loads before somebody plays it. Four product pages have it at the top, and the home page further down.
+import {icon} from '../../icons'
+
+interface Props {
+  src: string
+  /** without its end: -800.webp and -1600.webp are added */
+  poster: string
+  /** what the film is about, for who can't see the picture */
+  label: string
+  alt: string
+  /** its length in seconds */
+  length: number
+  sizes?: string
+  /** above the fold */
+  first?: boolean
+}
+const {src, poster, label, alt, length, sizes = '(min-width: 56rem) 42vw, 92vw', first = false} = Astro.props
+const time = `${Math.floor(length / 60)}:${String(Math.round(length % 60)).padStart(2, '0')}`
+---
+
+<figure class="film">
+  <button type="button" data-film={src} data-label={label} aria-label={`Watch the film with sound, ${Math.round(length)} seconds: ${label}`}>
+    <img src={`${poster}-1600.webp`} srcset={`${poster}-800.webp 800w, ${poster}-1600.webp 1600w`} sizes={sizes} alt={alt} width="1600" height="900" {...(first ? {fetchpriority: 'high'} : {loading: 'lazy', decoding: 'async'})} />
+    <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" /></svg>Watch the film<small>{time}<svg class="sound" viewBox="0 0 24 24" set:html={icon('voice')} /></small></span>
+  </button>
+</figure>
+
+<script>
+  import {films} from '../../home/film'
+  films()
+</script>
+
+<style>
+  .film { position: relative; min-width: 0; aspect-ratio: 16 / 9; border-radius: clamp(1rem, 1.6vw, 1.5rem); overflow: hidden; background: #0d1020; box-shadow: 0 24px 60px rgb(0 0 0 / 0.28); }
+  .film button { all: unset; position: absolute; inset: 0; cursor: pointer; }
+  .film button:focus-visible { outline: 4px solid var(--focus); outline-offset: -4px; border-radius: inherit; }
+  .film img, .film :global(video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .film img { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .film button:hover img { transform: scale(1.03); }
+  .film :global(video) { position: absolute; inset: 0; object-fit: contain; background: #000; }
+  .play { position: absolute; left: clamp(0.75rem, 1.4vw, 1.25rem); bottom: clamp(0.75rem, 1.4vw, 1.25rem); display: inline-flex; align-items: center; gap: 0.6rem; height: 3.25rem; padding: 0 1.1rem 0 0.95rem; border-radius: 0.85rem; font-size: 1rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #1b0d00; background: var(--mk-orange); transition: background-color 0.15s ease; }
+  .film button:hover .play { background: #ffad33; }
+  .play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+  .play small { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.15rem; padding-left: 0.75rem; border-left: 2px solid rgb(27 13 0 / 0.25); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .play .sound { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+  /* a small film keeps its picture free */
+  .film button { container-type: inline-size; }
+  @container (max-width: 27rem) { .play { left: 0.6rem; bottom: 0.6rem; gap: 0.45rem; height: 2.5rem; padding: 0 0.8rem 0 0.65rem; border-radius: 0.7rem; font-size: 0.875rem; } .play svg { width: 1.1rem; height: 1.1rem; } .play small { padding-left: 0.55rem; font-size: 0.8125rem; } }
+</style>

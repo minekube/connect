@@ -20,7 +20,8 @@ export const landing: Landing = {
   film: {
     src: '/films/gate.mp4',
     poster: '/films/gate',
-    label: 'Play video: what Gate does',
+    label: 'what Gate does',
+    length: 42,
     alt: 'A portal of blocks on a stone island. Glowing paths lead from it to four smaller islands with players, each a server behind Gate.',
   },
   start: {
@@ -47,14 +48,14 @@ export const landing: Landing = {
       id: 'bedrock-and-every-version',
       eyebrow: 'Cross-play',
       title: 'Everybody can join',
-      text: 'Players on phones, consoles and Windows meet Java players on the same servers, and a server can have another version than its players.',
+      text: 'Players on phones, tablets and Windows meet Java players on the same servers, and a server can have another version than its players.',
       labels: ['Cross-play through Geyserite', 'Managed: Gate downloads and starts it', 'No plugins on your servers'],
       flow: {
         label: 'Two ways lead through Gate. A Bedrock player comes through Geyserite to Gate, and from there to your server. A Java player comes to Gate directly, and goes through Vivianite to a server of another version.',
         lanes: 2,
         tracks: '1.15fr 0.7fr 1.15fr 0.7fr 1.5fr 0.7fr 1.15fr 0.7fr 1.15fr',
         nodes: [
-          {at: '1', lane: '1', picture: 'px-bedrock-player', name: 'Bedrock player', text: 'Phone, console, Windows'},
+          {at: '1', lane: '1', picture: 'px-bedrock-player', name: 'Bedrock player', text: 'Phone, tablet, Windows'},
           {at: '1', lane: '2', picture: 'px-java-player', name: 'Java player', text: 'Any version'},
           {at: '3', lane: '1', picture: 'px-geyserite', name: 'Geyserite', text: 'Bedrock to Java'},
           {at: '5', lane: '1/3', picture: 'px-gate', name: 'Gate', text: 'One address for all', main: true},

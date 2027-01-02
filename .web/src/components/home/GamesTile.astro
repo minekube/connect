@@ -1,0 +1,9 @@
+---
+// The tile of Minekube Games on the home page. Its picture and film are imported here, so that a build without Games
+// (games-switch.mjs) has neither.
+import Tile from './Tile.astro'
+import film from '../../home/art/games.mp4'
+import picture from '../../home/art/games.webp'
+---
+
+<Tile id="games" name="Games" title="Change it while they play." text="Write Minecraft games in TypeScript. Save, and the running server swaps in your change while everyone stays connected." href="/games/" size={[1280, 1000]} picture={picture.src} film={film} />

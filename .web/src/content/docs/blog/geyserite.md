@@ -1,6 +1,6 @@
 ---
 title: 'Geyserite: 100 Bedrock players in 40 MB'
-description: "Geyserite is GeyserMC's Geyser, ported to Rust. Phones, consoles and Windows PCs join your Java server through one small program that needs no Java. How we ported it, how we prove it is the same, and where the memory went."
+description: "Geyserite is GeyserMC's Geyser, ported to Rust. Phones, tablets and Windows PCs join your Java server through one small program that needs no Java. How we ported it, how we prove it is the same, and where the memory went."
 category: Engineering
 date: 2026-12-30
 imageUrl: '/blog/geyserite/preview.jpeg'

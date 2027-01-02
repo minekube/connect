@@ -6,6 +6,9 @@ import worker from '../worker.mjs';
 import { normalizePagesResponse } from '../worker-response.mjs';
 import { isWorkerFirst, workerConfig } from '../worker.config.mjs';
 
+// each test says which position of the switch it is about; without that it is off, also while the build has it on
+delete process.env.MINEKUBE_GAMES;
+
 const workerFirst = ['/*', '!/_astro/*', '!/images/*', '!/films/*'];
 
 const hasHeaderRule = (headers, path, name, value) => {

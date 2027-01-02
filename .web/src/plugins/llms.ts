@@ -27,7 +27,7 @@ const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: 
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
 // are only components (the home pages, plans, team, blog index) carry no prose.
-const ignore = [/^design\//, /^changelog\/20/, /^changelog\/post\//, /^connect\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|connect|plans|team|blog|404)$/]
+const ignore = [/^changelog\/20/, /^changelog\/post\//, /^connect\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|connect|plans|team|blog|404)$/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')
@@ -110,7 +110,7 @@ export function toMarkdown(e: CollectionEntry<'docs'>) {
     // link cards become a link with their description; card grids, tabs and tab items lose their wrappers
     .replace(/^<LinkCard\s+title="([^"]+)"\s+href="([^"]+)"(?:\s+description="([^"]*)")?\s*\/>$/gm, (_, title: string, href: string, text: string | undefined) => `- [${title}](${href})${text ? `: ${text}` : ''}`)
     .replace(/^<TabItem\s+label="([^"]+)"[^>]*>$/gm, '**$1**')
-    .replace(/^<\/?(CardGrid|Tabs|TabItem)[^>]*>$/gm, '')
+    .replace(/^<\/?(CardGrid|Tabs|TabItem|CloudPage|ProductsPage)[^>]*>$/gm, '')
     .replace(/^import .*$/gm, '')
     .replace(/^<[A-Z]\w*[^>]*\/>$/gm, '')
     .replace(/<Badge(?:\s+type="\w+")?\s*>([\s\S]*?)<\/Badge>/g, '**$1**')

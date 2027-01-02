@@ -3,11 +3,12 @@
 // Inline `code` in a line is shown as code on the page. The numbers are those of the blog post and its results file.
 import {geyserite} from './geyserite'
 import type {Landing} from './product-landing'
+import {discordLink} from './shared'
 
 const hero = {
   eyebrow: 'Geyserite',
   title: 'Bedrock players on your Java server',
-  lede: 'Phones, tablets, consoles and Windows PCs join your Java server. Geyserite is GeyserMC\'s Geyser, ported to Rust, in one small program that needs no Java.',
+  lede: 'Phones, tablets and Windows PCs join your Java server, and consoles through the Friends tab. Geyserite is GeyserMC\'s Geyser, ported to Rust, in one small program that needs no Java.',
   primary: {text: 'Download', link: '#download'},
   secondary: {text: 'Read the docs', link: '/geyserite/overview'},
 }
@@ -16,9 +17,10 @@ const news = {title: 'How we ported Geyser to Rust', link: '/blog/geyserite'}
 
 const film = {
   src: '/blog/geyserite/launch.mp4',
-  poster: '/blog/geyserite/preview',
-  label: 'Play video: what Geyserite does',
-  alt: 'Two islands of blocks, a blue one with a phone and a purple one with servers. A player crosses the orange bridge between them.',
+  poster: '/films/geyserite',
+  label: 'what Geyserite does',
+  length: 68,
+  alt: 'Geyserite. The same bridge, rebuilt in Rust. An orange bridge connects a blue island with a phone to a purple one with servers.',
 }
 
 const start = {
@@ -58,7 +60,7 @@ const same = {
     {value: '116', text: 'scenes played on a real Paper server, from trading to the dragon'},
   ],
   link: {text: 'How it stays the same as Geyser', href: '/geyserite/how-it-works'},
-  film: {src: '/blog/geyserite/same.mp4', poster: '/blog/geyserite/same.jpeg', label: 'Play video: how Geyserite is compared with Geyser'},
+  film: {src: '/blog/geyserite/same.mp4', poster: '/blog/geyserite/same', label: 'how Geyserite is compared with Geyser', length: 37},
 }
 
 const setups = {
@@ -86,10 +88,19 @@ const move = {
   ],
 }
 
+const end = {
+  id: 'let-everybody-in',
+  title: 'Let everybody in',
+  text: 'Geyserite is free and open source. If you are stuck, somebody on Discord helps you.',
+  numbers: [],
+  primary: {text: 'Get started', href: '/geyserite/overview'},
+  links: [{text: 'Join Discord', href: discordLink, icon: 'discord' as const}, {text: 'GitHub', href: 'https://github.com/minekube/geyserite', icon: 'github' as const}],
+}
+
 const legal = 'Geyserite is free and open source. It is made by Minekube and is not affiliated with or endorsed by GeyserMC, Mojang or Microsoft.'
 const thanks = {text: 'Finding out how the two games can share a world was the work of GeyserMC.', link: {text: 'Support them', href: 'https://opencollective.com/geysermc'}}
 
 export const landing: Landing = {
   product: geyserite, name: 'geyserite', repository: 'https://github.com/minekube/geyserite',
-  hero, news, film, start, benefits, memory, same, setups, move, legal, thanks,
+  hero, news, film, start, benefits, memory, same, setups, move, end, legal, thanks,
 }
