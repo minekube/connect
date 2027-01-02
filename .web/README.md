@@ -64,6 +64,10 @@ shows a picture first and loads its scene when it is idle. The picture comes fro
 run `bun scripts/home-art.ts [part of a name]`. It also renders the loops of the home page. `bun scripts/share-images.ts`
 renders the pictures for shared links (`public/share/`). Both need Chrome, and the loops need ffmpeg.
 
+Every page without a sidebar ends with the night footer (`src/components/NightFooter.astro`, `src/home/night.ts`): the
+links of the site and the name in blocks, with guests who wake up when somebody comes near. Docs pages keep the slim bar
+of `Footer.astro`. Its pictures are `letter-*` and `*-asleep` in `src/home/art/`, from `home-art.ts` as well.
+
 ### Docs structure
 
 Connect's sidebar (`src/sidebars.ts`) follows the order a reader needs things, the same split

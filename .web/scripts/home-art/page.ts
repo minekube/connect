@@ -1,11 +1,14 @@
 // Draws one picture of the home page art in the browser; scripts/home-art.ts opens it and saves what it shows.
+import {Mesh} from 'three'
 import {Address} from '../../src/home/kit/address'
-import {Mascot, type Colour, type Kind} from '../../src/home/kit/cast'
+import {geometryOf, Mascot, type Colour, type Kind} from '../../src/home/kit/cast'
 import {Giant} from '../../src/home/kit/giant'
 import {Scene as Cloud} from '../../src/home/kit/heroes/cloud'
 import {Scene as Gate} from '../../src/home/kit/heroes/gate'
 import {Scene as Geyserite} from '../../src/home/kit/heroes/geyserite'
 import {Scene as Vivianite} from '../../src/home/kit/heroes/vivianite'
+import {letters} from '../../src/home/kit/letters'
+import {Mesher} from '../../src/home/kit/mesh'
 import {open, opening} from '../../src/home/kit/play'
 import {Stage} from '../../src/home/kit/stage'
 import {viewAt, World} from '../../src/home/kit/world'
@@ -30,7 +33,15 @@ const scenes: Record<string, () => void> = {
     const s = new Stage(canvas, {shadow: 2048, fov: 16}), m = new Mascot(q.get('kind') as Kind, q.get('colour') as Colour, s.solid, s.flat)
     s.resize(innerWidth, innerHeight, 1); m.root.rotation.y = num('turn', -0.42); m.walk(num('step', 0.1), num('much', 0.6)); m.upper.rotation.z = 0
     if (q.has('wave')) m.wave(0.1)
+    if (q.has('asleep')) m.shut(true)
     s.scene.add(m.root); s.look({at: [0, m.height / 2, 0], yaw: 0, pitch: 13, size: num('size', 2.9)}); s.light(0, 0, 0, 4); s.draw(0)
+  },
+  /** one letter of the footer, 10 blocks of picture around it */
+  letter() {
+    const s = new Stage(canvas, {shadow: 2048, fov: 6}), m = new Mesher(), {width, pixels} = letters(q.get('sign')!, true)
+    for (const p of pixels) m.box(p.x - (width - 1) / 2, p.y, 0, 1, 1, 1.35, '#ff9a10', {r: 0.075})
+    const letter = new Mesh(geometryOf(m.build()), s.solid); letter.castShadow = letter.receiveShadow = true; letter.rotation.y = -0.26; s.scene.add(letter)
+    s.resize(innerWidth, innerHeight, 1); s.look({at: [0, 4, 0], yaw: 0, pitch: 12, size: 10}); s.light(0, 0, 0, 9); s.draw(0)
   },
   giant() {
     const g = new Giant(canvas, {shadow: 4096})

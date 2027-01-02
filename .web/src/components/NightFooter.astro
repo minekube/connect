@@ -1,0 +1,172 @@
+---
+// The end of every page without a sidebar: the links of the site under a night sky, and the name of Minekube in letters
+// made of blocks. Its guests come down with the letters and fall asleep on them; who comes near wakes them
+// (src/home/night.ts). Docs pages keep the plain bar of Footer.astro, which this one ends with as well.
+// The pictures are drawn with the kit of the landings (scripts/home-art.ts), and load when somebody scrolls down to them.
+import {Icon} from '@astrojs/starlight/components'
+import {gamesOn} from '../../games-switch.mjs'
+import {products, urlOf} from '../directory'
+import {discordLink, gitHubLink} from '../shared'
+import crt from '../home/art/crt-green.webp'
+import crtAsleep from '../home/art/crt-green-asleep.webp'
+import cube from '../home/art/cube-yellow.webp'
+import cubeAsleep from '../home/art/cube-yellow-asleep.webp'
+import hero from '../home/art/hero-cyan.webp'
+import heroAsleep from '../home/art/hero-cyan-asleep.webp'
+import pad from '../home/art/pad-pink.webp'
+import padAsleep from '../home/art/pad-pink-asleep.webp'
+import phone from '../home/art/phone-coral.webp'
+import phoneAsleep from '../home/art/phone-coral-asleep.webp'
+import b from '../home/art/letter-b.webp'
+import e from '../home/art/letter-e.webp'
+import i from '../home/art/letter-i.webp'
+import k from '../home/art/letter-k.webp'
+import m from '../home/art/letter-m.webp'
+import n from '../home/art/letter-n.webp'
+import u from '../home/art/letter-u.webp'
+
+const games = gamesOn()
+const tones: Record<string, string> = {connect: '#ff9f14', gate: '#9a6bff', geyserite: '#ffcf52', vivianite: '#35b8a8', cloud: '#8fd0fb', games: '#ff8a5c'}
+const columns = [
+  {title: 'Products', links: [
+    ...products.filter((p) => p.id in tones).map((p) => ({text: p.name, href: urlOf(p), tone: tones[p.id]})),
+    {text: 'All products', href: '/products'},
+  ]},
+  {title: 'Start', links: [
+    {text: 'Put your server online', href: '/connect/quick-start'},
+    {text: 'Build a network', href: '/gate/quick-start'},
+    ...(games ? [{text: 'Build a game', href: '/games/quick-start'}] : []),
+    {text: 'Let Bedrock players in', href: '/connect/bedrock'},
+    {text: 'Start a free trial server', href: '/cloud/servers/paper-quickstart'},
+    {text: 'Open dashboard', href: 'https://app.minekube.com'},
+  ]},
+  {title: 'Resources', links: [
+    {text: 'Docs', href: '/connect/overview'},
+    {text: 'Downloads', href: '/connect/downloads'},
+    {text: 'Locations', href: '/connect/locations'},
+    {text: 'Plans', href: '/plans'},
+    {text: 'Changelog', href: '/changelog/'},
+    {text: 'Blog', href: '/blog/'},
+  ]},
+  {title: 'Minekube', links: [
+    {text: 'Team', href: '/team'},
+    ...(games ? [{text: 'How we build Minekube', href: '/philosophy'}] : []),
+    {text: 'Discord', href: discordLink},
+    {text: 'GitHub', href: gitHubLink},
+    {text: 'X', href: 'https://x.com/minekube'},
+  ]},
+]
+const socials = [
+  {label: 'Discord', href: discordLink, icon: 'discord'},
+  {label: 'GitHub', href: gitHubLink, icon: 'github'},
+  {label: 'X', href: 'https://x.com/minekube', icon: 'x.com'},
+] as const
+// every letter with its width and height in blocks, and who sleeps on it: `low` is the air under them in their picture
+const word = [
+  {sign: m, wide: 5, high: 5, guest: [phone, phoneAsleep], low: 0.127},
+  {sign: i, wide: 1, high: 7},
+  {sign: n, wide: 4, high: 5, guest: [pad, padAsleep], low: 0.276},
+  {sign: e, wide: 4, high: 5},
+  {sign: k, wide: 4, high: 7, guest: [cube, cubeAsleep], low: 0.274, left: -1.5},
+  {sign: u, wide: 4, high: 5, guest: [hero, heroAsleep], low: 0.272},
+  {sign: b, wide: 4, high: 7},
+  {sign: e, wide: 4, high: 5, guest: [crt, crtAsleep], low: 0.17},
+]
+---
+
+<div class="night">
+  <div class="links">
+    <div class="bye">
+      <p class="display">See you on the&nbsp;server.</p>
+      <ul class="socials">
+        {socials.map((s) => <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} size="1.35rem" /></a></li>)}
+      </ul>
+    </div>
+    <nav aria-label="Footer">
+      {columns.map((c, at) => (
+        <div>
+          <p id={`foot-${at}`}>{c.title}</p>
+          <ul aria-labelledby={`foot-${at}`}>{c.links.map((l) => <li><a href={l.href}>{'tone' in l && <i style={`--tone: ${l.tone}`} aria-hidden="true"></i>}{l.text}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <div class="word" aria-hidden="true">
+    {word.map((l, at) => (
+      <span class="letter" style={`--wide: ${l.wide}; --high: ${l.high}; --at: ${at}`}>
+        <img class="sign" src={l.sign.src} width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false" />
+        {l.guest && (
+          <span class="guest" style={`--low: ${l.low}; --left: ${l.left ?? 0}`}>
+            <span class="body">
+              {l.guest.map((g, asleep) => <img class={asleep ? 'asleep' : 'awake'} src={g.src} width="420" height="420" alt="" loading="lazy" decoding="async" draggable="false" />)}
+            </span>
+            <svg class="zzz" viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M0 15h8v2h-8zM4 17h2v2h-2zM2 19h2v2h-2zM0 21h8v2h-8z" /><path d="M9 0h14v2.8h-14zM17.4 2.8h2.8v2.8h-2.8zM14.6 5.6h2.8v2.8h-2.8zM11.8 8.399999999999999h2.8v2.8h-2.8zM9 11.2h14v2.8h-14z" /></svg>
+          </span>
+        )}
+      </span>
+    ))}
+  </div>
+</div>
+
+<script>
+  import {start} from '../home/night'
+  start(document.querySelector<HTMLElement>('.night .word')!)
+</script>
+
+<style>
+  @font-face { font-family: 'Archivo Poster'; src: url('../home/fonts/archivo-black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+  .night {
+    --edge: max(clamp(1.25rem, 3.4vw, 4rem), calc((100cqw - 104rem) / 2)); --ink: #fffaf0; --soft: #b4c2e6; --mk-orange-text: #ffb340;
+    /* a block: the name is 37 of them wide */
+    --u: calc((100cqw - 2 * var(--edge)) / 37.3);
+    position: relative; isolation: isolate; overflow: hidden; color: var(--soft); font-size: 1rem; line-height: 1.5;
+    background: radial-gradient(70% 75% at 50% 100%, #2a4c96 0%, #16295c 45%, #0b1638 100%);
+  }
+  /* the stars stay around the name: between the links they would look like dust */
+  .night::before { content: ''; position: absolute; z-index: -1; inset: 0; --fade: linear-gradient(to top, #000 calc(9 * var(--u)), transparent calc(12.5 * var(--u) + 1rem)); -webkit-mask: var(--fade); mask: var(--fade); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='%23fff'%3E%3Cpath opacity='.7' d='M31 44h2v2h-2zM207 91h3v3h-3zM402 37h2v2h-2zM486 170h2v2h-2zM118 203h2v2h-2zM300 262h3v3h-3zM52 331h2v2h-2zM431 352h2v2h-2zM199 377h2v2h-2z'/%3E%3Cpath opacity='.3' d='M91 120h2v2h-2zM263 30h2v2h-2zM342 158h2v2h-2zM161 300h2v2h-2zM378 295h2v2h-2zM499 62h2v2h-2zM12 246h2v2h-2zM251 196h2v2h-2zM476 268h2v2h-2z'/%3E%3C/svg%3E"); }
+  .night :is(p, ul) { margin: 0; padding: 0; } .night ul { list-style: none; }
+
+  .links { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem clamp(2rem, 6vw, 7rem); padding: clamp(3rem, 5.5vw, 6rem) var(--edge) 0; }
+  .display { max-width: 9em; font-family: 'Archivo Poster', sans-serif; font-weight: 900; font-size: clamp(2.25rem, 1.2rem + 2.3vw, 4rem); line-height: 0.96; letter-spacing: -0.04em; word-spacing: 0.08em; text-wrap: balance; color: var(--ink); }
+  .night .socials { display: flex; gap: 0.5rem; margin-top: clamp(1.25rem, 2vw, 2rem); }
+  .socials a { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.85rem; color: var(--ink); background: rgb(255 255 255 / 0.1); transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+  .socials a:hover { color: #1b0d00; background: var(--mk-orange); transform: translateY(-2px); }
+  nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2.25rem 1.5rem; }
+  .night nav p { margin-bottom: 0.6rem; font-weight: 650; color: var(--ink); }
+  nav a { display: inline-flex; align-items: center; gap: 0.65rem; padding-block: 0.3rem; color: inherit; text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  nav i { width: 0.7rem; height: 0.7rem; flex: none; border-radius: 2px; background: var(--tone); box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.22); transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); } nav a:hover i { transform: translateY(-3px) rotate(-8deg); }
+  .night a:focus-visible { outline: 3px solid var(--mk-orange); outline-offset: 3px; border-radius: 0.5rem; }
+
+  /* ---- the name ---- */
+  .word { display: flex; gap: var(--u); width: max-content; margin-inline: auto; padding-top: calc(5.4 * var(--u) + clamp(1rem, 3vw, 3rem)); -webkit-user-select: none; user-select: none; }
+  .letter { position: relative; display: block; width: calc(var(--wide) * var(--u)); height: calc(7.1 * var(--u)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .letter img { max-width: none; pointer-events: none; }
+  /* the picture of a letter is 10 blocks wide and high, and has 0.9 of a block under it */
+  .sign { position: absolute; left: calc(50% - 5 * var(--u)); bottom: calc(-0.86 * var(--u)); width: calc(10 * var(--u)); height: auto; }
+  .guest { --size: calc(5.9 * var(--u)); position: absolute; z-index: 1; left: calc(50% + (var(--left) - 2.95) * var(--u)); bottom: calc((var(--high) + 0.16) * var(--u) - var(--low) * var(--size)); width: var(--size); height: var(--size); pointer-events: none; }
+  .body { position: absolute; inset: 0; transform-origin: 50% calc(100% * (1 - var(--low))); animation: breathe 3.6s calc(var(--at) * -0.7s) ease-in-out infinite; }
+  .body img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .awake { opacity: 0; } .letter[data-awake] .awake { opacity: 1; } .letter[data-awake] .asleep { opacity: 0; }
+  .zzz { position: absolute; left: 70%; top: 0; width: 24%; fill: #cfdcff; opacity: 0; transition: opacity 0.2s ease; } .letter:not([data-awake]) .zzz { opacity: 1; }
+  .zzz path { opacity: 0; animation: zzz 3.6s calc(var(--at) * -0.7s) linear infinite; } .zzz path + path { animation-delay: calc(var(--at) * -0.7s + 0.9s); }
+  @keyframes breathe { 50% { transform: scale(1.018, 0.972); } }
+  @keyframes zzz { 0% { opacity: 0; transform: translate(-5px, 8px) scale(0.7); } 25%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(5px, -7px) scale(1.05); } }
+
+  /* they come down one after the other when somebody gets here */
+  .word[data-wait] .letter { visibility: hidden; }
+  .word[data-in] .letter { animation: fall 0.75s calc(var(--at) * 0.07s) both; } .word[data-in] .guest { animation: land 0.75s calc(var(--at) * 0.07s + 0.28s) both; }
+  @keyframes fall { 0% { opacity: 0; transform: translateY(calc(-13 * var(--u))); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 25% { opacity: 1; } 55% { transform: none; animation-timing-function: ease-out; } 72% { transform: translateY(calc(-0.55 * var(--u))); animation-timing-function: ease-in; } 88%, 100% { transform: none; } }
+  @keyframes land { 0% { opacity: 0; transform: translateY(calc(-9 * var(--u))); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 25% { opacity: 1; } 60% { transform: none; } 70% { transform: translateY(calc(0.22 * var(--u))) scale(1.06, 0.9); } 100% { transform: none; } }
+  /* a touch: the letter gives way a little, and who is on it hops */
+  .letter[data-hit] .sign { animation: press 0.42s both; } .letter[data-hit] .body { animation: hop 0.66s both; }
+  @keyframes press { 30% { transform: translateY(calc(0.5 * var(--u))); } 65% { transform: translateY(calc(-0.14 * var(--u))); } 100% { transform: none; } }
+  @keyframes hop { 0% { transform: none; } 12% { transform: translateY(calc(0.42 * var(--u))) scale(1.07, 0.88); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 48% { transform: translateY(calc(-2 * var(--u))) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); } 80% { transform: none; } 88% { transform: scale(1.06, 0.92); } 100% { transform: none; } }
+
+  @media (max-width: 68rem) { .links { grid-template-columns: minmax(0, 1fr); } .display { max-width: none; } }
+  @media (max-width: 40rem) {
+    nav { grid-template-columns: auto minmax(0, 1fr); gap: 2rem clamp(1.5rem, 11cqw, 4rem); justify-content: stretch; } nav a { padding-block: 0.45rem; }
+    .night { --edge: 1.25rem; } .guest { --size: calc(7 * var(--u)); left: calc(50% + (var(--left) - 3.5) * var(--u)); } .word { padding-top: calc(7 * var(--u) + 1.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .night *, .night .letter * { animation: none !important; transition: none !important; } .zzz path { opacity: 1; } }
+</style>

@@ -22,6 +22,9 @@ const jobs: Job[] = [
     {name: `scene-${name}`, query: `scene=hero&name=${name}`, width: 2600, height: 650, quality: 76},
     {name: `scene-${name}-tall`, query: `scene=hero&name=${name}`, width: 960, height: 620, quality: 74},
   ]),
+  // the footer: each letter on its own, and its guests with their eyes closed
+  ...[...new Set('minekube')].map((sign) => ({name: `letter-${sign}`, query: `scene=letter&sign=${sign}`, width: 1000, height: 1000, to: 480, quality: 80})),
+  ...[['hero', 'cyan'], ['phone', 'coral'], ['pad', 'pink'], ['crt', 'green'], ['cube', 'yellow']].map(([kind, colour]) => ({name: `${kind}-${colour}-asleep`, query: `scene=mascot&kind=${kind}&colour=${colour}&much=0&asleep`, width: 840, height: 840, to: 420, quality: 82})),
   ...mascots.map(([kind, colour]) => ({name: `${kind}-${colour}`, query: `scene=mascot&kind=${kind}&colour=${colour}`, width: 840, height: 840, to: 420, quality: 82})),
 ]
 
