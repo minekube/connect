@@ -472,6 +472,8 @@ assertAll('src/components/Header.astro', [
 assertAll('src/content/docs/changelog/2027-01-02.md', [
   'date: 2027-01-02',
   '[what changes for you](/gate/vialite)',
+  // Every product in the batch links a release that has downloadable assets.
+  'geyserite/releases/tag/v0.5.2',
 ])
 
 assertAll('src/content/docs/changelog/2027-01-01.md', [
