@@ -27,7 +27,7 @@ const sceneLabels: Record<string, string> = {SwapScene: swapLabel, ReplayScene: 
 // partials, and placeholder or duplicate pages (include fragments are _-prefixed,
 // so they are no pages at all). MDX pages that
 // are only components (the home pages, plans, team, blog index) carry no prose.
-const ignore = [/^changelog\/20/, /^changelog\/post\//, /^connect\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|connect|plans|team|blog|404)$/]
+const ignore = [/^changelog\/20/, /^changelog\/post\//, /^connect\/downloads$/, /^gate\/(extensions|feedback)$/, /^(index|connect|plans|team|blog|404)$/, /^servers(\/|$)/]
 
 export async function llmsPages() {
   const docs = await getCollection('docs')

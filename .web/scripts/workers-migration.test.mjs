@@ -44,7 +44,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
   assert.equal(packageJson.devDependencies.wrangler, '4.168.0');
   assert.equal(
     packageJson.scripts['test:worker'],
-    'node --test scripts/workers-migration.test.mjs scripts/check-switch.test.mjs'
+    'node --test scripts/workers-migration.test.mjs scripts/check-switch.test.mjs scripts/servers.test.mjs'
   );
   assert.equal(
     packageJson.scripts['deploy:worker'],
@@ -225,12 +225,12 @@ const ask = (url, ASSETS, { OLD_HOSTS = 'redirect', MINEKUBE_GAMES, ...init } = 
   worker.fetch(new Request(url, { redirect: 'manual', ...init }), { ASSETS, OLD_HOSTS, MINEKUBE_GAMES });
 
 test('a moved page redirects once, to its address with the right slash, and keeps the query', async () => {
-  const assets = site('/connect/quick-start', '/connect/connectors/', '/connect/advertising', '/gate/', '/plans', '/');
+  const assets = site('/connect/quick-start', '/connect/connectors/', '/servers/', '/gate/', '/plans', '/');
   for (const [url, status, location] of [
     ['https://connect.minekube.com/guide/quick-start?a=1', 301, 'https://minekube.com/connect/quick-start?a=1'],
     ['https://connect.minekube.com/guide/connectors', 301, 'https://minekube.com/connect/connectors/'],
     ['https://connect.minekube.com/guide/connectors/index.html', 301, 'https://minekube.com/connect/connectors/'],
-    ['https://connect.minekube.com/browser/some-server?a=1', 302, 'https://minekube.com/connect/advertising?a=1#browser-hub'],
+    ['https://connect.minekube.com/browser/some-server?a=1', 302, 'https://minekube.com/servers/?a=1'],
     ['https://www.minekube.com/', 301, 'https://minekube.com/'],
     ['https://minekube.dev/plans/', 301, 'https://minekube.com/plans'],
     ['https://minekube.com/guide/quick-start?a=1', 301, '/connect/quick-start?a=1'],

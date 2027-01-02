@@ -51,7 +51,7 @@ let proxied
 if (!target) {
   globalThis.fetch = async (request) => {
     proxied = request.url
-    return new Response('{}', { status: 200 })
+    return new Response('{"servers":[]}', { status: 200 })
   }
 }
 

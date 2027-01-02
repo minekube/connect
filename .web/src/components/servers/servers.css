@@ -1,0 +1,138 @@
+/* The list of servers, the page of one, and the panel with the ways to join. Global, because the Worker writes the rows. The
+   rows are the ones of the multiplayer screen of the game: icon, name, and the message in its own colours on dark ground. */
+.servers { --motd: #15110f; --motd-ink: #b8b0a6; --on: #7ddc7a; --field: var(--panel); }
+:root[data-theme='light'] .servers { --on: #2c7a2e; }
+/* base.css clips what stands out to the side, which would also stop the dialog's own scrolling on iOS */
+.servers { overflow-x: clip; }
+
+/* ---- the top ---- */
+.servers .top { --go: #1a0e03; --go-ink: #fff6e8; --go-hover: #40230a; --focus: #1a0e03; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; padding: clamp(2rem, 4vw, 4rem) var(--edge) 0; color: #1a0e03; background: var(--mk-orange); overflow: hidden; }
+.servers .top > div:first-child { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+.servers h1 { font-size: clamp(2.75rem, 1.2rem + 5vw, 6.5rem); overflow-wrap: anywhere; }
+.servers .top h1 span { display: block; }
+.servers form { display: flex; gap: 0.6rem; max-width: 36rem; margin-top: clamp(1.5rem, 2.6vw, 2.25rem); }
+.servers input { all: unset; box-sizing: border-box; flex: 1; min-width: 0; height: 3.5rem; padding: 0 1.1rem; border-radius: 0.9rem; font-size: 1.0625rem; color: #1a0e03; background: #fff6e8; -webkit-appearance: none; }
+.servers input::placeholder { color: #7a6650; opacity: 1; }
+.servers .queue { display: flex; flex: none; align-self: end; --size: clamp(9rem, 13vw, 14rem); }
+.servers .queue img { width: var(--size); height: var(--size); margin: 0 calc(-0.235 * var(--size)) calc(-0.281 * var(--size)); }
+
+/* ---- the rows ---- */
+.servers .list { padding: clamp(1.25rem, 2.4vw, 2rem) var(--edge) 0; }
+.servers .state { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; min-height: 1.6em; color: var(--soft); }
+.servers .rows { margin-top: 0.75rem; border-top: 1px solid var(--line); }
+.servers .rows:empty { display: none; }
+.servers .srv { position: relative; display: grid; grid-template-columns: 4.5rem minmax(12rem, 1fr) minmax(0, 1.35fr) auto; align-items: center; gap: 0 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.servers .srv-icon { display: block; width: 4.5rem; height: 4.5rem; border-radius: 0.5rem; object-fit: cover; image-rendering: pixelated; }
+.servers .srv-icon.none { display: grid; place-items: center; font: 900 2rem/1 var(--display); color: var(--soft); background: var(--panel-2); }
+.servers .srv h2 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem); letter-spacing: -0.025em; line-height: 1.1; overflow-wrap: anywhere; text-wrap: wrap; }
+.servers .srv h2 a { text-decoration: none; }
+/* the whole row leads to the page of the server, but for the Join button */
+.servers .srv h2 a::after { content: ''; position: absolute; inset: 0; }
+.servers .srv:hover h2 a { text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 3px; text-underline-offset: 0.14em; }
+.servers .srv h2 a:focus-visible { outline: none; }
+.servers .srv:has(h2 a:focus-visible) { outline: 3px solid var(--focus); outline-offset: -1px; border-radius: 0.5rem; }
+.servers .srv .go { position: relative; height: 3rem; padding-inline: 1.5rem; }
+.servers :is(.srv-who p, .stats) { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin-top: 0.35rem; font-size: 0.9375rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.servers .on { font-weight: 650; color: var(--on); }
+.servers .motd { box-sizing: border-box; min-width: 0; padding: 0.7rem 1rem; border-radius: 0.6rem; font: 500 0.875rem/1.55 var(--sl-font-mono); color: var(--motd-ink); background: var(--motd); }
+:root:not([data-theme='light']) .servers .motd { background: #0c0a09; }
+.servers .motd .line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.servers .motd b { font-weight: 750; }
+.servers .motd:empty { display: none; }
+.servers .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 2rem; }
+.servers .pages span { color: var(--soft); }
+
+/* ---- the panel ---- */
+.servers .join { --way: var(--line); }
+.servers .tabs { display: flex; gap: 0.25rem; margin-bottom: 1.5rem; padding: 0.3rem; border-radius: 0.9rem; background: var(--panel-2); }
+.servers :is(.tabs, [data-part], .join button, .join .java-only)[hidden] { display: none; }
+.servers .tabs button { all: unset; box-sizing: border-box; flex: 1 1 auto; min-height: 2.75rem; padding: 0.4rem 0.75rem; border-radius: 0.65rem; font-weight: 650; font-size: 1rem; line-height: 1.2; text-align: center; color: var(--soft); cursor: pointer; }
+.servers .tabs button:hover { color: var(--ink); }
+.servers .tabs button[aria-selected='true'] { color: var(--ink); background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+:root:not([data-theme='light']) .servers .tabs button[aria-selected='true'] { background: #463e39; }
+.servers .tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.servers .join [data-part] + [data-part] { margin-top: 2.5rem; }
+.servers .tabs:not([hidden]) ~ [data-part] { margin-top: 0 !important; }
+.servers .join h4 { margin-top: 1.75rem; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+.servers .join [data-part] > p + p { margin-top: 0.75rem; }
+.servers .join h3 + * { margin-top: 0.85rem; }
+.servers .copy { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.85rem; padding: 0.4rem 0.4rem 0.4rem 1rem; border-radius: 1.1rem; background: var(--motd); }
+:root:not([data-theme='light']) .servers .copy { background: #0c0a09; }
+.servers .copy code { flex: 1; min-width: 0; padding: 0.5rem 0; font: 500 1rem/1.35 var(--sl-font-mono); overflow-wrap: anywhere; color: #fff6e8; background: none; user-select: all; }
+.servers .copy button { flex: none; height: 3rem; padding-inline: 1.1rem; font-size: 1rem; color: #fff6e8; --way: #574c45; }
+.servers .copy button.go { min-width: 10.25rem; color: var(--go-ink); }
+.servers .copy button.way { min-width: 10.25rem; }
+.servers .hint { margin-top: 0.7rem; font-size: 0.9375rem; color: var(--soft); text-wrap: pretty; }
+.servers .launchers { margin-top: 0.5rem; }
+.servers .launchers li { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; align-items: center; gap: 0 1.25rem; padding-block: 0.9rem; border-top: 1px solid var(--line); }
+.servers .launchers li:first-child { border-top: 0; }
+.servers .launchers strong { display: block; font-weight: 650; }
+.servers .launchers div span { display: block; margin-top: 0.1rem; font-size: 0.9375rem; line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+.servers .launchers .way { height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; }
+.servers .launchers [data-last] .way { color: var(--go-ink); background: var(--go); box-shadow: none; }
+.servers .launchers [data-last] .way:hover { background: var(--go-hover); }
+.servers .maybe { margin-bottom: 1rem; color: var(--soft); text-wrap: pretty; }
+.servers .both { display: grid; gap: 0.6rem; }
+.servers .opened { margin-top: 1rem; font-size: 0.9375rem; font-weight: 550; }
+.servers .opened:empty { margin-top: 0; }
+.servers :is(.java-only, .on-phone) { display: none; color: var(--soft); }
+.servers .join[data-phone] :is(.launchers, .launchers-title) { display: none; }
+.servers .join[data-phone] .on-phone { display: block; }
+.servers .join:not([data-editions~='bedrock']) :is(.tabs, [data-part='bedrock'], [data-part='console']) { display: none; }
+.servers .join:not([data-editions~='bedrock']) .java-only { display: block; margin-top: 0.35rem; }
+
+/* ---- the dialog: a card, and a sheet at the bottom of a phone ---- */
+.servers .sheet { box-sizing: border-box; width: min(40rem, calc(100vw - 2rem)); max-width: none; max-height: min(52rem, calc(100dvh - 2rem)); margin: auto; padding: 0 1.75rem 1rem; border: 0; border-radius: var(--round); color: var(--ink); background: var(--panel); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 30px 80px rgb(0 0 0 / 0.45); }
+.servers .sheet::backdrop { background: rgb(15 9 4 / 0.62); }
+.servers .sheet header { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; gap: 1rem; margin: 0 -1.75rem; padding: 1.4rem 1.75rem 1.1rem; background: var(--panel); }
+.servers .sheet h2 { flex: 1; min-width: 0; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); letter-spacing: -0.03em; overflow-wrap: anywhere; text-wrap: wrap; }
+.servers .sheet .srv-icon { width: 3rem; height: 3rem; font-size: 1.375rem; }
+.servers .close { all: unset; flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.6rem; border-radius: 0.75rem; cursor: pointer; }
+.servers .close:hover { background: var(--panel-2); }
+.servers .close svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+body:has(.servers .sheet[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .servers .sheet[open] { animation: servers-sheet 0.18s ease-out; }
+  @keyframes servers-sheet { from { opacity: 0; transform: translateY(1rem); } }
+}
+
+/* ---- the page of one server ---- */
+.servers.one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; padding: clamp(1.5rem, 3vw, 3rem) var(--edge) clamp(2rem, 4vw, 4rem); }
+.servers.one h1 { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 5rem); margin-top: 1.25rem; }
+.servers .back a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 600; text-decoration: none !important; color: var(--soft); }
+.servers .back a:hover { color: var(--ink); }
+.servers .back svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.servers.one .who > .srv-icon { width: 8rem; height: 8rem; margin-top: 1rem; border-radius: 0.9rem; font-size: 3.5rem; }
+.servers.one .stats { margin-top: 1rem; font-size: 1.125rem; }
+.servers.one .motd { margin-top: 1.5rem; padding: 1rem 1.25rem; font-size: 1rem; }
+.servers.one .motd .line { white-space: normal; overflow-wrap: anywhere; }
+.servers.one .how { box-sizing: border-box; padding: clamp(1.25rem, 2.2vw, 2rem); border-radius: var(--round); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+.servers .end { padding-inline: var(--edge); --link: currentColor; }
+.servers.one .how h2 { margin-bottom: 1.1rem; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); }
+.servers.one .foot { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--soft); }
+
+/* ---- not online ---- */
+.servers:is(.one, .gone) { box-sizing: border-box; min-height: calc(100svh - 2 * var(--sl-nav-height) - 2px); align-content: start; }
+.servers.gone { display: grid; justify-items: start; padding: clamp(1rem, 3vw, 2rem) var(--edge) clamp(3rem, 8vw, 7rem); }
+.servers.gone img { width: clamp(11rem, 22vw, 17rem); height: auto; margin: 0 0 -1rem calc(-0.25 * clamp(11rem, 22vw, 17rem)); }
+.servers.gone b { color: var(--ink); overflow-wrap: anywhere; }
+.servers.gone .actions { margin-top: 2rem; }
+
+@media (max-width: 64rem) {
+  .servers .queue { display: none; }
+  .servers .top { grid-template-columns: minmax(0, 1fr); }
+  .servers .srv { grid-template-columns: 4rem minmax(0, 1fr) auto; gap: 0.75rem 1rem; }
+  .servers .srv-icon { width: 4rem; height: 4rem; }
+  .servers .srv .motd { grid-column: 1 / -1; grid-row: 2; }
+  .servers.one { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 30rem) {
+  .servers .srv .go { padding-inline: 1.1rem; }
+  .servers .srv .motd { padding: 0.6rem 0.8rem; font-size: 0.75rem; }
+  .servers form .go { padding-inline: 1.1rem; }
+  .servers .copy { display: grid; gap: 0.25rem; padding: 0.6rem; } .servers .copy code { padding: 0.35rem 0.4rem; font-size: 0.9375rem; } .servers .copy button { width: 100%; }
+  .servers .tabs button { font-size: 0.9375rem; padding-inline: 0.4rem; }
+  .servers .launchers li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  .servers .sheet { width: 100vw; max-height: 92dvh; margin: auto 0 0; padding: 0 1.25rem max(1rem, env(safe-area-inset-bottom)); border-radius: var(--round) var(--round) 0 0; }
+  .servers .sheet header { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+}

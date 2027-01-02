@@ -61,8 +61,8 @@ and see statistics about your network.
 ## The Connect Browser
 
 The Connect Browser is how players discover servers on the network.
-Most notably it is the in-game server browser: players open it with the global `/browser` command or by joining `minekube.net`.
-See the [advertising guide](/connect/advertising) to get listed.
+On the web it is the [server list](/servers/), where players join with a click. In the game it is the Browser Hub: players open it
+with the global `/browser` command or by joining `minekube.net`. The [advertising guide](/connect/advertising) says how you get listed.
 
 ## Connect endpoints
 

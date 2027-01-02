@@ -63,7 +63,7 @@ const ofGroup = (p: Product): Nav => ({
 })
 const own: Nav = product
   ? productNav[product.id] ?? ofGroup(product)
-  : {links: [{text: 'Connect', link: '/connect/'}, {text: 'Gate', link: '/gate/'}, ...(gamesOn() ? [{text: 'Games', link: '/games/'}] : [{text: 'Geyserite', link: '/geyserite/'}, {text: 'Vivianite', link: '/vivianite/'}]), {text: 'Cloud', link: '/cloud/'}, ...shared], cta: dashboard}
+  : {links: [{text: 'Connect', link: '/connect/'}, {text: 'Gate', link: '/gate/'}, ...(gamesOn() ? [{text: 'Games', link: '/games/'}] : [{text: 'Geyserite', link: '/geyserite/'}, {text: 'Vivianite', link: '/vivianite/'}]), {text: 'Cloud', link: '/cloud/'}, {text: 'Servers', link: '/servers/'}, ...shared], cta: dashboard}
 const nav = own.links.filter((n) => gamesOn() || !withoutGames(n.link))
 // The current link is the most specific match. On the other docs pages of a product with a landing page it is Docs.
 const inDocs = !!product?.docs && under(urlOf(product)) && norm(path) !== norm(urlOf(product))

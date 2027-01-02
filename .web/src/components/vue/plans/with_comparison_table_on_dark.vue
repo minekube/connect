@@ -93,7 +93,7 @@ const sections = [
         tiers: { Free: false, Plus: true },
       },
       {
-        name: 'Prevent Browser Endpoint Listing',
+        name: 'Hide From Server Lists',
         tiers: { Free: false, Plus: true },
       },
       { name: 'Prevent /browser Command', tiers: { Free: false, Plus: true } },

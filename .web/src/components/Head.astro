@@ -15,13 +15,14 @@ const d = entry.data
 const isIndex = /[\\/]index\.mdx?$/.test(entry.filePath ?? '')
 // Changelog permalinks live at /changelog/post/<date>-<slug>/ (a trailing slash, like an index page).
 const isPost = /^changelog\/post\//.test(id)
-const path = id === '' || id === 'index' ? '/' : isIndex || isPost ? `/${id}/` : `/${id}`
+// The Worker fills in the page of one server (servers/worker.mjs), also in its addresses.
+const path = id === 'servers/server' ? '/servers/%name%' : id === '' || id === 'index' ? '/' : isIndex || isPost ? `/${id}/` : `/${id}`
 const url = site + path
 for (const tag of route.head) {
   if (tag.tag === 'link' && tag.attrs?.rel === 'canonical') tag.attrs.href = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:url') tag.attrs.content = url
   if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && isPost) tag.attrs.content = 'article'
-  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['connect', 'connect/overview', 'games', 'gate', 'geyserite', 'vivianite', 'blog', 'changelog', 'plans', 'team', 'products', 'cloud'].includes(id))) tag.attrs.content = 'website'
+  if (tag.tag === 'meta' && tag.attrs?.property === 'og:type' && (path === '/' || ['connect', 'connect/overview', 'games', 'gate', 'geyserite', 'vivianite', 'blog', 'changelog', 'plans', 'team', 'products', 'cloud', 'servers', 'servers/server'].includes(id))) tag.attrs.content = 'website'
 }
 // The pages of Gate have a longer title for search results than their heading. Links that are shared show it as well.
 const gate = /^gate(\/|$)/.test(id)
@@ -111,7 +112,7 @@ const schema = {'@context': 'https://schema.org', '@graph': graph}
      navigation the browser keeps showing the previous page meanwhile. -->
 <link rel="expect" href="#mk-site-footer" blocking="render" />
 <!-- Chrome prerenders a page while its link is hovered, so the click shows it at once. -->
-<script type="speculationrules" set:html={'{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.rss","/*.xml","/*.txt","/*.md","/*.json","/discord","/install*"]}}]},"eagerness":"moderate"}]}'} />
+<script type="speculationrules" set:html={'{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.rss","/*.xml","/*.txt","/*.md","/*.json","/discord","/install*","/*.mrpack"]}}]},"eagerness":"moderate"}]}'} />
 <meta property="og:image" content={image} />
 <meta property="og:image:alt" content={d.imageAlt ?? d.title} />
 <meta name="twitter:image" content={image} />

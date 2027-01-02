@@ -1,0 +1,14 @@
+---
+// /servers/<name> while the server is not in the list: offline, taken off the list, or no server at all. The page doesn't say
+// which, because that is nobody's business but the owner's.
+import '../home/base.css'
+import './servers.css'
+import phone from '../../home/art/phone-coral.webp'
+---
+
+<div class="home-page servers gone not-content">
+  <img src={phone.src} width="420" height="420" alt="" />
+  <h1 id="_top">Not online right now</h1>
+  <p class="under">We have no server called <b>%name%</b> in the list at the moment. It may be back later.</p>
+  <div class="actions"><a class="go" href="/servers/">See all servers</a></div>
+</div>
