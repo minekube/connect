@@ -1,0 +1,91 @@
+---
+title: Sleep when empty
+type: how-to
+description: Stop a managed Paper or Minestom server once no player has been on it for a while with sleepWhenEmpty, and let the next player's login wake it again - how waking works, what sleepWhenEmpty guarantees (ifRevision, Occupied, a player who joins while it stops), and how to change the policy.
+---
+
+A server that nobody plays on still costs memory and CPU. A managed instance can stop itself once it has been empty for a while, and the next player who joins wakes it again. With a volume, its world and its key stay while it sleeps, so the woken server is the same server. Every project from `mk init` does this out of the box: its `main` instance sleeps after 10 minutes without players.
+
+Sleeping is policy, not part of the platform. `sleepWhenEmpty` is a short library on two primitives, [`Instance.self`](/games/reference/sdk#minekube-paper) and [`Instances.set`](/games/write/instances#watch-stop-and-delete), so you can change it or write your own.
+
+## Before you start
+
+- **The server is a managed instance:** a [fixed instance](/games/write/instances#fixed-servers-in-vite-config-ts) in `vite.config.ts`, or one that code ensures with `Instance.define`. A server you run yourself and that joined the network (`mk server`, an invite) never sleeps.
+- **The network has a host** that runs its instances. See [Start servers from code](/games/write/instances#before-you-start).
+
+## Make a server sleep
+
+Run `sleepWhenEmpty` next to the game. It needs the instance's API, `Instances.layerSelf`, which reaches it through the server's own connector:
+
+```ts title="src/sleep.ts"
+import { Instances, sleepWhenEmpty } from "@minekube/paper";
+import { Effect } from "effect";
+
+export const sleep = sleepWhenEmpty("10 minutes").pipe(Effect.provide(Instances.layerSelf));
+```
+
+```ts title="src/game.ts"
+export default Paper.make(Effect.gen(function* () {
+  yield* Effect.forkScoped(sleep);
+  return yield* Paper.mount(RoundGame, {}).pipe(Effect.provide(Commands));
+}));
+```
+
+`Effect.forkScoped` runs it for as long as the bundle's revision runs. A new revision starts it again, and the empty time counts from there.
+
+When it stops the instance, the server log says:
+
+```txt
+main goes to sleep: no player for 10m
+```
+
+On Minestom it is the same, imported from `@minekube/minestom`. It counts the players online, those still configuring, and those who arrived since the last count.
+
+## How the server wakes
+
+Waking needs no code. A player's login reaches the network's relay, and the relay asks the Minekube API where to send it. If no running instance fits and a stopped one does, the API starts it. The relay holds the player at "Logging in…" until the server is ready, then lets them in. After 120 seconds the relay gives up and disconnects the player. Server list pings never wake a server.
+
+Only an instance with `wake: "onRoute"`, the default, wakes this way. With `wake: "manual"`, only `mk instances start` or `set({ desired: "Running" })` starts it.
+
+## What sleepWhenEmpty guarantees
+
+It counts the players every 10 seconds on the server thread: those online, and those who joined and left since the last count. When it first counts none, it reads the instance's `revision`. Once the server has been empty for the time you gave, it asks the API to stop the instance at that revision:
+
+```ts
+instances.set(name, { desired: "Stopped", ifRevision: revision })
+```
+
+- **Someone changed the instance meanwhile.** A start by hand, new labels, a new spec or a wake each move its `revision`, so the stop fails with `Conflict` and the instance keeps running. The empty time starts over.
+- **A player is logging in.** The API refuses to stop an instance whose connector reports players, with `Occupied`. The instance keeps running, and the empty time starts over.
+- **A player joined while it stopped.** It counts again right after the stop, and starts the instance again at the revision of its own stop. If someone changed the instance in between, it leaves it as they did.
+- **The server is no managed instance.** It does nothing and ends at once.
+- **The API cannot be reached.** It logs a warning and tries again once the server has been empty for the time you gave again. It never fails the game.
+
+## Change the policy
+
+**Another time:** pass any [Duration](https://effect.website/docs/data-types/duration/), such as `sleepWhenEmpty("1 hour")`.
+
+**Count other players:** `Sleep.whenEmpty(after, players)` is the same policy with your own count. `players` is an Effect that answers how many players keep the server awake. Here, spectators don't:
+
+```ts title="src/sleep.ts"
+import { Instances, PaperServer, Sleep } from "@minekube/paper";
+import { Array, Effect } from "effect";
+
+const GameMode = Java.type("org.bukkit.GameMode");
+
+export const sleep = Effect.gen(function* () {
+  const { server } = yield* PaperServer;
+  const playing = Effect.sync(() =>
+    Array.filter(Java.from(server.getOnlinePlayers()), (player) => player.getGameMode() !== GameMode.SPECTATOR).length
+  );
+  yield* Sleep.whenEmpty("10 minutes", playing);
+}).pipe(Effect.provide(Instances.layerSelf));
+```
+
+**Write your own:** the whole policy is `Sleep.whenEmpty` in `node_modules/@minekube/runtime/src/Sleep.ts`, about 50 lines. Copy it into `src/` and change what you like, such as a schedule that keeps the server up in the evening. Stop the instance with `ifRevision` and handle `Occupied`, as it does.
+
+## Related
+
+- [Start servers from code](/games/write/instances): managed instances, `Instances`, `ifRevision` and the refusals.
+- [Vite plugin and configuration](/games/configuration/vite-plugin#fixed-instances): fixed instances and `wake`.
+- [SDK packages](/games/reference/sdk): `sleepWhenEmpty` and `Sleep` in each platform package.

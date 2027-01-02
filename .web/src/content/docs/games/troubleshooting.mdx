@@ -1,0 +1,70 @@
+---
+title: Troubleshooting
+type: troubleshooting
+description: What a message of mk, vite or the server means and what to do - the Minecraft EULA, fixed instances that do not start from a release, a network without a host, planned fields, occupied instances, ports in use, the connector's Java version - and where to look next.
+---
+
+Each entry starts with what you see, then why and what to do. Messages of the Minekube plugin in the server log are in [Runtime messages](/games/reference/runtime-messages); what players read when they cannot join is in [Networks troubleshooting](/networks/troubleshooting).
+
+## `Pass --accept-eula to accept the Minecraft EULA`
+
+`mk server` runs Mojang's server software, which needs the [Minecraft EULA](https://aka.ms/MinecraftEULA) accepted. Run `mk server --accept-eula` once; the dev server keeps it.
+
+`mk dev` says `The fixed Paper instances start once you accept the Minecraft EULA` for the same reason: the Paper servers of your project's [fixed instances](/games/configuration/vite-plugin#fixed-instances) start after `mk dev --accept-eula`. Minestom servers need no EULA.
+
+An instance whose host has not accepted it fails with `EulaNotAccepted`, and players read that its host has not accepted the Minecraft EULA. On your own host, start it with `--accept-eula` (`mk daemon --host --accept-eula`).
+
+## `The fixed instances run on this machine from a Minekube checkout only, for now`
+
+A release of the CLI does not include the local Minekube API and relay yet, so `mk dev` builds and installs your bundles on the dev server but runs no fixed instances. `mk server --network`, `mk api` and `mk relay` say the same. Either:
+
+- play on the dev server, which runs the same bundles; or
+- set `dev.join` in `vite.config.ts` to a network at a Minekube API that runs, so the fixed instances are ensured there.
+
+## `<network> has no host for instances yet`
+
+`mk deploy` or `mk dev` tried to ensure the project's fixed instances, or your game called `Instances.ensure`, in a network that was granted no host. A managed instance needs a host to run on.
+
+- On your machine, `mk dev` grants the process host to the dev network itself. Against another API, an admin of it grants one: `mk hosts grant --network <network> <host> --max-running 4 --max-memory-mib 8192`.
+- At Minekube's API, each account's first network gets Cloud Games with a free grant, with its first instance; past the grant, starts fail with `OverQuota`, and while free hosting is full a new network gets none yet. See [How Cloud Games runs instances](/cloud/hosts/cloud-games#limits).
+- Or remove `instances` from `vite.config.ts` and deploy to servers that joined the network themselves.
+
+## `OverQuota`
+
+The network's grant allows fewer running instances, less memory, less volume space or fewer instances in total than the request needs. `mk hosts list --network <network>` shows the grant. Stop or delete an instance, ask for less, or have the grant raised. Every network has at most 500 managed instances: see [Limits](/games/platform/limits#managed-instances).
+
+## `Players are on <instance>, so its new spec in vite.config.ts is not applied`
+
+A changed spec of a fixed instance replaces its server, which would disconnect the players on it. Deploy when it is empty, or pass `--replace-instances` to replace it anyway. Changed labels and `wake` apply without a replacement.
+
+## `... in vite.config.ts is not yet supported: planned, not built`
+
+The configuration names a field that is planned: `targets.<name>.hostnames`, `targets.<name>.domains`, `dev.name` or `network.routes`. Remove it. See [Planned fields](/games/configuration/vite-plugin#planned-fields).
+
+## `vite dev` warns that `types/` or the dev server are another version
+
+The project names a Paper or Velocity version in `vite.config.ts` that `types/` or the running dev server were not made for. Run `mk dev` instead of `vite dev`: it runs `mk types` first. Restart `mk server` in the project folder to run the project's version. See [Change the platform version](/games/configuration/platform-version).
+
+## `bundle rejected, keeping the previous revision`
+
+The new build of a bundle failed while the server evaluated it. The previous revision keeps running, so players notice nothing. The error after the message says why; [Runtime messages](/games/reference/runtime-messages) lists the others.
+
+## A port is in use
+
+Another dev setup, or another program, holds a port `mk` uses: the dev server on 25569, the devtools on 4774, the daemon on 4775, the local API on 4776. Stop it, or run a second setup next to it with `MINEKUBE_DEV_SLOT=1`, which moves every port by 100 and keeps its own directories. See [Ports](/cli/#ports).
+
+## `The connector needs Java 22 or newer`
+
+The Minekube plugin's connector, which joins the server to a network, loads through Java's FFM API, final in Java 22. On an older Java the plugin runs your games but not the connector. Run the server on Java 22 or newer; `mk server` runs its own.
+
+## An instance does not start
+
+`mk instances get <name> --network <network>` shows its phase and, when it failed, why: `NeverJoined`, `CrashLoop`, `Unschedulable`, `Unsupported`, `HostLost` or `EulaNotAccepted`. [Cloud troubleshooting](/cloud/troubleshooting) explains each.
+
+## `TooManyRequests`
+
+A server or account made more than 100 requests to the instance endpoints in 10 seconds. `Instances` waits out the `Retry-After` and asks again; a script should do the same. A game that polls should `watch` instead: one long-poll per selector.
+
+## Still stuck
+
+Ask in the [Minekube Discord](https://minekube.com/discord), with the command, its output and `mk --version`.

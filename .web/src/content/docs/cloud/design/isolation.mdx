@@ -1,0 +1,86 @@
+---
+title: Cloud Games isolation
+type: concept
+description: Why Cloud Games runs each network in its own Kubernetes namespace, fences it with admission policies and a network policy that its own host cannot change, keeps keys in Secrets, shares and overcommits CPU but never memory, and runs every server in a gVisor sandbox, with machines of its own and an outbound gateway planned.
+---
+
+Cloud Games runs other people's code on machines we share between networks. A game is TypeScript with access to Paper's whole API, which is to say, to a JVM. These are the decisions that keep one network from reaching another, and the ones still ahead. What you get as a user is in [How Cloud Games runs instances](/cloud/hosts/cloud-games).
+
+## A network is the trust boundary
+
+**What we chose.** Code in a network can reach everything in its own servers' processes, so we never share a process between networks, not even a warm server waiting for its next game. Each network's servers run in a Kubernetes namespace of their own, with a ResourceQuota and a LimitRange from its grant.
+
+**Alternatives.** Pack the games of several networks into one JVM, as isolates, to save memory.
+
+**Why.** A JVM is not a sandbox. Two networks in one process could read each other's memory, players and keys. Within one network, sharing is fine: it is all the same owner's code.
+
+**What we accept.** Every server is a whole JVM with its own memory, even for a small game.
+
+## Fences the host cannot move
+
+**What we chose.** The limits around the servers are set when Cloud Games is deployed, not by its host:
+
+- **Admission policies** hold the host to its job. It may make, change and delete only namespaces of its prefix, bind only its instance role there, and set quotas and limits no higher than the deployed ceilings. A pod in its namespaces gets no host network, PID or IPC, no host paths, no privileges, no Kubernetes token, no node or priority of its choosing, no more than a server's resources, and runs only Minekube's runtime images, by digest.
+- **Without the quota, nothing runs.** A pod or volume is admitted only in a namespace whose ResourceQuota holds it to the ceilings. A host that leaves the quota out gets no servers at all.
+- **Least privilege.** The host can create volumes but never delete them, and reads Secrets by name without listing them.
+
+**Alternatives.** Trust the host to create correct objects, and rely on its code and tests.
+
+**Why.** The host is software, and software has bugs. It also runs with the most rights of anything in Cloud Games. Policies checked by Kubernetes itself, outside the host, mean that a mistake in the host, or someone who takes it over, still cannot make a privileged pod, raise a network's budget or run an image of their choosing.
+
+**What we accept.** Two layers to change for a new kind of object. A change to a ceiling is a deploy, not a setting.
+
+## No way in, and a narrow way out
+
+**What we chose.** A cluster-wide network policy, on the labels of the networks' namespaces, lets the servers out only to the internet, Cloudflare's DNS servers included, and the relay's port, and lets nobody in. Private and link-local ranges are closed, which covers the cluster's pods and services, the cloud's metadata service and the machines themselves.
+
+**Alternatives.** A policy per namespace, written by the host. Or no inbound rule, with a public port per server.
+
+**Why.** No server needs a port of its own: players come in through the relay, over the connection the server's connector opens. Closing the cluster's own addresses keeps a game from reaching our services or the metadata service that holds a machine's credentials. Putting the policy at the cluster level, outside the host, means the host cannot widen it.
+
+**What we accept.** Games still reach the internet on TCP 80 and 443, at 10 Mbit/s per server, and on any port in a network an admin opened (`--egress open`). Cloud Games does not look at what they send; abuse ends the network's grant.
+
+## The key lives in a Secret
+
+**What we chose.** Cloud Games makes each instance's Ed25519 key and keeps it, with its join token, in the instance's Secret, mounted read-only for the server's user. It is not on the volume, and nothing logs it.
+
+**Alternatives.** Let the server make its key on the volume, as the process host does.
+
+**Why.** An instance without a volume keeps its identity across stops, and the host can tell exactly when the key it holds is not the one the API has bound, the only time it re-keys. The server's pod has no Kubernetes token, so it cannot read any Secret but its own mounted files.
+
+**What we accept.** Cloud Games' host and the cluster's admins can read every instance's key. That is inherent to running the process: whoever runs a server can act as it.
+
+## Shared CPU, reserved memory
+
+**What we chose.** Memory is reserved: a server requests exactly the memory its spec asks for, and that is its limit too. CPU is shared and overcommitted: a server is sure of a tenth of a core, and may use up to 4 cores, a network up to 8 at once.
+
+**Alternatives.** Reserve CPU like memory, or limit each server to the 2 cores we started with.
+
+**Why.**
+
+- Memory cannot be shared safely. A server that goes over its limit is killed, and a machine that runs out of memory kills whoever it picks. Reserving it means one network can never take another's.
+- CPU only makes things slower when it runs out. An idle Minecraft server uses little of it, and a starting one uses a lot: from the JVM to the first player, a start is bound by CPU. At a limit of 2 cores, a Paper start was throttled in 9 of 10 scheduling periods even on an idle machine, and its first player waited about 70 s instead of about 50 s at 4 cores.
+- Reserving 4 cores for every server would leave the machines mostly idle, and the cost would show up in the price of every server.
+
+**What we accept.** When many servers are busy on one machine at once, they slow each other down. A server's sandbox may run at most 4096 threads on the machine. Cloud Games servers run at a low priority that never preempts, so Minekube's own services can take their room when they need it.
+
+## Every server in gVisor
+
+**What we chose.** Every Cloud Games server runs in [gVisor](https://gvisor.dev) (`runsc`): a kernel of its own, in user space, between the server and the machine. The cluster refuses a server's pod that does not. gVisor runs on its systrap platform, as our machines are VMs without nested virtualization, and inside it the server is still hardened: no root, a read-only system, all Linux capabilities dropped. A pool of machines of its own for Cloud Games, and a gateway with limits for outbound traffic, are planned.
+
+**Alternatives.** Kubernetes' default container runtime alone, hardened. Or microVMs, such as Firecracker or Kata Containers, for every server.
+
+**Why.** A container shares the machine's kernel, and a kernel bug is a way out of it. For code we did not write and cannot review, that is not enough. gVisor answers the server's system calls itself and uses only a narrow set of the machine's. MicroVMs would need KVM, which our machines do not offer, and a kernel and memory of their own for every server.
+
+**What we accept.**
+
+- Starts take longer. On the staging machine, a new Paper server's first player was in after about 60 s instead of 42 s on the default runtime, and a Minestom server's after about 22 s instead of 15 s.
+- The sandbox's own memory: each server's pod reserves 64 MiB more, which the network's quota counts.
+- In the sandbox, a server reaches none of the cluster's Service addresses. That is our network setup, not gVisor: Cilium translates them only when a process connects through the machine's kernel (`bpf-lb-sock-hostns-only` is unset), which gVisor's own network stack never does. The servers look names up at Cloudflare's DNS instead, and their traffic policy allows no cluster DNS.
+- gVisor stays at the last release that works with the cluster's containerd 1.7 until the cluster moves to containerd 2.
+
+## Related
+
+- [How Cloud Games runs instances](/cloud/hosts/cloud-games)
+- [Hosts](/cloud/design/hosts)
+- [Sleep and wake](/cloud/design/sleep-and-wake)

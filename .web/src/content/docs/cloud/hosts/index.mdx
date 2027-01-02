@@ -1,0 +1,33 @@
+---
+title: Hosts
+type: navigation
+description: A host runs a network's managed instances - the process host on your machine, or one you write for your own infrastructure with @minekube/host.
+---
+
+import DirectoryListing from '../../../../components/DirectoryListing.astro'
+
+A network's [managed instances](/games/write/instances) run on a host the network was granted. At Minekube's API, each account's first network gets [Cloud Games](/cloud/hosts/cloud-games) with a free quota; an admin grants it to others. The Minekube API holds what each instance is to be. The host starts and stops its servers, lets each server's key join the network, and tells the API what it saw happen.
+
+Every host speaks the same protocol to the API, so local works like remote: the same `ensure`, the same wake on a player's login, the same API.
+
+## The process host on your machine
+
+`mk` runs managed instances as processes on your machine, with the machinery of `mk server`. Each instance lives in `instances/<network>/<name>/` of the Minekube home, and each volume is a directory in `volumes/<network>/<volume>/`.
+
+- **With `mk dev`**, nothing to set up: a project with `instances` in `vite.config.ts` grants the process host to the dev network and runs it. A player's login through the local relay wakes an instance.
+- **With `mk daemon --host`**, it runs for every network that grants it at any API, as the API grants and revokes them, with no restart:
+
+```sh
+mk daemon --host --api https://api.example.com --host-token-file /run/secrets/host-token \
+  --relay https://relay.example.com --accept-eula
+```
+
+With `--network play`, it serves only the networks you name; each must grant the host.
+
+The token file holds the host's token. `mk` reads it again before each request, so a rotated token, such as a projected service-account token, needs no restart. For an API on your machine, `mk` makes and renews the token itself.
+
+`--relay` names the iroh relays the instances' servers connect through: the relays the network's players come through. For an API on your machine, the local relay is the default.
+
+One host at a time runs the instances of a Minekube home: `mk dev` leaves them to a running `mk daemon --host`. A server that outlives its host, because the host was killed, is stopped by the next host before it starts that instance again.
+
+<DirectoryListing />

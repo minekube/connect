@@ -3,7 +3,7 @@ name: docs-deploy
 # Builds .web (Astro Starlight) and deploys it as a Cloudflare Worker with static assets.
 # The Worker name of each target lives in .web/worker.config.mjs,
 # selected at build time by CONNECT_DOCS_TARGET.
-#   push to main        -> production (connect.minekube.com)
+#   push to main        -> production (minekube.com, and connect.minekube.com, which redirects there)
 #   push to docs-canary -> canary (connect-docs-canary.minekube.com)
 #   manual run          -> the chosen target; production only from main
 on:
@@ -68,7 +68,15 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build for ${{ env.TARGET }}
-        run: CONNECT_DOCS_TARGET="$TARGET" bun run build
+        env:
+          # the stage of the move to minekube.com, "serve" without the variable (.web/worker.config.mjs)
+          CONNECT_OLD_HOSTS: ${{ vars.CONNECT_OLD_HOSTS }}
+          # the switch for Minekube Games, "off" without the variable (.web/games-switch.mjs)
+          MINEKUBE_GAMES: ${{ vars.MINEKUBE_GAMES }}
+        run: |
+          export CONNECT_DOCS_TARGET="$TARGET"
+          node scripts/check-switch.mjs
+          bun run build
 
       - name: Deploy to ${{ env.TARGET }}
         env:

@@ -1,0 +1,74 @@
+---
+// Every session is a test (src/scenes/SCRIPT.md, scene 2). Words in src/scenes/replay.ts, timeline in
+// src/scenes/replay-plan.ts; this only draws them.
+import Scene from './Scene.astro'
+import Window from './Window.astro'
+import {replay, replayLabel} from '../../scenes/replay'
+import {replayPlan as plan} from '../../scenes/replay-plan'
+import {focusAt, shown as at} from '../../scenes/engine/script'
+
+const lit = (range: string, on: boolean) => ({'data-lit': range, 'data-lit-on': on ? '' : undefined})
+const front = focusAt(plan)
+const short = (file: string) => file.replace(/^(\d{4}-\d\d-\d\d)T.*-(\w{8})\.ndjson$/, '$1…-$2.ndjson')
+---
+
+<Scene
+  name="replay"
+  size="short"
+  focus={front}
+  label={replayLabel}
+>
+  <Window name="rec" title={`recordings/${short(replay.recording)}`} front={front === 'rec'} class="rp-rec">
+    <div class="rp-body">
+      <p class="rp-head"><span>{replay.path}</span><span class="rp-dim">#2 Mounted · scores: {'{}'}</span></p>
+      <p class="rp-dim rp-kind">{replay.placed.length} × Update PlacedBlock, replayed through today's rules</p>
+      <ol class="rp-grid">
+        {replay.placed.map((who, i) => (
+          <li class:list={['rp-msg', `rp-${who}`]} {...lit(`r${i}..`, true)}>
+            <span class="rp-seq">#{replay.firstUpdate + i * replay.perBlock}</span><span class="rp-who">{who}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="rp-model" data-fade {...at(plan, 'model..')}>scores: {'{'} "{replay.ids.sam}…": 12, "{replay.ids.alex}…": 4 {'}'}</p>
+      <p class="rp-note">{replay.slowed}</p>
+    </div>
+  </Window>
+
+  <Window name="term" title="my-game - zsh" tone="dark" front={front === 'term'}>
+    <div class="term rp-term" data-tail>
+      <p class="prompt"><span data-typed="cp">{replay.commands[0]}</span></p>
+      <p class="prompt" {...at(plan, 'copied..')}><span data-typed="test">{replay.commands[1]}</span></p>
+      <p class="dim" {...at(plan, 'header..')}>{replay.report.header}</p>
+      <p {...at(plan, 'header..')}>&nbsp;</p>
+      <p {...at(plan, 'header..')}>{replay.report.file}</p>
+      {replay.report.tests.map((test, i) => <p {...at(plan, `t${i + 1}..`)}><span class="ok">(pass)</span> {test}</p>)}
+      <p {...at(plan, 'summary..')}>&nbsp;</p>
+      <p {...at(plan, 'summary..')}><span class="ok">{replay.report.summary[0]}</span></p>
+      {replay.report.summary.slice(1).map((line) => <p class="dim" {...at(plan, 'summary..')}>{line}</p>)}
+    </div>
+  </Window>
+</Scene>
+
+<script>
+  import {mountScene} from '../../scenes/engine/player'
+  import {replayPlan} from '../../scenes/replay-plan'
+  for (const root of document.querySelectorAll<HTMLElement>('.scene[data-scene="replay"]')) mountScene(root, replayPlan)
+</script>
+
+<style>
+  .rp-body { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; padding: 0.7rem 0.85rem; box-sizing: border-box; font-size: 0.6875rem; }
+  .rp-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; margin: 0; color: var(--w-ink); }
+  .rp-dim { color: var(--w-muted); }
+  .rp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+  .rp-msg { display: flex; justify-content: space-between; gap: 0.3rem; margin: 0; padding: 0.3rem 0.4rem; border-radius: 0.375rem; color: var(--w-muted); box-shadow: inset 0 0 0 1px var(--w-line); line-height: 1.3; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
+  .rp-msg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-seq { color: var(--w-muted); }
+  .rp-kind { margin: 0; }
+  .rp-msg[data-lit-on] { color: var(--w-ink); background: color-mix(in srgb, #3fb950 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #3fb950 55%, transparent); }
+  .rp-msg[data-lit-on].rp-alex .rp-who { color: var(--mk-orange-text); }
+  .rp-msg[data-lit-on].rp-sam .rp-who { color: #b05bd9; }
+  .rp-model { margin: auto 0 0; color: var(--w-ink); }
+  .rp-note { margin: 0; color: var(--w-muted); font-size: 0.625rem; }
+  .rp-term { font-size: 0.6875rem; line-height: 1.5; }
+
+</style>

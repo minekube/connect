@@ -1,0 +1,105 @@
+---
+title: How Cloud Games runs instances
+type: concept
+description: Cloud Games is Minekube's host for managed instances - each instance is one isolated server with its own memory, an optional volume that keeps its world, and a sleep that costs nothing until a player wakes it.
+---
+
+Cloud Games is the host Minekube runs for [managed instances](/games/write/instances). An account's first network at Minekube's API has it with no setup, so it runs the instances you `ensure` on Minekube's machines. It is a host like any other. It speaks the same protocol as the [process host](/cloud/hosts/) on your machine or [a host you write](/cloud/hosts/write-a-host), so what works locally works here.
+
+:::note
+Cloud Games is in preview. Each account's first network at Minekube's API gets it on its own, with the first instance it ensures, and a free grant: enough for a small game, whose servers sleep when nobody plays. [Cloud limits](/cloud/limits#free-quota) has the values. A free server with no player on it for 10 minutes stops, whatever its game does, and the next player's join starts it again; one that only your code wakes (`wake: "manual"`) is left running. While the free networks fill all Cloud Games keeps for them, a new network gets none: `mk network create` and `mk deploy` say free hosting is full right now, and its instances get the host once a free network leaves it. A Minekube admin grants it to other networks, or raises a network's grant, with `mk hosts grant`. Paid tiers with more room are planned.
+:::
+
+## What you get
+
+Each instance is one server: Paper or Minestom, at a version Cloud Games serves.
+
+- **One server per instance.** Two servers of one instance never run at once. A new generation of an instance, from `mk instances replace` or a changed spec, stops the old server and waits until it is gone before the new one starts.
+- **Its memory, reserved.** The server gets the memory its spec asks for, `resources.memoryMiB`, and the JVM uses three quarters of it for its heap.
+- **A volume that keeps the world.** An instance with a volume mounts it at its path, such as `/data`. The volume outlives the server and the instance: stopping, waking and replacing keep it, and deleting the instance leaves it too. Without a volume, the server starts fresh each time.
+- **Its identity.** The server joins your network with a key of its own, which Cloud Games keeps for the instance across every start. A server that wakes joins quietly, without a new invite.
+- **Your game.** Like any server in the network, it runs the bundles you deploy with `mk deploy`.
+
+## Where the key lives
+
+An instance's key is its identity in the network, so Cloud Games keeps it apart from the server and its world:
+
+- **Cloud Games makes the key**, a new Ed25519 key, when it first starts the instance. The connector never makes one there.
+- **The key stays in the instance's Kubernetes Secret** with the instance's join token, not on the volume. That way an instance without a volume keeps its identity across stops too. The server reads both as read-only files, mode `0440`, owned by the server's user. Nothing logs the key.
+- **Only Cloud Games' host and the cluster's admins can read the Secret.** The host reads it by name and cannot list Secrets. The server's pod has no Kubernetes token, and other networks run in other namespaces.
+- **A new generation keeps the key**: the server of the new generation joins with it, by a token for that generation.
+- **Deleting the instance deletes the key.** Its volume stays.
+- **A lost key is replaced.** If the Secret disappears while the Minekube API still knows the instance's key, Cloud Games makes a new key and asks the API to re-key the instance to it. The server then starts again with the new key. It is the only case in which Cloud Games re-keys.
+
+Hosts without Kubernetes keep the key elsewhere. The [process host](/cloud/hosts/) leaves it where the server's runtime makes it: on the instance's volume, or in the instance's own folder when it has none. Both outlast a stop. A host you [write](/cloud/hosts/write-a-host) keeps it wherever it keeps state that outlives a server.
+
+## Sleeping and waking
+
+A stopped instance has no server and costs no memory: only its volume is kept.
+
+1. A player logs in to a stopped instance, or your game calls `Instances.start`. The Minekube API sets the instance to running and holds the player at the relay.
+2. Cloud Games starts the server, which joins the network and loads your game's bundles.
+3. Once the server runs them, the player is let in.
+
+`mk instances stop`, or `Instances.stop` in your game, puts it to sleep again. The server gets a minute to save its world and stop.
+
+## How long a start takes
+
+From a player's login to the player in the world, measured in December 2026 with the game of a new `mk init` project (a bundle of about 900 KB):
+
+| Server | Woken, its world on a volume | First start, or without a volume |
+| --- | --- | --- |
+| Paper 26.3, 2 GiB | about 50 s | about 60 to 70 s |
+| Minestom, 1 GiB | about 27 s | about 22 to 30 s |
+
+- **The sandbox costs time:** a server's system calls and file reads go through gVisor, which adds about 15 to 20 s to a Paper start and 7 to 10 s to a Minestom start.
+- **Paper makes its world on the first start** and on every start without a volume. With its world on a volume it starts sooner, though mounting the volume takes a few seconds, and making a new one a few more.
+- **A new image is downloaded once per machine:** the first start of a platform version after Minekube publishes a new runtime for it takes about 12 s more for Paper and 4 s more for Minestom.
+- **Your bundles load on every start,** while Paper makes or loads its world, so they share its cores. The template's game took about 7 s of a start when they loaded one after the other; a smaller bundle starts sooner.
+- **The first player on a new world waits for its spawn to be generated:** Paper makes the chunks around a new world's spawn when the first player comes, a few seconds on Cloud Games. With the world on a volume, it only loads them.
+- **Memory:** with the template's game, a Paper server uses about 1.4 GiB of its 2 GiB with nobody on, and a Minestom server about 470 MiB of its 1 GiB. Each server's pod reserves 64 MiB more for the sandbox, which the server sees as part of its memory.
+- **The relay holds the player for up to 120 s** at "Logging in…", then tells them to try again. An instance that is not ready within its `startWithin`, by default 180 s, fails with `NeverJoined`. Set a shorter `startWithin` only with room for the slowest start above.
+
+## Limits
+
+Each server gets the memory its spec asks for, 6 GiB of scratch space, and at most 2 cores, or 4 in a network whose traffic is open; a network runs at most 2 servers at once, with 3072 MiB of memory and 10 GiB of volumes. All networks together run at most 2 servers at once on Cloud Games, with 3072 MiB of memory and 10 GiB of volumes, and the free networks of first accounts at most 1 of them, with 1536 MiB and 6 GiB of volumes, so the rest stays for networks an admin granted. [Cloud limits](/cloud/limits) has every limit with where it is set; they are preview values and may change.
+
+A network's [grant](/cli/#mk-hosts-grant) sets how many instances may run, and how much memory and volume space they may use. When it or a limit above is full, nothing running is stopped to make room:
+
+- The Minekube API refuses an `ensure` or a start over the grant with `OverQuota`.
+- A player whose login would wake an instance past it reads "`my-network` is full right now. Try again in a minute.", as one does whose instance Cloud Games has no room for (`Unschedulable`): every network together is past what it runs at once, or no machine has room. `mk deploy` says so too.
+- Room comes back when a running instance stops, such as when it sleeps after its players leave, or when you stop or delete one with `mk instances`.
+
+Cloud Games holds every network to its grant on the machines as well, at most the ceilings above: each network's namespace gets a quota of the lower of the two. It learns a grant, and a change of one, from the Minekube API while it runs, so a grant needs no deploy; a server that runs past a lowered grant keeps running, and its next start must fit.
+
+Cloud Games tells the Minekube API what it keeps for networks an admin granted, and the API refuses an admin's grant that would take the sum of those grants past it (409 `Conflict`). The free grants of first networks do not count there: Cloud Games holds them to their share when they start. A change of a network's grant applies to its running servers at once: one whose traffic or CPU changed starts again.
+
+A network that no longer grants Cloud Games keeps its volumes for 7 days, in case it is granted again; then they are deleted. Meanwhile they count against what all networks together may hold, not the free networks' share: they hold back only a server that adds volumes, and Cloud Games tells the Minekube API that much less room, so it grants none they hold. A network that grants it keeps its volumes, also while none of its servers runs. A free network that sat idle is not revoked on its own yet.
+
+The servers share the machines with each other and with Minekube's own services, each in its sandbox, which runs at most 4096 threads on the machine.
+
+## Isolation
+
+Each server runs in a sandbox, [gVisor](https://gvisor.dev): a kernel of its own between the server and the machine. The server's system calls go to gVisor, never straight to the machine's Linux kernel, and it sees only its own processes, files and network. Each network runs in a namespace of its own, so one network's servers cannot reach another's. Inside the sandbox, the servers run without root, on a read-only system, with no Linux capabilities and no access to the machine they run on.
+
+The fences around the servers are set when Cloud Games is deployed, not by its host:
+
+- **Sandbox.** The cluster refuses a server's pod that does not run in gVisor.
+- **Traffic.** A policy of the whole cluster lets the servers out only to the web's ports on the internet, TCP 80 and 443 (Mojang's session servers, HTTPS APIs), and to the relay's port, and lets nobody in. They look names up at Cloudflare's DNS servers, `1.1.1.1` and `1.0.0.1`, not the cluster's. Each server sends at most 10 Mbit/s to the internet; its players' traffic, through the relay on the same machine, is not held. A network an admin opens (`mk hosts grant --egress open`) reaches any port of the internet, at no bandwidth limit, with up to 4 cores per server. The host cannot change these policies or add to them.
+- **Ceilings.** The host makes namespaces only of its own: its prefix and its labels. It may set a network's quota and limits no higher than the deployed ceilings, and cannot remove them. Without the quota, no server or volume is made there. Which networks it serves is their grants, never a list in the deploy.
+- **Pods.** A server's pod runs only Minekube's runtime images, by digest, at the low priority, with no Kubernetes token and no more than a server's resources. It reserves all the memory it may use, and the sandbox's on top.
+
+:::caution
+Servers of different networks share machines, each in its sandbox, with limits on their memory, CPU, threads (4096 per sandbox), ports and bandwidth. Abuse of Cloud Games, such as sending spam or attacking others, ends the network's grant.
+:::
+
+## When something fails
+
+`mk instances get` and `mk instances watch` show why an instance is not running:
+
+| Reason | What happened |
+| --- | --- |
+| `Unsupported` | Cloud Games does not serve the instance's platform or version. |
+| `CrashLoop` | The server keeps exiting soon after it starts, or its container cannot be made. |
+| `Unschedulable` | The server asks for more than a server or the network may have here, Cloud Games already runs all it may for every network together, no machine had room for it for two minutes, or it was evicted to make room. |
+| `EulaNotAccepted` | A Paper server, on a host whose operator has not accepted the Minecraft EULA for its servers. |

@@ -1,0 +1,45 @@
+---
+title: Relays
+type: concept
+description: "A relay is the server players connect to: it reads the address a player typed, picks an entry instance of that network and copies bytes both ways, understanding nothing else, so every network shares a few relay addresses and needs no open port."
+---
+
+A relay is the server a player's Minecraft client actually connects to. It reads the address the player typed, finds an entry instance of that [network](/networks/concepts/network), opens a stream to its [connector](/networks/concepts/connector) and copies bytes in both directions. It is a small Rust program that Minekube runs, and that you can [run yourself](/relays/self-host).
+
+## What it does
+
+- **Reads one packet.** It reads the handshake, the first packet a client sends, for the address the player typed. Everything after that, it copies without reading.
+- **Finds the network and an entry instance.** `<network>.<domain>` goes to one of the network's entry instances, `<instance>.<network>.<domain>` to that managed instance. It asks the Minekube API and caches the answers. [Entry and routing](/networks/concepts/entry-and-routing) explains how it picks one.
+- **Holds a login while an instance wakes.** When the instance a login goes to is stopped or starting, the relay keeps the player at "Logging in..." for up to 120 s, wakes the instance through the Minekube API, and lets the player in once it is ready. See [Relay limits](/relays/limits).
+- **Opens a stream to the instance's key.** Instances keep a connection to a relay, so the relay reaches them behind NAT.
+- **Is the home relay of instances.** The relay also runs the relay service of iroh, the networking library underneath. Connectors keep their connection there, and connectors without outbound UDP reach it over HTTPS.
+- **Answers when nobody can.** When no entry instance takes players, it shows the network as offline in the server list and turns joins away with a message.
+
+## Why relays understand nothing
+
+A relay that only passes bytes is small, fast and safe to share.
+
+- **Every network shares a few relay addresses.** A network needs no public IP and no open port.
+- **Players' traffic stays theirs.** In online mode, the client and the server encrypt their connection end to end, so a relay cannot read or change it. It sees addresses, host names, times and amounts.
+- **It runs no customer code.** A network's rules run in the network's own servers.
+- **It keeps working without the Minekube API.** It serves joins from its cached answers while the API is unreachable.
+
+## Near the server, not near the player
+
+The route from a player to a server is fixed by where the server is. A relay close to the server lies almost on that route, so each connector measures the relays it knows and takes the nearest as its home. Low latency comes from that choice, not from anycast. [Performance](/fundamentals/performance#networking) has the measured numbers.
+
+## What a relay is not
+
+- **Not a proxy like Velocity.** It does not log players in, hold their session or move them between servers.
+- **Not where rules run.** It never decides who may join; the network's code does.
+- **Not today's Connect edge.** Today's Connect plugin connects to the Connect edge for `<endpoint>.play.minekube.net`; the relay serves networks in the Minekube plugin.
+
+## Built and planned
+
+The relay is built and runs at `relay.g.minekube.net`, where the Minekube hub runs. It routes to networks and their managed instances, and holds logins while an instance wakes. Relays in several regions come next. Planned: anycast as a paid tier for failover, and a waiting room for players whom no instance can take.
+
+## Related
+
+- [Relay limits](/relays/limits) and [configuration](/relays/configuration).
+- [Connector, relay and API](/relays/connectivity#relays-they-pass-bytes-and-understand-nothing): the relay in depth.
+- [Self-host the Minekube API and relay](/relays/self-host): run your own relay.

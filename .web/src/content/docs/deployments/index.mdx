@@ -1,0 +1,52 @@
+---
+title: Versions and deployments
+type: overview
+description: How a Minekube game goes from your machine to players - versions named by their content, deployed to the servers a label selector picks in a Connect network, rolled back in one command, and swapped in while players stay connected.
+---
+
+import DirectoryListing from '../../../components/DirectoryListing.astro'
+
+On your machine, `mk dev` installs your game on the dev server. For players, the same bundles go to the servers of a [Connect network](/networks/), wherever those servers run. Each server swaps the new code in while players stay connected, as the dev server does.
+
+:::note[What works today]
+`vite.config.ts`, `mk deploy`, `mk versions`, `mk deployments`, `mk rollback` and `mk undeploy` work today, against the Minekube API on your machine (`mk api`) and against Minekube's at `https://api.minekube.com`, and every managed instance has its own address. Hostnames of a deploy target, custom domains, controlled updates and platform updates are planned; their pages say so.
+:::
+
+## Versions and deployments
+
+The model follows [Cloudflare Workers versions and deployments](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/), with label selectors instead of shares of traffic:
+
+| Cloudflare Workers | Minekube Games |
+| --- | --- |
+| A **version** is a fixed state of code and settings. | A **version** is the bundles of one build. Its id is the hash of its bundles, so the same bundles are the same version. |
+| A **deployment** says which versions get traffic, at most two with a share each. | A **deployment** points a [label selector](/networks/labels#selectors) at a version. A network can have any number of them side by side. |
+| A version key keeps a user on one version. | A server runs exactly one version per bundle, so all players on a server see the same game. |
+| `wrangler deploy`, `wrangler rollback` | `mk deploy`, `mk rollback` |
+
+A server runs the bundles of every deployment whose selector matches its labels. Where two deployments have a bundle of the same name, the newer one wins. Each server takes the bundles for its own platform: a Paper server the game, a Velocity proxy the proxy bundle.
+
+## Who decides what
+
+| Where | What |
+| --- | --- |
+| The project, in [`vite.config.ts`](/games/configuration/vite-plugin) | The bundles, and the targets they go to: a network and a selector each |
+| The server, in [`connector.json`](/networks/connector-json) | Its labels, such as `channel=canary`, its key and the network it joins |
+| The network, with `mk network` and `mk trust` | Its owner, invites and trust rules |
+
+The server says what it is. The project says which servers it targets.
+
+## Local first
+
+Every command talks to the Minekube API: Minekube's, `https://api.minekube.com`, unless `--api`, the `MINEKUBE_API` environment variable or `api` in `vite.config.ts` names another, in that order. Each takes `local` for the API on your machine (`mk api` on `http://localhost:4776`, the same code as Minekube's), `staging`, or the URL of one you host yourself. `mk dev` and `mk server` work against the local one.
+
+## Steps
+
+- <a id="log-in"></a><a id="create-a-network"></a>**Create a network** and log in: [Create a network](/networks/create-a-network), in Connect.
+- <a id="let-servers-in"></a><a id="your-dev-server"></a><a id="with-an-invite"></a><a id="with-a-trust-rule"></a>**Let servers in** with an invite, a trust rule, or your dev server: [Let servers in](/networks/let-servers-in), in Connect.
+- <a id="configure"></a>**Name your bundles and targets** in `vite.config.ts`: [Vite plugin and configuration](/games/configuration/vite-plugin).
+- <a id="deploy"></a>**Deploy a version** to the servers a target's selector picks: [Deploy a version](/deployments/deploy).
+- <a id="roll-back-and-undeploy"></a>**Roll back and undeploy**: [Roll back and undeploy](/deployments/rollback).
+- <a id="how-a-server-gets-its-bundles"></a>**How a server gets its bundles**: [How servers get their bundles](/deployments/bundle-delivery).
+- <a id="what-comes-next"></a>**What comes next**: the planned pages below.
+
+<DirectoryListing />

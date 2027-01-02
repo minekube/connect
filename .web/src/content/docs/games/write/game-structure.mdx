@@ -1,0 +1,283 @@
+---
+title: Game structure
+type: concept
+description: How a Minekube game is built - rules that run without a server, a server half that talks to Paper, Commands, events in the same tick, and what happens on a reload or a failure.
+---
+
+A game is a project folder with a `vite.config.ts` that names its bundle; the bundle's name is the game's id on the server. Inside, the game has two halves, the same split Effect UI uses for `Html.component(logic)`:
+
+| File | Holds | Imports Java | Runs in |
+| --- | --- | --- | --- |
+| `src/<Name>.ts` | The rules: `Component.define(...).logic(...)` and the Command declarations | No | Bun (Stories, replays) and the server |
+| `src/game.ts` | The server half: Paper events to messages, Command implementations, `export default Paper.make(...)` | Yes | The server |
+| `src/sleep.ts` | Stops the server once it has been empty for a while ([Sleep when empty](/games/write/sleep)) | No | The server |
+| `src/<Name>.test.ts` | Stories and replays | No | Bun |
+| `recordings/*.ndjson` | Real sessions from the server | | Replayed by the tests |
+| `vite.config.ts` | The bundles the project builds, its fixed instances, and where `mk deploy` sends them | | Vite ([Vite plugin and configuration](/games/configuration/vite-plugin)) |
+
+A project made with `mk init` also has `AGENTS.md`, the `minekube-games` skill in `.agents/skills/` and `.mcp.json` for your coding agent, and `types/paper`, the Paper types of the version `vite.config.ts` names, which `mk types` generates. Don't edit them.
+
+The example on this page is a launcher: right-click a sign next to spawn and you fly up, with a particle trail. Each player's launches are counted.
+
+## The rules
+
+The rules are an Effect UI component: a Model, the messages that change it, and `update`, which says what each message does. Anything that touches the world is a Command, declared here and implemented in the server half.
+
+```ts title="src/Launcher.ts"
+import { Schemas } from "@minekube/paper-types/schemas";
+import { Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+
+// The rules, with no server in sight: this module imports no Java, so Stories and replays run in Bun.
+// Players are what Paper identifies them by, `Player.getUniqueId()`, in its generated data form.
+export const PlayerId = Schemas["java.util.UUID"];
+/** A player's id, for signatures in game.ts and the tests. */
+export type PlayerId = typeof PlayerId.Type;
+
+export const LauncherMessage = UiSchema.TaggedEnum({
+  Joined: { player: PlayerId, name: Schema.String },
+  ClickedSign: { player: PlayerId, name: Schema.String },
+  ResetRequested: {},
+});
+
+/** Places the launch sign next to spawn. */
+export class PlaceSign extends Command.Service<PlaceSign>()("launcher/PlaceSign", {}) {}
+
+/** Tells a player how to launch. */
+export class Greet extends Command.Service<Greet>()("launcher/Greet", { args: { player: PlayerId } }) {}
+
+/** Throws a player into the air, for their `count`th launch. */
+export class Launch extends Command.Service<Launch>()("launcher/Launch", {
+  args: { player: PlayerId, count: Schema.Int },
+}) {}
+
+/** How many launches a player gets: a decision, so it lives with the rules. */
+export const MAX_LAUNCHES = 10;
+
+export const Launcher = Component.define({
+  name: "Launcher",
+  model: Schema.Struct({ launches: Schema.Record(PlayerId, Schema.Int) }),
+  message: LauncherMessage,
+}).logic({
+  init: ($) => $.set({ launches: {} }).run(PlaceSign.make()),
+  update: {
+    Joined: ($, { player }) => $.run(Greet.make({ player })),
+    ClickedSign: ($, { player }) => {
+      const count = ($.model.launches[player] ?? 0) + 1;
+      // Ignoring a message: return `$` as it is. Nothing changes, no Command runs.
+      if (count > MAX_LAUNCHES) return $;
+      return $.evolve({ launches: { ...$.model.launches, [player]: count } }).run(Launch.make({ player, count }));
+    },
+    ResetRequested: ($) => $.set({ launches: {} }),
+  },
+});
+```
+
+- **Name messages after what happened in the game** (`ClickedSign`), not after the Paper event.
+- **Messages, the Model and Command args are data with Schemas.** They are recorded, replayed and shown in the devtools. Never put a Java object in them; convert at the edge with `fromJava` and `toJava`. For Java values such as UUIDs and enums, use the [generated Schemas](/games/write/paper-api#data-for-messages-generated-schemas).
+- **`$` is the step.** `$.set(model)` replaces the Model, `$.evolve(fields)` changes some fields, `.run(command)` issues a Command, and `return $` leaves everything as it was.
+- **A Command without `success` is silent**: its body returns nothing to `update`. To get a result back in `update`, declare `success: SomeMessage` and return that message from the body.
+- **`update` reads only its arguments.** The clock, random numbers and globals belong in a Command or in the message, or a replay can no longer reproduce the session.
+
+## The server half
+
+`Paper.component(logic)` puts the rules on the server. Its subscriptions turn Paper events into messages, and each Command becomes a layer that calls Paper through the `PaperServer` service.
+
+```ts title="src/game.ts"
+import { fromJava, Paper, PaperServer, toJava } from "@minekube/paper";
+import { Effect, Layer, Schedule } from "effect";
+import { Greet, Launch, Launcher, LauncherMessage, PlaceSign } from "./Launcher.ts";
+
+// The server half: Paper events become Launcher messages, and the Launcher's Commands call Paper.
+// Classes are typed from the server jar. No wrapper and no adapter code in between.
+const Action = Java.type("org.bukkit.event.block.Action");
+const Color = Java.type("org.bukkit.Color");
+// Adventure's text component, named so it does not shadow effect/ui's `Component`.
+const Text = Java.type("net.kyori.adventure.text.Component");
+const DustOptions = Java.type("org.bukkit.Particle$DustOptions");
+const EquipmentSlot = Java.type("org.bukkit.inventory.EquipmentSlot");
+const Material = Java.type("org.bukkit.Material");
+const NamedTextColor = Java.type("net.kyori.adventure.text.format.NamedTextColor");
+const Particle = Java.type("org.bukkit.Particle");
+const Side = Java.type("org.bukkit.block.sign.Side");
+const Sign = Java.type("org.bukkit.block.Sign");
+const Sound = Java.type("org.bukkit.Sound");
+const Tag = Java.type("org.bukkit.Tag");
+
+// Change these and save: the running server picks up the new revision within a tick or two.
+const LAUNCH_SPEED = 1.6;
+const TRAIL = new DustOptions(Color.fromRGB(0x35efd0), 1.4);
+
+const who = (player: org.bukkit.entity.Player) => ({ player: fromJava("java.util.UUID", player.getUniqueId()), name: player.getName() });
+
+const LauncherGame = Paper.component(Launcher).make({
+  subscriptions: () => [
+    Paper.event("org.bukkit.event.player.PlayerJoinEvent", (event) => LauncherMessage.Joined(who(event.getPlayer()))),
+    Paper.event("org.bukkit.event.player.PlayerInteractEvent", (event) => {
+      const block = event.getClickedBlock();
+      if (event.getAction() !== Action.RIGHT_CLICK_BLOCK || event.getHand() !== EquipmentSlot.HAND) return undefined;
+      if (block === null || !Tag.ALL_SIGNS.isTagged(block.getType())) return undefined;
+      return LauncherMessage.ClickedSign(who(event.getPlayer()));
+    }, { cancel: true }),
+    // An admin's command: players without `launcher.admin` (operators have it) neither see nor run it.
+    Paper.command("launches", (_sender, args) => (args[0] === "reset" ? LauncherMessage.ResetRequested() : undefined), {
+      description: "Clears every player's launches",
+      usage: "/launches reset",
+      permission: "launcher.admin",
+      suggest: (_sender, args) => (args.length <= 1 ? ["reset"] : []),
+    }),
+  ],
+});
+
+const Commands = Layer.mergeAll(
+  PlaceSign.toLayer(Effect.gen(function* () {
+    const { server } = yield* PaperServer;
+    return () =>
+      Effect.sync(() => {
+        const world = server.getWorlds().get(0);
+        const spawn = world.getSpawnLocation();
+        const block = world.getBlockAt(spawn.getBlockX() + 2, spawn.getBlockY(), spawn.getBlockZ());
+        if (!Tag.ALL_SIGNS.isTagged(block.getType())) block.setType(Material.OAK_SIGN);
+        const state = block.getState();
+        if (!(state instanceof Sign)) return;
+        const front = state.getSide(Side.FRONT);
+        front.line(1, Text.text("LAUNCH", NamedTextColor.AQUA));
+        front.line(2, Text.text("right-click", NamedTextColor.GRAY));
+        state.update();
+      });
+  })),
+  Greet.toLayer(Effect.gen(function* () {
+    const { server } = yield* PaperServer;
+    return ({ player }) =>
+      Effect.sync(() => {
+        server.getPlayer(toJava("java.util.UUID", player))?.sendMessage(Text.text("Right-click the sign to launch.", NamedTextColor.AQUA));
+      });
+  })),
+  Launch.toLayer(Effect.gen(function* () {
+    const { server } = yield* PaperServer;
+    return ({ player: id, count }) => {
+      const player = server.getPlayer(toJava("java.util.UUID", id));
+      if (player === null) return Effect.void;
+      player.setVelocity(player.getVelocity().setY(LAUNCH_SPEED));
+      player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1, 1.2);
+      player.sendActionBar(Text.text(`Launch #${count}`, NamedTextColor.AQUA));
+      return Effect.sync(() => {
+        if (player.isOnline()) player.getWorld().spawnParticle(Particle.DUST, player.getLocation(), 12, 0.25, 0.1, 0.25, 0, TRAIL);
+      }).pipe(Effect.repeat({ schedule: Schedule.spaced("50 millis"), times: 20 }));
+    };
+  })),
+);
+
+export default Paper.make(Paper.mount(LauncherGame, {}).pipe(Effect.provide(Commands)));
+```
+
+A game draws nothing, so `make` takes no `view`. `Launch` changes the player right away, in the same tick, and returns an Effect that keeps spawning particles for a second. [Paper from TypeScript](/games/write/paper-api) explains `Java.type`, `null` and the other rules at the Java boundary.
+
+## Events
+
+`Paper.event(eventClass, toMessage, options)` is a `Subscription.direct`:
+
+- `toMessage` runs synchronously inside Paper's dispatch, on the server thread. Return a message, or `undefined` to ignore the event. Declared in `subscriptions`, it closes over the latest Model.
+- The message's `update` runs right away, and its Commands run until their first wait, all before Paper continues. So a Command can still change the event's outcome in the same tick.
+- **A cancelled event does not arrive.** `ignoreCancelled` is `true` unless you set it to `false`: another plugin or an earlier listener may have cancelled it.
+- **To observe that something happened** (a block placed, a player moved), listen at `priority: "MONITOR"`: by then every other listener had its say. To decide the outcome, listen earlier and use `cancel: true`, which cancels the event whenever it becomes a message.
+- The other options are `priority` (`"LOWEST"` to `"MONITOR"`, `"NORMAL"` by default) and `key` to subscribe to one event class twice.
+- The event class is its binary Java name, checked against `JavaEvents`, so a typo does not compile.
+
+## Commands
+
+`Paper.command(name, (sender, args) => message, { description, usage, aliases, suggest, permission })` makes `/<name>` one of the server's own commands while the subscription lives. Declare it in `subscriptions`, as the launcher's `/launches reset` above. Players see it in their command list and get `suggest(sender, args)` as they type; the console and RCON can run it too. Return `undefined` to ignore a run. Like an event, its message is handled on the server thread before the command returns.
+
+- **`permission`** hides the command from players without it and refuses them, before `toMessage` runs. Operators, the console and RCON have it, and a permissions plugin such as LuckPerms can grant it. Without `permission`, every player may run the command: give every admin command one.
+- On Minestom, which has no permissions, `Minestom.command(name, toMessage, { condition })` takes a function of the sender instead.
+
+## Decisions belong to the rules
+
+`game.ts` reads the world and calls Paper; it decides nothing. An area, a distance, a threshold or who wins is a pure function or a constant in the rules module, so `bun test` checks it, and `game.ts` imports it instead of computing it again:
+
+```ts title="src/Hill.ts"
+export interface Position { readonly x: number; readonly y: number; readonly z: number }
+
+export const hill = { center: { x: 0.5, y: 64, z: 0.5 }, radius: 3.5 } as const;
+
+/** Whether a player at `at` stands on the hill: within its radius, at most a block above or below its top. */
+export const onHill = (at: Position) =>
+  (at.x - hill.center.x) ** 2 + (at.z - hill.center.z) ** 2 <= hill.radius ** 2 && Math.abs(at.y - hill.center.y) < 2;
+```
+
+```ts title="src/game.ts"
+Paper.event("org.bukkit.event.player.PlayerMoveEvent", (event) => {
+  const player = fromJava("java.util.UUID", event.getPlayer().getUniqueId());
+  const to = event.getTo();
+  const standing = onHill({ x: to.getX(), y: to.getY(), z: to.getZ() });
+  if (standing === model.onHill.includes(player)) return undefined;
+  return standing ? HillMessage.Entered({ player }) : HillMessage.Left({ player });
+}, { priority: "MONITOR" }),
+```
+
+Test `onHill` in Bun at its edges, like any other rule.
+
+## Timers and countdowns
+
+Time is Effect's `Schedule`. A timer is a Subscription to `Stream.fromSchedule(...)` that `subscriptions` returns only while the Model needs it. When the Model stops asking, the Subscription stops: nothing ticks, is sent or is recorded while the game waits.
+
+```ts title="src/Countdown.ts"
+import { Schedule, Schema, Stream } from "effect";
+import { Command, Component, Subscription, UiSchema } from "effect/ui";
+
+export const CountdownMessage = UiSchema.TaggedEnum({ StartRequested: {}, Ticked: {} });
+export class Announce extends Command.Service<Announce>()("countdown/Announce", { args: { text: Schema.String } }) {}
+
+export const Countdown = Component.define({
+  name: "Countdown",
+  model: Schema.Struct({ remaining: Schema.Int }),
+  message: CountdownMessage,
+}).logic({
+  init: () => ({ remaining: 0 }),
+  update: {
+    // Already counting: ignore it.
+    StartRequested: ($) => ($.model.remaining > 0 ? $ : $.set({ remaining: 10 }).run(Announce.make({ text: "10" }))),
+    Ticked: ($) => {
+      const remaining = $.model.remaining - 1;
+      return $.set({ remaining }).run(Announce.make({ text: remaining === 0 ? "Go!" : `${remaining}` }));
+    },
+  },
+  // A tick a second while counting down; at 0 the Model stops asking, and the timer stops with it.
+  subscriptions: ({ model }) => [
+    model.remaining > 0 &&
+    Subscription.make("countdown", Stream.fromSchedule(Schedule.spaced("1 second")).pipe(Stream.as(CountdownMessage.Ticked()))),
+  ],
+});
+```
+
+- **Put the timer in the rules' own `subscriptions`**, as here, when it needs no Java: Stories then see it ([Test a timer](/games/testing/rules#test-a-timer)).
+- **Never run a timer that always ticks** and check in `update` whether it matters: each tick is a message, recorded with the Model, every second of every day.
+- **Other shapes:** `Schedule.recurs(n)` for a fixed number of ticks, `Effect.sleep` or `Effect.repeat` inside a Command for something that runs over time, such as the launcher's particle trail.
+- **The runtime's timers run on server ticks** (50 ms), on the server thread, so Effect's `Clock`, `Schedule` and `Effect.sleep` work as they do in Bun.
+
+`Paper.on(eventClass, handler)` is the low-level form for programs that are not components; its handler is an Effect, run synchronously. Prefer components: only they are recorded and replayable.
+
+## Lifetime
+
+- `Paper.make(program)` runs the program once per revision, until the revision stops. `Paper.mount` keeps a component mounted until then.
+- On a reload, the old revision's component unmounts, its Subscriptions, Commands and Layers close, its recording ends, and only then does the new revision start, with a fresh Model from `init`.
+- World changes (blocks, entities) persist across revisions, so make `init` idempotent. The launcher places its sign only if it is not there yet.
+- A Command that runs over time, like the particle trail with `Effect.repeat`, is interrupted when the revision stops.
+- Things you create in the world, such as entities, boss bars or teams, are not closed for you. Pair them with their removal in `Effect.acquireRelease`, so a reload does not leave them behind.
+
+## What survives
+
+| When | The world (blocks, entities, files) | The Model | The recording |
+| --- | --- | --- | --- |
+| A save, which loads a new revision | stays | starts again from `init` | a new file |
+| A failure, and the restart after it | stays | starts again from `init` | the same file, the next instance (`[1]`) |
+| A managed instance that sleeps and wakes | stays, on its volume | starts again from `init` | a new file |
+| The dev server restarts | stays | starts again from `init` | a new file |
+
+So scores, rounds and timers in the Model last until the next save. What must outlive them goes into the world, a file in the plugin's data folder, or a backend of yours, and `init` reads it back. Carrying the Model over a swap is not part of the platform yet.
+
+## Failures
+
+- **A bug fails the component.** A defect in `update`, a Command or a Subscription, such as a Java exception, fails it. `Paper.mount` then starts the game over from `init`, as on a reload, and reports it in chat. A game that fails more than 3 times in a minute stays off until its next revision. In recordings and the devtools, its instance path is `/Minekube/<Name>[<restart>]`.
+- **Every child component is a failure boundary.** When a child fails, it shows its `fallback` and the parent hears of it through `onFailure`, while the rest of the game keeps running. Give per-player or per-arena state its own child, so one player's bug does not restart everyone's round. Restart a failed child by changing its key.
+- **Expected failures are not bugs.** A checked Java exception through [`Jvm.attempt`](/games/write/paper-api#exceptions-and-resources-jvm) is a typed failure. Handle it inside the Command with `Effect.catch`. When the rules must react, declare a Schema `error` on the Command, map the Java exception to it, and turn it into a message with `match`.

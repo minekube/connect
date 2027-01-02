@@ -36,7 +36,7 @@ const tiers = [
     name: 'Free for everyone forever',
     id: 'tier-free',
     ctaText: 'Speedrun: Connect quick start',
-    href: '/guide/quick-start',
+    href: '/connect/quick-start',
     priceMonthly: plans.free.price,
     description: "Great for side projects, or projects with a small team. Build DDoS protected Minecraft networks close to your users.",
     features: [

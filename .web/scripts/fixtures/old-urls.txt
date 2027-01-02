@@ -1,0 +1,792 @@
+# The addresses of connect.minekube.com and minekube.com from before they became one site, and what each must answer today:
+# the status, and for a redirect the one address it goes to. Checked by scripts/check-old-urls.mjs against the build, or
+# against a running site. "0 proxy" is answered by the Connect service, never redirected. Only add lines: an address that
+# was public once stays in this list.
+
+# Every page of the sitemap of connect.minekube.com on 2 January 2027
+https://connect.minekube.com/ 301 https://minekube.com/connect/
+https://connect.minekube.com/blog/ 301 https://minekube.com/blog/
+https://connect.minekube.com/blog/gate-api 301 https://minekube.com/blog/gate-api
+https://connect.minekube.com/blog/gate-lite 301 https://minekube.com/blog/gate-lite
+https://connect.minekube.com/blog/geyserite 301 https://minekube.com/blog/geyserite
+https://connect.minekube.com/blog/managed-bedrock-support 301 https://minekube.com/blog/managed-bedrock-support
+https://connect.minekube.com/blog/minekube-ai-support-loop 301 https://minekube.com/blog/minekube-ai-support-loop
+https://connect.minekube.com/blog/minekube-and-akua 301 https://minekube.com/blog/minekube-and-akua
+https://connect.minekube.com/blog/minekube-browser-apis-agents 301 https://minekube.com/blog/minekube-browser-apis-agents
+https://connect.minekube.com/blog/minekube-control-plane 301 https://minekube.com/blog/minekube-control-plane
+https://connect.minekube.com/blog/vivianite 301 https://minekube.com/blog/vivianite
+https://connect.minekube.com/changelog/ 301 https://minekube.com/changelog/
+https://connect.minekube.com/changelog/post/2026-06-04-gates-docker-images-use-glibc-base-images-so-the-binary/ 301 https://minekube.com/changelog/post/2026-06-04-gates-docker-images-use-glibc-base-images-so-the-binary/
+https://connect.minekube.com/changelog/post/2026-06-05-geyserlites-default-network-memory-limit-was-too-small-for/ 301 https://minekube.com/changelog/post/2026-06-05-geyserlites-default-network-memory-limit-was-too-small-for/
+https://connect.minekube.com/changelog/post/2026-06-08-gates-arm64-image-could-not-start-managed-bedrock-support/ 301 https://minekube.com/changelog/post/2026-06-08-gates-arm64-image-could-not-start-managed-bedrock-support/
+https://connect.minekube.com/changelog/post/2026-06-08-geyserlite-runs-on-windows/ 301 https://minekube.com/changelog/post/2026-06-08-geyserlite-runs-on-windows/
+https://connect.minekube.com/changelog/post/2026-06-08-the-published-arm64-container-image-could-not-run-geyserlite/ 301 https://minekube.com/changelog/post/2026-06-08-the-published-arm64-container-image-could-not-run-geyserlite/
+https://connect.minekube.com/changelog/post/2026-06-13-the-connect-plugin-works-on-newer-velocity-and-netty-builds/ 301 https://minekube.com/changelog/post/2026-06-13-the-connect-plugin-works-on-newer-velocity-and-netty-builds/
+https://connect.minekube.com/changelog/post/2026-06-17-gate-installs-on-musl-based-linux-alpine/ 301 https://minekube.com/changelog/post/2026-06-17-gate-installs-on-musl-based-linux-alpine/
+https://connect.minekube.com/changelog/post/2026-06-21-geyserlites-native-builds-failed-from-june-18-to-june-21-and/ 301 https://minekube.com/changelog/post/2026-06-21-geyserlites-native-builds-failed-from-june-18-to-june-21-and/
+https://connect.minekube.com/changelog/post/2026-06-21-the-connect-plugin-no-longer-disconnects-chat-on-newer-paper/ 301 https://minekube.com/changelog/post/2026-06-21-the-connect-plugin-no-longer-disconnects-chat-on-newer-paper/
+https://connect.minekube.com/changelog/post/2026-06-22-geyserlite-could-crash-during-bedrock-network-cleanup/ 301 https://minekube.com/changelog/post/2026-06-22-geyserlite-could-crash-during-bedrock-network-cleanup/
+https://connect.minekube.com/changelog/post/2026-06-22-keepalive-handling-is-stabilised-across-server-switches-and/ 301 https://minekube.com/changelog/post/2026-06-22-keepalive-handling-is-stabilised-across-server-switches-and/
+https://connect.minekube.com/changelog/post/2026-06-23-gate-can-route-dynamic-servers-through-a-managed-via-runtime/ 301 https://minekube.com/changelog/post/2026-06-23-gate-can-route-dynamic-servers-through-a-managed-via-runtime/
+https://connect.minekube.com/changelog/post/2026-06-26-craftless-is-public/ 301 https://minekube.com/changelog/post/2026-06-26-craftless-is-public/
+https://connect.minekube.com/changelog/post/2026-06-26-gate-adopts-modern-common-text-components/ 301 https://minekube.com/changelog/post/2026-06-26-gate-adopts-modern-common-text-components/
+https://connect.minekube.com/changelog/post/2026-06-28-craftless-finds-and-picks-a-java-runtime-for-you/ 301 https://minekube.com/changelog/post/2026-06-28-craftless-finds-and-picks-a-java-runtime-for-you/
+https://connect.minekube.com/changelog/post/2026-06-29-craftless-gets-a-documentation-site-version-discovery-and-a/ 301 https://minekube.com/changelog/post/2026-06-29-craftless-gets-a-documentation-site-version-discovery-and-a/
+https://connect.minekube.com/changelog/post/2026-06-29-the-connect-plugins-peer-to-peer-networking-no-longer-shares/ 301 https://minekube.com/changelog/post/2026-06-29-the-connect-plugins-peer-to-peer-networking-no-longer-shares/
+https://connect.minekube.com/changelog/post/2026-06-30-the-connect-plugins-websocket-tunnel-connections-now-reach/ 301 https://minekube.com/changelog/post/2026-06-30-the-connect-plugins-websocket-tunnel-connections-now-reach/
+https://connect.minekube.com/changelog/post/2026-07-01-craftless-reports-which-fabric-runtimes-it-supports-and/ 301 https://minekube.com/changelog/post/2026-07-01-craftless-reports-which-fabric-runtimes-it-supports-and/
+https://connect.minekube.com/changelog/post/2026-07-01-opening-a-connect-endpoint-tunnel-could-fail-before-the/ 301 https://minekube.com/changelog/post/2026-07-01-opening-a-connect-endpoint-tunnel-could-fail-before-the/
+https://connect.minekube.com/changelog/post/2026-07-02-config-plugin-messages-are-queued-during-backend-login/ 301 https://minekube.com/changelog/post/2026-07-02-config-plugin-messages-are-queued-during-backend-login/
+https://connect.minekube.com/changelog/post/2026-07-02-the-connect-plugin-explains-why-connect-rejected-its/ 301 https://minekube.com/changelog/post/2026-07-02-the-connect-plugin-explains-why-connect-rejected-its/
+https://connect.minekube.com/changelog/post/2026-07-02-three-craftless-cli-and-daemon-fixes-tagged-v0-3-1-a-release/ 301 https://minekube.com/changelog/post/2026-07-02-three-craftless-cli-and-daemon-fixes-tagged-v0-3-1-a-release/
+https://connect.minekube.com/changelog/post/2026-07-04-the-connect-plugins-token-error-message-now-points-at-the/ 301 https://minekube.com/changelog/post/2026-07-04-the-connect-plugins-token-error-message-now-points-at-the/
+https://connect.minekube.com/changelog/post/2026-07-07-connect-reliability-work-through-june-and-early-july/ 301 https://minekube.com/changelog/post/2026-07-07-connect-reliability-work-through-june-and-early-july/
+https://connect.minekube.com/changelog/post/2026-07-07-stopping-an-official-fabric-client-now-actually-terminates/ 301 https://minekube.com/changelog/post/2026-07-07-stopping-an-official-fabric-client-now-actually-terminates/
+https://connect.minekube.com/changelog/post/2026-07-12-the-connect-plugin-exposes-a-health-endpoint-for-its-connect/ 301 https://minekube.com/changelog/post/2026-07-12-the-connect-plugin-exposes-a-health-endpoint-for-its-connect/
+https://connect.minekube.com/changelog/post/2026-07-13-geyserlite-can-trace-bedrock-packets-for-debugging-off-by/ 301 https://minekube.com/changelog/post/2026-07-13-geyserlite-can-trace-bedrock-packets-for-debugging-off-by/
+https://connect.minekube.com/changelog/post/2026-07-15-the-connect-plugin-can-verify-the-signed-bedrock-identity/ 301 https://minekube.com/changelog/post/2026-07-15-the-connect-plugin-can-verify-the-signed-bedrock-identity/
+https://connect.minekube.com/changelog/post/2026-07-19-gate-lite-status-handling-v0-68-27/ 301 https://minekube.com/changelog/post/2026-07-19-gate-lite-status-handling-v0-68-27/
+https://connect.minekube.com/changelog/post/2026-07-24-chat-and-commands-were-being-rejected-on-minecraft-1-20-5/ 301 https://minekube.com/changelog/post/2026-07-24-chat-and-commands-were-being-rejected-on-minecraft-1-20-5/
+https://connect.minekube.com/changelog/post/2026-07-24-the-connect-plugin-failed-to-load/ 301 https://minekube.com/changelog/post/2026-07-24-the-connect-plugin-failed-to-load/
+https://connect.minekube.com/changelog/post/2026-07-25-gate-v0-68-29-updates-its-bundled-grpc-library-to-a-release/ 301 https://minekube.com/changelog/post/2026-07-25-gate-v0-68-29-updates-its-bundled-grpc-library-to-a-release/
+https://connect.minekube.com/changelog/post/2026-07-26-a-connect-endpoint-could-keep-reporting-healthy-while-no/ 301 https://minekube.com/changelog/post/2026-07-26-a-connect-endpoint-could-keep-reporting-healthy-while-no/
+https://connect.minekube.com/changelog/post/2026-07-26-bedrock-players-with-a-microsoft-xbox-account-but-no-linked/ 301 https://minekube.com/changelog/post/2026-07-26-bedrock-players-with-a-microsoft-xbox-account-but-no-linked/
+https://connect.minekube.com/changelog/post/2026-07-26-connect-endpoint-status-pings-could-stop-resolving-on-a/ 301 https://minekube.com/changelog/post/2026-07-26-connect-endpoint-status-pings-could-stop-resolving-on-a/
+https://connect.minekube.com/changelog/post/2026-07-26-gate-v0-68-30-updates-its-bundled-geyserlite-to-v0-4-9/ 301 https://minekube.com/changelog/post/2026-07-26-gate-v0-68-30-updates-its-bundled-geyserlite-to-v0-4-9/
+https://connect.minekube.com/changelog/post/2026-07-26-gate-v0-68-31-contains-a-security-fix-for-proxy-protocol/ 301 https://minekube.com/changelog/post/2026-07-26-gate-v0-68-31-contains-a-security-fix-for-proxy-protocol/
+https://connect.minekube.com/changelog/post/2026-07-26-managed-geyserlite-for-self-hosted-gate-lite-did-not-start/ 301 https://minekube.com/changelog/post/2026-07-26-managed-geyserlite-for-self-hosted-gate-lite-did-not-start/
+https://connect.minekube.com/changelog/post/2026-07-26-minecraft-26-2-players-can-join-the-minekube-hub-again/ 301 https://minekube.com/changelog/post/2026-07-26-minecraft-26-2-players-can-join-the-minekube-hub-again/
+https://connect.minekube.com/changelog/post/2026-07-26-the-connect-plugin-supports-viaversion-5-x-legacy/ 301 https://minekube.com/changelog/post/2026-07-26-the-connect-plugin-supports-viaversion-5-x-legacy/
+https://connect.minekube.com/changelog/post/2026-07-26-three-separate-bugs-that-broke-modded-servers-are-fixed-in/ 301 https://minekube.com/changelog/post/2026-07-26-three-separate-bugs-that-broke-modded-servers-are-fixed-in/
+https://connect.minekube.com/changelog/post/2026-08-04-every-connect-endpoint-now-accepts-microsoft-xbox/ 301 https://minekube.com/changelog/post/2026-08-04-every-connect-endpoint-now-accepts-microsoft-xbox/
+https://connect.minekube.com/changelog/post/2026-08-07-current-bedrock-clients-can-join-gate-again-and-connect/ 301 https://minekube.com/changelog/post/2026-08-07-current-bedrock-clients-can-join-gate-again-and-connect/
+https://connect.minekube.com/changelog/post/2026-08-07-geyserlite-exposes-verified-bedrock-ingress-to-embedded-and/ 301 https://minekube.com/changelog/post/2026-08-07-geyserlite-exposes-verified-bedrock-ingress-to-embedded-and/
+https://connect.minekube.com/changelog/post/2026-08-08-login-plugins-can-cooperate-with-connect-without-hanging/ 301 https://minekube.com/changelog/post/2026-08-08-login-plugins-can-cooperate-with-connect-without-hanging/
+https://connect.minekube.com/changelog/post/2026-08-08-managed-bedrock-identity-is-now-zero-config-and-understands/ 301 https://minekube.com/changelog/post/2026-08-08-managed-bedrock-identity-is-now-zero-config-and-understands/
+https://connect.minekube.com/changelog/post/2026-08-08-spigot-now-reports-useful-diagnostics-when-a-server-update/ 301 https://minekube.com/changelog/post/2026-08-08-spigot-now-reports-useful-diagnostics-when-a-server-update/
+https://connect.minekube.com/changelog/post/2026-08-17-gate-applies-the-linked-floodgate-java-identity-on-its/ 301 https://minekube.com/changelog/post/2026-08-17-gate-applies-the-linked-floodgate-java-identity-on-its/
+https://connect.minekube.com/changelog/post/2026-08-21-session-proposals-report-the-real-rejection-reason-and/ 301 https://minekube.com/changelog/post/2026-08-21-session-proposals-report-the-real-rejection-reason-and/
+https://connect.minekube.com/changelog/post/2026-08-22-craftless-cli-and-daemon-fixes-in-v0-3-7/ 301 https://minekube.com/changelog/post/2026-08-22-craftless-cli-and-daemon-fixes-in-v0-3-7/
+https://connect.minekube.com/changelog/post/2026-08-24-bedrock-identity-handling-is-safer-on-multi-injector-servers/ 301 https://minekube.com/changelog/post/2026-08-24-bedrock-identity-handling-is-safer-on-multi-injector-servers/
+https://connect.minekube.com/changelog/post/2026-08-24-geyserlite-tracks-current-bedrock-clients-again-through-a/ 301 https://minekube.com/changelog/post/2026-08-24-geyserlite-tracks-current-bedrock-clients-again-through-a/
+https://connect.minekube.com/changelog/post/2026-08-24-player-skins-decode-without-awt-which-unblocks-the-native/ 301 https://minekube.com/changelog/post/2026-08-24-player-skins-decode-without-awt-which-unblocks-the-native/
+https://connect.minekube.com/changelog/post/2026-09-03-configs-without-a-bedrock-identity-section-get-safe-defaults/ 301 https://minekube.com/changelog/post/2026-09-03-configs-without-a-bedrock-identity-section-get-safe-defaults/
+https://connect.minekube.com/changelog/post/2026-09-04-gate-stops-running-with-a-dead-bedrock-listener/ 301 https://minekube.com/changelog/post/2026-09-04-gate-stops-running-with-a-dead-bedrock-listener/
+https://connect.minekube.com/changelog/post/2026-09-10-geyserlite-keeps-up-with-current-bedrock-clients/ 301 https://minekube.com/changelog/post/2026-09-10-geyserlite-keeps-up-with-current-bedrock-clients/
+https://connect.minekube.com/changelog/post/2026-09-13-players-joining-through-a-premium-connect-tunnel-keep-their/ 301 https://minekube.com/changelog/post/2026-09-13-players-joining-through-a-premium-connect-tunnel-keep-their/
+https://connect.minekube.com/changelog/post/2026-09-13-reserved-names-stay-blocked-for-offline-players-arriving/ 301 https://minekube.com/changelog/post/2026-09-13-reserved-names-stay-blocked-for-offline-players-arriving/
+https://connect.minekube.com/changelog/post/2026-09-14-endpoint-auth-failures-on-an-organization-owned-endpoint-now/ 301 https://minekube.com/changelog/post/2026-09-14-endpoint-auth-failures-on-an-organization-owned-endpoint-now/
+https://connect.minekube.com/changelog/post/2026-09-18-gate-knows-minecraft-26-3/ 301 https://minekube.com/changelog/post/2026-09-18-gate-knows-minecraft-26-3/
+https://connect.minekube.com/changelog/post/2026-09-19-gates-vulnerable-dependency-set-is-refreshed/ 301 https://minekube.com/changelog/post/2026-09-19-gates-vulnerable-dependency-set-is-refreshed/
+https://connect.minekube.com/changelog/post/2026-09-21-gate-reads-ports-as-the-unsigned-16-bit-values-they-are/ 301 https://minekube.com/changelog/post/2026-09-21-gate-reads-ports-as-the-unsigned-16-bit-values-they-are/
+https://connect.minekube.com/changelog/post/2026-09-21-gates-login-rsa-key-size-is-configurable/ 301 https://minekube.com/changelog/post/2026-09-21-gates-login-rsa-key-size-is-configurable/
+https://connect.minekube.com/changelog/post/2026-09-26-a-bedrock-port-conflict-no-longer-costs-ten-minutes-and-your/ 301 https://minekube.com/changelog/post/2026-09-26-a-bedrock-port-conflict-no-longer-costs-ten-minutes-and-your/
+https://connect.minekube.com/changelog/post/2026-09-27-a-backend-packet-gate-cannot-decode-now-names-the-packet/ 301 https://minekube.com/changelog/post/2026-09-27-a-backend-packet-gate-cannot-decode-now-names-the-packet/
+https://connect.minekube.com/changelog/post/2026-09-27-a-hung-gate-now-tells-you-how-to-get-a-stack-dump/ 301 https://minekube.com/changelog/post/2026-09-27-a-hung-gate-now-tells-you-how-to-get-a-stack-dump/
+https://connect.minekube.com/changelog/post/2026-09-27-a-windows-editor-or-deploy-tool-can-save-gates-config-while/ 301 https://minekube.com/changelog/post/2026-09-27-a-windows-editor-or-deploy-tool-can-save-gates-config-while/
+https://connect.minekube.com/changelog/post/2026-09-27-chat-from-a-tunneled-player-no-longer-kills-the-session-on/ 301 https://minekube.com/changelog/post/2026-09-27-chat-from-a-tunneled-player-no-longer-kills-the-session-on/
+https://connect.minekube.com/changelog/post/2026-09-27-gate-names-the-runtime-that-died-the-backend-that-never/ 301 https://minekube.com/changelog/post/2026-09-27-gate-names-the-runtime-that-died-the-backend-that-never/
+https://connect.minekube.com/changelog/post/2026-09-27-geyserlite-accepts-the-current-bedrock-clients-again-and-a/ 301 https://minekube.com/changelog/post/2026-09-27-geyserlite-accepts-the-current-bedrock-clients-again-and-a/
+https://connect.minekube.com/changelog/post/2026-09-27-stopping-or-reloading-gate-no-longer-leaves-a-connect/ 301 https://minekube.com/changelog/post/2026-09-27-stopping-or-reloading-gate-no-longer-leaves-a-connect/
+https://connect.minekube.com/changelog/post/2026-09-28-a-tunneled-spigot-login-that-stalls-before-connect-now-names/ 301 https://minekube.com/changelog/post/2026-09-28-a-tunneled-spigot-login-that-stalls-before-connect-now-names/
+https://connect.minekube.com/changelog/post/2026-10-08-gate-admits-connect-managed-bedrock-players-without-any/ 301 https://minekube.com/changelog/post/2026-10-08-gate-admits-connect-managed-bedrock-players-without-any/
+https://connect.minekube.com/changelog/post/2026-10-17-a-bedrock-player-whose-client-stops-echoing-latency-is-no/ 301 https://minekube.com/changelog/post/2026-10-17-a-bedrock-player-whose-client-stops-echoing-latency-is-no/
+https://connect.minekube.com/changelog/post/2026-10-21-managed-bedrock-joins-through-a-gate-geyser-listener-no/ 301 https://minekube.com/changelog/post/2026-10-21-managed-bedrock-joins-through-a-gate-geyser-listener-no/
+https://connect.minekube.com/changelog/post/2026-10-21-the-connect-plugin-warns-when-restore-full-profile-cannot/ 301 https://minekube.com/changelog/post/2026-10-21-the-connect-plugin-warns-when-restore-full-profile-cannot/
+https://connect.minekube.com/changelog/post/2026-10-26-bedrock-usernames-can-keep-a-leading-dot/ 301 https://minekube.com/changelog/post/2026-10-26-bedrock-usernames-can-keep-a-leading-dot/
+https://connect.minekube.com/changelog/post/2026-10-27-geyserlite-accepts-bedrock-26-60-clients-and-can-take/ 301 https://minekube.com/changelog/post/2026-10-27-geyserlite-accepts-bedrock-26-60-clients-and-can-take/
+https://connect.minekube.com/changelog/post/2026-10-28-minecraft-26-3-players-join-through-gate-more-reliably/ 301 https://minekube.com/changelog/post/2026-10-28-minecraft-26-3-players-join-through-gate-more-reliably/
+https://connect.minekube.com/changelog/post/2026-10-28-the-connect-plugin-respects-a-login-paper-has-already/ 301 https://minekube.com/changelog/post/2026-10-28-the-connect-plugin-respects-a-login-paper-has-already/
+https://connect.minekube.com/changelog/post/2026-11-03-a-long-running-geyserlite-keeps-accepting-nethernet-logins/ 301 https://minekube.com/changelog/post/2026-11-03-a-long-running-geyserlite-keeps-accepting-nethernet-logins/
+https://connect.minekube.com/changelog/post/2026-11-11-grant-gates-built-in-commands-per-player-straight-from-the/ 301 https://minekube.com/changelog/post/2026-11-11-grant-gates-built-in-commands-per-player-straight-from-the/
+https://connect.minekube.com/changelog/post/2026-11-12-the-bedrock-guide-explains-how-to-whitelist-a-connect/ 301 https://minekube.com/changelog/post/2026-11-12-the-bedrock-guide-explains-how-to-whitelist-a-connect/
+https://connect.minekube.com/changelog/post/2026-11-13-gate-can-write-its-config-on-first-start-and-several-silent/ 301 https://minekube.com/changelog/post/2026-11-13-gate-can-write-its-config-on-first-start-and-several-silent/
+https://connect.minekube.com/changelog/post/2026-11-13-gates-connection-timeouts-now-mean-what-the-config-says/ 301 https://minekube.com/changelog/post/2026-11-13-gates-connection-timeouts-now-mean-what-the-config-says/
+https://connect.minekube.com/changelog/post/2026-11-18-you-choose-how-gate-presents-itself-to-players/ 301 https://minekube.com/changelog/post/2026-11-18-you-choose-how-gate-presents-itself-to-players/
+https://connect.minekube.com/changelog/post/2026-11-19-connects-creator-co-founded-akua/ 301 https://minekube.com/changelog/post/2026-11-19-connects-creator-co-founded-akua/
+https://connect.minekube.com/changelog/post/2026-11-22-a-player-is-no-longer-locked-out-with-you-are-already/ 301 https://minekube.com/changelog/post/2026-11-22-a-player-is-no-longer-locked-out-with-you-are-already/
+https://connect.minekube.com/changelog/post/2026-11-24-a-forge-or-neoforge-client-joins-an-online-mode-true-paper/ 301 https://minekube.com/changelog/post/2026-11-24-a-forge-or-neoforge-client-joins-an-online-mode-true-paper/
+https://connect.minekube.com/changelog/post/2026-11-25-the-bedrock-guide-states-where-server-side-floodgate-stops/ 301 https://minekube.com/changelog/post/2026-11-25-the-bedrock-guide-states-where-server-side-floodgate-stops/
+https://connect.minekube.com/changelog/post/2026-11-26-a-bedrock-player-placed-in-the-air-is-no-longer-kicked-with/ 301 https://minekube.com/changelog/post/2026-11-26-a-bedrock-player-placed-in-the-air-is-no-longer-kicked-with/
+https://connect.minekube.com/changelog/post/2026-11-29-a-backend-floodgate-can-now-resolve-unlinked-bedrock-players/ 301 https://minekube.com/changelog/post/2026-11-29-a-backend-floodgate-can-now-resolve-unlinked-bedrock-players/
+https://connect.minekube.com/changelog/post/2026-11-30-gate-lite-routes-minecraft-26-4-hosts-and-gate-batches/ 301 https://minekube.com/changelog/post/2026-11-30-gate-lite-routes-minecraft-26-4-hosts-and-gate-batches/
+https://connect.minekube.com/changelog/post/2026-11-30-the-connect-plugin-fetches-minekubes-bedrock-verification/ 301 https://minekube.com/changelog/post/2026-11-30-the-connect-plugin-fetches-minekubes-bedrock-verification/
+https://connect.minekube.com/changelog/post/2026-12-01-the-bedrock-guide-explains-the-opt-in-verified-bedrock/ 301 https://minekube.com/changelog/post/2026-12-01-the-bedrock-guide-explains-the-opt-in-verified-bedrock/
+https://connect.minekube.com/changelog/post/2026-12-03-connect-minekube-com-is-rebuilt-on-astro-starlight/ 301 https://minekube.com/changelog/post/2026-12-03-connect-minekube-com-is-rebuilt-on-astro-starlight/
+https://connect.minekube.com/changelog/post/2026-12-08-gate-accepts-minecraft-26-4-protocol-778-clients/ 301 https://minekube.com/changelog/post/2026-12-08-gate-accepts-minecraft-26-4-protocol-778-clients/
+https://connect.minekube.com/changelog/post/2026-12-13-gates-embedded-vialite-runtime-understands-minecraft-26-4/ 301 https://minekube.com/changelog/post/2026-12-13-gates-embedded-vialite-runtime-understands-minecraft-26-4/
+https://connect.minekube.com/changelog/post/2026-12-13-gates-managed-bedrock-listener-states-its-transport-instead/ 301 https://minekube.com/changelog/post/2026-12-13-gates-managed-bedrock-listener-states-its-transport-instead/
+https://connect.minekube.com/changelog/post/2026-12-14-gate-no-longer-panics-aborts-or-leaks-backend-sockets-while/ 301 https://minekube.com/changelog/post/2026-12-14-gate-no-longer-panics-aborts-or-leaks-backend-sockets-while/
+https://connect.minekube.com/changelog/post/2026-12-15-a-connection-that-is-closing-or-switching-compression-or/ 301 https://minekube.com/changelog/post/2026-12-15-a-connection-that-is-closing-or-switching-compression-or/
+https://connect.minekube.com/changelog/post/2026-12-15-geyserlite-accepts-bedrock-26-70-clients/ 301 https://minekube.com/changelog/post/2026-12-15-geyserlite-accepts-bedrock-26-70-clients/
+https://connect.minekube.com/changelog/post/2026-12-18-a-backend-that-is-itself-a-proxy-can-switch-its-own-servers/ 301 https://minekube.com/changelog/post/2026-12-18-a-backend-that-is-itself-a-proxy-can-switch-its-own-servers/
+https://connect.minekube.com/changelog/post/2026-12-20-gate-bounds-what-one-stalled-player-and-one-translation/ 301 https://minekube.com/changelog/post/2026-12-20-gate-bounds-what-one-stalled-player-and-one-translation/
+https://connect.minekube.com/changelog/post/2026-12-21-geyserlites-native-nethernet-build-survives-geyser-26-70-and/ 301 https://minekube.com/changelog/post/2026-12-21-geyserlites-native-nethernet-build-survives-geyser-26-70-and/
+https://connect.minekube.com/changelog/post/2026-12-24-the-connect-plugin-enables-on-paper-and-spigot-26-4/ 301 https://minekube.com/changelog/post/2026-12-24-the-connect-plugin-enables-on-paper-and-spigot-26-4/
+https://connect.minekube.com/changelog/post/2026-12-27-gate-accepts-minecraft-26-4-1-protocol-779-clients/ 301 https://minekube.com/changelog/post/2026-12-27-gate-accepts-minecraft-26-4-1-protocol-779-clients/
+https://connect.minekube.com/changelog/post/2026-12-27-gates-linux-install-script-no-longer-hangs-when-it-finds-an/ 301 https://minekube.com/changelog/post/2026-12-27-gates-linux-install-script-no-longer-hangs-when-it-finds-an/
+https://connect.minekube.com/changelog/post/2026-12-29-gate-can-run-geyserite-as-a-managed-bedrock-engine/ 301 https://minekube.com/changelog/post/2026-12-29-gate-can-run-geyserite-as-a-managed-bedrock-engine/
+https://connect.minekube.com/changelog/post/2026-12-29-gate-is-ready-for-a-fast-servers-joingame-before-it-finishes/ 301 https://minekube.com/changelog/post/2026-12-29-gate-is-ready-for-a-fast-servers-joingame-before-it-finishes/
+https://connect.minekube.com/changelog/post/2026-12-29-gate-picks-its-bedrock-engine-automatically-geyserite-unless/ 301 https://minekube.com/changelog/post/2026-12-29-gate-picks-its-bedrock-engine-automatically-geyserite-unless/
+https://connect.minekube.com/changelog/post/2026-12-29-gate-restores-normal-server-switches-after-v0-85-1-broke/ 301 https://minekube.com/changelog/post/2026-12-29-gate-restores-normal-server-switches-after-v0-85-1-broke/
+https://connect.minekube.com/changelog/post/2026-12-29-geyserite-adds-alpine-linux-builds-and-lists-the-bedrock/ 301 https://minekube.com/changelog/post/2026-12-29-geyserite-adds-alpine-linux-builds-and-lists-the-bedrock/
+https://connect.minekube.com/changelog/post/2026-12-29-geysermcs-geyser-is-ported-to-rust-as-geyserite-one-native/ 301 https://minekube.com/changelog/post/2026-12-29-geysermcs-geyser-is-ported-to-rust-as-geyserite-one-native/
+https://connect.minekube.com/changelog/post/2026-12-30-gate-ends-every-servers-configuration-only-after-the-client/ 301 https://minekube.com/changelog/post/2026-12-30-gate-ends-every-servers-configuration-only-after-the-client/
+https://connect.minekube.com/changelog/post/2026-12-30-gate-keeps-a-server-switch-intact-when-the-last-server-is/ 301 https://minekube.com/changelog/post/2026-12-30-gate-keeps-a-server-switch-intact-when-the-last-server-is/
+https://connect.minekube.com/changelog/post/2026-12-30-gate-withholds-the-bedrock-skin-message-from-servers-that-do/ 301 https://minekube.com/changelog/post/2026-12-30-gate-withholds-the-bedrock-skin-message-from-servers-that-do/
+https://connect.minekube.com/changelog/post/2026-12-30-geyserite-builds-in-the-popular-geyser-extensions-and/ 301 https://minekube.com/changelog/post/2026-12-30-geyserite-builds-in-the-popular-geyser-extensions-and/
+https://connect.minekube.com/changelog/post/2026-12-30-geyserite-keeps-what-is-around-a-player-when-its-0-0-moves/ 301 https://minekube.com/changelog/post/2026-12-30-geyserite-keeps-what-is-around-a-player-when-its-0-0-moves/
+https://connect.minekube.com/changelog/post/2026-12-30-geyserite-runs-as-a-plugin-for-paper-velocity-and-fabric/ 301 https://minekube.com/changelog/post/2026-12-30-geyserite-runs-as-a-plugin-for-paper-velocity-and-fabric/
+https://connect.minekube.com/changelog/post/2026-12-30-geyserites-version-check-compares-against-geyserite-releases/ 301 https://minekube.com/changelog/post/2026-12-30-geyserites-version-check-compares-against-geyserite-releases/
+https://connect.minekube.com/changelog/post/2026-12-30-the-connect-plugin-logs-a-local-backend-channel-close-and/ 301 https://minekube.com/changelog/post/2026-12-30-the-connect-plugin-logs-a-local-backend-channel-close-and/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-advertises-a-backends-forge-mod-list-on-the-server-list/ 301 https://minekube.com/changelog/post/2026-12-31-gate-advertises-a-backends-forge-mod-list-on-the-server-list/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-arms-socket-timeouts-less-often-and-flushes-its-write/ 301 https://minekube.com/changelog/post/2026-12-31-gate-arms-socket-timeouts-less-often-and-flushes-its-write/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-can-reserve-an-authenticated-players-name-against/ 301 https://minekube.com/changelog/post/2026-12-31-gate-can-reserve-an-authenticated-players-name-against/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-finishes-the-legacy-forge-handshake-and-fixes-1-7-byte/ 301 https://minekube.com/changelog/post/2026-12-31-gate-finishes-the-legacy-forge-handshake-and-fixes-1-7-byte/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-forwards-a-servers-unchanged-compressed-packets-without/ 301 https://minekube.com/changelog/post/2026-12-31-gate-forwards-a-servers-unchanged-compressed-packets-without/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-keeps-a-join-alive-while-a-player-answers-the-server/ 301 https://minekube.com/changelog/post/2026-12-31-gate-keeps-a-join-alive-while-a-player-answers-the-server/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-lite-tells-a-player-why-they-could-not-join-and-applies/ 301 https://minekube.com/changelog/post/2026-12-31-gate-lite-tells-a-player-why-they-could-not-join-and-applies/
+https://connect.minekube.com/changelog/post/2026-12-31-gate-waits-for-running-event-handlers-at-shutdown-while-new/ 301 https://minekube.com/changelog/post/2026-12-31-gate-waits-for-running-event-handlers-at-shutdown-while-new/
+https://connect.minekube.com/changelog/post/2026-12-31-gates-default-timeouts-stay-seconds-instead-of-inflating-to/ 301 https://minekube.com/changelog/post/2026-12-31-gates-default-timeouts-stay-seconds-instead-of-inflating-to/
+https://connect.minekube.com/changelog/post/2026-12-31-gates-legacy-resource-pack-handler-no-longer-deadlocks-so/ 301 https://minekube.com/changelog/post/2026-12-31-gates-legacy-resource-pack-handler-no-longer-deadlocks-so/
+https://connect.minekube.com/changelog/post/2026-12-31-geyserite-draws-dust-enchanting-tables-critical-hits-and/ 301 https://minekube.com/changelog/post/2026-12-31-geyserite-draws-dust-enchanting-tables-critical-hits-and/
+https://connect.minekube.com/changelog/post/2026-12-31-geyserite-shows-a-tall-world-at-every-height-and-tells-the/ 301 https://minekube.com/changelog/post/2026-12-31-geyserite-shows-a-tall-world-at-every-height-and-tells-the/
+https://connect.minekube.com/changelog/post/2026-12-31-the-connect-plugin-names-the-code-that-closes-a-players/ 301 https://minekube.com/changelog/post/2026-12-31-the-connect-plugin-names-the-code-that-closes-a-players/
+https://connect.minekube.com/changelog/post/2027-01-01-geyserlites-releases-now-say-which-bedrock-they-support-and/ 301 https://minekube.com/changelog/post/2027-01-01-geyserlites-releases-now-say-which-bedrock-they-support-and/
+https://connect.minekube.com/changelog/post/2027-01-02-gate-runs-vivianite-for-via-enabled-true/ 301 https://minekube.com/changelog/post/2027-01-02-gate-runs-vivianite-for-via-enabled-true/
+https://connect.minekube.com/changelog/post/2027-01-02-geyserite-shows-a-beacons-effects-as-ambient-as-the-newest/ 301 https://minekube.com/changelog/post/2027-01-02-geyserite-shows-a-beacons-effects-as-ambient-as-the-newest/
+https://connect.minekube.com/changelog/post/2027-01-02-the-docs-of-gate-have-moved-to-this-site/ 301 https://minekube.com/changelog/post/2027-01-02-the-docs-of-gate-have-moved-to-this-site/
+https://connect.minekube.com/changelog/post/2027-01-02-vialite-is-retired-and-vivianite-takes-its-place/ 301 https://minekube.com/changelog/post/2027-01-02-vialite-is-retired-and-vivianite-takes-its-place/
+https://connect.minekube.com/changelog/post/2027-01-02-vivianite-fixes-boss-bars-items-name-tags-and-teleports-with/ 301 https://minekube.com/changelog/post/2027-01-02-vivianite-fixes-boss-bars-items-name-tags-and-teleports-with/
+https://connect.minekube.com/changelog/post/2027-01-02-vivianite-translates-between-minecraft-versions-without-java/ 301 https://minekube.com/changelog/post/2027-01-02-vivianite-translates-between-minecraft-versions-without-java/
+https://connect.minekube.com/games/ 301 https://minekube.com/cloud/
+https://connect.minekube.com/games/get-players 301 https://minekube.com/cloud/servers/get-players
+https://connect.minekube.com/games/hosting 301 https://minekube.com/cloud/
+https://connect.minekube.com/games/kubernetes 301 https://minekube.com/cloud/clusters/kubernetes
+https://connect.minekube.com/games/network 301 https://minekube.com/cloud/clusters/network
+https://connect.minekube.com/games/overview 301 https://minekube.com/cloud/concepts
+https://connect.minekube.com/games/packaging 301 https://minekube.com/cloud/packages/packaging
+https://connect.minekube.com/games/paper-quickstart 301 https://minekube.com/cloud/servers/paper-quickstart
+https://connect.minekube.com/games/share 301 https://minekube.com/cloud/packages/share
+https://connect.minekube.com/gate/ 301 https://minekube.com/gate/
+https://connect.minekube.com/gate/bedrock 301 https://minekube.com/gate/bedrock
+https://connect.minekube.com/gate/builtin-commands 301 https://minekube.com/gate/builtin-commands
+https://connect.minekube.com/gate/compatibility 301 https://minekube.com/gate/compatibility
+https://connect.minekube.com/gate/config/ 301 https://minekube.com/gate/config/
+https://connect.minekube.com/gate/config/reload 301 https://minekube.com/gate/config/reload
+https://connect.minekube.com/gate/connect 301 https://minekube.com/gate/connect
+https://connect.minekube.com/gate/developers/ 301 https://minekube.com/gate/developers/
+https://connect.minekube.com/gate/developers/api/ 301 https://minekube.com/gate/developers/api/
+https://connect.minekube.com/gate/developers/api/definition 301 https://minekube.com/gate/developers/api/definition
+https://connect.minekube.com/gate/developers/api/glossary 301 https://minekube.com/gate/developers/api/glossary
+https://connect.minekube.com/gate/developers/api/go/ 301 https://minekube.com/gate/developers/api/go/
+https://connect.minekube.com/gate/developers/api/go/integration-options 301 https://minekube.com/gate/developers/api/go/integration-options
+https://connect.minekube.com/gate/developers/api/java/ 301 https://minekube.com/gate/developers/api/java/
+https://connect.minekube.com/gate/developers/api/kotlin/ 301 https://minekube.com/gate/developers/api/kotlin/
+https://connect.minekube.com/gate/developers/api/openapi 301 https://minekube.com/gate/developers/api/openapi
+https://connect.minekube.com/gate/developers/api/python/ 301 https://minekube.com/gate/developers/api/python/
+https://connect.minekube.com/gate/developers/api/rust/ 301 https://minekube.com/gate/developers/api/rust/
+https://connect.minekube.com/gate/developers/api/sdks 301 https://minekube.com/gate/developers/api/sdks
+https://connect.minekube.com/gate/developers/api/typescript/ 301 https://minekube.com/gate/developers/api/typescript/
+https://connect.minekube.com/gate/developers/api/typescript/bun/ 301 https://minekube.com/gate/developers/api/typescript/bun/
+https://connect.minekube.com/gate/developers/api/typescript/node/ 301 https://minekube.com/gate/developers/api/typescript/node/
+https://connect.minekube.com/gate/developers/api/typescript/web/ 301 https://minekube.com/gate/developers/api/typescript/web/
+https://connect.minekube.com/gate/developers/commands 301 https://minekube.com/gate/developers/commands
+https://connect.minekube.com/gate/developers/events 301 https://minekube.com/gate/developers/events
+https://connect.minekube.com/gate/developers/examples/simple-proxy 301 https://minekube.com/gate/developers/examples/simple-proxy
+https://connect.minekube.com/gate/developers/sound 301 https://minekube.com/gate/developers/sound
+https://connect.minekube.com/gate/extensions 301 https://minekube.com/gate/extensions
+https://connect.minekube.com/gate/feedback 301 https://minekube.com/gate/feedback
+https://connect.minekube.com/gate/forced-hosts 301 https://minekube.com/gate/forced-hosts
+https://connect.minekube.com/gate/geyserlite 301 https://minekube.com/gate/geyserlite
+https://connect.minekube.com/gate/install/ 301 https://minekube.com/gate/install/
+https://connect.minekube.com/gate/install/binaries 301 https://minekube.com/gate/install/binaries
+https://connect.minekube.com/gate/install/docker 301 https://minekube.com/gate/install/docker
+https://connect.minekube.com/gate/install/go 301 https://minekube.com/gate/install/go
+https://connect.minekube.com/gate/install/kubernetes 301 https://minekube.com/gate/install/kubernetes
+https://connect.minekube.com/gate/lite 301 https://minekube.com/gate/lite
+https://connect.minekube.com/gate/modded-servers 301 https://minekube.com/gate/modded-servers
+https://connect.minekube.com/gate/multi-version 301 https://minekube.com/gate/multi-version
+https://connect.minekube.com/gate/otel/ 301 https://minekube.com/gate/otel/
+https://connect.minekube.com/gate/otel/faq 301 https://minekube.com/gate/otel/faq
+https://connect.minekube.com/gate/otel/grafana-cloud/ 301 https://minekube.com/gate/otel/grafana-cloud/
+https://connect.minekube.com/gate/otel/honeycomb/ 301 https://minekube.com/gate/otel/honeycomb/
+https://connect.minekube.com/gate/otel/self-hosted/dashboard 301 https://minekube.com/gate/otel/self-hosted/dashboard
+https://connect.minekube.com/gate/otel/self-hosted/grafana-stack 301 https://minekube.com/gate/otel/self-hosted/grafana-stack
+https://connect.minekube.com/gate/otel/self-hosted/jaeger 301 https://minekube.com/gate/otel/self-hosted/jaeger
+https://connect.minekube.com/gate/overview 301 https://minekube.com/gate/overview
+https://connect.minekube.com/gate/quick-start 301 https://minekube.com/gate/quick-start
+https://connect.minekube.com/gate/rate-limiting 301 https://minekube.com/gate/rate-limiting
+https://connect.minekube.com/gate/security/ 301 https://minekube.com/gate/security/
+https://connect.minekube.com/gate/security/ddos 301 https://minekube.com/gate/security/ddos
+https://connect.minekube.com/gate/troubleshooting 301 https://minekube.com/gate/troubleshooting
+https://connect.minekube.com/gate/vialite 301 https://minekube.com/gate/vialite
+https://connect.minekube.com/gate/why 301 https://minekube.com/gate/why
+https://connect.minekube.com/geyserite/ 301 https://minekube.com/geyserite/
+https://connect.minekube.com/geyserite/accounts 301 https://minekube.com/geyserite/accounts
+https://connect.minekube.com/geyserite/commands 301 https://minekube.com/geyserite/commands
+https://connect.minekube.com/geyserite/configuration 301 https://minekube.com/geyserite/configuration
+https://connect.minekube.com/geyserite/containers 301 https://minekube.com/geyserite/containers
+https://connect.minekube.com/geyserite/custom-content 301 https://minekube.com/geyserite/custom-content
+https://connect.minekube.com/geyserite/downloads 301 https://minekube.com/geyserite/downloads
+https://connect.minekube.com/geyserite/extras 301 https://minekube.com/geyserite/extras
+https://connect.minekube.com/geyserite/friends 301 https://minekube.com/geyserite/friends
+https://connect.minekube.com/geyserite/from-geyser 301 https://minekube.com/geyserite/from-geyser
+https://connect.minekube.com/geyserite/from-geyserlite 301 https://minekube.com/geyserite/from-geyserlite
+https://connect.minekube.com/geyserite/how-it-works 301 https://minekube.com/geyserite/how-it-works
+https://connect.minekube.com/geyserite/memory 301 https://minekube.com/geyserite/memory
+https://connect.minekube.com/geyserite/monitoring 301 https://minekube.com/geyserite/monitoring
+https://connect.minekube.com/geyserite/network 301 https://minekube.com/geyserite/network
+https://connect.minekube.com/geyserite/overview 301 https://minekube.com/geyserite/overview
+https://connect.minekube.com/geyserite/plugin 301 https://minekube.com/geyserite/plugin
+https://connect.minekube.com/geyserite/standalone 301 https://minekube.com/geyserite/standalone
+https://connect.minekube.com/geyserite/troubleshooting 301 https://minekube.com/geyserite/troubleshooting
+https://connect.minekube.com/geyserite/versions 301 https://minekube.com/geyserite/versions
+https://connect.minekube.com/guide/ 301 https://minekube.com/connect/overview
+https://connect.minekube.com/guide/adoption-plan 301 https://minekube.com/connect/adoption-plan
+https://connect.minekube.com/guide/advertising 301 https://minekube.com/connect/advertising
+https://connect.minekube.com/guide/auth-api 301 https://minekube.com/connect/auth-api
+https://connect.minekube.com/guide/bedrock 301 https://minekube.com/connect/bedrock
+https://connect.minekube.com/guide/compatibility 301 https://minekube.com/connect/compatibility
+https://connect.minekube.com/guide/connectors/ 301 https://minekube.com/connect/connectors/
+https://connect.minekube.com/guide/connectors/gate 301 https://minekube.com/connect/connectors/gate
+https://connect.minekube.com/guide/connectors/plugin 301 https://minekube.com/connect/connectors/plugin
+https://connect.minekube.com/guide/domains 301 https://minekube.com/connect/domains
+https://connect.minekube.com/guide/downloads 301 https://minekube.com/connect/downloads
+https://connect.minekube.com/guide/joining 301 https://minekube.com/connect/joining
+https://connect.minekube.com/guide/localhost 301 https://minekube.com/connect/localhost
+https://connect.minekube.com/guide/locations 301 https://minekube.com/connect/locations
+https://connect.minekube.com/guide/login-plugin-integration 301 https://minekube.com/connect/login-plugin-integration
+https://connect.minekube.com/guide/login-plugins 301 https://minekube.com/connect/login-plugins
+https://connect.minekube.com/guide/offline-mode 301 https://minekube.com/connect/offline-mode
+https://connect.minekube.com/guide/protections 301 https://minekube.com/connect/protections
+https://connect.minekube.com/guide/quick-start 301 https://minekube.com/connect/quick-start
+https://connect.minekube.com/guide/roadmap 301 https://minekube.com/connect/roadmap
+https://connect.minekube.com/guide/supported-versions 301 https://minekube.com/connect/supported-versions
+https://connect.minekube.com/guide/topologies 301 https://minekube.com/connect/topologies
+https://connect.minekube.com/guide/tunnels 301 https://minekube.com/connect/tunnels
+https://connect.minekube.com/guide/use-cases 301 https://minekube.com/connect/use-cases
+https://connect.minekube.com/guide/why 301 https://minekube.com/connect/why
+https://connect.minekube.com/plans 301 https://minekube.com/plans
+https://connect.minekube.com/team 301 https://minekube.com/team
+https://connect.minekube.com/vivianite/ 301 https://minekube.com/vivianite/
+https://connect.minekube.com/vivianite/configuration 301 https://minekube.com/vivianite/configuration
+https://connect.minekube.com/vivianite/containers 301 https://minekube.com/vivianite/containers
+https://connect.minekube.com/vivianite/downloads 301 https://minekube.com/vivianite/downloads
+https://connect.minekube.com/vivianite/from-vialite 301 https://minekube.com/vivianite/from-vialite
+https://connect.minekube.com/vivianite/gate 301 https://minekube.com/vivianite/gate
+https://connect.minekube.com/vivianite/how-it-works 301 https://minekube.com/vivianite/how-it-works
+https://connect.minekube.com/vivianite/memory 301 https://minekube.com/vivianite/memory
+https://connect.minekube.com/vivianite/monitoring 301 https://minekube.com/vivianite/monitoring
+https://connect.minekube.com/vivianite/overview 301 https://minekube.com/vivianite/overview
+https://connect.minekube.com/vivianite/standalone 301 https://minekube.com/vivianite/standalone
+https://connect.minekube.com/vivianite/troubleshooting 301 https://minekube.com/vivianite/troubleshooting
+https://connect.minekube.com/vivianite/versions 301 https://minekube.com/vivianite/versions
+
+# The Markdown of its docs pages, which the old address goes on answering itself
+https://connect.minekube.com/guide/quick-start.md 200
+https://connect.minekube.com/guide/bedrock.md 200
+https://connect.minekube.com/guide/connectors.md 200
+https://connect.minekube.com/guide/connectors/plugin.md 200
+https://connect.minekube.com/guide/supported-versions.md 200
+https://connect.minekube.com/gate.md 200
+https://connect.minekube.com/gate/quick-start.md 200
+https://connect.minekube.com/gate/config.md 200
+https://connect.minekube.com/geyserite/overview.md 200
+https://connect.minekube.com/vivianite/versions.md 200
+https://connect.minekube.com/games.md 200
+https://connect.minekube.com/games/overview.md 200
+https://connect.minekube.com/games/network.md 200
+https://connect.minekube.com/blog/gate-lite.md 200
+https://connect.minekube.com/changelog.md 200
+https://connect.minekube.com/guide.md 200
+https://connect.minekube.com/plans.md 301 https://minekube.com/plans
+https://connect.minekube.com/credits.md 200
+
+# Files that programs read there: the verifier metadata of Connect (proxied), feeds, lists for agents, pictures
+https://connect.minekube.com/feed.rss 200
+https://connect.minekube.com/changelog.rss 200
+https://connect.minekube.com/llms.txt 200
+https://connect.minekube.com/llms-full.txt 200
+https://connect.minekube.com/.well-known/llms.txt 200
+https://connect.minekube.com/.well-known/llms-full.txt 200
+https://connect.minekube.com/robots.txt 200
+https://connect.minekube.com/sitemap-index.xml 200
+https://connect.minekube.com/sitemap-0.xml 200
+https://connect.minekube.com/sitemap.xml 200
+https://connect.minekube.com/favicon.png 200
+https://connect.minekube.com/og-image.png 200
+https://connect.minekube.com/minekube-logo.png 200
+https://connect.minekube.com/logo.svg 200
+https://connect.minekube.com/guide/cname.png 200
+https://connect.minekube.com/guide/srv.png 200
+https://connect.minekube.com/guide/connectors/diagram.svg 200
+https://connect.minekube.com/blog/geyserite/preview.jpeg 200
+https://connect.minekube.com/images/gate/og-image.png 200
+https://connect.minekube.com/images/logos/paper-96.webp 200
+https://connect.minekube.com/.well-known/minekube-connect/bedrock-principal-v2.json 0 proxy
+
+# Its redirects and the other forms of its addresses
+https://minekube.com/discord 302 https://discord.com/invite/6vMDqWE
+https://minekube.com/discord/ 302 https://discord.com/invite/6vMDqWE
+https://connect.minekube.com/discord 302 https://discord.com/invite/6vMDqWE
+https://connect.minekube.com/discord/ 302 https://discord.com/invite/6vMDqWE
+https://www.minekube.com/discord 302 https://discord.com/invite/6vMDqWE
+https://www.minekube.com/discord/ 302 https://discord.com/invite/6vMDqWE
+https://minekube.dev/discord 302 https://discord.com/invite/6vMDqWE
+https://minekube.dev/discord/ 302 https://discord.com/invite/6vMDqWE
+https://connect.minekube.com/browser 302 https://minekube.com/connect/advertising#browser-hub
+https://connect.minekube.com/browser/some-server 302 https://minekube.com/connect/advertising#browser-hub
+https://connect.minekube.com/credits 301 https://minekube.com/blog/minekube-and-akua
+https://connect.minekube.com/guide/games 301 https://minekube.com/cloud/
+https://connect.minekube.com/guide/games/ 301 https://minekube.com/cloud/
+https://connect.minekube.com/guide/games.html 301 https://minekube.com/cloud/
+https://connect.minekube.com/guide/changelog 301 https://minekube.com/changelog/
+https://connect.minekube.com/guide/changelog.html 301 https://minekube.com/changelog/
+https://connect.minekube.com/guide/includes/downloads 301 https://minekube.com/connect/downloads
+https://connect.minekube.com/guide/includes/joining.html 301 https://minekube.com/connect/joining
+https://connect.minekube.com/index.html 301 https://minekube.com/connect/
+https://connect.minekube.com/guide 301 https://minekube.com/connect/overview
+https://connect.minekube.com/guide/index.html 301 https://minekube.com/connect/overview
+https://connect.minekube.com/guide/quick-start.html 301 https://minekube.com/connect/quick-start
+https://connect.minekube.com/guide/quick-start/ 301 https://minekube.com/connect/quick-start
+https://connect.minekube.com/guide/connectors 301 https://minekube.com/connect/connectors/
+https://connect.minekube.com/guide/connectors/index.html 301 https://minekube.com/connect/connectors/
+https://connect.minekube.com/gate 301 https://minekube.com/gate/
+https://connect.minekube.com/gate/lite/ 301 https://minekube.com/gate/lite
+https://connect.minekube.com/gate/lite.html 301 https://minekube.com/gate/lite
+https://connect.minekube.com/blog 301 https://minekube.com/blog/
+https://connect.minekube.com/plans/ 301 https://minekube.com/plans
+https://connect.minekube.com/changelog/?product=geyserite 301 https://minekube.com/changelog/?product=geyserite
+https://connect.minekube.com/guide/quick-start?utm_source=plugin&a=1 301 https://minekube.com/connect/quick-start?utm_source=plugin&a=1
+https://connect.minekube.com/browser?x=1 302 https://minekube.com/connect/advertising?x=1#browser-hub
+
+# Addresses that were never there stay a 404 and redirect nowhere
+https://connect.minekube.com/no-such-page 404
+https://connect.minekube.com/guide/no-such-page 404
+https://connect.minekube.com/guide/api/authentication 404
+https://connect.minekube.com/schema/bedrock-principal/v2 404
+https://connect.minekube.com/no-such-page.md 404
+https://minekube.com/no-such-page 404
+https://minekube.com/login 404
+https://www.minekube.com/no-such-page 404
+
+# Every page of the sitemap of minekube.com on 2 January 2027: all keep their address
+https://minekube.com/ 200
+https://minekube.com/accounts/ 200
+https://minekube.com/api/ 200
+https://minekube.com/api/limits 200
+https://minekube.com/blog/ 200
+https://minekube.com/blog/gate-api 200
+https://minekube.com/blog/gate-lite 200
+https://minekube.com/blog/managed-bedrock-support 200
+https://minekube.com/blog/minekube-ai-support-loop 200
+https://minekube.com/blog/minekube-and-akua 200
+https://minekube.com/blog/minekube-browser-apis-agents 200
+https://minekube.com/blog/minekube-control-plane 200
+https://minekube.com/changelog/ 200
+https://minekube.com/cli/ 200
+https://minekube.com/clients/ 200
+https://minekube.com/clients/bots 200
+https://minekube.com/clients/live-view 200
+https://minekube.com/clients/watch-and-share 200
+https://minekube.com/cloud/ 200
+https://minekube.com/cloud/clusters/ 200
+https://minekube.com/cloud/clusters/kubernetes 200
+https://minekube.com/cloud/clusters/network 200
+https://minekube.com/cloud/concepts 200
+https://minekube.com/cloud/design/hosts 200
+https://minekube.com/cloud/design/instances 200
+https://minekube.com/cloud/design/isolation 200
+https://minekube.com/cloud/design/sleep-and-wake 200
+https://minekube.com/cloud/hosts/ 200
+https://minekube.com/cloud/hosts/cloud-games 200
+https://minekube.com/cloud/hosts/write-a-host 200
+https://minekube.com/cloud/limits 200
+https://minekube.com/cloud/packages/ 200
+https://minekube.com/cloud/packages/packaging 200
+https://minekube.com/cloud/packages/share 200
+https://minekube.com/cloud/servers/ 200
+https://minekube.com/cloud/servers/get-players 200
+https://minekube.com/cloud/servers/paper-quickstart 200
+https://minekube.com/cloud/troubleshooting 200
+https://minekube.com/connect/ 200
+https://minekube.com/connect/adoption-plan 200
+https://minekube.com/connect/advertising 200
+https://minekube.com/connect/auth-api 200
+https://minekube.com/connect/bedrock 200
+https://minekube.com/connect/compatibility 200
+https://minekube.com/connect/connectors/ 200
+https://minekube.com/connect/connectors/gate 200
+https://minekube.com/connect/connectors/plugin 200
+https://minekube.com/connect/domains 200
+https://minekube.com/connect/downloads 200
+https://minekube.com/connect/joining 200
+https://minekube.com/connect/localhost 200
+https://minekube.com/connect/locations 200
+https://minekube.com/connect/login-plugin-integration 200
+https://minekube.com/connect/login-plugins 200
+https://minekube.com/connect/offline-mode 200
+https://minekube.com/connect/overview 200
+https://minekube.com/connect/protections 200
+https://minekube.com/connect/quick-start 200
+https://minekube.com/connect/roadmap 200
+https://minekube.com/connect/topologies 200
+https://minekube.com/connect/tunnels 200
+https://minekube.com/connect/use-cases 200
+https://minekube.com/connect/why 200
+https://minekube.com/deployments/ 200
+https://minekube.com/deployments/bundle-delivery 200
+https://minekube.com/deployments/concepts 200
+https://minekube.com/deployments/controlled-updates 200
+https://minekube.com/deployments/deploy 200
+https://minekube.com/deployments/hostnames 200
+https://minekube.com/deployments/limits 200
+https://minekube.com/deployments/rollback 200
+https://minekube.com/fundamentals/ 200
+https://minekube.com/fundamentals/concepts 200
+https://minekube.com/fundamentals/design/ 200
+https://minekube.com/fundamentals/design/domains-and-self-hosting 200
+https://minekube.com/fundamentals/design/local-and-remote 200
+https://minekube.com/fundamentals/glossary 200
+https://minekube.com/fundamentals/limits 200
+https://minekube.com/fundamentals/open-source 200
+https://minekube.com/fundamentals/paths/ 200
+https://minekube.com/fundamentals/paths/agents 200
+https://minekube.com/fundamentals/paths/game-developers 200
+https://minekube.com/fundamentals/paths/hosting 200
+https://minekube.com/fundamentals/paths/players 200
+https://minekube.com/fundamentals/paths/sdk-authors 200
+https://minekube.com/fundamentals/paths/self-hosting 200
+https://minekube.com/fundamentals/paths/server-owners 200
+https://minekube.com/fundamentals/performance 200
+https://minekube.com/fundamentals/platform-updates 200
+https://minekube.com/games/ 200
+https://minekube.com/games/concepts/ 200
+https://minekube.com/games/concepts/bundle 200
+https://minekube.com/games/concepts/game 200
+https://minekube.com/games/concepts/platform-version 200
+https://minekube.com/games/concepts/recording 200
+https://minekube.com/games/concepts/runtime 200
+https://minekube.com/games/configuration/ 200
+https://minekube.com/games/configuration/platform-version 200
+https://minekube.com/games/configuration/vite-plugin 200
+https://minekube.com/games/design/runtimes 200
+https://minekube.com/games/examples/ 200
+https://minekube.com/games/examples/browser-wall 200
+https://minekube.com/games/examples/friends 200
+https://minekube.com/games/examples/launcher 200
+https://minekube.com/games/examples/lobby 200
+https://minekube.com/games/faq 200
+https://minekube.com/games/get-started/ 200
+https://minekube.com/games/get-started/coding-agent 200
+https://minekube.com/games/get-started/first-game 200
+https://minekube.com/games/local-development/ 200
+https://minekube.com/games/local-development/dev-network 200
+https://minekube.com/games/local-development/dev-server 200
+https://minekube.com/games/local-development/live-swap 200
+https://minekube.com/games/overview 200
+https://minekube.com/games/platform/ 200
+https://minekube.com/games/platform/architecture 200
+https://minekube.com/games/platform/limits 200
+https://minekube.com/games/platform/real-api 200
+https://minekube.com/games/platform/supported-platforms 200
+https://minekube.com/games/quick-start 200
+https://minekube.com/games/reference/ 200
+https://minekube.com/games/reference/runtime-messages 200
+https://minekube.com/games/reference/sdk 200
+https://minekube.com/games/testing/ 200
+https://minekube.com/games/testing/agent-loop 200
+https://minekube.com/games/testing/devtools 200
+https://minekube.com/games/testing/recordings 200
+https://minekube.com/games/testing/rules 200
+https://minekube.com/games/troubleshooting 200
+https://minekube.com/games/why 200
+https://minekube.com/games/write/ 200
+https://minekube.com/games/write/effect-model 200
+https://minekube.com/games/write/game-structure 200
+https://minekube.com/games/write/instances 200
+https://minekube.com/games/write/minestom 200
+https://minekube.com/games/write/paper-api 200
+https://minekube.com/games/write/proxy-bundles 200
+https://minekube.com/games/write/sleep 200
+https://minekube.com/identity/ 200
+https://minekube.com/identity/design/keys-and-joining 200
+https://minekube.com/identity/instance-tokens 200
+https://minekube.com/identity/instances 200
+https://minekube.com/networks/ 200
+https://minekube.com/networks/concepts/ 200
+https://minekube.com/networks/concepts/connector 200
+https://minekube.com/networks/concepts/entry-and-routing 200
+https://minekube.com/networks/concepts/joining 200
+https://minekube.com/networks/concepts/network 200
+https://minekube.com/networks/connector-json 200
+https://minekube.com/networks/create-a-network 200
+https://minekube.com/networks/design/relay 200
+https://minekube.com/networks/get-started 200
+https://minekube.com/networks/labels 200
+https://minekube.com/networks/let-servers-in 200
+https://minekube.com/networks/limits 200
+https://minekube.com/networks/network-model 200
+https://minekube.com/networks/troubleshooting 200
+https://minekube.com/philosophy 200
+https://minekube.com/plans 200
+https://minekube.com/products 200
+https://minekube.com/relays/ 200
+https://minekube.com/relays/configuration 200
+https://minekube.com/relays/connectivity 200
+https://minekube.com/relays/limits 200
+https://minekube.com/relays/self-host 200
+https://minekube.com/team 200
+
+# Files of minekube.com
+https://minekube.com/install 200
+https://minekube.com/install.ps1 200
+https://minekube.com/feed.rss 200
+https://minekube.com/changelog.rss 200
+https://minekube.com/llms.txt 200
+https://minekube.com/llms-full.txt 200
+https://minekube.com/robots.txt 200
+https://minekube.com/sitemap-index.xml 200
+https://minekube.com/favicon.png 200
+https://minekube.com/og-image.png 200
+https://minekube.com/games/quick-start.md 200
+https://minekube.com/connect/bedrock.md 200
+https://minekube.com/networks.md 200
+https://minekube.com/products.md 200
+https://minekube.com/connect/cname.png 200
+https://minekube.com/.well-known/minekube-connect/bedrock-principal-v2.json 0 proxy
+
+# Addresses minekube.com had before, which redirected already
+https://minekube.com/games/network 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/games/kubernetes 301 https://minekube.com/cloud/clusters/kubernetes
+https://minekube.com/games/packaging 301 https://minekube.com/cloud/packages/packaging
+https://minekube.com/games/share 301 https://minekube.com/cloud/packages/share
+https://minekube.com/games/get-players 301 https://minekube.com/cloud/servers/get-players
+https://minekube.com/games/paper-quickstart 301 https://minekube.com/cloud/servers/paper-quickstart
+https://minekube.com/games/hosting 301 https://minekube.com/cloud/
+https://minekube.com/games/hosting/network 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/games/hosting/kubernetes 301 https://minekube.com/cloud/clusters/kubernetes
+https://minekube.com/games/hosting/packaging 301 https://minekube.com/cloud/packages/packaging
+https://minekube.com/games/hosting/share 301 https://minekube.com/cloud/packages/share
+https://minekube.com/games/hosting/get-players 301 https://minekube.com/cloud/servers/get-players
+https://minekube.com/games/hosting/paper-quickstart 301 https://minekube.com/cloud/servers/paper-quickstart
+https://minekube.com/games/game-structure 301 https://minekube.com/games/write/game-structure
+https://minekube.com/games/paper-api 301 https://minekube.com/games/write/paper-api
+https://minekube.com/games/network-bundles 301 https://minekube.com/games/write/proxy-bundles
+https://minekube.com/games/write/network-bundles 301 https://minekube.com/games/write/proxy-bundles
+https://minekube.com/games/examples/lobby-network 301 https://minekube.com/games/examples/lobby
+https://minekube.com/games/devtools 301 https://minekube.com/games/testing/devtools
+https://minekube.com/games/labels 301 https://minekube.com/networks/labels
+https://minekube.com/games/deploy 301 https://minekube.com/deployments/
+https://minekube.com/games/versions-and-deployments/publish 301 https://minekube.com/deployments/deploy
+https://minekube.com/games/cli 301 https://minekube.com/cli/
+https://minekube.com/games/platforms 301 https://minekube.com/games/platform/supported-platforms
+https://minekube.com/games/how-it-works 301 https://minekube.com/games/platform/
+https://minekube.com/games/how-it-works/architecture 301 https://minekube.com/games/platform/architecture
+https://minekube.com/games/how-it-works/real-api 301 https://minekube.com/games/platform/real-api
+https://minekube.com/games/how-it-works/typescript-and-effect 301 https://minekube.com/games/write/effect-model
+https://minekube.com/games/how-it-works/live-swap 301 https://minekube.com/games/local-development/live-swap
+https://minekube.com/games/how-it-works/networks 301 https://minekube.com/networks/network-model
+https://minekube.com/games/how-it-works/connectivity 301 https://minekube.com/relays/connectivity
+https://minekube.com/games/how-it-works/decisions 301 https://minekube.com/games/design/runtimes
+https://minekube.com/guide/networks/concepts/registry 301 https://minekube.com/api/
+https://minekube.com/guide/networks 301 https://minekube.com/networks/
+https://minekube.com/guide/networks/get-started 301 https://minekube.com/networks/get-started
+https://minekube.com/guide/networks/concepts 301 https://minekube.com/networks/concepts/
+https://minekube.com/guide/networks/concepts/network 301 https://minekube.com/networks/concepts/network
+https://minekube.com/guide/networks/concepts/entry-and-routing 301 https://minekube.com/networks/concepts/entry-and-routing
+https://minekube.com/guide/networks/concepts/joining 301 https://minekube.com/networks/concepts/joining
+https://minekube.com/guide/networks/concepts/connector 301 https://minekube.com/networks/concepts/connector
+https://minekube.com/guide/networks/labels 301 https://minekube.com/networks/labels
+https://minekube.com/guide/networks/network-model 301 https://minekube.com/networks/network-model
+https://minekube.com/guide/networks/create-a-network 301 https://minekube.com/networks/create-a-network
+https://minekube.com/guide/networks/let-servers-in 301 https://minekube.com/networks/let-servers-in
+https://minekube.com/guide/networks/connector-json 301 https://minekube.com/networks/connector-json
+https://minekube.com/guide/networks/concepts/relay 301 https://minekube.com/relays/
+https://minekube.com/guide/networks/connectivity 301 https://minekube.com/relays/connectivity
+https://minekube.com/guide/networks/self-host 301 https://minekube.com/relays/self-host
+https://minekube.com/guide/networks/concepts/instance 301 https://minekube.com/identity/instances
+https://minekube.com/guide/networks/instance-tokens 301 https://minekube.com/identity/instance-tokens
+https://minekube.com/guide/networks/concepts/account 301 https://minekube.com/accounts/
+https://minekube.com/guide/networks/concepts/api 301 https://minekube.com/api/
+https://minekube.com/games/versions-and-deployments 301 https://minekube.com/deployments/
+https://minekube.com/games/concepts/versions-and-deployments 301 https://minekube.com/deployments/concepts
+https://minekube.com/games/versions-and-deployments/deploy 301 https://minekube.com/deployments/deploy
+https://minekube.com/games/versions-and-deployments/rollback 301 https://minekube.com/deployments/rollback
+https://minekube.com/games/versions-and-deployments/bundle-delivery 301 https://minekube.com/deployments/bundle-delivery
+https://minekube.com/games/versions-and-deployments/controlled-updates 301 https://minekube.com/deployments/controlled-updates
+https://minekube.com/games/versions-and-deployments/hostnames 301 https://minekube.com/deployments/hostnames
+https://minekube.com/games/versions-and-deployments/platform-updates 301 https://minekube.com/fundamentals/platform-updates
+https://minekube.com/games/versions-and-deployments/vite-plugin 301 https://minekube.com/games/configuration/vite-plugin
+https://minekube.com/games/versions-and-deployments/platform-version 301 https://minekube.com/games/configuration/platform-version
+https://minekube.com/games/testing/bots 301 https://minekube.com/clients/bots
+https://minekube.com/games/local-development/live-view 301 https://minekube.com/clients/live-view
+https://minekube.com/games/local-development/watch-and-share 301 https://minekube.com/clients/watch-and-share
+https://minekube.com/games/reference/cli 301 https://minekube.com/cli/
+https://minekube.com/games/glossary 301 https://minekube.com/fundamentals/glossary
+https://minekube.com/games/platform/performance 301 https://minekube.com/fundamentals/performance
+https://minekube.com/games/platform/open-source 301 https://minekube.com/fundamentals/open-source
+https://minekube.com/games/platform/decisions 301 https://minekube.com/games/design/runtimes
+https://minekube.com/cloud/paper-quickstart 301 https://minekube.com/cloud/servers/paper-quickstart
+https://minekube.com/cloud/get-players 301 https://minekube.com/cloud/servers/get-players
+https://minekube.com/cloud/network 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/cloud/kubernetes 301 https://minekube.com/cloud/clusters/kubernetes
+https://minekube.com/cloud/packaging 301 https://minekube.com/cloud/packages/packaging
+https://minekube.com/cloud/share 301 https://minekube.com/cloud/packages/share
+https://minekube.com/overview 301 https://minekube.com/fundamentals/
+https://minekube.com/concepts 301 https://minekube.com/fundamentals/concepts
+https://minekube.com/guide/ 301 https://minekube.com/connect/overview
+https://minekube.com/guide/adoption-plan 301 https://minekube.com/connect/adoption-plan
+https://minekube.com/guide/advertising 301 https://minekube.com/connect/advertising
+https://minekube.com/guide/auth-api 301 https://minekube.com/connect/auth-api
+https://minekube.com/guide/bedrock 301 https://minekube.com/connect/bedrock
+https://minekube.com/guide/compatibility 301 https://minekube.com/connect/compatibility
+https://minekube.com/guide/connectors/ 301 https://minekube.com/connect/connectors/
+https://minekube.com/guide/connectors/gate 301 https://minekube.com/connect/connectors/gate
+https://minekube.com/guide/connectors/plugin 301 https://minekube.com/connect/connectors/plugin
+https://minekube.com/guide/domains 301 https://minekube.com/connect/domains
+https://minekube.com/guide/downloads 301 https://minekube.com/connect/downloads
+https://minekube.com/guide/joining 301 https://minekube.com/connect/joining
+https://minekube.com/guide/localhost 301 https://minekube.com/connect/localhost
+https://minekube.com/guide/locations 301 https://minekube.com/connect/locations
+https://minekube.com/guide/login-plugin-integration 301 https://minekube.com/connect/login-plugin-integration
+https://minekube.com/guide/login-plugins 301 https://minekube.com/connect/login-plugins
+https://minekube.com/guide/offline-mode 301 https://minekube.com/connect/offline-mode
+https://minekube.com/guide/protections 301 https://minekube.com/connect/protections
+https://minekube.com/guide/quick-start 301 https://minekube.com/connect/quick-start
+https://minekube.com/guide/roadmap 301 https://minekube.com/connect/roadmap
+https://minekube.com/guide/supported-versions 301 https://minekube.com/connect/supported-versions
+https://minekube.com/guide/topologies 301 https://minekube.com/connect/topologies
+https://minekube.com/guide/tunnels 301 https://minekube.com/connect/tunnels
+https://minekube.com/guide/use-cases 301 https://minekube.com/connect/use-cases
+https://minekube.com/guide/why 301 https://minekube.com/connect/why
+https://minekube.com/games/network/ 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/games/network.html 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/games/network/index.html 301 https://minekube.com/cloud/clusters/network
+https://minekube.com/games/network.md 301 https://minekube.com/cloud/clusters/network.md
+https://minekube.com/guide/networks.md 301 https://minekube.com/networks.md
+https://minekube.com/guide/quick-start.md 301 https://minekube.com/connect/quick-start.md
+https://minekube.com/guide/downloads.md 301 https://minekube.com/connect/downloads
+https://minekube.com/guide/games.md 301 https://minekube.com/games.md
+https://minekube.com/plans.md 301 https://minekube.com/plans
+https://minekube.com/credits 301 https://minekube.com/blog/minekube-and-akua
+https://minekube.com/guide/changelog 301 https://minekube.com/changelog/
+https://minekube.com/guide/includes/downloads 301 https://minekube.com/connect/downloads
+https://minekube.com/.well-known/llms.txt 301 https://minekube.com/llms.txt
+https://minekube.com/sitemap.xml 301 https://minekube.com/sitemap-index.xml
+https://minekube.com/index.html 301 https://minekube.com/
+https://minekube.com/games/quick-start.html 301 https://minekube.com/games/quick-start
+https://minekube.com/games 301 https://minekube.com/games/
+https://minekube.com/guide/domains?a=1 301 https://minekube.com/connect/domains?a=1
+
+# Addresses minekube.com handed to connect.minekube.com
+https://minekube.com/gate 301 https://minekube.com/gate/
+https://minekube.com/geyserite 301 https://minekube.com/geyserite/
+https://minekube.com/vivianite 301 https://minekube.com/vivianite/
+https://minekube.com/gate/quick-start 200
+https://minekube.com/geyserite/from-geyser 200
+https://minekube.com/vivianite/gate 200
+https://minekube.com/blog/geyserite 200
+https://minekube.com/docs 301 https://minekube.com/products
+https://minekube.com/pricing 301 https://minekube.com/plans
+https://minekube.com/browser 302 https://minekube.com/connect/advertising#browser-hub
+
+# The other names of the site
+https://www.minekube.com/ 301 https://minekube.com/
+https://www.minekube.com/games/quick-start 301 https://minekube.com/games/quick-start
+https://www.minekube.com/games/overview 301 https://minekube.com/games/overview
+https://www.minekube.com/guide/quick-start?a=1 301 https://minekube.com/connect/quick-start?a=1
+https://www.minekube.com/connect 301 https://minekube.com/connect/
+https://www.minekube.com/install 301 https://minekube.com/install
+https://www.minekube.com/plans 301 https://minekube.com/plans
+https://minekube.dev/ 301 https://minekube.com/
+https://minekube.dev/games/quick-start 301 https://minekube.com/games/quick-start
+https://minekube.dev/games/overview 301 https://minekube.com/games/overview
+https://minekube.dev/guide/quick-start?a=1 301 https://minekube.com/connect/quick-start?a=1
+https://minekube.dev/connect 301 https://minekube.com/connect/
+https://minekube.dev/install 301 https://minekube.com/install
+https://minekube.dev/plans 301 https://minekube.com/plans
+https://www.minekube.dev/ 301 https://minekube.com/
+https://www.minekube.dev/games/quick-start 301 https://minekube.com/games/quick-start
+https://www.minekube.dev/games/overview 301 https://minekube.com/games/overview
+https://www.minekube.dev/guide/quick-start?a=1 301 https://minekube.com/connect/quick-start?a=1
+https://www.minekube.dev/connect 301 https://minekube.com/connect/
+https://www.minekube.dev/install 301 https://minekube.com/install
+https://www.minekube.dev/plans 301 https://minekube.com/plans
+
+# Where gate.minekube.com sends its old pages (redirects.mjs of the Gate repository)
+https://minekube.com/gate/ 200
+https://minekube.com/gate/bedrock 200
+https://minekube.com/gate/builtin-commands 200
+https://minekube.com/gate/compatibility 200
+https://minekube.com/gate/config/ 200
+https://minekube.com/gate/config/reload 200
+https://minekube.com/gate/connect 200
+https://minekube.com/gate/developers/ 200
+https://minekube.com/gate/developers/api/ 200
+https://minekube.com/gate/developers/api/definition 200
+https://minekube.com/gate/developers/api/glossary 200
+https://minekube.com/gate/developers/api/go/ 200
+https://minekube.com/gate/developers/api/go/integration-options 200
+https://minekube.com/gate/developers/api/java/ 200
+https://minekube.com/gate/developers/api/kotlin/ 200
+https://minekube.com/gate/developers/api/openapi 200
+https://minekube.com/gate/developers/api/python/ 200
+https://minekube.com/gate/developers/api/rust/ 200
+https://minekube.com/gate/developers/api/sdks 200
+https://minekube.com/gate/developers/api/typescript/ 200
+https://minekube.com/gate/developers/api/typescript/bun/ 200
+https://minekube.com/gate/developers/api/typescript/node/ 200
+https://minekube.com/gate/developers/api/typescript/web/ 200
+https://minekube.com/gate/developers/commands 200
+https://minekube.com/gate/developers/events 200
+https://minekube.com/gate/developers/examples/simple-proxy 200
+https://minekube.com/gate/developers/sound 200
+https://minekube.com/gate/extensions 200
+https://minekube.com/gate/feedback 200
+https://minekube.com/gate/forced-hosts 200
+https://minekube.com/gate/geyserlite 200
+https://minekube.com/gate/install/ 200
+https://minekube.com/gate/install/binaries 200
+https://minekube.com/gate/install/docker 200
+https://minekube.com/gate/install/go 200
+https://minekube.com/gate/install/kubernetes 200
+https://minekube.com/gate/lite 200
+https://minekube.com/gate/modded-servers 200
+https://minekube.com/gate/multi-version 200
+https://minekube.com/gate/otel/ 200
+https://minekube.com/gate/otel/faq 200
+https://minekube.com/gate/otel/grafana-cloud/ 200
+https://minekube.com/gate/otel/honeycomb/ 200
+https://minekube.com/gate/otel/self-hosted/dashboard 200
+https://minekube.com/gate/otel/self-hosted/grafana-stack 200
+https://minekube.com/gate/otel/self-hosted/jaeger 200
+https://minekube.com/gate/overview 200
+https://minekube.com/gate/rate-limiting 200
+https://minekube.com/gate/security/ 200
+https://minekube.com/gate/security/ddos 200
+https://minekube.com/gate/troubleshooting 200
+https://minekube.com/gate/vialite 200
+https://minekube.com/gate/why 200
+
+# Headings that are linked from elsewhere and have another place today
+https://connect.minekube.com/guide/auth-api#authsession-api-coming-soon 301 https://minekube.com/connect/auth-api
+https://connect.minekube.com/games/hosting#test-locally-with-docker 301 https://minekube.com/cloud/
+https://connect.minekube.com/games/hosting#admin-access-at-every-level 301 https://minekube.com/cloud/
+
+# An unknown page under /guide/: the overview of Connect, but for connect.minekube.com, where it was always a 404
+https://minekube.com/guide/nothing-here 301 https://minekube.com/connect/overview
+https://minekube.com/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://minekube.com/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing-here 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://www.minekube.com/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing-here 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://minekube.dev/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing-here 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing/deeper 301 https://minekube.com/connect/overview
+https://www.minekube.dev/guide/nothing-here.md 301 https://minekube.com/connect/overview
+https://connect.minekube.com/guide/nothing-here 404
+https://connect.minekube.com/guide/nothing-here.md 404

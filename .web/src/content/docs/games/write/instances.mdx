@@ -1,0 +1,180 @@
+---
+title: Start servers from code
+type: how-to
+description: Start a Minecraft server for each round or match from a bundle with Instance.define and the Instances service of @minekube/paper and @minekube/minestom - a typed input only that server gets, ensure, watch and ready, stop and delete - and declare fixed servers like a lobby in vite.config.ts.
+---
+
+A network can run two kinds of servers. **Joined instances** are servers you run yourself that joined the network. **Managed instances** are servers the network runs for you: you name one, give it a spec (platform, version, memory), and a host the network was granted starts it. A lobby ensures a server for each round, the round's bundle reads what the lobby asked for, and the server stops when it is done.
+
+This page shows both kinds of managed instance: rounds that code starts, and fixed servers like a lobby that `vite.config.ts` declares.
+
+## Before you start
+
+A network runs managed instances only on a host it was granted. Without one, every `ensure` is refused with `NoHost`.
+
+On your machine, `mk dev` does it for you. In a project with `instances` in `vite.config.ts`, it starts the local Minekube API and relay unless they run, grants the local process host to the dev network, and runs it. The process host runs each instance as a server process on your machine. See [Hosts](/cloud/hosts/).
+
+To grant a host yourself, with other limits:
+
+```sh
+mk hosts grant host --network dev --max-running 4 --max-memory-mib 8192
+```
+
+`--max-running` and `--max-memory-mib` limit what the network's instances use together, and `--max-instances` how many it has, running or not. `mk hosts list --network dev` shows the grants and whether each host is connected. Granting a host needs an admin of the Minekube API for now. On your machine `mk` is that admin.
+
+## Define a kind
+
+A kind is the type of a round: its name, the schema of its input, and the spec and labels each of its servers gets. Put it in a module that both the lobby and the round's bundle import:
+
+```ts title="src/Bedwars.ts"
+import { Instance } from "@minekube/paper";
+import { Schema } from "effect";
+
+export const Bedwars = Instance.define("bedwars", {
+  input: Schema.Struct({ map: Schema.Literals(["castle", "desert"]), teams: Schema.Int.check(Schema.isBetween({ minimum: 2, maximum: 8 })) }),
+  spec: { platform: "paper", version: "26.3", resources: { memoryMiB: 2048 }, startWithin: 120 },
+  labels: { game: "bedwars" },
+});
+```
+
+- **The labels pick the bundles** the server runs, as a deployment's selector does: deploy the bedwars bundle to `game=bedwars`.
+- **The input reaches only that server,** over its control channel. Other servers of the network and players never see it.
+- **The schema checks the input on both sides:** before `ensure` sends it, and when the round's bundle reads it.
+
+## Start a round
+
+In the lobby, ensure a server of the kind with its input. The `Instances` service comes from the bundle's own connector with `Instances.layerSelf`: it asks for its own network's instances, signed with the server's key, and needs no token.
+
+```ts title="src/lobby.ts"
+import { Instances, Paper } from "@minekube/paper";
+import { Effect } from "effect";
+import { Bedwars } from "./Bedwars.ts";
+
+const startRound = Effect.fn("startRound")(function* (round: string) {
+  yield* Bedwars.ensure(round, { map: "castle", teams: 4 });
+  const instances = yield* Instances;
+  // Until its server runs the bundles its labels pick: a new Paper server on Cloud Games takes about a minute.
+  return yield* instances.ready(round, "2 minutes");
+});
+
+export default Paper.make(startRound("bedwars-7f3a").pipe(Effect.provide(Instances.layerSelf)));
+```
+
+`ensure` creates the server, or answers the one that has this name and spec already, so calling it twice is safe. A name is a DNS label: lowercase letters, digits and `-`, at most 63 characters. Players reach the server at `<name>.<network>.<domain>`.
+
+`ensure` takes overrides for one server: `Bedwars.ensure(round, input, { spec: { resources: { memoryMiB: 4096 } }, labels: { ranked: "true" }, initially: "Stopped" })`.
+
+## Read the input in the round
+
+The round's bundle reads what the lobby asked for with the kind's `input`:
+
+```ts title="src/round.ts"
+import { Paper } from "@minekube/paper";
+import { Effect } from "effect";
+import { Bedwars } from "./Bedwars.ts";
+
+export default Paper.make(Effect.gen(function* () {
+  const { map, teams } = yield* Bedwars.input;
+  yield* Effect.log(`Bedwars on ${map} with ${teams} teams`);
+}));
+```
+
+`input` fails with `NotManaged` on a server that joined the network itself, `WrongDefinition` on a server of another kind, and `InvalidInput` when the schema refuses the input. Until the server's connector has heard from the API, which a woken server's bundles can start before, it waits up to 10 seconds and then fails with `SelfUnknown`.
+
+## Watch, stop and delete
+
+The `Instances` service has the whole API for the network's instances:
+
+| Method | Does |
+| --- | --- |
+| `ensure(name, request)` | Creates a managed instance, or answers it if it has this spec. Another spec is refused with `Conflict`. |
+| `get(ref)` | One instance, managed by name or joined by key id. |
+| `list(selector?)` | The network's instances, managed and joined, optionally by [label selector](/networks/labels#selectors), with the network's `resourceVersion`. |
+| `set(ref, change)` | Starts, stops or gives a new spec: `{ desired: "Stopped" }`, `{ spec, force: true }`. With `ifRevision`, only if the instance is still at that revision. |
+| `delete(ref, { ifGeneration }?)` | Deletes a managed instance. Its volumes stay. |
+| `watch(name)` | A `Stream` of the instance, then each change of it, by long-poll. |
+| `watch({ selector })` | A `Stream` of the list, then the list again on each change of what it shows, an instance gone included. |
+| `ready(name, timeout)` | Waits until the instance is `Ready`. Fails with `Failed` when its server fails and `Timeout` after `timeout`. |
+
+A watch follows the network the server was in when it started. If the server joins another network, the watch fails with `Rejoined`, and you start a new one. A server has 8 long-polls at once between all its bundles' watches and `ready` calls. More wait in a queue until one ends, so a lobby can await many rounds, but each waits longer: share a watch rather than start one per player.
+
+A server stops itself when its round ends:
+
+```ts
+const { name } = yield* Instance.self;
+const instances = yield* Instances;
+yield* instances.set(name, { desired: "Stopped" }).pipe(
+  // Players are still on it: stop later.
+  Effect.catchTag("Occupied", () => Effect.void),
+);
+```
+
+### Change only what you read
+
+Two bundles that change the same instance can overwrite each other. Pass the `revision` you read as `ifRevision`, and `set` changes the instance only if nobody changed it since. Otherwise it fails with `Conflict`, and you read it again:
+
+```ts
+const record = yield* instances.get("lobby");
+if (record._tag === "Managed") {
+  yield* instances.set("lobby", { labels: { ...record.labels, event: "halloween" }, ifRevision: record.revision });
+}
+```
+
+`revision` moves only when the spec, the desired state or the labels change, or when a player's join wakes the instance. Status such as the phase or the players does not move it, so a server that starts meanwhile does not make your change fail. `resourceVersion` moves on every change, status included, and is where `watch` goes on from.
+
+## Refusals
+
+Each refusal is a tagged error, so `Effect.catchTag` handles the ones you expect:
+
+| Tag | When |
+| --- | --- |
+| `NoHost` | The network has no host for managed instances yet. Its message names `mk hosts grant`. |
+| `OverQuota` | Past what the network's grant allows: too many running, or too much memory or volume space. |
+| `Occupied` | Players are on the instance, so it does not stop or get a new spec. `force: true` does it anyway, and disconnects them. |
+| `Conflict` | The instance is not as the request expects: another spec under this name, a revision or generation that is no longer current, or being deleted. |
+| `Unsupported` | No host of the network runs this platform version or class. |
+| `NotFound` | No instance by that name or key id. |
+| `Rejoined` | From a watch: the server joined another network while it watched its old one. |
+| `ApiError` | Anything else: the API unreachable, a refusal of the connector, a name that is no DNS label. Its message says which. |
+
+The service waits out `429 Too Many Requests` for as long as its `Retry-After` says, and asks again. A server may ask for its network's instances 100 times in 10 seconds, with at most 16 requests in flight, 8 of them long-polls.
+
+## Fixed servers in vite.config.ts
+
+A lobby or an SMP world is always there. Declare it in `vite.config.ts` instead of code:
+
+```ts title="vite.config.ts"
+minekube({
+  bundles: { lobby: { platform: "paper", entry: "src/lobby.ts" } },
+  paper: { version: "26.3" },
+  instances: {
+    lobby: { platform: "paper", resources: { memoryMiB: 2048 }, labels: { "minekube.com/entry": "true", stage: "lobby" } },
+  },
+  targets: { prod: { network: "play", selector: "*" } },
+});
+```
+
+`mk deploy` ensures each fixed instance in the target's network before it uploads, and `mk dev` ensures them where you develop. Each is created stopped and starts when the first player joins. To stop it again once nobody plays on it, run [`sleepWhenEmpty`](/games/write/sleep) in its game. With `mk dev`, a player who joins `localhost` at the local relay wakes the entry instance, and waits on "Logging in" until it is ready. `mk dev` also deploys the project's bundles to each fixed instance on every save that changes them, as `mk deploy` does, so a running instance swaps the game in with players on it. A changed spec replaces the instance, unless players are on it: then `mk deploy` fails with `Occupied`, and `--replace-instances` replaces it anyway. An instance you remove from `vite.config.ts` stays: `mk deploy` names it, and `mk instances delete` deletes it. See [Vite plugin and configuration](/games/configuration/vite-plugin#fixed-instances).
+
+## From a script or the CLI
+
+Outside a bundle, `Instances.layer` reaches the API over HTTP with a credential:
+
+```ts
+import { bearer, Instances } from "@minekube/network/InstancesClient";
+import { Layer, Redacted } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+const instances = Instances.layer({ api: "https://api.minekube.com", network: "play" }).pipe(
+  Layer.provide([bearer(Redacted.make(process.env.MINEKUBE_API_TOKEN ?? "")), FetchHttpClient.layer]),
+);
+```
+
+`mk instances` makes the same calls: `list`, `get`, `ensure`, `start`, `stop`, `replace`, `delete` and `watch`. See the [CLI reference](/cli/#mk-instances).
+
+## Related
+
+- [Sleep when empty](/games/write/sleep): a server that stops itself once it is empty, and wakes for the next player.
+- [SDK packages](/games/reference/sdk): `Instance` and `Instances` in each platform package.
+- [Labels and selectors](/networks/labels): how labels pick servers and bundles.
+- [Deploy a version](/deployments/deploy): deployments pick a network's servers by label.

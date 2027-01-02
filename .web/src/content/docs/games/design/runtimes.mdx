@@ -1,0 +1,90 @@
+---
+title: Runtimes
+type: concept
+description: Why games are TypeScript bundles with Effect that run on GraalJS inside the server, why no game feature is ever written as JVM code, why the runtimes are Kotlin, and why one image per platform version carries no game.
+---
+
+The runtime is the part of the Minekube plugin that runs your bundles inside Paper, Velocity, Minestom and the Minecraft client. These are the decisions that shape it. The smaller choices inside it are at the end of this page.
+
+## Games are TypeScript and Effect, in the server's process
+
+**What we chose.** A game is a bundle of TypeScript built with Vite, written with Effect, against the platform's own API. The runtime evaluates it with GraalJS inside the server's JVM, on a GraalVM JDK whose JIT compiles it. Handlers run in the server's own event dispatch, on its thread, in the same tick.
+
+**Alternatives.**
+
+- A Java or Kotlin plugin for every game, as Minecraft servers have always been extended.
+- Game code in a separate process, such as Node, that talks to the server over the network.
+- A scripting language of our own.
+
+**Why.**
+
+- **Swapping on save.** A JVM plugin cannot be replaced safely while players are on. A bundle can: the runtime closes the old revision's scope, which ends its listeners, tasks and fibers, and starts the new one. A save is live in about a second or two, and nobody disconnects.
+- **In the tick.** A handler inside the server can cancel an event before the server acts on it. Across a network, the event has already happened.
+- **What people and agents know.** TypeScript and Effect are widely known, and the platform's API is the one its docs, forums and coding agents already describe.
+- **Effect for what goes wrong.** Typed errors, and resources that are released when a revision is swapped out, are what make a hot swap safe and a crashed game restartable.
+
+**What we accept.** A JavaScript engine in the server, which costs memory and start time: evaluating a bundle of about 900 KB is part of every cold start. The runtime evaluates new bundles on a thread of its own, while Paper makes or loads its world, and only starting a revision runs on the server thread. A live swap of a 1 MB bundle stalls the server thread for about 39 ms.
+
+## No handwritten game code on the JVM
+
+**What we chose.** The runtimes hold only mechanism: hosting JavaScript, loading and swapping bundles, owning listeners and tasks, keeping game code on the server thread. A new game, event, menu or command changes nothing in them. Minekube's own features, the hub included, are bundles on the same SDKs everyone uses.
+
+**Alternatives.** Write features we need ourselves as JVM code in the plugin, and expose them to bundles.
+
+**Why.** Every feature in the plugin is one more thing a server has to update for, and one more thing a bundle cannot change. If our own features need something the runtime cannot do, that is a gap in the runtime, and closing it there helps every game. Writing our hub as a bundle keeps us honest about that.
+
+**What we accept.** A feature waits for the mechanism it needs, rather than being written as a special case first.
+
+## The real API, typed from the platform's own jars
+
+**What we chose.** Paper code calls Paper, Velocity code calls Velocity, Minestom code calls Minestom. The types come from each platform's own jars, written for the exact version you run. There is no common layer over them.
+
+**Alternatives.** One portable API over all platforms, translated to each.
+
+**Why.** A common layer has to rename, project and leave out what makes each platform worth using, and every new feature of a platform waits for the layer. Our first version did exactly that, over its own JSON contract, and every new type needed new JVM code. See [The real API](/games/platform/real-api).
+
+**What we accept.** A Paper game does not run on Minestom unchanged. Rules that import no platform, such as `logic` components and Schemas, are what makes code portable between them.
+
+## Kotlin for the runtimes
+
+**What we chose.** The runtimes and the connector's JVM side are written in Kotlin, on one shared core. Java appears only where Kotlin is not loaded yet.
+
+**Alternatives.** Java throughout.
+
+**Why.** Kotlin's null safety and concise types make the mechanism shorter and harder to get wrong, and it calls the platforms' Java APIs directly. Since the runtimes hold no game code, the language is ours to choose: no game developer ever writes it.
+
+**What we accept.** The Kotlin standard library is loaded into each server. Code that runs before it is loaded stays Java.
+
+## One image per platform version, with no game in it
+
+**What we chose.** Cloud Games runs one image per platform and version, such as Paper 26.3 or a Minestom release, with the Minekube plugin and the platform's libraries baked in. It holds nothing of any game or server. A server gets its game as bundles, from the network's deployments, after it joins.
+
+**Alternatives.** An image per game, built by each project.
+
+**Why.** A shared image is downloaded once per machine and starts without downloading anything else. A game changes by deploying bundles, which the running servers swap in, so a new version of a game never needs a new image or a restart.
+
+**What we accept.** Bundles load at every start of a server, which takes a few seconds of a cold start.
+
+## Smaller choices in the runtime
+
+Each of these follows the same pattern, in brief.
+
+**GraalVM's JIT over interpreting.** GraalJS on a standard JDK only interprets. On a GraalVM JDK, the Truffle JIT compiles game code, so servers that run games should use one. `mk` downloads one for its dev servers, and Cloud Games' images run on one.
+
+**Effect through the generated types, not around every call.** Wrapping every Java call in Effect would cost a `yield*` on every getter of more than 2,500 Paper classes, on the server thread, for calls that cannot fail in an expected way. Instead, the types mark the calls that declare checked exceptions or hand over something to close, and only `Jvm.attempt` and `Jvm.acquire` let them through. See [Games as Effect components](/games/write/effect-model).
+
+**Generated data over generated code.** An early generator wrote TypeScript logic as strings inside the Kotlin generator. Now it writes only Schemas and a table of conversions, and the conversion code is ordinary, typed SDK code.
+
+**Types generated on each machine, not shipped in a package.** The Paper and Velocity types carry names from code we do not own, so no package ships them. Each runtime writes the types of its own server, again only when the jars or the runtime change, and `mk dev` copies them into the project, so they always match the server you run. Hosted servers skip this, since nobody reads them there.
+
+**A revision named by its content, not by a file's time.** Comparing modification times restarted a game, and announced it to every player, whenever a tool rewrote the same bundle, many times a second in one case. A SHA-256 of the bundle reloads only on a real change.
+
+**A failed game starts over from `init`.** A failed Effect UI root unmounts for good, so one bug stopped a game until the next save while its other listeners kept running. A game now restarts from `init`; more than three failures in a minute leave it off until its next revision, so a crash in `init` cannot loop on the server thread.
+
+**A runtime per platform, not one for all.** A shared layer over Paper, Velocity, Minestom and the client would have to rename and project, and lose what makes each platform worth using. Each platform keeps its own API, on one shared core. See [Supported platforms](/games/platform/supported-platforms).
+
+## Related
+
+- [Architecture](/games/platform/architecture)
+- [Runtime and live swap](/games/concepts/runtime)
+- [Supported platforms](/games/platform/supported-platforms)

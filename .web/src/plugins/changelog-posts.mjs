@@ -1,6 +1,6 @@
 // Builds the permanent page per changelog entry:
 //   dist/changelog/post/<YYYY-MM-DD>-<slug>.html -> dist/changelog/post/<...>/index.html
-// so the public URL is https://connect.minekube.com/changelog/post/<date>-<slug>/.
+// so the public URL is https://minekube.com/changelog/post/<date>-<slug>/.
 // Fail-closed guard: every entry must have exactly one page, slugs must be unique,
 // and no stray page or directory may appear under /changelog/post/.
 import fs from 'node:fs'

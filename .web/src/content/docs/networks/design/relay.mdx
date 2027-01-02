@@ -1,0 +1,165 @@
+---
+title: Networks and the relay
+type: concept
+description: Why servers need no open port, why the connector runs inside the server and the relay only passes bytes, why both are Rust on iroh, why players reach a network and each managed instance by hostname, and the other choices behind Minekube networks.
+---
+
+A network is a name, a boundary and a set of servers that players reach at one address. These are the decisions behind how players get there. How it works in practice is in [Connector, relay and API](/relays/connectivity).
+
+## No port forwarding
+
+**What we chose.** A server never accepts connections from the internet. Its connector dials out to a relay and keeps one [iroh](https://iroh.computer) connection open. Players connect to the relay, at the network's hostname, and each player becomes a stream on that connection.
+
+**Alternatives.** An open port per server, with its IP address shared with players or put in DNS. A VPN between servers and a proxy.
+
+**Why.**
+
+- Most people who start a server are behind a home router, carrier NAT or a hosting panel that does not let them open ports, and an open port invites attacks on the server's address.
+- One connection with a stream per player needs no handshake per join, and one player does not hold up another.
+- The same connection lets the relay reach a server wherever it runs: at home, at a hoster, in a cluster.
+
+**What we accept.** Every player's traffic passes through a relay, so where the relays stand matters for latency (see below).
+
+## The connector runs inside the server
+
+**What we chose.** The connector is a Rust library loaded into the server's JVM through Java's Foreign Function and Memory API. Each player's stream enters the server as a local connection through the server's own channel setup, with the player's real address.
+
+**Alternatives.** A proxy or tunnel next to every server, as a second process.
+
+**Why.** Hosting panels that run one container per server end every process in the container when Java exits. A second process would protect nothing there and only cost memory. Inside the process, the fixed cost is one iroh connection per server.
+
+**What we accept.** The connector needs Java 22 or newer, for FFM, and native libraries for each operating system and CPU.
+
+## The relay passes bytes and understands nothing
+
+**What we chose.** The relay reads the hostname from the handshake, much like SNI in HTTPS, asks the Minekube API where to send the player, opens a stream to that server's connector and copies bytes both ways. It holds a login while an instance wakes, and that is all it knows of the protocol.
+
+**Alternatives.** A smart edge that terminates logins, like a proxy, and can read and change every packet.
+
+**Why.** An edge that terminates logins has to follow every Minecraft version, spends CPU on every byte and holds state for every player. In online mode, the connection between client and server is encrypted end to end, so the relay cannot read or inject anything. Control inside the game comes from the runtime on the server, through the server's own API, not from the path in between. The relay also runs no customer code, and keeps serving joins from its cache when the API is unreachable.
+
+**What we accept.** Features that need to see the game, such as a waiting room with text, are harder to build in the relay. They go into the runtimes, or into a separate piece that is planned for them.
+
+## Rust, on iroh
+
+**What we chose.** The relay and the connector are Rust and share their crates. The wire types they exchange with the Minekube API are generated from the API's Effect Schemas, so neither side can drift from the other. The connection between them is iroh: QUIC that dials by key, punches holes through NAT, falls back to a relay over HTTPS where UDP is blocked, and moves a connection when one side changes networks.
+
+**Alternatives.** Building the relay on [Gate](https://github.com/minekube/gate), Minekube's proxy in Go. libp2p, which our earlier connector used. WireGuard.
+
+**Why.**
+
+- iroh is a Rust library, and the connector has to be a native library small enough to live in every server. One language for both sides means one implementation of every mode.
+- A relay holds many connections on little memory: idle, it used about 20 MB in our measurements, and 27 MB with 200 active streams.
+- iroh moves an existing connection when a network changes, and iroh 1.0 tests exactly that. libp2p, as we used it, builds new connections instead.
+- Gate already has much of the mechanism, and we read it to learn how things should behave. A slim program that does only what a relay needs is easier to keep small and correct.
+
+**What we accept.** Two languages in the platform, TypeScript and Rust, with generated types between them.
+
+## Players reach a network, and each managed instance, by hostname
+
+**What we chose.** Players join a network at `<network>.<domain>`, which picks an instance labeled as an entry. A managed instance is also reachable at `<instance>.<network>.<domain>`, so a lobby can send a party to exactly the round it started.
+
+**Alternatives.** Ports per server, or one address per network with routing in a proxy only.
+
+**Why.** Hostnames need no port and survive any number of servers. Names under a network can never collide with another network's, so a network can name its instances freely. A transfer to a per-instance hostname also goes through the relay, so it can wake and hold the player like any login.
+
+**What we accept.** Every network needs a wildcard DNS name, which the platform provides under its domain.
+
+## Relays near the servers
+
+**What we chose.** Relays stand near the servers, in a few regions. Two relays per region behind a health check come before anything else.
+
+**Alternatives.** Anycast, with one address that reaches the nearest relay. An edge platform that runs the relay at hundreds of locations.
+
+**Why.** The route from a player to a server is fixed by where the server is. A relay near the server lies almost on that route; a relay near the player adds a detour to the server. Anycast helps with failover, not latency, so it is planned as a paid tier. The edge platform we looked at does not explicitly support QUIC on its UDP service, has no UDP over public IPv6, and may deliver packets of one flow to different machines. A relay needs a few tens of megabytes, which a small virtual server provides.
+
+**What we accept.** Players far from a network's servers have the latency of that distance, as they would with a direct connection.
+
+## No open relay pool
+
+**What we chose.** Relays are Minekube's, a network operator's own for their own network, or a partner's under contract.
+
+**Alternatives.** Let anyone add a relay to a shared pool, as some peer-to-peer networks do.
+
+**Why.** Players do not choose their relay; they type a hostname. A stranger's relay would see their addresses, could show them a false server, and would draw attacks and abuse reports.
+
+**What we accept.** Relay capacity grows only as fast as we, operators and partners add it. Anyone can still [run their own](/relays/self-host).
+
+## Mojang's check on every transfer
+
+**What we chose.** A player who moves between servers is checked with Mojang's session service again, every time.
+
+**Alternatives.** Skip the check with a signed cookie that says the player was already checked.
+
+**Why.** Without the session check, nothing binds the encryption to the player: a relay could end the encryption itself, read the cookie and log in to the target as the player. Binding the cookie to the client's address does not help, because the relay is the one that reports that address.
+
+**What we accept.** Each transfer costs one more request to Mojang.
+
+## Labels and selectors
+
+**What we chose.** One concept, from Kubernetes, picks where a player goes, where a revision is deployed and what a list shows: labels on servers and selectors over them. A selector has no shorthand without `matchLabels`, and servers have no annotations.
+
+**Alternatives.** Server names, pools and groups, each with its own rules.
+
+**Why.** One concept to learn and to combine. A shorthand could collide with a free label key, and what changes about a server is its status, not an annotation. See [Network model](/networks/network-model).
+
+**What we accept.** Labels take a moment to learn for anyone who has not used Kubernetes.
+
+## Primitives, not policy
+
+**What we chose.** Minekube guarantees identity, the network boundary, verified facts and a signed origin. Whitelists, bans and partner networks are a few lines of each network's own routing.
+
+**Alternatives.** Build each rule in as a feature.
+
+**Why.** We do not decide who may route whom. Every rule we build in is one every network has to live with, and every network that needs a different one waits for us.
+
+**What we accept.** A network writes its own rules. Examples and defaults cover the common ones.
+
+## Our features on the public SDK
+
+**What we chose.** Minekube's own network features, such as the hub and login, are bundles on the same SDKs every network gets.
+
+**Why.** If we miss something, everyone misses it, and it gets fixed for everyone.
+
+**What we accept.** A feature of ours that needs something new waits until the SDK has it.
+
+## Velocity as an option
+
+**What we chose.** A network does not need a proxy. When every game server gets the same revision, `/lobby` is part of every revision, and shared state lives outside the servers. Paper-only networks are planned as the default for new networks; Velocity stays for networks that have one.
+
+**Why.** A proxy is one more server to run, update and keep alive, and every player's traffic passes through it.
+
+**What we accept.** Features that only a proxy can offer, such as keeping a player connected while a server restarts, need Velocity.
+
+## The Minekube API on Workers and Durable Objects
+
+**What we chose.** The Minekube API is a Cloudflare Worker, and each network is a Durable Object that holds its members, routes and instances.
+
+**Alternatives.** Effect Cluster, with an entity per network.
+
+**Why.** An Effect `Entity` needs a sharding runner that Cloudflare does not have, while a Durable Object already is an entity with an address and state. A workflow engine for claim codes would have added an object and a hop for what one transaction does.
+
+**What we accept.** The API's design follows the rules of Durable Objects, such as calling one object per step and shipping new object methods one deploy before the Worker calls them.
+
+## workerd for the planned proxy
+
+**What we chose.** The planned Minekube proxy runs JavaScript in workerd, Cloudflare's open-source Workers runtime.
+
+**Alternatives.** Embedding V8 ourselves through a Rust crate.
+
+**Why.** The crate we would have embedded is archived. workerd loads code at runtime under a revision's name, so swapping on save works, and the same bundle runs next to the proxy and on Cloudflare.
+
+## Learned from Passage
+
+[Passage](https://github.com/scrayosnet/passage), an open-source entry point for Minecraft networks in Rust, taught us three things:
+
+- **A version matrix with the official client.** Unit tests cannot find wrong packet IDs when both sides share the same code. Minekube's network tests play the official client of every protocol boundary from 1.20.6 to 26.3, nightly in CI; 1.21.2 still fails on a ViaVersion issue.
+- **One trace per player journey.** An unsigned session cookie with a session ID can tie a join, a waiting room and several transfers into one trace. It grants no access, so it does not matter that every server can read it. Planned.
+- **The PROXY protocol for the client's address.** Where a connection passes through a socket, the client's address travels as PROXY protocol v2, which Velocity and Paper understand, instead of a format of our own.
+
+## Related
+
+- [Connector, relay and API](/relays/connectivity)
+- [Entry and routing](/networks/concepts/entry-and-routing)
+- [Self-host the Minekube API and relay](/relays/self-host)
+- [Sleep and wake](/cloud/design/sleep-and-wake)

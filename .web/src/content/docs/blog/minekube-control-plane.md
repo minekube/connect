@@ -105,6 +105,6 @@ If you run a Minecraft server, proxy, or network, we want to hear how you operat
 
 What is hard to explain to new admins? What do you automate yourself? Where do players get stuck? Which voting, listing, domain, auth, Bedrock, support, or in-game admin workflows waste time today?
 
-Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/guide/quick-start), ask for help when something is unclear, and tell us what a Minecraft control plane should solve for your community.
+Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/connect/quick-start), ask for help when something is unclear, and tell us what a Minecraft control plane should solve for your community.
 
 Thank you to everyone already building on Minekube. Your servers, support threads, bug reports, and feature requests are shaping what this becomes.

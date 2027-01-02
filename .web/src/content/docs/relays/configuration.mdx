@@ -1,0 +1,51 @@
+---
+title: Configuration
+type: reference
+description: Every option of the relay and of a self-hosted Minekube API - listen addresses, the API and its token file, the network domain, region, key, TLS with Let's Encrypt, logging - each a flag and an environment variable, with its default.
+---
+
+The relay is the program `minekube-relay` in `apps/relay`, published as the image `ghcr.io/minekube/minekube-relay:main`. Every option is an environment variable and a flag (`apps/relay/src/main.rs`). Locally, `mk relay` runs one against the local Minekube API.
+
+## Relay
+
+| Option | What it does |
+| --- | --- |
+| `MINEKUBE_RELAY_LISTEN`<br />`--listen` | Where Java players connect. Default: `0.0.0.0:25565`. |
+| `MINEKUBE_API`<br />`--api` | The Minekube API to look up routes in and announce the relay to. Needs `MINEKUBE_API_TOKEN_FILE`. |
+| `MINEKUBE_API_TOKEN_FILE`<br />`--api-token-file` | A file with a short-lived token of an issuer the API trusts for relays, read again before each request, such as a Kubernetes projected service account token. |
+| `MINEKUBE_RELAY_DIRECTORY_FILE`<br />`--directory-file` | Answer lookups from a JSON file instead of the API. One of this and `MINEKUBE_API` is required. |
+| `MINEKUBE_NETWORK_DOMAIN`<br />`--domain` | Networks are reached at `<network>.<domain>`, their managed instances at `<instance>.<network>.<domain>`. Other hosts are refused. Default: `localhost`. |
+| `MINEKUBE_DEFAULT_NETWORK`<br />`--default-network` | For development: hosts outside the domain, such as `localhost` or an IP, go to this network's entry. |
+| `MINEKUBE_RELAY_REGION`<br />`--region` | Where the relay runs, a label on the instances homed here. Default: `local`. |
+| `MINEKUBE_RELAY_KEY`<br />`--key` | The relay's key file, made on first start. Connectors recognize the relay by its public key. Default: `relay.key`. |
+| `MINEKUBE_RELAY_HTTP_LISTEN`<br />`--relay-listen` | The iroh relay server over plain HTTP; with TLS only iroh's captive portal check. Default: `127.0.0.1:3340`. |
+| `MINEKUBE_RELAY_URL`<br />`--relay-url` | The URL connectors use for the iroh relay. Default: `https://<tls-domain>`, else `http://<relay-listen>`. |
+| `MINEKUBE_RELAY_TLS_DOMAIN`<br />`--tls-domain` | Serve the iroh relay over HTTPS for this name, with a certificate from Let's Encrypt that the relay renews itself. Needs port 443 reachable from the internet. |
+| `MINEKUBE_RELAY_HTTPS_LISTEN`<br />`--https-listen` | The iroh relay over HTTPS. Default: `0.0.0.0:443`. |
+| `MINEKUBE_RELAY_TLS_CACHE`<br />`--tls-cache` | Where the certificate and the ACME account are kept across restarts. Default: `acme`. |
+| `MINEKUBE_RELAY_TLS_CONTACT`<br />`--tls-contact` | An address Let's Encrypt writes to about the certificate. |
+| `MINEKUBE_RELAY_TLS_STAGING`<br />`--tls-staging` | Let's Encrypt's staging directory, for trying it out. Nothing trusts its certificates. Off by default. |
+| `MINEKUBE_RELAY_LOG` | Which log lines to write, as a tracing filter such as `debug` or `info,relay=debug`. Default: `info`. |
+
+The limits of holding logins are not options: see [Relay limits](/relays/limits).
+
+## Minekube API
+
+The Minekube API is an Effect Cloudflare Worker in `apps/api` (`apps/api/src/Api.ts`). Deployed, it reads:
+
+| Variable | What it does |
+| --- | --- |
+| `MINEKUBE_NETWORK_DOMAIN` | Where networks are reached: `<network>.<domain>`. Default: `localhost`. |
+| `MINEKUBE_API_DOMAIN` | The API's own host name, such as `api.example.com`. |
+| `MINEKUBE_OPERATORS` | The issuers whose short-lived tokens may act as a relay, a host or an admin. There are no static tokens. Default: `[]`. |
+| `MINEKUBE_LOGIN_HUB` | Where players get a login code, such as `play.example.com`, for `mk login` to say. |
+| `MINEKUBE_API_PORT` | The port of `mk api` on your machine. Default: `4776`. |
+
+## Connector
+
+The connector, inside each server, takes its relays and API from [`connector.json`](/networks/connector-json). `MINEKUBE_CONNECTOR_LOG` sets its log filter, as `MINEKUBE_RELAY_LOG` does for the relay.
+
+## Related
+
+- [Self-host the Minekube API and relay](/relays/self-host): deploy both.
+- [Relay limits](/relays/limits): holds, handshakes and the route cache.

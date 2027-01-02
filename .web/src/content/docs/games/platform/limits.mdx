@@ -1,0 +1,56 @@
+---
+title: Limits
+type: reference
+description: The fixed limits of Minekube Games - bundle size and names, managed instances per network, memory, CPU and volumes per instance, start deadlines, the API's rate limit and long-polls, and the runtime's recordings and restarts - each with the file it is set in.
+---
+
+These limits are constants in the source code. Each row names the file it is set in, so you can check it, or change it in your own build of the [open source](/fundamentals/open-source) parts. Limits of a host, such as Cloud Games, are on its own page: [Cloud limits](/cloud/limits).
+
+## Bundles and versions
+
+Bundle size, names, platform versions and versions per project are limits of [Deployments](/deployments/limits).
+
+## Managed instances
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Instances per network | 500, running or not, whatever the grant says. A grant's `maxInstances` may set fewer | `packages/network/src/Instances.ts` (`instanceCeiling`) |
+| Running instances, memory, volume space per network | What the network's [grant](/cli/#mk-hosts-grant) allows: `--max-running`, `--max-memory-mib`, `--max-volume-mib`. Above it, `OverQuota` | `apps/api/src/Managed.ts` |
+| Grant of `mk dev` on your machine | 4 running, 8192 MiB of memory, 20480 MiB of volumes, when the dev network has no grant yet | `tools/minekube-cli/host.ts` |
+| Instance name | A DNS label: lowercase letters, digits and `-`, 1 to 63 characters | `packages/network/src/Instances.ts` (`InstanceName`) |
+| Memory per instance | `resources.memoryMiB` 256 to 65536 | `packages/network/src/Instances.ts` |
+| CPU per instance | `resources.cpuMilli` 1 to 64000, thousandths of a core | `packages/network/src/Instances.ts` |
+| Volumes per instance | At most 4, each mounted at `/data` or under it | `packages/network/src/Instances.ts` |
+| Volume size | `sizeMiB` 256 to 1048576 (1 TiB). A volume keeps its size | `packages/network/src/Instances.ts` |
+| Input of an instance | 64 KiB of JSON | `packages/network/src/Instances.ts` |
+| `startWithin` | 10 to 3600 s, default 180 s. An instance not ready by then fails with `NeverJoined` | `packages/network/src/Instances.ts`, `apps/api/src/Managed.ts` |
+| Host gone | An instance whose host has been away for 60 s waits as `Pending` with the reason `HostLost` | `apps/api/src/Managed.ts` |
+| Platforms | `paper` and `minestom`. Velocity runs as a joined server, not as a managed instance | `packages/network/src/Instances.ts` |
+
+## Minekube API
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Requests to the instance endpoints | 100 per 10 s per caller: per server key, or per account. Above it, `429 TooManyRequests` with `Retry-After: 10`. Admins are not counted | `apps/api/src/Api.ts` (`throttleLimit`) |
+| Long-poll wait | `wait` 0 to 25 s, default 25 | `packages/network/src/Instances.ts`, `apps/api/src/Api.ts` |
+| API requests of one server through its connector | 16 at once from all its bundles, at most 8 of them long-polls. Body at most 256 KiB, answer at most 8 MiB, 35 s each | `packages/connector/src/lib.rs`, `packages/connector/src/api.rs` |
+| Enrollment token of a managed instance | Valid 15 minutes, one at a time per instance | `apps/api/src/Managed.ts` |
+
+The API's errors and their statuses are in [Minekube API limits](/api/limits).
+
+## Runtime
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Recordings kept per game | The newest 50 | `packages/runtime/src/Recording.ts` |
+| Restarts after a failure | A game that fails more than 3 times in a minute stays off until its next revision | `packages/runtime/src/Supervisor.ts` |
+| Slow-call report | A handler, command or task that holds the server thread for more than 10 ms is logged, with what explains it | `apps/runtime-core/.../Host.kt` |
+| Timer resolution | 50 ms, one server tick | [Paper from TypeScript](/games/write/paper-api) |
+| `sleepWhenEmpty` | Counts players every 10 s; stops the instance after the time you pass it with nobody on | `packages/runtime/src/Sleep.ts` |
+| Java for the connector | 22 or newer. On an older Java, the Paper plugin logs a warning and runs without the connector | `apps/paper-runtime` |
+
+## Related
+
+- [Supported platforms](/games/platform/supported-platforms): Minecraft and server versions.
+- [Performance](/fundamentals/performance): what we measured, as opposed to what is fixed.
+- [Relay limits](/relays/limits): how long and how many players the relay holds while an instance starts.

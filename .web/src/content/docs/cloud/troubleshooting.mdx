@@ -1,0 +1,43 @@
+---
+title: Troubleshooting
+type: troubleshooting
+description: Why a managed instance did not start or stopped - NeverJoined, CrashLoop, Unschedulable, Unsupported, HostLost and EulaNotAccepted - where its log is, and what to change, on Cloud Games and on the process host.
+---
+
+`mk instances get <name> --network <network>` shows an instance's phase, its host, and, when it failed, the reason. `mk instances watch` follows it as it changes. A player whose login would wake a failed instance reads why in plain words: see [Networks troubleshooting](/networks/troubleshooting).
+
+## Why an instance failed or waits
+
+| Reason | What happened | What to do |
+| --- | --- | --- |
+| `NeverJoined` | The server was not ready within its `startWithin`, 180 s by default: it did not start, or its connector did not join the network. | Read its log. A healthy but slow start needs a longer `startWithin`; [How long a start takes](/cloud/hosts/cloud-games#how-long-a-start-takes) has measured times. |
+| `CrashLoop` | The server keeps exiting soon after it starts: on the process host, 3 times in a row within a minute of starting. On Cloud Games, also a container that cannot be made. | Read its log for the error. Fix it and replace the instance (`mk instances replace`). |
+| `Unschedulable` | It asks for more than a server or the network may have on the host, no machine had room for it for two minutes, or it was evicted to make room. | Ask for less: at most 4 cores and the network's memory on Cloud Games. See [Cloud limits](/cloud/limits). |
+| `Unsupported` | The host does not serve the instance's platform version or class. | Use a version the host serves. |
+| `HostLost` | Not a failure: the instance waits (`Pending`) while its host has been away for more than 60 s. | Check the host: `mk hosts list --network <network>` says whether it is connected. |
+| `EulaNotAccepted` | A Paper server, on a host whose operator did not accept the Minecraft EULA. | Start the host with `--accept-eula`: `mk dev --accept-eula`, or `mk daemon --host --accept-eula`. |
+
+A failed instance stays failed until it gets a new spec, from `mk instances replace` or a changed spec, or is deleted.
+
+## Where the server's log is
+
+- **Process host:** `instances/<network>/<name>/console.log` in the Minekube home: `~/.minekube`, or what `MINEKUBE_HOME` names.
+- **Cloud Games:** not readable by you yet. Ask in the [Minekube Discord](https://minekube.com/discord) with the network and instance name.
+
+## Refused before it starts
+
+`ensure`, `start` and `mk deploy` refuse a request the network cannot take, before any server starts:
+
+| Refusal | Why |
+| --- | --- |
+| `NoHost` | The network has no host: the API gives no default host, and no admin granted one with `mk hosts grant`. |
+| `OverQuota` | The grant allows fewer running instances, less memory, less volume space or fewer instances in total. |
+| `Occupied` | Players are on the instance, so it does not stop or get a new spec without `--force`. |
+| `Conflict` | Another spec under this name, a volume mounted elsewhere or with another size, or the instance is being deleted. |
+
+[Limits and errors](/api/limits#errors) has every refusal with its status.
+
+## Related
+
+- [Cloud limits](/cloud/limits): CPU, memory and ceilings per host.
+- [Games troubleshooting](/games/troubleshooting): messages of `mk dev` and `mk deploy`.

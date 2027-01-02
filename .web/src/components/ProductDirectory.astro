@@ -1,0 +1,47 @@
+---
+// The directory of products, like Cloudflare's /directory/: a section per group, a card per product, from
+// src/directory.ts.
+// Its Markdown twin is written from the same data (src/plugins/llms.ts).
+import {groups, productsOf, urlOf} from '../directory'
+import {icon} from '../icons'
+---
+
+<div class="mk-products not-content">
+  {groups.map((group) => (
+    <section aria-labelledby={`group-${group.name.toLowerCase()}`}>
+      <h2 id={`group-${group.name.toLowerCase()}`}>{group.name}</h2>
+      <ul>
+        {productsOf(group).map((p) => (
+          <li>
+            <a href={urlOf(p)}>
+              <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon(p.icon)} /></span>
+              <span class="txt">
+                <strong translate="no">{p.name}{p.status && <span class="mk-badge mk-badge-note">{p.status}</span>}</strong>
+                <small>{p.description}</small>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .mk-products { display: grid; gap: 2rem; margin-top: 2rem; }
+  .mk-products h2 { margin: 0 0 0.75rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-color-gray-3); }
+  .mk-products ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .mk-products li { margin: 0; }
+  .mk-products a {
+    display: flex; gap: 0.875rem; height: 100%; box-sizing: border-box; padding: 1rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.75rem;
+    text-decoration: none; color: var(--sl-color-gray-2); transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .mk-products a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+  .mk-products a:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: 2px; }
+  .ico { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; box-sizing: border-box; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.5rem; background: var(--sl-color-black); color: var(--mk-orange-text); }
+  .ico svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .txt { display: grid; align-content: start; gap: 0.25rem; min-width: 0; }
+  .txt strong { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--sl-color-white); }
+  .txt .mk-badge { font-size: 0.6875rem; }
+  .txt small { font-size: 0.8125rem; line-height: 1.45; color: var(--sl-color-gray-3); }
+</style>

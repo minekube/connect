@@ -3,9 +3,19 @@ import { runInNewContext } from "node:vm";
 import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import { toString } from "hast-util-to-string";
+import { gamesPages } from "../games-switch.mjs";
+import { games as gamesOn } from "./built-site.mjs";
 
+// the directory of products follows the position of the build, whatever the shell says
+process.env.MINEKUBE_GAMES = gamesOn ? "on" : "off";
+const { productOf } = await import("../src/directory.ts");
+
+// The file has the position by hand, as the dashboard needs it. Both are checked, each with its build.
+const source = await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text();
+const position = /^const games = (true|false)$/m;
+assert.match(source, position);
 const config = runInNewContext(
-  await Bun.file(new URL("../algolia-crawler.config.js", import.meta.url)).text(),
+  source.replace(position, `const games = ${gamesOn}`),
   {
     Crawler: function (options) {
       return options;
@@ -23,15 +33,20 @@ const dist = new URL("../dist/", import.meta.url);
 const text = (node) => (node ? toString(node) : "");
 const typesByPath = new Map();
 const knownGroups = new Map([
-  ["/games/", "Minekube Games"],
-  ["/games/paper-quickstart", "Minekube Games / Games guides"],
-  ["/gate/lite", "Gate Proxy / Features"],
+  ...(gamesOn ? [["/games/quick-start", "Games / Get started"]] : []),
+  ["/cloud/clusters/network", "Cloud / Clusters"],
+  ["/gate/lite", "Gate / Features"],
   ["/geyserite/plugin", "Geyserite / Get started"],
   ["/vivianite/standalone", "Vivianite / Get started"],
-  ["/guide/quick-start", "Get started"],
+  ["/connect/quick-start", "Connect / Get started"],
   ["/blog/", "Blog"],
   ["/changelog/", "Changelog"],
 ]);
+// Without Minekube Games the crawler leaves out its pages, which the index may still have.
+for (const page of Object.keys(gamesPages)) for (const url of [page, `${page}/`, `${page}/x`]) {
+  const excluded = config.exclusionPatterns.some((pattern) => new Bun.Glob(pattern).match("https://minekube.com" + url));
+  assert.equal(excluded, !gamesOn, `${url} is ${excluded ? "" : "not "}excluded`);
+}
 let games = 0;
 for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   const path = "/" + file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
@@ -45,8 +60,8 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ...fromHtml("<aside><h2>Overview card</h2><p>Card summary</p></aside>", { fragment: true })
       .children,
   );
-  const productName = { games: "Minekube Games", gate: "Gate Proxy", geyserite: "Geyserite", vivianite: "Vivianite" }[path.split("/")[1]];
-  const expectedProduct = productName ? path.split("/")[1] : "connect";
+  const productName = productOf(path)?.name;
+  const expectedProduct = productOf(path)?.id ?? "minekube";
   const title = select("main h1", tree);
   const group = select('details:has(a[aria-current="page"]) summary span', tree);
   const label = group && toString(group).trim();
@@ -54,7 +69,7 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
     ? "Blog"
     : path.startsWith("/changelog")
       ? "Changelog"
-      : "Documentation";
+      : "Minekube";
   const expectedGroup =
     productName
       ? [productName, label].filter(Boolean).join(" / ")
@@ -105,11 +120,12 @@ for await (const file of new Bun.Glob("**/*.html").scan(dist.pathname)) {
   for (const record of records) {
     assert.equal(record.product, expectedProduct, path);
     assert.equal(record.hierarchy.lvl0, knownGroups.get(path) ?? expectedGroup, path);
-    if (path === "/guide/quick-start") assert.equal(record.hierarchy.lvl1, "Quick start", path);
+    if (path === "/connect/quick-start") assert.equal(record.hierarchy.lvl1, "Quick start", path);
     if (expectedProduct === "games") assert(record.hierarchy.lvl1, path);
   }
   if (records.length) typesByPath.set(path, new Set(records.map((record) => record.type)));
 }
+assert.equal(games > 0, gamesOn);
 for (const path of knownGroups.keys()) {
   const types = typesByPath.get(path);
   assert(types?.has("lvl2"), `${path}: missing lvl2 record`);

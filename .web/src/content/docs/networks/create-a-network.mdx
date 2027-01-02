@@ -1,0 +1,39 @@
+---
+title: Create a network
+type: how-to
+description: Log in with your Minecraft account and create a Minekube network, the name players join and the group of servers that belong to it.
+---
+
+A network is a name players join, such as `my-network.g.minekube.net`, and the servers that belong to it, wherever they run. You create it once from the CLI. Your Minecraft account is your Minekube account.
+
+## Log in
+
+1. Join the Minekube hub with Minecraft: `play.g.minekube.net`.
+
+2. In the hub, click **[Log in]** in the chat. The hub shows a one-time code.
+
+3. Run `mk login` and enter the code.
+
+4. Check who you are:
+
+   ```sh
+   mk whoami
+   ```
+
+`mk` keeps the session in `~/.minekube` and refreshes it by itself. `mk logout` ends it.
+
+## Create the network
+
+```sh
+mk network create my-network
+mk network list
+```
+
+The name must be free. The account that creates a network is its owner.
+
+At Minekube's API, `mk network create` also says whether the network gets [Cloud Games](/cloud/hosts/cloud-games) for free. Each account's first network does, with its first instance: its servers stop after 10 minutes with no player, and a join starts them again. Another network of the account has no free host, and `mk network create` says so. An admin grants it a host for now, and paid tiers are planned. While free hosting is full, it says that instead.
+
+## Next steps
+
+- [Let servers in](/networks/let-servers-in): add your first server to the network.
+- [Network model](/networks/network-model): what a network is and who controls what.

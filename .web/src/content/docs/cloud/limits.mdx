@@ -1,0 +1,74 @@
+---
+title: Limits
+type: reference
+description: The limits of the hosts that run managed instances - Cloud Games' CPU, memory, scratch space, per-network ceilings and platform versions, and the process host on your machine - and of Akua's trial servers, each with where it is set.
+---
+
+What a network may run in total is its grant: running instances, memory, volume space and instances, set with [`mk hosts grant`](/cli/#mk-hosts-grant). The limits of every managed instance, such as 256 to 65536 MiB of memory and at most 4 volumes, are in [Games limits](/games/platform/limits#managed-instances). This page has what each host adds.
+
+## Cloud Games
+
+Cloud Games is in preview. Each account's first network at Minekube's API gets it on its own, with a free grant; a Minekube admin grants it to other networks. These are preview values and may change. See [How Cloud Games runs instances](/cloud/hosts/cloud-games).
+
+### Free quota
+
+Each account's first network gets a free grant on Cloud Games, with the first instance it ensures. Stopped instances do not count against it: a server that sleeps when nobody plays frees its share.
+
+| Limit | Value |
+| --- | --- |
+| Running servers | 1 |
+| Memory | 1536 MiB, for its running servers |
+| Volume space | 2048 MiB |
+| Sleep | A server with no player on it for 10 minutes stops, and the next player's join starts it again |
+
+Past the grant, the Minekube API refuses to start another server with `OverQuota`, and a player whose login would wake one is told the network is full. While the free networks fill their share of Cloud Games (below), a new network gets no free grant: `mk network create` and `mk deploy` say free hosting is full right now. Paid tiers with more room are planned.
+
+The free grant is part of the Minekube API's deployment configuration (`infra/network.run.ts`, `freeGrant`), not of the code. An API you [host yourself](/relays/self-host) sets its own default host and grant, or none.
+
+### Ceilings
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Platforms | Paper 1.21.11, 26.1.2, 26.2 and 26.3; Minestom 2026.12.05a-26.2 and 2026.12.07a-26.3. Another version fails with `Unsupported` | `apps/paper-runtime/versions.json`, `apps/minestom-runtime/versions.json` |
+| Free grant | An account's first network: 1 running, 1536 MiB of memory, 2048 MiB of volumes, limited traffic; a server stops after 10 minutes with no player, whatever its game does, and a join starts it again | `infra/network.run.ts` (`freeGrant`), the API's `MINEKUBE_DEFAULT_HOST` |
+| CPU per server | At most 2 cores in a network whose traffic is limited, the default (`limitedServers`), 4 in one an admin opened; 0.1 core is reserved. A spec that asks for more fails with `Unschedulable` | `infra/src/CloudGames.ts`, `infra/network.run.ts`, `packages/host-kubernetes/src/KubernetesHost.ts` |
+| Memory per server | Exactly `resources.memoryMiB`, reserved; the JVM heap is 75% of it | `packages/host-kubernetes/src/Objects.ts` |
+| Sandbox | Every server runs in gVisor, whose pod reserves 64 MiB more; a network's memory has room for it | `infra/src/Gvisor.ts`, `infra/src/CloudGames.ts` |
+| Threads per server | 4096 of its sandbox on the machine | `infra/node/k0s.yaml` (`podPidsLimit`) |
+| Scratch space per server | 6 GiB for logs, `/tmp` (1 GiB) and a `/data` without a volume (4 GiB) | `packages/host-kubernetes/src/Objects.ts` (`scratch`) |
+| Servers per network | The grant's `maxRunning`, at most 2 running at once | the grant; the cap in `infra/network.run.ts` (`limits`) |
+| CPU per network | A server's cores for each server the network may run, at most 8 | the grant; the cap in `infra/network.run.ts` |
+| Memory per network | The grant's `maxMemoryMiB`, at most 3072 MiB | the grant; the cap in `infra/network.run.ts` |
+| Volume space per network | The grant's `maxVolumeMiB`, at most 10240 MiB | the grant; the cap in `infra/network.run.ts` |
+| All networks together | At most 2 servers running at once, 3072 MiB of their memory and 10240 MiB of volumes of the networks granted now; a start past it fails with `Unschedulable` | `infra/network.run.ts` (`cloudGamesCapacity`), `packages/host-kubernetes/src/KubernetesHost.ts` |
+| Free networks together | Their share of it: 1 server running at once, 1536 MiB and 6144 MiB of volumes; the rest, 1 server, 1536 MiB and 4096 MiB, is kept for networks an admin granted, and the API refuses an admin's grant past it. The API gives free grants while their volumes, 2048 MiB each, fit the share: 3 free networks at once; a new network then hears free hosting is full | `infra/network.run.ts` (`cloudGamesCapacity.free`) |
+| A revoked network | Its volumes are kept for 7 days, in case it is granted again, then deleted with its namespace; meanwhile they count against all networks together, not the free share, hold back only a start that adds volumes, and come off the room Cloud Games tells the API it has, for admins' and free grants alike | `infra/src/CloudGames.ts` (`revokedKeptDays`) |
+| Volumes | One running server at a time per volume (`ReadWriteOncePod`). The storage class has no cap of its own: Cloud Games holds the volumes of every network together to the line above | `packages/host-kubernetes/src/Objects.ts` |
+| Stop | A server gets a minute to save its world | `packages/host-kubernetes/src/Objects.ts` |
+| Connections | No inbound connections: players come in through the relay. Outbound only to TCP 80 and 443 on the internet and the relay's port; any port of the internet in a network an admin opened (`--egress open`). Names are looked up at Cloudflare's DNS, `1.1.1.1` and `1.0.0.1` | `infra/src/CloudGamesPolicies.ts` |
+| Bandwidth | 10 Mbit/s out to the internet per server in a network whose traffic is limited; none in an open one. Traffic to the relay is not held | `infra/network.run.ts` (`limitedServers`), Cilium's bandwidth manager |
+
+A network's grant may allow more than these ceilings; the lower of the two applies. Cloud Games learns a grant, and a change of one, while it runs: a grant needs no deploy.
+
+## The process host on your machine
+
+`mk dev` and `mk daemon --host` run managed instances as processes. See [Hosts](/cloud/hosts/).
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Hosts per Minekube home | One at a time; `mk dev` leaves the instances to a running `mk daemon --host` | `tools/minekube-cli/host.ts` |
+| Grant of `mk dev` | 4 running, 8192 MiB of memory, 20480 MiB of volumes, when the dev network has none yet | `tools/minekube-cli/host.ts` |
+| Heap | 75% of `resources.memoryMiB`, at least 128 MiB | `tools/minekube-cli/host.ts` |
+| Port | A free port on `127.0.0.1` per server, RCON off: players come in through the relay | `tools/minekube-cli/host.ts` |
+| Stop | Paper: `stop` on its console, then `SIGTERM` after 60 s and `SIGKILL` 60 s later. Minestom: `SIGTERM`, then `SIGKILL` after 60 s | `tools/minekube-cli/host.ts` |
+| CPU, scratch space | Not limited: the process uses what the machine has | |
+| Volumes | Directories in `volumes/<network>/<volume>/` of the Minekube home, never deleted by the host | `tools/minekube-cli/host.ts` |
+
+## Akua servers
+
+Akua's trial server has 2 vCPU and 4 GiB of memory and runs for 7 days; Akua keeps a snapshot of its disk for 90 days. Akua sets these limits, not Minekube: see [Akua servers](https://docs.akua.dev/compute/overview).
+
+## Related
+
+- [Cloud troubleshooting](/cloud/troubleshooting): why an instance fails, and what to do.
+- [Plans](/plans): Minekube Connect's plans. Pricing for Cloud Games is planned.

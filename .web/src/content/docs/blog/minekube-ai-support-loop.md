@@ -94,4 +94,4 @@ If you are using Minekube Connect today, the best way to help is simple: ask for
 
 Your support thread may uncover a missing doc, a confusing dashboard signal, a compatibility edge case, or a product bug. That is exactly the point. The support loop is not only about answering faster. It is about making Minekube easier to operate for the next server owner too.
 
-Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/guide/quick-start), and tell us where setup, domains, Bedrock, forwarding, auth, or server operations still feel harder than they should.
+Join the [Minekube Discord](https://minekube.com/discord), try [Minekube Connect](/connect/quick-start), and tell us where setup, domains, Bedrock, forwarding, auth, or server operations still feel harder than they should.

@@ -1,0 +1,23 @@
+---
+title: Who it's for
+type: navigation
+description: The path through Minekube for each audience - players, game developers, server and network owners, hosting companies, plugin and SDK authors, self-hosters and forkers, and AI agents - with the products each uses and the first steps.
+---
+
+import DirectoryListing from '../../../../components/DirectoryListing.astro'
+
+Minekube is one platform with several audiences. Each one uses a different part of it, and none of them needs the others. Pick the row that describes you.
+
+| You are | You want to | Products | Start with |
+| --- | --- | --- | --- |
+| [A player](/fundamentals/paths/players) | Join a server or network and play | Connect | Type the address into Minecraft |
+| [A game developer](/fundamentals/paths/game-developers) | Write a game or network in TypeScript, alone or with a coding agent | Games, Deployments, Cloud | [Games quick start](/games/quick-start) |
+| [A server or network owner](/fundamentals/paths/server-owners) | Put servers online and group them into a network, with or without code | Connect, Networks, Cloud | [Connect quick start](/connect/quick-start) or [networks](/networks/get-started) |
+| [A hosting company or platform](/fundamentals/paths/hosting) | Run Minekube servers and networks for customers, and charge for it | Cloud hosts, Networks, Relays, Akua | [Write a host](/cloud/hosts/write-a-host) |
+| [A plugin or SDK author](/fundamentals/paths/sdk-authors) | Build bundles, hosts, backends or libraries others use | Games SDKs, `@minekube/host`, Identity | [SDK packages](/games/reference/sdk) |
+| [A self-hoster or forker](/fundamentals/paths/self-hosting) | Run the Minekube API and relay yourself, or deploy a fork | Relays, the Minekube API | [Self-host the Minekube API and relay](/relays/self-host) |
+| [An AI agent or tool](/fundamentals/paths/agents) | Do everything a person can, through the API and the CLI | The API, the CLI, the skill | [Build with a coding agent](/games/get-started/coding-agent) |
+
+The same rules hold on every path: every capability is an HTTP API first, the `mk` CLI only calls it, and what belongs to a project is declared in `vite.config.ts`. Minekube provides primitives, such as identity, the boundary of a network and facts it has checked, and each network writes its own rules in code. [How we build Minekube](/philosophy) explains why.
+
+<DirectoryListing />

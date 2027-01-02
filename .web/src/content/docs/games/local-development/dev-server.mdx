@@ -1,0 +1,96 @@
+---
+title: Develop on the dev server
+type: how-to
+description: Run one local Paper dev server with the Minekube plugin on the Paper version your project names, install your game on every save with mk dev, get Paper's types for that version, and read what the runtime reports.
+---
+
+You develop every Minekube game on one Paper server on your own machine. It runs the Minekube plugin and the devtools, and it stays up while you change your game. You never restart it for a game change.
+
+## Start the dev server
+
+Start it in its own terminal and keep it running:
+
+```sh
+mk server --accept-eula
+```
+
+| What | Where |
+| --- | --- |
+| Paper, a flat creative world in offline mode, without spawn protection, on this machine only | `localhost:25569`, RCON on 25575 (`mk server exec`) |
+| The Effect UI devtools and their MCP server | `http://127.0.0.1:4774`, MCP at `/mcp` |
+| The server's files | `server` in the Minekube home (`~/.minekube`, or `MINEKUBE_HOME`) |
+
+`--accept-eula` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) when the server is created. Pass it only if you agree.
+
+Spawn protection is off, as on every managed instance: which blocks players may change near spawn is your game's to decide. `mk server exec <command>` runs a server command from any terminal, as the server's console would, and prints its answer: `mk server exec op Steve`.
+
+## Ports and dev slots
+
+Several dev setups can run on one machine, one per dev slot from 0 to 99, for example one per checkout or per coding agent. Slot `N` adds `N × 100` to every port and gives its servers directories of their own (`server-N` in the Minekube home).
+
+| Slot 0 | Slot N | What |
+| --- | --- | --- |
+| 25569 | 25569 + 100N | The dev server, where players join |
+| 25575 | 25575 + 100N | Its RCON, for `mk server exec` |
+| 4774 | 4774 + 100N | The devtools and their MCP server |
+| 4775 | 4775 + 100N | The daemon, for `mk client` |
+| 4776 | 4776 + 100N | The local Minekube API |
+| 25565 | 25565 + 100N | The local relay, where players join the project's fixed instances |
+| 25577 | 25577 + 100N | The dev network's relay (`mk server --network`), in front of its proxy |
+
+Choose the slot with `--slot N` on `mk server` and `mk dev`, with `MINEKUBE_DEV_SLOT=N` for every `mk` command, or for one project in `vite.config.ts`: `minekube({ dev: { slot: 2 } })`. `--port` on `mk server`, or `dev.port`, moves only the port players join at. `mk server` prints its slot and ports when it starts, and `mk dev` points the project's `.mcp.json` at its slot's devtools.
+
+The CLI runs the server on a pinned Oracle GraalVM, which it downloads once into the Minekube home. GraalVM JIT-compiles your game's code. `--java` picks another Java, and `--server` another server directory.
+
+## Install your game on every save
+
+In your project, in a second terminal:
+
+```sh
+mk dev .
+```
+
+`mk dev` does three things:
+
+1. It generates the Paper types of the version `vite.config.ts` names into `types/paper`, as `mk types` does. Your editor, `bun run check` and your tests read them.
+2. It builds each bundle `vite.config.ts` names with Vite and writes a Paper bundle to `plugins/Minekube/games/<name>.js` on the dev server. The name is the bundle's name in `vite.config.ts`, which `mk init` takes from the project folder.
+3. It watches every file a bundle imports and installs again on every save.
+
+It prints where to join. When you stop it, it names the newest recording someone played in, to copy into `recordings/` for a [replay test](/games/testing/recordings).
+
+The runtime sees the new file and [swaps the game](/games/local-development/live-swap) while players stay connected. A project with a `velocity` bundle also gets it installed on the [dev network](/games/local-development/dev-network). `mk dev` is `vite dev`; see [Vite plugin and configuration](/games/configuration/vite-plugin).
+
+Use one dev server for all your games. Each project installs under its own id, and each game runs in its own context.
+
+## Fixed instances
+
+A project with `instances` in `vite.config.ts`, such as `main` in a project from `mk init`, gets them on your machine too. `mk dev` starts the local Minekube API and relay unless they run, lets the process host run the dev network's instances, and ensures each instance, asleep. Join `localhost` at the relay's port, which `mk dev` prints, and your login wakes the instance: the client shows "Logging in" until the server is ready, then you are in. On every save that changes a bundle, `mk dev` deploys the bundles to the instances through the local API, as `mk deploy` does, and a running instance swaps the game in with you on it. Each instance runs in `instances/<network>/<name>/` of the Minekube home, and its volumes in `volumes/`. See [Hosts](/cloud/hosts/).
+
+Paper's servers need the [Minecraft EULA](https://aka.ms/MinecraftEULA). Accepting it for the dev server (`mk server --accept-eula`) counts for the instances, and so does `mk dev --accept-eula`.
+
+## Where Paper's types come from
+
+Nothing of Paper's API ships with Minekube. Your project names its Paper version in `vite.config.ts` (`paper: { version: "26.3" }`), and `mk types` downloads that build from PaperMC and generates its types, without a server: every class from Paper's jars with its real names, overloads and nullability, and Schemas for Java values such as `java.util.UUID`. `mk dev .` runs it first. Never edit `types/paper`; it is replaced on the next generation. See [Platform version](/games/concepts/platform-version).
+
+Start `mk server` in the project folder, and it runs the version the project names, so the server has what the types promise. Its runtime also writes the types of the server it runs on into `plugins/Minekube/types`, the same ones, byte for byte. `mk dev` says when the dev server last started with another version.
+
+## Read what the runtime says
+
+The runtime reports in the `mk server` terminal and in `logs/latest.log` in the server directory. In game, every player on the dev server sees each swap in the action bar and each failure as one line in chat ([what players see](/games/local-development/live-swap#what-players-see)). The account you logged in with (`mk login`) becomes an operator when it joins; anyone else, type `op <name>` in the `mk server` terminal, or run `mk server exec op <name>`. `mk client` makes its player an operator itself.
+
+The [runtime messages reference](/games/reference/runtime-messages) lists every message and what to do about it. The [devtools](/games/testing/devtools) show the game's own messages, Commands and Models.
+
+## Play with friends
+
+The dev server listens on your machine only. To let friends join it without an open port, put it in a network you own:
+
+```sh
+mk server --join my-network
+```
+
+[Let servers in](/networks/let-servers-in#your-dev-server) explains what this changes.
+
+## Related
+
+- [Live swap](/games/local-development/live-swap): what happens on a save, and what survives it.
+- [CLI reference](/cli/#mk-server): every flag of `mk server` and `mk dev`.

@@ -1,0 +1,51 @@
+---
+title: Limits and errors
+type: reference
+description: The Minekube API's rate limit, long-poll waits, body sizes, token and code lifetimes, and every error it answers with, its HTTP status and what it means.
+---
+
+These limits are constants in the source code. Each row names the file it is set in.
+
+## Limits
+
+| Limit | Value | Where |
+| --- | --- | --- |
+| Rate limit | 100 requests per 10 s per caller on the instance endpoints: per server key, or per account. Admins are not counted. Enrollment tokens that admit no key are counted per client IP | `apps/api/src/Api.ts` (`throttleLimit`, `throttlePeriod`) |
+| Above the rate limit | `429 TooManyRequests` with `Retry-After: 10` | `apps/api/src/Api.ts` |
+| Long-poll | `wait` 0 to 25 s, default 25, for an instance or a list with `after` and a host's networks with `resourceVersion`. A list `after` older than the last 1000 changes is answered at once | `packages/network/src/Instances.ts`, `apps/api/src/Api.ts` |
+| Bundle upload | 25 MiB per bundle | `apps/api/src/Api.ts` (`maxBundleBytes`) |
+| Instance input | 64 KiB of JSON | `packages/network/src/Instances.ts` |
+| Signed request of a server | Accepted within 60 s of the time it carries | `apps/api/src/Api.ts` |
+| Enrollment token (`mke_`) | Valid 15 minutes, one at a time per instance | `apps/api/src/Managed.ts` |
+| Instance token | Valid 5 minutes | `packages/connector/src/token.rs` |
+| Clock tolerance for tokens of other issuers | 30 s | `apps/api/src/Identity.ts` |
+| Claim code | 8 characters, valid 15 minutes | `apps/api/src/Instances.ts` |
+| Login code | 10 characters, shown as `ABCDE-FGHJK`, works once, for 5 minutes | `apps/api/src/Accounts.ts` |
+| Account session | An access token lasts 1 hour; a session ends after 30 days without a refresh, and 90 days after the login at the latest | `apps/api/src/Accounts.ts` |
+| Invites | 100 unused per network; each 60 s to 7 days, 1 hour by default | `apps/api/src/Api.ts`, `packages/network/src/Registry.ts` |
+
+The rate limit is counted per Cloudflare location. If the limiter itself fails, the request goes through.
+
+## Errors
+
+The instance endpoints answer an error as JSON, `{ "_tag": "OverQuota", "reason": "..." }`, because several errors share a status: tell them apart by `_tag`. The other endpoints answer the reason as plain text. `mk` prints the reason as it comes.
+
+| Error | Status | Means |
+| --- | --- | --- |
+| `BadRequest` | 400 | The request is malformed, such as a bundle over 25 MiB. |
+| `Unauthorized` | 401 | No valid session, signature or token. Run `mk login`. |
+| `Forbidden` | 403 | The caller may not do this, such as an instance of another network. |
+| `OverQuota` | 403 | Past what the network's grant allows: running instances, memory, volume space or instances in total. |
+| `NoHost` | 403 | The network has no host for managed instances. At Minekube's API an account's first network gets Cloud Games on its own, with its first instance; elsewhere an admin grants one with `mk hosts grant`. `full: true` when the free networks hold all the host keeps for them: free hosting is full right now, and the network gets it once one leaves. Its `reason` says so in words, for a client to show as it is. |
+| `NotFound` | 404 | No such network, instance, version or deployment. |
+| `Conflict` | 409 | The instance is not as the request expects: another spec or generation, being deleted, or a volume that is mounted elsewhere or would change its size. A grant: a newer change of the same grant came at once and stands, or the host has no room for it (its capacity). |
+| `Unsupported` | 422 | No host of the network serves the instance's platform version or class. |
+| `Occupied` | 423 | Players are on the instance: stopping or replacing it needs `--force`. |
+| `TooManyRequests` | 429 | Past the rate limit. Wait `Retry-After` seconds. |
+
+`Instances` in the SDKs decodes these by their tag and waits out a `429` before it tries again. See [Start servers from code](/games/write/instances#refusals).
+
+## Related
+
+- [The Minekube API](/api/): what it holds and who may ask what.
+- [Games limits](/games/platform/limits): managed instances per network and per instance.

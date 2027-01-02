@@ -23,29 +23,38 @@ function assertNotIncludes(content, unexpected, file) {
   }
 }
 
+// the build knows whether it has Minekube Games (games-switch.mjs)
+const games = JSON.parse(read('worker/wrangler.json')).vars.MINEKUBE_GAMES === 'on'
 const index = read('llms.txt')
 const full = read('llms-full.txt')
-const joining = read('guide/joining.md')
-const bedrock = read('guide/bedrock.md')
-const offline = read('guide/offline-mode.md')
+const joining = read('connect/joining.md')
+const bedrock = read('connect/bedrock.md')
+const offline = read('connect/offline-mode.md')
 
 for (const [file, content, required] of [
-  ['llms.txt', index, ['# Minekube Connect', 'https://connect.minekube.com/guide/joining.md']],
+  ['llms.txt', index, ['# Minekube', 'https://minekube.com/connect/joining.md', 'https://minekube.com/gate/quick-start.md', ...(games ? ['https://minekube.com/games/quick-start.md'] : [])]],
   ['llms-full.txt', full, ['## Who Can Join', '## Allowing Offline Java on an Endpoint']],
-  ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
-  ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
-  ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
-  ['gate.md', read('gate.md'), ['# Gate', 'curl -fsSL https://gate.minekube.com/install | bash', 'https://connect.minekube.com/gate/overview', '## Many networks behind one port', '> Diagram: ']],
-  ['gate/quick-start.md', read('gate/quick-start.md'), ['gate config -t simple -w', 'https://connect.minekube.com/gate/install/binaries']],
+  ['connect/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
+  ['connect/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
+  ['connect/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
+  ['gate.md', read('gate.md'), ['# Gate', 'curl -fsSL https://gate.minekube.com/install | bash', 'https://minekube.com/gate/overview', '## Many networks behind one port', '> Diagram: ']],
+  ['gate/quick-start.md', read('gate/quick-start.md'), ['gate config -t simple -w', 'https://minekube.com/gate/install/binaries']],
   ['gate/config.md', read('gate/config.md'), ['versionName:', 'builtinCommandRefusedMessage:', 'brandSuffix:']],
-  ['geyserite.md', read('geyserite.md'), ['# Geyserite', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', 'https://connect.minekube.com/geyserite/downloads']],
+  ['geyserite.md', read('geyserite.md'), ['# Geyserite', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', 'https://minekube.com/geyserite/downloads']],
   ['geyserite/overview.md', read('geyserite/overview.md'), ['# Geyserite overview', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', '## Which one do I need?']],
   ['geyserite/downloads.md', read('geyserite/downloads.md'), ['geyserite-windows-amd64.exe)', 'geyserite-fabric.jar)']],
-  ['vivianite.md', read('vivianite.md'), ['# Vivianite', 'https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl', 'https://connect.minekube.com/vivianite/downloads']],
+  ['vivianite.md', read('vivianite.md'), ['# Vivianite', 'https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl', 'https://minekube.com/vivianite/downloads']],
   ['vivianite/overview.md', read('vivianite/overview.md'), ['# Vivianite overview', '## Which one do I need?']],
   ['vivianite/downloads.md', read('vivianite/downloads.md'), ['vivianite-windows-amd64.exe)', 'vivianite-linux-arm64-musl)']],
-  ['games.md', read('games.md'), ['# Build your Minecraft network on your own cluster', '## Build your network', '## Where it runs']],
-  ['games/overview.md', read('games/overview.md'), ['# Minekube Games overview', '> Diagram: Your coding agent runs kubectl', '[Build your network](https://connect.minekube.com/games/network)']],
+  ...(games ? [
+    ['games.md', read('games.md'), ['# Minekube Games: ', '> Diagram: ', 'mk init']],
+    ['games/quick-start.md', read('games/quick-start.md'), ['https://minekube.com/install']],
+    ['games/get-started.md', read('games/get-started.md'), ['- [Quick start](https://minekube.com/games/quick-start)']],
+  ] : []),
+  ['cloud/concepts.md', read('cloud/concepts.md'), ['# ']],
+  ['products.md', read('products.md'), ['## Proxy', '- [Geyserite](https://minekube.com/geyserite/)', ...(games ? ['(Preview)'] : [])]],
+  ['install', read('install'), ['#!/usr/bin/env bash', 'https://github.com/minekube/minekube/releases']],
+  ['install.ps1', read('install.ps1'), ['https://github.com/minekube/minekube/releases']],
 ]) {
   for (const expected of required) assertIncludes(content, expected, file)
   assertNotIncludes(content, '<!--@include:', file)
@@ -54,13 +63,14 @@ for (const [file, content, required] of [
 for (const excluded of [
   '/changelog/2026-',
   '/changelog/post/',
-  '/guide/downloads.md',
-  '/guide/includes/',
+  '/connect/downloads.md',
+  '/connect/includes/',
+  '/guide/',
 ]) {
   assertNotIncludes(index, excluded, 'llms.txt')
 }
 
-for (const match of index.matchAll(/\(https:\/\/connect\.minekube\.com(\/[^)#?]+\.md)/g)) {
+for (const match of index.matchAll(/\(https:\/\/minekube\.com(\/[^)#?]+\.md)/g)) {
   const output = match[1].slice(1)
   if (!existsSync(resolve(dist, output))) {
     throw new Error(`llms.txt points to a missing generated Markdown route: ${match[1]}`)

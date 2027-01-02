@@ -166,10 +166,12 @@ header.header {
   background: var(--sl-color-gray-6);
   font-size: 0.9em;
 }
-/* a highlighted address in a wrapping code block moves to the next line whole instead of breaking at its hyphen */
-.expressive-code .ec-line mark { white-space: nowrap; }
-/* a short address that must not break at its hyphen (live-beru.play.minekube.net) */
-.sl-markdown-content code.mk-nowrap { white-space: nowrap; }
+/* a text marker that wraps with its line keeps its box on every fragment, so the highlight never slips whole onto the next line or runs past the column edge */
+.expressive-code .ec-line mark { display: inline; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* inline code never breaks inside a token (plugins/inline-code.ts marks it): short code stays whole, long code wraps only at spaces and after a slash */
+.sl-markdown-content code.mk-nowrap, .sl-markdown-content code .mk-nowrap { white-space: nowrap; }
+/* a phone's line has no room for a long token, which then wraps as usual; tables scroll sideways inside their own box */
+@media (max-width: 30rem) { .sl-markdown-content code .mk-long:not(:where(table *)) { white-space: normal; overflow-wrap: anywhere; } }
 .sl-markdown-content table {
   display: block;
   overflow-x: auto;
@@ -497,7 +499,10 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
 .sidebar-content { padding-inline: 0.75rem; }
 .sidebar-content ul ul { margin: 0.125rem 0 0; padding: 0; border: 0; }
 .sidebar-content ul ul li { border-inline-start: 0; margin-inline-start: 0; padding-inline-start: 0; }
-.sidebar-content .top-level > li + li { margin-top: 1.25rem; }
+/* pages at the top level stack like rows of a group; a group keeps its distance from what is above and below it */
+.sidebar-content .top-level > li + li { margin-top: 0.125rem; }
+.sidebar-content .top-level > li + li:has(> details),
+.sidebar-content .top-level > li:has(> details) + li { margin-top: 1.25rem; }
 .sidebar-content details > summary { padding: 0.25rem 0.75rem; border-radius: 0.5rem; }
 .sidebar-content details > summary:hover { background: none; }
 .sidebar-content details > summary .group-label .large,
@@ -529,7 +534,22 @@ main > .content-panel:last-child > .sl-container > :nth-last-child(2) { margin-b
   font-weight: 550;
   box-shadow: none;
 }
-.sidebar-content .sl-badge { border-radius: 999px; }
+/* A status badge (Preview, Planned) reads as a quiet tag right after the label, in the sidebar's own type, so a row
+   with one is as tall as a row without. */
+.sidebar-content a:has(.sl-badge) { justify-content: flex-start; gap: 0.5rem; }
+.sidebar-content .sl-badge {
+  flex: none; white-space: nowrap; margin: 0; border: 0; border-radius: 999px; padding: 0.125rem 0.4rem;
+  font-family: var(--sl-font); font-size: 0.6875rem; font-weight: 500; line-height: 1.2; letter-spacing: 0;
+  background: var(--sl-color-gray-6); color: var(--sl-color-gray-2);
+}
+.sidebar-content .sl-badge.caution { background: color-mix(in srgb, #f5c542 16%, transparent); color: #b7870f; }
+:root[data-theme='dark'] .sidebar-content .sl-badge.caution { color: #f5c542; }
+/* A group inside a group, such as the Concepts of Connect's networks: its label reads like a page, and its pages sit
+   indented under it, so the pages after it do not look like its own. */
+.sidebar-content ul ul details > summary .group-label .large {
+  font-size: 0.8125rem; font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--sl-color-gray-2);
+}
+.sidebar-content ul ul details > ul { padding-inline-start: 0.75rem; }
 
 /* On-this-page column */
 starlight-toc nav h2, mobile-starlight-toc nav h2 { font-size: 0.8125rem; font-weight: 600; color: var(--sl-color-gray-3); }
@@ -1067,3 +1087,14 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 @media (max-width: 50rem) { .mk-bench { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 40rem) { .mk-scale, .mk-bench { padding: 1.1rem; } .mk-scale .s-both { --side: 10.5rem; gap: 1.25rem; flex-wrap: wrap; } .mk-scale .s-fact { flex-basis: 100%; margin-top: 0; text-align: left; } .mk-scale .s-fact strong { font-size: 3.5rem; } }
 .mk-video { display: block; width: 100%; height: auto; margin: 1.75rem 0; aspect-ratio: 16 / 9; border-radius: var(--mk-radius); background: #17181b; }
+
+/* Quick starts (Connect and Games): numbered steps on a rail, the first one in brand orange. */
+.mk-qs-steps { --qs-dot: 1.875rem; --qs-gap: 2.75rem; counter-reset: qs; position: relative; margin-top: 2rem; padding-inline-start: var(--qs-gap); }
+.mk-qs-steps::before { content: ''; position: absolute; inset-block: 0.5rem 0.25rem; inset-inline-start: calc(var(--qs-dot) / 2 - 0.5px); width: 1px; background: linear-gradient(var(--sl-color-hairline-light) 85%, transparent); }
+.sl-markdown-content .mk-qs-steps h2 { counter-increment: qs; position: relative; font-size: var(--sl-text-h3); }
+.sl-markdown-content .mk-qs-steps > * + * { margin-top: var(--mk-flow); }
+.sl-markdown-content .mk-qs-steps > * + .sl-heading-wrapper { margin-top: var(--mk-flow-h2); }
+.mk-qs-steps h2::before { content: counter(qs); content: counter(qs) / ""; position: absolute; inset-inline-start: calc(-1 * var(--qs-gap)); top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--qs-dot); height: var(--qs-dot); border-radius: 999px; font-family: var(--sl-font-mono); font-size: 0.875rem; font-weight: 600; color: var(--sl-color-white); background: var(--sl-color-black); box-shadow: inset 0 0 0 1px var(--sl-color-hairline-light); }
+.mk-qs-steps .sl-heading-wrapper:first-child h2::before, .mk-qs-steps > h2:first-child::before { color: #160a01; background: var(--mk-orange); box-shadow: none; }
+.mk-qs-steps .mk-qs-dl { margin-block: var(--mk-flow) 0; }
+@media (max-width: 30rem) { .mk-qs-steps { --qs-dot: 1.5rem; --qs-gap: 2rem; } .mk-qs-steps h2::before { font-size: 0.8rem; } }

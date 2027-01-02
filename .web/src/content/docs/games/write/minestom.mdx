@@ -1,0 +1,114 @@
+---
+title: Games on Minestom
+type: how-to
+description: Write a Minecraft game for Minestom in TypeScript and Effect - your own Instances, Minestom's real API, swapped on save - and run it with mk server and mk dev.
+---
+
+[Minestom](https://minestom.net) is a Minecraft server without vanilla: no worlds, mobs or rules of its own, a start in under a second. A game on it builds everything it needs from code, which suits minigames and lobbies. Minekube runs Minestom bundles the way it runs Paper games: a runtime on the server, the real API as TypeScript types, a swap on every save, and the same Effect model. The SDK is `@minekube/minestom`.
+
+There is no common API between Paper and Minestom. A Minestom game sees Minestom's classes, such as `Instance`, `Player` and `EventNode`, as the Java docs of Minestom describe them.
+
+## Set up a project
+
+A Minestom bundle names `minestom` as its platform, and the project names the Minestom release it is built for, as Maven Central names it:
+
+```ts title="vite.config.ts"
+import { minekube } from "@minekube/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    minekube({
+      bundles: {
+        "flat": { platform: "minestom", entry: "minestom/game.ts" },
+      },
+      minestom: { version: "2026.12.07a-26.3" },
+    }),
+  ],
+});
+```
+
+The project depends on `@minekube/minestom`, and on `@minekube/minestom-types` as `file:./types/minestom`, a folder with this `package.json`:
+
+```json title="types/minestom/package.json"
+{
+  "name": "@minekube/minestom-types",
+  "version": "0.0.0",
+  "private": true,
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts" },
+    "./schemas": "./schemas.ts"
+  }
+}
+```
+
+`mk types` (and `mk dev`, which runs it first) resolves that Minestom release and every library it loads from Maven Central, and generates the types into `types/minestom`. The game's `tsconfig.json` adds them with `"types": ["bun", "@minekube/minestom-types"]`. `mk init` does not create Minestom projects yet.
+
+## A world and a welcome
+
+Minestom has no world until a game creates one. The game makes an `Instance`, gives it a generator, and puts players into it when they configure their connection:
+
+```ts title="minestom/game.ts"
+import { Minestom, MinestomServer } from "@minekube/minestom";
+import { Array, Effect, Option } from "effect";
+
+const Block = Java.type("net.minestom.server.instance.block.Block");
+const Component = Java.type("net.kyori.adventure.text.Component");
+const Pos = Java.type("net.minestom.server.coordinate.Pos");
+const Tag = Java.type("net.minestom.server.tag.Tag");
+
+/** Marks the game's world, which outlives a revision. */
+const game = Tag.String("game");
+
+export default Minestom.make(Effect.gen(function* () {
+  const { process } = yield* MinestomServer;
+  const grass = Block.fromKey("minecraft:grass_block");
+  // The world an earlier revision made, else a new one.
+  const world = Option.getOrElse(
+    Array.findFirst(Array.fromIterable(process.instance().getInstances()), (instance) => instance.getTag(game) === "flat"),
+    () => {
+      const created = process.instance().createInstanceContainer();
+      created.setTag(game, "flat");
+      return created;
+    },
+  );
+  // The generator is a JS function of this revision: it goes when the revision goes.
+  yield* Effect.acquireRelease(
+    Effect.sync(() => world.setGenerator((unit) => {
+      if (grass !== null) unit.modifier().fillHeight(0, 40, grass);
+    })),
+    () => Effect.sync(() => world.setGenerator(null)),
+  );
+
+  yield* Minestom.on("net.minestom.server.event.player.AsyncPlayerConfigurationEvent", (event) =>
+    Effect.sync(() => {
+      event.setSpawningInstance(world);
+      event.getPlayer().setRespawnPoint(new Pos(0.5, 40, 0.5));
+    }));
+  yield* Minestom.on("net.minestom.server.event.player.PlayerSpawnEvent", (event) =>
+    Effect.sync(() => {
+      if (event.isFirstSpawn()) event.getPlayer().sendMessage(Component.text("Welcome!"));
+    }));
+}));
+```
+
+Instances belong to the server, not to a revision: the game finds its world again by the `Tag` it set on it, so a save keeps the world and the players in it, and only the generator, a function of the revision, is replaced. Listeners, commands (`Minestom.command`, `Minestom.register`) and tasks end with the revision that made them.
+
+## Run it
+
+```sh
+mk server        # in the project: a Minestom dev server, since its bundles are Minestom bundles
+mk dev .         # in a second terminal: builds, installs and swaps on every save
+```
+
+`mk server` runs Minestom when every bundle of the project in the current directory is a Minestom bundle; `--platform minestom` picks it anywhere. It runs the release `vite.config.ts` names, in `minestom` in the Minekube home, on the dev server's port. Bundles live in `minekube/bundles/` in the server's folder. `--join <network>` makes it public in a network through the connector, as for Paper; see [Join a network](/networks/get-started).
+
+For production, `ghcr.io/minekube/minekube-minestom:<release>` is Minestom with the Minekube runtime, tagged with the Minestom release it runs. It reads `server.properties` (`server-ip`, `server-port`, `online-mode`, and `velocity-secret` for a server behind the network's Velocity) and `minekube/connector.json` from its working directory, `/data`.
+
+## Things to know
+
+- **One Minecraft version.** Each Minestom release speaks one Minecraft version, the one after the dash: `2026.12.07a-26.3` speaks 26.3. Players need a client of that version; a network's Velocity translates for other clients.
+- **No world, no join.** Minestom turns away a player that no game gave an `Instance` to spawn in. The runtime disconnects them with a message, and its log names the event a game must handle: `AsyncPlayerConfigurationEvent` with `setSpawningInstance`.
+- **One thread.** Every event handler, task and JS function Minestom calls runs on the runtime's thread. An event handler, and a function handed to one of Minestom's own interfaces, such as a chunk generator or a command's executor, holds Minestom's thread until it ran there, so many chunks generated at once wait in line: keep generators small. Don't make the runtime's thread wait for Minestom (`join()` on a future, `setBlock` in a chunk that is not loaded): while it waits it runs no generator, and after a second Minestom goes on without one. Use `Minestom.future` instead.
+- **Constants of hidden interfaces.** Some of Minestom's constants, such as `Block.GRASS_BLOCK`, are declared in interfaces that are not public, and GraalJS does not reach them through `Block`. Look them up by key instead, as `Block.fromKey("minecraft:grass_block")`; the generated types only show what a bundle can reach.

@@ -11,7 +11,7 @@ import {loadChangelog} from '../src/plugins/changelog-entries.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = resolve(process.argv[2] ?? join(root, 'dist'))
-const origin = 'https://connect.minekube.com'
+const origin = 'https://minekube.com'
 
 const {batches, entries} = loadChangelog()
 assert(entries.length > 0, 'changelog has no entries')

@@ -1,0 +1,46 @@
+---
+title: AI agents and tools
+type: overview
+description: The path for coding agents and tools - every capability is an HTTP API that the mk CLI only calls, projects come with AGENTS.md, the minekube-games skill and devtools over MCP, the docs are available as Markdown and llms.txt, and an agent logs in with a one-time code you give it.
+---
+
+A coding agent is a developer on Minekube. It can do what a person can, through the same API and the same CLI, with no hidden setting that only a dashboard has. This page is for agents, for people who give tasks to agents, and for tools that automate Minekube.
+
+## One capability, three surfaces
+
+Every capability is an HTTP API first. The `mk` CLI only calls that API, and what belongs to a project is declared in its `vite.config.ts`. An agent that can run commands can create networks, let servers in, deploy, roll back and start servers, and a tool can do the same over HTTP.
+
+- [CLI reference](/cli/): every command and flag, generated from the CLI itself.
+- [The Minekube API](/api/): who may ask what, and how the API is built.
+- [Vite plugin and configuration](/games/configuration/vite-plugin): everything a project declares.
+
+## Give an agent access
+
+An agent acts with your account. You join the Minekube hub with Minecraft, ask for a code, and give the one-time code to the agent, which runs `mk login --code`. The code works once, for five minutes, and the session it gives can do what your account can do: manage your own networks, nothing else. See [Minekube accounts](/accounts/).
+
+Locally, no login is needed: `mk` is the admin of the API on your machine.
+
+## What a project gives an agent
+
+`mk init` writes everything an agent needs to work on a game without guessing:
+
+- **`AGENTS.md`**, the entry point most coding agents read, and a `CLAUDE.md` that imports it.
+- **The `minekube-games` skill** in `.agents/skills/`: the rules of a Minekube game, a complete example, Paper and Velocity from TypeScript, testing, recordings and the dev loop. It is the same material as these docs, written for an agent.
+- **One strict check**, `bun run check`, and tests that run in seconds.
+- **The devtools over MCP**, so the agent can read what the game did, message by message.
+
+Agents test with real clients: [bot clients](/clients/bots) join and play the game, and [recordings](/games/testing/recordings) keep what every rule decided. See [Build with a coding agent](/games/get-started/coding-agent) and [The agent loop](/games/testing/agent-loop).
+
+## Read the docs as an agent
+
+Every docs page is also available as Markdown: add `.md` to its URL. [`/llms.txt`](/llms.txt) lists the pages, and [`/llms-full.txt`](/llms-full.txt) has all of them in one file. Some pages carry a prompt to give to your coding agent as it is.
+
+## What comes next
+
+Agents that operate a network with you, with the same permissions and the same API as you, are planned. See [a control plane for Minecraft communities](/blog/minekube-control-plane).
+
+## Related
+
+- [Agents are developers](/philosophy#agents-are-developers)
+- [Devtools and message logs](/games/testing/devtools)
+- [Plugin and SDK authors](/fundamentals/paths/sdk-authors)

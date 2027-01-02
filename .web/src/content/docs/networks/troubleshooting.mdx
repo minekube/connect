@@ -1,0 +1,38 @@
+---
+title: Troubleshooting
+type: troubleshooting
+description: What a player reads when the relay cannot place them in a network, why, and what the network's owner does about it - an unknown address, a full network, no host, a crashing or slow server, a server without the EULA - and how a server that does not join is found.
+---
+
+The relay answers in the server list and in the disconnect screen. The list shows the network as offline, or `Starting…` while an instance of it starts. Each message below is the relay's own (`apps/relay/src/lib.rs`).
+
+## What players read
+
+| Message | Why | What to do |
+| --- | --- | --- |
+| This address does not lead to a Minekube network. | No network or managed instance has that name, or the address is not under the relay's domain. | Check the address: `<network>.g.minekube.net`, or `<instance>.<network>.g.minekube.net` for one managed instance. |
+| Minekube cannot look up this address right now. Try again in a moment. | The relay did not reach the Minekube API for an address it had not cached. | Try again. Addresses the relay has seen keep working while the API is unreachable. |
+| No server of `<network>` is reachable right now. Try again in a moment. | No entry instance takes players: none is labelled `minekube.com/entry=true`, or none is online. | `mk instances list --network <network>` shows which servers are in the network and whether they are online. |
+| `<network>` is full right now. Try again in a minute. | Starting a stopped instance would pass the network's grant (`OverQuota`), or its host has no room for it (`Unschedulable`). | Stop an instance, or have the grant raised. See [Games limits](/games/platform/limits#managed-instances). |
+| `<network>` has no host to start a server on. Try again later. | The instance is stopped and the network has no host (`NoHost`). At Minekube's API each account's first network gets Cloud Games, so this happens to an account's other networks, while free hosting is full, or at an API with no default host. | An admin of the API grants a host with `mk hosts grant`. See [Hosts](/cloud/hosts/). |
+| The server of `<network>` keeps crashing. Try again later. | The instance's server exits soon after it starts (`CrashLoop`). | Read its log: on your machine `instances/<network>/<name>/console.log` in the Minekube home. |
+| The server of `<network>` did not start in time. Try again later. | It was not ready within its `startWithin` (`NeverJoined`). | Read its log, and give it a longer `startWithin` if the start is slow but healthy. |
+| The server of `<network>` cannot run on its host. Try again later. | Its host does not serve its platform version or class (`Unsupported`). | Pick a version its host serves; see [Cloud limits](/cloud/limits). |
+| The server of `<network>` lost its host. Try again in a minute. | Its host has been away for over 60 s (`HostLost`). | Check that the host runs: `mk hosts list --network <network>`. |
+| The server of `<network>` cannot start: its host has not accepted the Minecraft EULA. | A Paper server on a host started without `--accept-eula` (`EulaNotAccepted`). | Start the host with `--accept-eula`. |
+| `<network>` did not start in time. Try again in a moment. | The relay held the login for 120 s, 30 s for clients before 1.13, and no instance took it. | Usually a slow start; see [How long a start takes](/cloud/hosts/cloud-games#how-long-a-start-takes). |
+| Too many players are waiting for `<network>` to start. Try again in a moment. | 200 logins already wait for the network's instances to start. | Wait; see [Relay limits](/relays/limits). |
+| Too many joins from your address are waiting. Try again in a moment. | 8 logins from the same address already wait. | Close the other clients. |
+| Too many players are waiting right now. Try again in a moment. | 2000 logins wait on this relay. | Wait. |
+
+## A server does not join the network
+
+- **It has no invite or matching trust rule.** A server joins only with the network's consent. `mk network invite <network>` makes an invite; see [Let servers in](/networks/let-servers-in).
+- **Its claim code ran out.** A claim code is valid for 15 minutes; the server shows a new one after that.
+- **It runs Java older than 22.** The server log says `The connector needs Java 22 or newer`. Run a newer Java.
+- **It points at another API or relay.** `connector.json` names both; see [connector.json](/networks/connector-json).
+
+## Related
+
+- [Networks limits](/networks/limits): names, invites, claim codes and labels.
+- [Cloud troubleshooting](/cloud/troubleshooting): why a managed instance fails.

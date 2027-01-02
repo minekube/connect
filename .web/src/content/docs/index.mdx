@@ -1,14 +1,32 @@
 ---
-title: Minekube Connect
-description: Put any Minecraft server online. Minekube Connect gives it a public address and DDoS protection, even on your own PC. No open port, no IP to share.
+title: Minekube
+# games: on
+description: Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Minekube Games lets you write Minecraft games and networks in TypeScript and change them while everyone plays.
+# games: off
+# description: Minekube Connect puts any Minecraft server online with a public address and DDoS protection, with no open port. Gate connects your servers to one network, Geyserite and Vivianite let players of Bedrock and every Java version in.
+# games: end
 template: splash
 tableOfContents: false
 editUrl: false
 head:
   - tag: title
-    content: Minekube Connect | Put your Minecraft server online
+    # games: on
+    content: Minekube | Minecraft, online and programmable
+    # games: off
+    # content: Minekube | Minecraft, online for everyone
+    # games: end
 ---
 
-import Home from "../../components/Home.astro"
+import MinekubeHome from "../../components/MinekubeHome.astro"
+{/* games: on */}
+import SwapScene from "../../components/scenes/SwapScene.astro"
 
-<Home />
+<MinekubeHome>
+  <SwapScene cut="short" />
+</MinekubeHome>
+{/* games: off */}
+
+<MinekubeHome>
+  <video class="film" src="/films/connect.mp4" poster="/films/connect.jpeg" aria-label="The film about Connect, 50 seconds long" width="1600" height="900" controls playsinline preload="none"></video>
+</MinekubeHome>
+{/* games: end */}
