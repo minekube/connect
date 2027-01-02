@@ -159,6 +159,6 @@ This is just the beginning. We're working on:
 - More management endpoints
 - Better monitoring capabilities
 
-Want to try it out? Check out our [API documentation](https://gate.minekube.com/developers/api/). We can't wait to see what you build!
+Want to try it out? Check out our [API documentation](/gate/developers/api/). We can't wait to see what you build!
 
 Got questions? Join us on [Discord](https://minekube.com/discord) - we're always around to help.

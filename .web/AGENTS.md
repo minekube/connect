@@ -6,7 +6,7 @@ in [README.md](README.md).
 
 ## Scope
 
-- Source pages live under `src/content/docs/` (`guide/`, `blog/`, `changelog/`);
+- Source pages live under `src/content/docs/` (`guide/`, `gate/`, `blog/`, `changelog/`);
   theme overrides and components under `src/components/`, markdown extensions
   in `src/plugins/markdown.mjs`, feeds and LLM routes in `src/pages/`, static
   files in `public/`.
@@ -18,6 +18,10 @@ in [README.md](README.md).
   end of the heading line (`src/plugins/llms.ts` strips these from the `.md` routes);
   those empty anchors are links people still use, not leftovers. Removed or renamed
   pages need a 301 in the `worker.mjs` redirect map for Worker-first paths (`worker.config.mjs`) or in `public/_redirects` for static paths.
+- `/gate/` has the docs of Gate. `gate.minekube.com` redirects its old pages here (table in the Gate repository,
+  `.web/redirects.mjs`), so a page or heading that goes away here needs a redirect or an old anchor too.
+  Files of the Gate repository that pages show (`<!--@include: @gate/config.yml-->`) are copies in `src/gate-files/`:
+  never edit them, `bun run sync:gate <checkout of Gate>` fetches them, and `docs-sync-gate.yml` does so every day.
 - Changes outside `.web` may belong to the Connect codebase, not the docs site.
 
 ## RSS And Static File Links

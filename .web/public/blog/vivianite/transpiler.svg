@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" width="1472" height="1145" role="img" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+<title>The Java compiler reads the source of Via. Our program writes Rust from it, or refuses. What it refuses, a person writes by hand, tied to its Java. Both parts are compared with the running Java</title>
+<rect width="720" height="560" rx="14" fill="#1b1c20"/>
+<rect x="150" y="24" width="420" height="74" rx="10" fill="#34312b" stroke="#e8dcc0" stroke-width="2"/><text x="360" y="54.86" font-size="23" font-weight="600" fill="#fff">The Java source of Via</text><text x="360" y="81.86" font-size="19" fill="#d3d4d9">102 steps, 777 files</text>
+<path d="M360 98v26m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="130" width="420" height="74" rx="10" fill="#34312b" stroke="#e8dcc0" stroke-width="2"/><text x="360" y="160.86" font-size="23" font-weight="600" fill="#fff">The Java compiler reads it</text><text x="360" y="187.86" font-size="19" fill="#d3d4d9">so each name and type is known</text>
+<path d="M360 204v26m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="236" width="420" height="74" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="360" y="266.86" font-size="23" font-weight="600" fill="#fff">Our program writes Rust</text><text x="360" y="293.86" font-size="19" fill="#d3d4d9">or says no, with the line</text>
+<path d="M250 310v14q0 14-14 14h-38q-14 0-14 14v8m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 310v14q0 14 14 14h38q14 0 14 14v8m-7-8 7 8 7-8" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="44" y="366" width="280" height="74" rx="10" fill="#0c3b3a" stroke="#35d6b4" stroke-width="2"/><text x="184" y="396.86" font-size="23" font-weight="600" fill="#fff">Generated</text><text x="184" y="423.86" font-size="19" fill="#d3d4d9">100,673 lines</text>
+<rect x="396" y="366" width="280" height="74" rx="10" fill="#3d2a0c" stroke="#ff9800" stroke-width="2"/><text x="536" y="396.86" font-size="23" font-weight="600" fill="#fff">Written by hand</text><text x="536" y="423.86" font-size="19" fill="#d3d4d9">tied to its Java</text>
+<path d="M184 440v18" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M536 440v18" fill="none" stroke="#8d8f98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="100" y="458" width="520" height="78" rx="10" fill="#f1efe9" stroke="#f1efe9" stroke-width="2"/><text x="360" y="490.86" font-size="23" font-weight="700" fill="#1b1c20">Compared, byte by byte</text><text x="360" y="517.86" font-size="19" fill="#1b1c20">with the Java that runs</text>
+</svg>

@@ -35,9 +35,15 @@ for (const [file, content, required] of [
   ['guide/joining.md', joining, ['Stable native Bedrock/XUID-derived profile', 'Bedrock client without valid Microsoft/Xbox authentication']],
   ['guide/bedrock.md', bedrock, ['without owning or linking Java Edition', 'stable profile derived from the verified Bedrock XUID']],
   ['guide/offline-mode.md', offline, ['cracked.minekube.com', 'allowOfflineModePlayers: true']],
+  ['gate.md', read('gate.md'), ['# Gate', 'curl -fsSL https://gate.minekube.com/install | bash', 'https://connect.minekube.com/gate/overview', '## Many networks behind one port', '> Diagram: ']],
+  ['gate/quick-start.md', read('gate/quick-start.md'), ['gate config -t simple -w', 'https://connect.minekube.com/gate/install/binaries']],
+  ['gate/config.md', read('gate/config.md'), ['versionName:', 'builtinCommandRefusedMessage:', 'brandSuffix:']],
   ['geyserite.md', read('geyserite.md'), ['# Geyserite', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', 'https://connect.minekube.com/geyserite/downloads']],
   ['geyserite/overview.md', read('geyserite/overview.md'), ['# Geyserite overview', 'https://github.com/minekube/geyserite/releases/latest/download/geyserite-paper.jar', '## Which one do I need?']],
   ['geyserite/downloads.md', read('geyserite/downloads.md'), ['geyserite-windows-amd64.exe)', 'geyserite-fabric.jar)']],
+  ['vivianite.md', read('vivianite.md'), ['# Vivianite', 'https://github.com/minekube/vivianite/releases/latest/download/vivianite-linux-amd64-musl', 'https://connect.minekube.com/vivianite/downloads']],
+  ['vivianite/overview.md', read('vivianite/overview.md'), ['# Vivianite overview', '## Which one do I need?']],
+  ['vivianite/downloads.md', read('vivianite/downloads.md'), ['vivianite-windows-amd64.exe)', 'vivianite-linux-arm64-musl)']],
   ['games.md', read('games.md'), ['# Build your Minecraft network on your own cluster', '## Build your network', '## Where it runs']],
   ['games/overview.md', read('games/overview.md'), ['# Minekube Games overview', '> Diagram: Your coding agent runs kubectl', '[Build your network](https://connect.minekube.com/games/network)']],
 ]) {
@@ -66,6 +72,9 @@ for (const match of index.matchAll(/\(https:\/\/connect\.minekube\.com(\/[^)#?]+
 const outputs = readdirSync(dist, {recursive: true}).map(String).filter((file) => /\.(md|html)$/.test(file) || file === 'llms-full.txt')
 for (const file of outputs) {
   const content = readFileSync(join(dist, file), 'utf8')
+  // Astro may have kept a page from a draft build (src/draft.mjs)
+  if (process.env.CONNECT_DOCS_DRAFT !== '1' && /mk-placeholder not-content|Draft: not released yet/.test(content)) throw new Error(`${file} is from a draft. Build again with: bunx astro build --force`)
+  if (content.includes('<!--@number')) throw new Error(`${file} contains an unfilled @number`)
   if (content.includes('data-icon=')) throw new Error(`${file} contains an unfilled data-icon placeholder`)
   if (file.endsWith('.html')) continue
   let fence = null

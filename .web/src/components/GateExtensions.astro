@@ -1,0 +1,114 @@
+---
+// What others have built for Gate: two lists from GitHub, which the Worker of gate.minekube.com collects and keeps for
+// an hour (functions/api in the Gate repository). The page loads them in the browser, so that they are never stale.
+const lists = [
+  {id: 'extensions', label: 'Extensions', api: 'https://gate.minekube.com/api/extensions', search: 'Search extensions', none: 'No extensions found.'},
+  {id: 'projects', label: 'Libraries and projects', api: 'https://gate.minekube.com/api/go-modules', search: 'Search libraries and projects', none: 'No projects found.'},
+]
+---
+
+<div class="not-content ge" data-ge>
+  <div class="tabs" role="tablist" aria-label="What to show">
+    {lists.map((l, i) => <button type="button" role="tab" id={`ge-tab-${l.id}`} aria-controls={`ge-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{l.label}</button>)}
+  </div>
+  {lists.map((l, i) => (
+    <section role="tabpanel" id={`ge-${l.id}`} aria-labelledby={`ge-tab-${l.id}`} hidden={i !== 0} data-api={l.api} data-none={l.none}>
+      {l.id === 'extensions' ? (
+        <p class="intro">Here you can find useful extensions that can improve your Gate proxy. To add your own extension, simply add the <code>gate-extension</code> topic to your repository on GitHub.</p>
+      ) : (
+        <p class="intro">Here you can find projects that use Minekube libraries on GitHub. To add your own project, simply import any <code>go.minekube.com</code> library in your go.mod file.</p>
+      )}
+      <input type="search" placeholder={l.search} aria-label={l.search} autocomplete="off" />
+      <p class="state" role="status">Loading ...</p>
+      <ul></ul>
+    </section>
+  ))}
+  <template>
+    <li><a target="_blank" rel="noopener noreferrer"><strong><span data-name></span> <span class="by">by <span data-owner></span></span></strong><span class="text" data-text></span><span class="meta"><span data-stars></span><span class="go">View on GitHub</span></span></a></li>
+  </template>
+</div>
+
+<h2 id="looking-for-more">Looking for more?</h2>
+<p>Discover our <a href="https://github.com/minekube/awesome">curated collection</a> of Gate projects and extensions, or <a href="/gate/developers/">write your own extension</a>.</p>
+
+<script>
+  type Item = {name: string; owner: string; description: string; stars: number; url: string}
+  const root = document.querySelector<HTMLElement>('[data-ge]')
+  if (root) {
+    const template = root.querySelector('template')!
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')]
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')]
+
+    const card = (item: Item) => {
+      const li = template.content.firstElementChild!.cloneNode(true) as HTMLElement
+      const set = (name: string, text: string) => { li.querySelector(`[data-${name}]`)!.textContent = text }
+      li.querySelector('a')!.href = item.url
+      set('name', item.name)
+      set('owner', item.owner)
+      set('text', item.description ?? '')
+      set('stars', `${item.stars} ${item.stars === 1 ? 'star' : 'stars'}`)
+      return li
+    }
+
+    const load = async (panel: HTMLElement) => {
+      if (panel.dataset.loaded !== undefined) return
+      panel.dataset.loaded = ''
+      const input = panel.querySelector('input')!, list = panel.querySelector('ul')!, state = panel.querySelector<HTMLElement>('.state')!
+      let items: Item[]
+      try {
+        const answer = await fetch(panel.dataset.api!)
+        if (!answer.ok) throw new Error(String(answer.status))
+        // only links to GitHub: the lists are written by strangers
+        items = ((await answer.json()) as Item[]).filter((i) => i.url.startsWith('https://github.com/')).sort((a, b) => b.stars - a.stars)
+      } catch {
+        delete panel.dataset.loaded
+        state.textContent = 'The list can\'t be loaded right now. Please try again later.'
+        return
+      }
+      const show = () => {
+        const words = input.value.trim().toLowerCase()
+        const found = items.filter((i) => `${i.name} ${i.owner} ${i.description}`.toLowerCase().includes(words))
+        list.replaceChildren(...found.map(card))
+        state.textContent = found.length ? '' : `${panel.dataset.none} ${words ? 'Check how the name is written, or look' : 'Look'} at our awesome list below.`
+      }
+      input.addEventListener('input', show)
+      show()
+    }
+
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1 })
+      panels.forEach((p, n) => { p.hidden = n !== i })
+      if (focus) tabs[i].focus()
+      load(panels[i])
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i))
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select((i + 1) % tabs.length, true) }
+      })
+    })
+    select(0)
+  }
+</script>
+
+<style>
+  .ge { --line: var(--sl-color-gray-5); }
+  .tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--line); border-radius: 0.625rem; }
+  .tabs button { all: unset; box-sizing: border-box; padding: 0.5rem 0.875rem; border-radius: 0.4rem; font-size: 0.875rem; font-weight: 550; color: var(--sl-color-gray-3); cursor: pointer; text-align: center; }
+  .tabs button:hover { color: var(--sl-color-white); }
+  .tabs button[aria-selected='true'] { background: var(--mk-hover); color: var(--sl-color-white); }
+  .tabs button:focus-visible, input:focus-visible { outline: 2px solid var(--mk-orange-text); outline-offset: 2px; }
+  .intro { margin: 1.25rem 0; color: var(--sl-color-gray-2); line-height: 1.65; }
+  .intro code { padding: 0.125rem 0.375rem; border-radius: 0.25rem; background: var(--sl-color-gray-6); font-size: 0.875em; }
+  input { width: 100%; box-sizing: border-box; padding: 0.7rem 0.95rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--sl-color-bg); color: var(--sl-color-white); font: inherit; font-size: 1rem; }
+  input::placeholder { color: var(--sl-color-gray-3); opacity: 1; }
+  .state { margin: 1rem 0 0; color: var(--sl-color-gray-3); }
+  .state:empty { display: none; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .ge ul li { display: grid; margin: 0; }
+  li a { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 0.625rem; color: var(--sl-color-gray-2); font-size: 0.9rem; line-height: 1.55; text-decoration: none; overflow-wrap: anywhere; }
+  li a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+  li strong { color: var(--sl-color-white); font-size: 1rem; font-weight: 600; }
+  .by { color: var(--sl-color-gray-3); font-weight: 400; }
+  .meta { display: flex; justify-content: space-between; margin-top: auto; padding-top: 0.25rem; color: var(--sl-color-gray-3); font-size: 0.8125rem; }
+</style>

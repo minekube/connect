@@ -29,8 +29,8 @@ new Crawler({
       recordExtractor: ({$, url, helpers}) => {
         // Sidebar group of the current page; pages outside the sidebar get their section.
         const group = $('details:has(a[aria-current="page"])').find('summary').find('span').first().text().trim()
-        const product = url.pathname.match(/^\/(games|geyserite)(?:\/|$)/)?.[1] ?? 'connect'
-        const productName = {games: 'Minekube Games', geyserite: 'Geyserite'}[product]
+        const product = url.pathname.match(/^\/(games|gate|geyserite|vivianite)(?:\/|$)/)?.[1] ?? 'connect'
+        const productName = {games: 'Minekube Games', gate: 'Gate Proxy', geyserite: 'Geyserite', vivianite: 'Vivianite'}[product]
         const lvl0 =
           group ||
           (url.pathname.startsWith('/blog') ? 'Blog' : url.pathname.startsWith('/changelog') ? 'Changelog' : 'Documentation')

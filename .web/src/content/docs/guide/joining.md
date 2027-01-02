@@ -26,6 +26,12 @@ preserves that Java identity; otherwise, the player's verified Xbox identity is 
 specifically written to require a premium Java UUID can still reject a native Bedrock profile, so diagnose that plugin
 rather than enabling offline mode or installing another Geyser instance.
 
+## Which versions can join
+
+A player doesn't need the same Minecraft version as your server. The Connect edge translates between the versions of Java,
+and between Bedrock and Java, so there is no ViaVersion or Geyser to install. [Supported versions](/guide/supported-versions)
+lists what the edge lets in today, and which server versions the plugin runs on.
+
 ## What the Server Owner Configures
 
 For authenticated Java and Microsoft/Xbox-authenticated Bedrock players, configure only the normal Connect connector.

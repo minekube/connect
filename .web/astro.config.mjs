@@ -8,6 +8,7 @@ import {docsTarget, workerConfig} from './worker.config.mjs'
 import {remarkCompat} from './src/plugins/markdown.mjs'
 import {remarkConnectorMeta} from './src/plugins/connector-meta'
 import {indexPages} from './src/plugins/index-pages.mjs'
+import {checkResults} from './src/plugins/benchmark.mjs'
 import {changelogPosts} from './src/plugins/changelog-posts.mjs'
 import sitemap from '@astrojs/sitemap'
 import {readdirSync} from 'node:fs'
@@ -19,6 +20,8 @@ const indexDirs = new Set(
     .filter((f) => /(^|\/)index\.mdx?$/.test(f) && f.includes('/'))
     .map((f) => '/' + f.replace(/\/index\.mdx?$/, '')),
 )
+
+checkResults('./src/content/docs/blog')
 
 export const site = 'https://connect.minekube.com'
 // PostHog only on the production site: `astro build` for the production target. Canary builds
@@ -92,8 +95,113 @@ const connectSidebar = [
       {label: 'Changelog', link: '/changelog/'},
       {label: 'Blog', link: '/blog/'},
       {label: 'Team', link: '/team'},
-      {label: 'Gate Proxy', link: 'https://gate.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+      {label: 'Gate Proxy', link: '/gate/'},
       {label: 'Dashboard', link: 'https://app.minekube.com', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
+    ],
+  },
+]
+
+// Gate: get it running, then what it does, then its settings, then extending it, then running it for real.
+const gateSidebar = [
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Introduction', link: '/gate/overview'},
+      {label: 'Quick start', link: '/gate/quick-start'},
+      {label: 'Why Gate', link: '/gate/why'},
+    ],
+  },
+  {
+    label: 'Install',
+    items: [
+      {label: 'All ways to install', link: '/gate/install/'},
+      {label: 'Binaries', link: '/gate/install/binaries'},
+      {label: 'Go', link: '/gate/install/go'},
+      {label: 'Docker', link: '/gate/install/docker'},
+      {label: 'Kubernetes', link: '/gate/install/kubernetes'},
+    ],
+  },
+  {
+    label: 'Features',
+    items: [
+      {label: 'Bedrock players', link: '/gate/bedrock'},
+      {label: 'Multi-version support', link: '/gate/multi-version'},
+      {label: 'Lite mode', link: '/gate/lite'},
+      {label: 'Modded servers', link: '/gate/modded-servers'},
+      {label: 'Server compatibility', link: '/gate/compatibility'},
+      {label: 'Enable Connect', link: '/gate/connect'},
+    ],
+  },
+  {
+    label: 'Configuration',
+    items: [
+      {label: 'Configuration and templates', link: '/gate/config/'},
+      {label: 'Auto reload', link: '/gate/config/reload'},
+      {label: 'Builtin commands', link: '/gate/builtin-commands'},
+      {label: 'Rate limiting', link: '/gate/rate-limiting'},
+      {label: 'Forced hosts', link: '/gate/forced-hosts'},
+    ],
+  },
+  {
+    label: 'Extend Gate',
+    items: [
+      {label: 'Developers guide', link: '/gate/developers/'},
+      {label: 'Events', link: '/gate/developers/events'},
+      {label: 'Commands', link: '/gate/developers/commands'},
+      {label: 'Sounds', link: '/gate/developers/sound'},
+      {label: 'Example: Simple Proxy', link: '/gate/developers/examples/simple-proxy'},
+      {label: 'Extensions', link: '/gate/extensions'},
+    ],
+  },
+  {
+    label: 'HTTP API',
+    collapsed: true,
+    items: [
+      {label: 'Overview', link: '/gate/developers/api/'},
+      {label: 'SDKs', link: '/gate/developers/api/sdks'},
+      {label: 'TypeScript', link: '/gate/developers/api/typescript/'},
+      {label: 'TypeScript with Bun', link: '/gate/developers/api/typescript/bun/'},
+      {label: 'TypeScript with Node.js', link: '/gate/developers/api/typescript/node/'},
+      {label: 'TypeScript in the browser', link: '/gate/developers/api/typescript/web/'},
+      {label: 'Python', link: '/gate/developers/api/python/'},
+      {label: 'Go', link: '/gate/developers/api/go/'},
+      {label: 'Go: plugin or API client', link: '/gate/developers/api/go/integration-options'},
+      {label: 'Rust', link: '/gate/developers/api/rust/'},
+      {label: 'Kotlin', link: '/gate/developers/api/kotlin/'},
+      {label: 'Java', link: '/gate/developers/api/java/'},
+      {label: 'Definition', link: '/gate/developers/api/definition'},
+      {label: 'OpenAPI', link: '/gate/developers/api/openapi'},
+      {label: 'Glossary', link: '/gate/developers/api/glossary'},
+    ],
+  },
+  {
+    label: 'OpenTelemetry',
+    collapsed: true,
+    items: [
+      {label: 'Overview', link: '/gate/otel/'},
+      {label: 'Grafana Cloud', link: '/gate/otel/grafana-cloud/'},
+      {label: 'Self-hosted Grafana', link: '/gate/otel/self-hosted/grafana-stack'},
+      {label: 'Grafana dashboard', link: '/gate/otel/self-hosted/dashboard'},
+      {label: 'Honeycomb', link: '/gate/otel/honeycomb/'},
+      {label: 'Self-hosted Jaeger', link: '/gate/otel/self-hosted/jaeger'},
+      {label: 'FAQ', link: '/gate/otel/faq'},
+    ],
+  },
+  {
+    label: 'Security and help',
+    items: [
+      {label: 'Security', link: '/gate/security/'},
+      {label: 'DDoS protection', link: '/gate/security/ddos'},
+      {label: 'Troubleshooting', link: '/gate/troubleshooting'},
+    ],
+  },
+  {
+    label: 'About Gate',
+    items: [
+      {label: 'GeyserLite (retired)', link: '/gate/geyserlite'},
+      {label: 'ViaLite (retired)', link: '/gate/vialite'},
+      {label: 'Feedback', link: '/gate/feedback'},
+      {label: 'Source code', link: 'https://github.com/minekube/gate', attrs: {target: '_blank', rel: 'noopener noreferrer'}},
     ],
   },
 ]
@@ -109,7 +217,7 @@ const geyseriteSidebar = [
       {label: 'Plugin', link: '/geyserite/plugin'},
       {label: 'Standalone', link: '/geyserite/standalone'},
       {label: 'Docker and Kubernetes', link: '/geyserite/containers'},
-      {label: 'With Gate', link: 'https://gate.minekube.com/guide/bedrock', attrs: newTab},
+      {label: 'With Gate', link: '/gate/bedrock'},
     ],
   },
   {
@@ -147,6 +255,39 @@ const geyseriteSidebar = [
       {label: 'The story of the port', link: '/blog/geyserite'},
       {label: 'Benchmarks', link: 'https://github.com/minekube/geyserite/blob/main/benchmarks/RESULTS.md', attrs: newTab},
       {label: 'Source code', link: 'https://github.com/minekube/geyserite', attrs: newTab},
+    ],
+  },
+]
+
+// Vivianite: get it, then switch from vialite, then its settings and what to do when something is off.
+const vivianiteSidebar = [
+  {
+    label: 'Get started',
+    items: [
+      {label: 'Overview', link: '/vivianite/overview'},
+      {label: 'Downloads', link: '/vivianite/downloads'},
+      {label: 'With Gate', link: '/vivianite/gate'},
+      {label: 'Standalone', link: '/vivianite/standalone'},
+      {label: 'Docker and Kubernetes', link: '/vivianite/containers'},
+      {label: 'Switch from vialite', link: '/vivianite/from-vialite'},
+    ],
+  },
+  {
+    label: 'Reference',
+    items: [
+      {label: 'Supported versions', link: '/vivianite/versions'},
+      {label: 'Configuration', link: '/vivianite/configuration'},
+      {label: 'Memory', link: '/vivianite/memory'},
+      {label: 'Monitoring', link: '/vivianite/monitoring'},
+      {label: 'Troubleshooting', link: '/vivianite/troubleshooting'},
+    ],
+  },
+  {
+    label: 'About Vivianite',
+    items: [
+      {label: 'How it stays the same as Via', link: '/vivianite/how-it-works'},
+      {label: 'The story of the port', link: '/blog/vivianite'},
+      {label: 'Source code', link: 'https://github.com/minekube/vivianite', attrs: newTab},
     ],
   },
 ]
@@ -242,8 +383,10 @@ const mkPh=()=>posthog.init('phc_h17apkvCV2aUlSQA4BB7WP7AmZHaU14AKnAe9f3ij5S',{a
         {id: 'games', label: 'Minekube Games', link: '/games/', items: [
           {label: 'Games guides', items: [{autogenerate: {directory: 'games'}}]},
         ]},
+        {id: 'gate', label: 'Gate Proxy', link: '/gate/', items: gateSidebar},
         {id: 'geyserite', label: 'Geyserite', link: '/geyserite/', items: geyseriteSidebar},
-      ], {topics: {connect: ['/guide/**'], games: ['/games/'], geyserite: ['/geyserite/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
+        {id: 'vivianite', label: 'Vivianite', link: '/vivianite/', items: vivianiteSidebar},
+      ], {topics: {connect: ['/guide/**'], games: ['/games/'], gate: ['/gate/'], geyserite: ['/geyserite/'], vivianite: ['/vivianite/']}, exclude: ['/', '/blog/**', '/changelog/**', '/404', '/team', '/plans']})],
     }),
     vue(),
   ],

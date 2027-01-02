@@ -9,7 +9,9 @@ const redirectPaths = [
   '/*.html',
   '/guide/*',
   '/games/*',
+  '/gate/*',
   '/geyserite/*',
+  '/vivianite/*',
   '/changelog/*',
   '/browser',
   '/browser/*',
@@ -119,6 +121,7 @@ test('production and canary Workers preserve the Connect Pages contract', async 
     '/blog/minekube-ai-support-loop',
     '/blog/minekube-browser-apis-agents',
     '/blog/minekube-control-plane',
+    '/blog/vivianite',
     '/plans',
     '/team',
   ]) {

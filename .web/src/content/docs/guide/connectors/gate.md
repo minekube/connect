@@ -6,7 +6,7 @@ description: "Set up the Gate proxy as a Minekube Connect Connector: the best su
 This page shows how to use Gate as the Connector for your Minecraft server or proxy.
 Gate is the best supported, most frequently updated Connector with the most capabilities.
 
--> New to Gate? Start with [Gate's quick start](https://gate.minekube.com/guide/quick-start): Gate is a single small binary.
+-> New to Gate? Start with [Gate's quick start](/gate/quick-start): Gate is a single small binary.
 
 ## Enable Connect in Gate configuration
 
@@ -15,11 +15,11 @@ In the Gate configuration:
 1. Enable Connect mode.
 2. Choose your endpoint name.
 
--> See [Enabling Connect](https://gate.minekube.com/guide/connect) in the Gate docs for how to do it.
+-> See [Enabling Connect](/gate/connect) in the Gate docs for how to do it.
 
 ## Gate (standard)
 
-For an introduction to Gate, see [Gate Docs](https://gate.minekube.com/guide).
+For an introduction to Gate, see [Gate Docs](/gate/overview).
 
 As one of the most capable open source Minecraft proxies in the world, Gate has first class support for Connect with
 online-mode.
@@ -32,7 +32,7 @@ directly to your self-hosted Gate instance instead of through a Connect address.
 
 ## Gate Lite mode
 
-For an introduction to Gate Lite mode, see [Gate Lite Docs](https://gate.minekube.com/guide/lite).
+For an introduction to Gate Lite mode, see [Gate Lite Docs](/gate/lite).
 
 Gate Lite remains a thin Java protocol reverse proxy. It can sit behind Connect as a connector for Java traffic, while
 Connect-routed Bedrock translation happens at the Connect edge. Use standard Gate, not Gate Lite, if you want your own

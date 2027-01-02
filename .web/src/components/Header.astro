@@ -9,33 +9,43 @@ import {dashboard as gamesDashboard} from '../games-landing'
 import {icon} from '../icons'
 
 const topics = Astro.locals.starlightSidebarTopics.topics
-// a product's landing page (/games/, /geyserite/) sits outside its docs topic but still belongs to the product
+// a product's landing page (/games/, /gate/, /geyserite/, /vivianite/) sits outside its docs topic but still belongs to the product
 const product = topics.find((topic) => topic.isCurrent) ?? topics.find((topic) => topic.link !== '/' && Astro.url.pathname.startsWith(topic.link)) ?? topics[0]
 // What the product switcher shows for each topic: the badge name, one line and an icon (Lucide plug and box).
 const products: Record<string, {name: string; text: string; icon: string}> = {
   'Minekube Connect': {name: 'Connect', text: 'Public address and DDoS protection', icon: icon('plug')},
   'Minekube Games': {name: 'Games', text: 'Your network on your own cluster', icon: icon('box')},
+  'Gate Proxy': {name: 'Gate', text: 'The lightweight Minecraft proxy', icon: icon('door')},
   Geyserite: {name: 'Geyserite', text: 'Bedrock players on your Java server', icon: icon('phone')},
+  Vivianite: {name: 'Vivianite', text: 'Players and servers of any version', icon: icon('gem')},
 }
 const info = (topic: (typeof topics)[number]) => products[topic.label] ?? {name: topic.label.replace(/^Minekube /, ''), text: '', icon: ''}
 // The page links follow the product the page belongs to (its sidebar topic); pages outside a topic (home, blog,
 // changelog, plans) count as the first one, Connect.
 // - Connect: Docs (its docs), its own pages, its part of the Changelog, the shared Blog, Gate, and the Connect dashboard.
 // - Games: its guides by name, the shared Blog, and the Akua dashboard, where its clusters live.
+// - Gate: its guides by name, its part of the Changelog and the shared Blog. It has no dashboard, so the button is its install page.
 // - Geyserite: its guides by name, its part of the Changelog and the shared Blog. It has no dashboard, so the button is its download.
+// - Vivianite: as Geyserite.
 // The current link is the most specific match; Connect's Docs covers the rest of its docs pages.
 type NavLink = {text: string; link: string}
-const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: string; menu: string; href: string}; dashboard: string; button?: string; github?: string}> = {
+const productNav: Record<string, {links: NavLink[]; docs: boolean; dashboard: string; button?: string; github?: string}> = {
   'Minekube Connect': {
-    links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/?product=connect'}, {text: 'Blog', link: '/blog/'}],
+    links: [{text: 'Docs', link: '/guide'}, {text: 'Connectors', link: '/guide/connectors/'}, {text: 'Downloads', link: '/guide/downloads'}, {text: 'Plans', link: '/plans'}, {text: 'Changelog', link: '/changelog/?product=connect'}, {text: 'Blog', link: '/blog/'}, {text: 'Gate', link: '/gate/'}],
     docs: true,
-    ext: {text: 'Gate', menu: 'Gate Proxy', href: 'https://gate.minekube.com'},
     dashboard: 'https://app.minekube.com',
   },
   'Minekube Games': {
     links: [{text: 'Network', link: '/games/network'}, {text: 'Hosting', link: '/games/hosting'}, {text: 'Package', link: '/games/packaging'}, {text: 'Share', link: '/games/share'}, {text: 'Players', link: '/games/get-players'}, {text: 'Blog', link: '/blog/'}],
     docs: false,
     dashboard: gamesDashboard,
+  },
+  'Gate Proxy': {
+    links: [{text: 'Docs', link: '/gate/overview'}, {text: 'Bedrock', link: '/gate/bedrock'}, {text: 'Lite mode', link: '/gate/lite'}, {text: 'API', link: '/gate/developers/api/'}, {text: 'Config', link: '/gate/config/'}, {text: 'Changelog', link: '/changelog/?product=gate'}, {text: 'Blog', link: '/blog/'}],
+    docs: true,
+    dashboard: '/gate/install/',
+    button: 'Install',
+    github: 'https://github.com/minekube/gate',
   },
   Geyserite: {
     links: [{text: 'Docs', link: '/geyserite/overview'}, {text: 'Plugin', link: '/geyserite/plugin'}, {text: 'Standalone', link: '/geyserite/standalone'}, {text: 'From Geyser', link: '/geyserite/from-geyser'}, {text: 'Changelog', link: '/changelog/?product=geyserite'}, {text: 'Blog', link: '/blog/'}],
@@ -44,6 +54,13 @@ const productNav: Record<string, {links: NavLink[]; docs: boolean; ext?: {text: 
     button: 'Download',
     github: 'https://github.com/minekube/geyserite',
   },
+  Vivianite: {
+    links: [{text: 'Docs', link: '/vivianite/overview'}, {text: 'With Gate', link: '/vivianite/gate'}, {text: 'Standalone', link: '/vivianite/standalone'}, {text: 'Versions', link: '/vivianite/versions'}, {text: 'Changelog', link: '/changelog/?product=vivianite'}, {text: 'Blog', link: '/blog/'}],
+    docs: true,
+    dashboard: '/vivianite/downloads',
+    button: 'Download',
+    github: 'https://github.com/minekube/vivianite',
+  },
 }
 const own = productNav[product.label] ?? Object.values(productNav)[0]
 const nav = own.links
@@ -51,7 +68,7 @@ const path = Astro.url.pathname
 const norm = (p: string) => p.replace(/\?.*$/, '').replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/'
 const under = (link: string) => norm(path) === norm(link) || norm(path).startsWith(norm(link) + '/')
 // the landing page of a product is none of its docs pages
-const landing = norm(path) === '/geyserite'
+const landing = ['/gate', '/geyserite', '/vivianite'].includes(norm(path))
 const current = nav.slice(own.docs ? 1 : 0).filter((n) => under(n.link)).sort((x, y) => y.link.length - x.link.length)[0] ?? (own.docs && product.isCurrent && !landing ? nav[0] : undefined)
 // One menu on every page. On docs pages it also lists the docs sections (phones only; wider screens show the sidebar),
 // so Starlight's own sidebar button is not used.
@@ -91,7 +108,6 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   </div>
   <nav class="mk-nav" aria-label="Main">
     {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
-    {own.ext && <a href={own.ext.href} class="ext">{own.ext.text}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>}
   </nav>
   <div class="right print:hidden">
     {shouldRenderSearch && <div class="search"><Search /></div>}
@@ -111,7 +127,6 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
         <nav id="mk-mm" aria-label="Site menu">
           {nav.map((n) => <a href={n.link} aria-current={n === current ? 'page' : undefined}>{n.text}</a>)}
           <a href="/team">Team</a>
-          {own.ext && <a href={own.ext.href}>{own.ext.menu}</a>}
           <div class="mobile-theme"><span>Theme</span><ThemeSwitch /></div>
           <a href={own.dashboard} class="dash">{own.button ?? 'Dashboard'}</a>
           {docGroups.length > 0 && (
@@ -153,7 +168,6 @@ const shouldRenderSearch = config.pagefind || config.components.Search !== '@ast
   }
   .mk-nav a:hover { color: var(--sl-color-white); background: var(--mk-hover); }
   .mk-nav a[aria-current='page'] { color: var(--sl-color-white); background: var(--mk-active); }
-  .mk-nav .ext svg { width: 0.75rem; height: 0.75rem; opacity: 0.6; }
 
   .right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
   .search { display: flex; }

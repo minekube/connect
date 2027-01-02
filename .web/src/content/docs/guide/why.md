@@ -18,7 +18,7 @@ A tunnel carries bytes to your server. Connect understands them: every edge of t
 | **A new Minecraft version comes out** | Your players wait until you have updated | We update the edges |
 | **Your home network** | No port to open | No port to open |
 
-This is possible because the edges are made of [Gate](https://gate.minekube.com), a Minecraft proxy. It speaks the protocol of the game, with [Geyserite](/geyserite/) for Bedrock next to it.
+This is possible because the edges are made of [Gate](/gate/), a Minecraft proxy. It speaks the protocol of the game, with [Geyserite](/geyserite/) for Bedrock next to it.
 
 ## <a id="table-of-contents"></a><a id="connect-is-for-everyone"></a>Who Connect is for
 

@@ -11,7 +11,9 @@ export const GET: APIRoute = async () => {
   const sections: [string, (id: string) => boolean][] = [
     ['Docs', (id) => id === 'guide' || id.startsWith('guide/')],
     ['Minekube Games', (id) => id === 'games' || id.startsWith('games/')],
+    ['Gate (the Minecraft proxy, for your own network)', (id) => id === 'gate' || id.startsWith('gate/')],
     ['Geyserite (Bedrock players on any Java server, without Connect)', (id) => id === 'geyserite' || id.startsWith('geyserite/')],
+    ['Vivianite (Java players and servers of different Minecraft versions together)', (id) => id === 'vivianite' || id.startsWith('vivianite/')],
     ['Changelog', (id) => id === 'changelog' || id.startsWith('changelog/')],
     ['Blog', (id) => id.startsWith('blog/')],
     ['About', () => true],
@@ -32,7 +34,7 @@ Key facts:
 - Bedrock: Microsoft/Xbox-authenticated Bedrock players join on the same address (port 19132); the edge translates Bedrock, so servers need no Geyser or Floodgate.
 - Get started: ${site}/guide/quick-start.md
 - Dashboard: https://app.minekube.com
-- Gate proxy (Connect built in): https://gate.minekube.com
+- Gate proxy (Connect built in): ${site}/gate.md
 - Every docs page as Markdown: append \`.md\` to its URL. All docs in one file: ${site}/llms-full.txt
 `
   return new Response(`${intro}\n${body}\n`, {headers: {'content-type': 'text/plain; charset=utf-8'}})

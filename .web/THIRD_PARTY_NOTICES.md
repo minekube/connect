@@ -43,8 +43,18 @@ from [Lucide](https://lucide.dev) (ISC License, Copyright (c) for portions of
 Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
 copyright (c) for Lucide are held by Lucide Contributors 2022).
 
+## Devicon
+
+The logos of programming languages, runtimes, Chrome and Kubernetes on the pages of Gate
+(`public/images/logos/{typescript,python,go,rust,kotlin,java,bun,pnpm,npm,yarn,poetry,pip,maven,gradle,nodejs,chrome,kubernetes}.svg`)
+are from [Devicon](https://devicon.dev) v2.17.0 (MIT License, Copyright (c) 2015 konpa).
+The marks belong to their owners.
+
+`public/images/logos/uv.svg` is the logo of [uv](https://docs.astral.sh/uv/), from its documentation
+(MIT License or Apache License 2.0, Copyright (c) 2025 Astral Software Inc.).
+
 ## Simple Icons
 
-The Linux, Alpine Linux, Apple and Docker marks on the Geyserite pages
+The Linux, Alpine Linux, Apple and Docker marks on the Geyserite and Vivianite pages
 (`public/images/logos/*.svg`) are from [Simple Icons](https://simpleicons.org)
 (CC0 1.0). The marks belong to their owners.

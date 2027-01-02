@@ -613,6 +613,35 @@ html { scroll-behavior: smooth; }
 .sidebar-content details[open]::details-content { block-size: auto; }
 .sidebar-content summary svg { transition: transform 0.18s cubic-bezier(.3,0,.2,1); }
 
+/* Cards side by side: what something does, or where to go next (pages of Gate). A card with a link is one link. */
+.mk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 0.75rem; margin-block: 1.25rem 1.5rem; }
+.mk-cards.two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr)); }
+/* a whole file, such as the config template of Gate, scrolls in its box, so that the text after it stays in reach */
+.sl-markdown-content pre:has(> code > :nth-child(150)) { max-height: min(44rem, 75vh); overflow: auto; overscroll-behavior: auto; }
+.mk-cards.wide-last > :last-child { grid-column: 1 / -1; }
+.mk-cards > * { display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1.15rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); background: var(--sl-color-gray-6); color: inherit; text-decoration: none; overflow: hidden; }
+.mk-cards > a { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.mk-cards > a:hover { border-color: var(--sl-color-gray-4); background: var(--mk-hover); }
+.mk-cards strong { color: var(--sl-color-white); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.mk-cards :is(span, li) { color: var(--sl-color-gray-3); font-size: 0.875rem; line-height: 1.5; }
+.mk-cards ul { margin: 0.15rem 0 0; padding-left: 1.1rem; list-style: disc; }
+.mk-cards li + li { margin-top: 0.15rem; }
+.mk-cards em { margin-top: auto; padding-top: 0.5rem; color: var(--sl-color-white); font-size: 0.875rem; font-style: normal; font-weight: 550; }
+.mk-cards em:not(.c-tag)::after { content: ' →'; }
+.mk-cards em.c-tag { color: var(--mk-orange-text); font-size: 0.75rem; }
+.mk-cards .c-logo { width: 2.25rem; height: 2.25rem; margin-bottom: 0.35rem; padding: 0.35rem; box-sizing: border-box; object-fit: contain; border-radius: 0.5rem; background: #f4f4f5; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+.mk-cards .c-img { width: calc(100% + 2.3rem); max-width: none; height: auto; margin: -1rem -1.15rem 0.6rem; }
+/* the diagrams of Gate have light lines, so they stand on a dark plate in both themes */
+.sl-markdown-content img[src^='/images/gate/'][src$='.svg']:not(:where(.not-content *)) { padding: 1rem; box-sizing: border-box; border-radius: var(--mk-radius); background: #17181c; }
+/* the badges of a repository stay in a row */
+.sl-markdown-content .mk-repo-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sl-markdown-content .mk-repo-badges img { display: block; height: 1.25rem; margin: 0; border-radius: 0.2rem; }
+.mk-say button { all: unset; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border: 1px solid var(--sl-color-hairline); border-radius: 999px; font-size: 0.8125rem; font-weight: 550; color: var(--sl-color-gray-2); cursor: pointer; }
+.mk-say button:hover { background: var(--mk-hover); color: var(--sl-color-white); }
+.mk-say button:focus-visible { outline: 2px solid var(--mk-orange); outline-offset: 2px; }
+.mk-say svg { width: 1rem; height: 1rem; }
+.mk-title-icon { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.4em; padding: 0.14em; box-sizing: border-box; vertical-align: -0.2em; border-radius: 0.22em; background: #f4f4f5; }
+
 /* Download cards on the Downloads page, in the hero's style: one click downloads the jar. */
 /* Downloads page: one row per platform, its name and where the file goes, and the orange download button */
 .mk-dl-rows { display: grid; margin-block: 1.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: var(--mk-radius); overflow: hidden; }
@@ -1009,7 +1038,11 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-dlb small { font-size: 0.75rem; font-weight: 500; color: rgb(22 10 1 / 0.72); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .mk-dlb, .mk-dlb:hover { transform: none; transition: background-color 0.15s ease; } }
 
+/* Only in a draft build (src/draft.mjs): numbers that nobody has measured */
+.mk-placeholder { margin: 1.75rem 0; padding: 0.75rem 1rem; border: 2px dashed #e5484d; border-radius: var(--mk-radius); color: var(--sl-color-white); font-size: 0.9375rem; }
+
 /* The charts of `<!--@benchmark: ...-->` (src/plugins/benchmark.mjs), all true to scale. */
+.mk-film { display: block; width: 100%; height: auto; margin: 1.75rem 0; aspect-ratio: 16 / 9; background: #17181b; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); }
 .mk-scale, .mk-bench { margin: 1.75rem 0; padding: 1.5rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--mk-radius); }
 .mk-scale figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; align-items: baseline; color: var(--sl-color-white); font-weight: 600; line-height: 1.4; }
 .mk-scale figcaption small { color: var(--sl-color-gray-3); font-size: 0.8125rem; font-weight: 400; }
@@ -1018,7 +1051,7 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-scale .s-fact { flex: 1; align-self: center; text-align: right; }
 .mk-scale .s-fact strong { color: var(--mk-orange-text); font-size: 5rem; line-height: 1; letter-spacing: -0.04em; }
 .mk-scale .s-fact span { margin-top: 0.5rem; }
-.mk-scale .s-geyserite { background: var(--mk-orange); border-color: var(--mk-orange); }
+.mk-scale .s-ours { background: var(--mk-orange); border-color: var(--mk-orange); }
 .mk-scale p { margin: 0.75rem 0 0; display: grid; line-height: 1.25; }
 .mk-scale strong { color: var(--sl-color-white); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .mk-scale span { color: var(--sl-color-gray-2); }
@@ -1030,7 +1063,7 @@ mobile-starlight-toc .display-current:empty::before { content: 'Overview'; }
 .mk-bench strong { color: var(--sl-color-white); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mk-bench .b-bar { grid-column: span 2; height: 0.5rem; border-radius: 1rem; background: var(--sl-color-gray-6); overflow: hidden; }
 .mk-bench .b-bar i { display: block; height: 100%; min-width: 4px; border-radius: 1rem; background: var(--sl-color-gray-3); }
-.mk-bench .b-geyserite .b-bar i { background: var(--mk-orange); }
+.mk-bench .b-ours .b-bar i { background: var(--mk-orange); }
 @media (max-width: 50rem) { .mk-bench { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 40rem) { .mk-scale, .mk-bench { padding: 1.1rem; } .mk-scale .s-both { --side: 10.5rem; gap: 1.25rem; flex-wrap: wrap; } .mk-scale .s-fact { flex-basis: 100%; margin-top: 0; text-align: left; } .mk-scale .s-fact strong { font-size: 3.5rem; } }
 .mk-video { display: block; width: 100%; height: auto; margin: 1.75rem 0; aspect-ratio: 16 / 9; border-radius: var(--mk-radius); background: #17181b; }

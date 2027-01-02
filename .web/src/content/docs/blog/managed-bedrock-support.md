@@ -154,7 +154,7 @@ One note: this is for standard Gate. Gate Lite is a thinner protocol proxy desig
 
 Read more:
 
-- [Gate Bedrock guide](https://gate.minekube.com/guide/bedrock/)
+- [Gate Bedrock guide](/gate/bedrock)
 - [Gate Connector guide](/guide/connectors/gate)
 - [Gate on GitHub](https://github.com/minekube/gate)
 

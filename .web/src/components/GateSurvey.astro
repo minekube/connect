@@ -1,0 +1,32 @@
+---
+// The survey about Gate, a form of Tally. It gets the ids of PostHog, if that runs, so that answers and visits match.
+const form = 'https://tally.so/embed/mZGDBA'
+---
+
+<iframe class="not-content" data-survey src={form} title="Feedback about Gate" width="100%" loading="lazy"></iframe>
+<p>The form doesn't load? <a href="https://tally.so/r/mZGDBA">Open it on its own page</a>.</p>
+
+<script>
+  type PostHog = {get_distinct_id?: () => string; get_session_id?: () => string}
+  const frame = document.querySelector<HTMLIFrameElement>('[data-survey]')
+  // PostHog starts a few seconds after the page, so the form is there first and gets the ids later.
+  // Once somebody has clicked into it, it stays as it is: a new address would empty it.
+  let tries = 20
+  const addIds = () => {
+    if (!frame || document.activeElement === frame) return
+    const posthog = (window as {posthog?: PostHog}).posthog
+    if (!posthog?.get_distinct_id || !posthog.get_session_id) {
+      if (tries--) setTimeout(addIds, 500)
+      return
+    }
+    const url = new URL(frame.src)
+    url.searchParams.set('phid', posthog.get_distinct_id())
+    url.searchParams.set('phsid', posthog.get_session_id())
+    frame.src = url.href
+  }
+  addIds()
+</script>
+
+<style>
+  iframe { display: block; height: 40rem; border: 0; border-radius: var(--mk-radius); }
+</style>

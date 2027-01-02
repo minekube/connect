@@ -12,7 +12,7 @@ export const platforms: Platform[] = [
   {name: 'BungeeCord', icon: '/images/logos/spigot-96.webp', file: 'connect-bungee.jar', hint: pluginHint, links: pluginLinks},
   {
     name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', tag: 'Built in',
-    action: {text: 'Enable Connect in Gate', meta: 'Opens the Gate guide', href: 'https://gate.minekube.com/guide/connect', external: true},
+    action: {text: 'Enable Connect in Gate', meta: 'Opens the Gate guide', href: '/gate/connect'},
     hint: "Set <code>connect.enabled: true</code> in Gate's <code>config.yml</code>. Gate prints your public address.",
     links: [['Gate connector', '/guide/connectors/gate'], ['Forwarding and topologies', '/guide/topologies'], ['Join your server', '/guide/joining']],
   },

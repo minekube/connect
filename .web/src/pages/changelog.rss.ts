@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
   return rss({
     title: 'Minekube Changelog',
     // The page explains its coverage under the introduction; a feed has no such place, so it says it here.
-    description: "What's new in Connect, Gate, Geyserite and everything else we build. Not every change to Gate and the hosted Connect service is listed.",
+    description: "What's new in Connect, Gate, Geyserite, Vivianite and everything else we build. Not every change to Gate and the hosted Connect service is listed.",
     site: `${site}/changelog/`,
     xmlns: {atom: 'http://www.w3.org/2005/Atom'},
     customData: `<atom:link href="${site}/changelog.rss" rel="self" type="application/rss+xml"/><language>en</language>`,

@@ -11,9 +11,9 @@ export const platforms: Platform[] = [
   {name: 'Fabric', icon: '/images/logos/fabric.png', file: 'geyserite-fabric.jar', hint: 'Put it in <code>mods/</code> next to <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>, start the server and open port 19132 for TCP and UDP.', links},
   {
     name: 'Gate', icon: '/images/logos/minekube-96.webp', file: '', tag: 'Built in', guide: true,
-    action: {text: 'Turn it on in Gate', meta: 'Opens the Gate guide', href: 'https://gate.minekube.com/guide/bedrock', external: true},
+    action: {text: 'Turn it on in Gate', meta: 'Opens the Gate guide', href: '/gate/bedrock'},
     hint: "Set <code>bedrock: true</code> in Gate's <code>config.yml</code>. Gate downloads Geyserite and starts it. Then open port 19132 for TCP and UDP.",
-    links: [['Accounts and Floodgate', '/geyserite/accounts#with-gate-floodgate-is-built-in'], ['Coming from geyserlite', '/geyserite/from-geyserlite#gate'], ['Install Gate', 'https://gate.minekube.com/guide/install/']],
+    links: [['Accounts and Floodgate', '/geyserite/accounts#with-gate-floodgate-is-built-in'], ['Coming from geyserlite', '/geyserite/from-geyserlite#gate'], ['Install Gate', '/gate/install/']],
   },
   {
     name: 'Standalone', icon: '/images/logos/terminal.svg', file: '', guide: true,

@@ -3,29 +3,39 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {icon} from '../icons'
 import {loadChangelog} from './changelog-entries.mjs'
-import {benchmarkMarkdown} from './benchmark.mjs'
+import {benchmarkMarkdown, memoryFigure, numberRe, oneNumber} from './benchmark.mjs'
 
 const includeRe = /^<!--\s*@include:\s*(.+?)\s*-->$/
 const benchmarkRe = /^<!--\s*@benchmark:\s*(.+?)\s*-->$/
+const memoryRe = /^<!--\s*@memory:\s*(.+?)\s*-->$/
 
 /** Reads an included markdown file without its frontmatter, expanding nested includes. */
 // the build always runs from the .web folder (Astro project root)
 const docsRoot = path.resolve(process.cwd(), 'src/content/docs')
+// copies of files of the Gate repository under their paths there, made by scripts/sync-gate.ts
+const gateRoot = path.resolve(process.cwd(), 'src/gate-files')
 
 function resolveInclude(fromFile, rel) {
-  const file = path.resolve(path.dirname(fromFile), rel)
-  // Includes may only pull in files from the docs content folder.
-  if (path.relative(docsRoot, file).startsWith('..') || path.isAbsolute(path.relative(docsRoot, file))) {
-    throw new Error(`@include outside src/content/docs: ${rel} (from ${fromFile})`)
+  const gate = rel.startsWith('@gate/')
+  const root = gate ? gateRoot : docsRoot
+  const file = gate ? path.resolve(gateRoot, rel.slice('@gate/'.length)) : path.resolve(path.dirname(fromFile), rel)
+  // Includes may only pull in files from these two folders.
+  if (path.relative(root, file).startsWith('..') || path.isAbsolute(path.relative(root, file))) {
+    throw new Error(`@include outside ${path.relative(process.cwd(), root)}: ${rel} (from ${fromFile})`)
   }
   return file
 }
 
 export function readInclude(fromFile, rel) {
   const file = resolveInclude(fromFile, rel)
-  const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/^---\n[\s\S]*?\n---\n/, '')
-  return {file, src}
+  const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+  // only Markdown has frontmatter; in other files (YAML) such lines belong to the file
+  if (!/\.mdx?$/.test(file)) return {file, src: src.trimEnd()}
+  return {file, src: namedAnchors(src.replace(/^---\n[\s\S]*?\n---\n/, ''))}
 }
+
+/** The API definition that is generated in the Gate repository marks its places with `<a name="x"></a>`. */
+const namedAnchors = (src) => src.replace(/<a name="([^"]+)"(?:><\/a>| \/>)/g, '<a id="$1"></a>')
 
 /** Text-level include expansion, used by the plain-markdown (.md / llms) routes. */
 export function expandIncludes(src, fromFile) {
@@ -33,11 +43,16 @@ export function expandIncludes(src, fromFile) {
     const inc = readInclude(fromFile, rel)
     return expandIncludes(inc.src, inc.file)
   }).replace(/^<!--\s*@benchmark:\s*(.+?)\s*-->$/gm, (_, rel) => benchmarkMarkdown(resolveInclude(fromFile, rel), {withChart: false}))
+    // a picture only, its numbers stand in the text next to it
+    .replace(/^<!--\s*@memory:.*?-->\n*/gm, '')
+    .replace(numberRe, (_, rel, ...which) => oneNumber(resolveInclude(fromFile, rel), ...which.slice(0, 3)))
 }
 
 /**
  * `<!--@include: ./file.md-->` splices another markdown file in place, `<!--@benchmark: ./file.json-->` the
- * numbers of a results file (benchmark.mjs), and
+ * numbers of a results file, `<!--@memory: ./file.json-->` only the picture of its memory, `<!--@number: ./file.json metric system-->` one of them in a sentence (benchmark.mjs), and
+ * an include inside a code block puts the content of that file there, and `@gate/` at its start stands for the files
+ * of the Gate repository (src/gate-files), and
  * `:::code-group` / `:::details[Title]` containers render as tabs / <details>, and
  * `:::agent-prompt[Title]` renders its text fence as a prompt with a Copy button, and
  * `<svg data-icon="name" ...></svg>` gets the drawing of that icon from src/icons.ts.
@@ -95,6 +110,21 @@ export function remarkCompat() {
           node.children.splice(i, 1, ...sub.children)
           i += sub.children.length - 1
           continue
+        }
+        const memory = child.type === 'html' && child.value.trim().match(memoryRe)
+        if (memory) {
+          child.value = memoryFigure(resolveInclude(fromFile, memory[1]))
+          continue
+        }
+        const [one] = child.type === 'html' ? child.value.matchAll(numberRe) : []
+        if (one) {
+          node.children[i] = {type: 'text', value: oneNumber(resolveInclude(fromFile, one[1]), ...one.slice(2, 5))}
+          continue
+        }
+        if (child.type === 'code' && /^<!--\s*@include:/m.test(child.value)) {
+          child.value = child.value.replace(/^<!--\s*@include:\s*(.+?)\s*-->$/gm, (_, rel) => readInclude(fromFile, rel).src)
+          // whole files scroll to the side: a favicon in a config would else wrap into hundreds of lines
+          child.meta = `${child.meta ?? ''} wrap=false`.trim()
         }
         if (child.type === 'html') child.value = iconHtml(badgeHtml(child.value))
         if (child.type === 'containerDirective' && child.name === 'code-group') codeGroup(child)

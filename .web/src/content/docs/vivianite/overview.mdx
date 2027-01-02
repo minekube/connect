@@ -1,0 +1,41 @@
+---
+title: Vivianite overview
+description: "Vivianite lets Minecraft Java players and servers of different versions play together. It is ViaVersion, ViaBackwards and ViaRewind, ported to Rust, in one small program between your proxy and your server."
+---
+
+import ConnectorDownload from '../../../components/ConnectorDownload.astro'
+import {vivianite} from '../../../vivianite'
+
+Players from 1.7.2 to 26.4.1 join the same Java server. Vivianite is [ViaVersion](https://github.com/ViaVersion/ViaVersion), [ViaBackwards](https://github.com/ViaVersion/ViaBackwards) and [ViaRewind](https://github.com/ViaVersion/ViaRewind), ported to Rust, in one small program that needs no Java.
+
+It stands between your proxy and your server:
+
+![Diagram: players with 1.8.9, 1.20.1 and 26.4.1 join a proxy, which logs them in. Behind it, Vivianite translates to the version of the server](/blog/vivianite/place.svg)
+
+The proxy logs players in, as it does today. Vivianite sees which version each of them has, asks the server for its own, and translates everything that goes back and forth. Players who have the version of the server pass through untouched.
+
+<div class="not-content mk-qs-dl"><ConnectorDownload product={vivianite} id="vivianite" links /></div>
+
+## The film
+
+<video class="mk-film not-content" src="/blog/vivianite/launch.mp4" poster="/blog/vivianite/launch.jpeg" aria-label="The launch film of Vivianite, a minute long" width="1600" height="900" controls playsinline preload="none"></video>
+
+## Which one do I need?
+
+| Your setup | Take |
+| --- | --- |
+| [Gate](/gate/) | [`via.enabled: true`](/vivianite/gate). Gate downloads and starts Vivianite |
+| Velocity, BungeeCord or another proxy | [The program](/vivianite/standalone), between the proxy and each server of another version |
+| Docker or Kubernetes | [The image](/vivianite/containers) |
+| One server without a proxy, such as Paper | The plugin [ViaVersion](https://github.com/ViaVersion/ViaVersion). It is the original, and made for this |
+| A server older than 1.8 | [vialite](/vivianite/from-vialite#servers-older-than-1-8), which Gate can still start |
+| Players with Bedrock Edition | [Geyserite](/geyserite/) |
+
+## Good to know
+
+- **Players:** 1.7.2 to 26.4.1. **Servers:** 1.8 to 26.4.1. [All versions](/vivianite/versions)
+- **Logging in is the job of the proxy.** The server behind Vivianite has online mode off and trusts the proxy, [as behind any proxy](/vivianite/standalone#the-server-has-to-trust-your-proxy).
+- **Some things don't exist in an old version.** A player with 1.8 can't see a copper golem as it is, so they see what comes closest. What that is was decided by the people of Via, and it is the same here.
+- **How do we know that it's the same?** Every step was [compared with the running Java](/vivianite/how-it-works), byte by byte.
+
+Vivianite is free and [open source](https://github.com/minekube/vivianite) under the GPL-3.0. It is made by Minekube and is not affiliated with or endorsed by the ViaVersion team, Mojang or Microsoft. If something is different than it is with Via, [tell us](https://github.com/minekube/vivianite/issues) and not them.

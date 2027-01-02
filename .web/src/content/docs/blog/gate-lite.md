@@ -11,7 +11,7 @@ author:
   imageUrl: 'https://github.com/NixNux123.png'
 ---
 
-Compared to classic Gate, Velocity or BungeeCord - Gate Lite, a mode of the [Minekube Gate proxy](https://gate.minekube.com/), acts as a lightweight reverse proxy for Minecraft Java. Unlike Gate, Velocity, or Bungeecord, it doesn't offer features like combining multiple Minecraft servers to a network or implementing network-wide features. Gate Lite sits in front of these proxies and simply forwards incoming connections to them. In addition, it offers features like an offline MOTD, several security enhancements, and the ability to handle multiple Minecraft networks behind one port.
+Compared to classic Gate, Velocity or BungeeCord - Gate Lite, a mode of the [Minekube Gate proxy](/gate/), acts as a lightweight reverse proxy for Minecraft Java. Unlike Gate, Velocity, or Bungeecord, it doesn't offer features like combining multiple Minecraft servers to a network or implementing network-wide features. Gate Lite sits in front of these proxies and simply forwards incoming connections to them. In addition, it offers features like an offline MOTD, several security enhancements, and the ability to handle multiple Minecraft networks behind one port.
 
 ## Introduction
 
@@ -53,7 +53,7 @@ In addition, Gate Lite is significantly faster than other proxies when piping th
 
 As I mentioned earlier, this technique can help prevent [layer 7](https://en.wikipedia.org/wiki/OSI_model) flooding attacks, such as motd-spam.
 
-[Learn more about Gate Lite](https://gate.minekube.com/guide/lite.html)
+[Learn more about Gate Lite](/gate/lite)
 
 ## How Gate Lite protects you from unknown hostnames
 
@@ -126,7 +126,7 @@ Compared to other proxies such as Velocity, which are already well optimized, Ga
 
 Gate and Gate Lite can run on a wide range of systems due to their low resource usage. They are available as an executable file, Docker image, and Kubernetes-ready, making them suitable for small VPS instances as well as large servers that support thousands of players.
 
-[Learn more about running Gate](https://gate.minekube.com/guide/quick-start.html)
+[Learn more about running Gate](/gate/quick-start)
 
 ## How to get the benefits of Gate Lite without having to worry about it
 

@@ -1,5 +1,5 @@
 import {fileURLToPath} from 'node:url'
-import {existsSync, readFileSync} from 'node:fs'
+import {existsSync, readFileSync, readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 
 const root = new URL('..', import.meta.url)
@@ -410,7 +410,7 @@ assertAll('src/content/docs/guide/auth-api.md', [
 assertAll('src/content/docs/changelog/index.md', [
   'template: splash',
   'title: Changelog',
-  'latestBatch: January 1, 2027',
+  'latestBatch: January 2, 2027',
   '<details class="changelog-policy">',
   // The raw anchor is load-bearing: it opens the feed in a new tab instead of
   // navigating the docs app to a static .rss file.
@@ -424,9 +424,11 @@ assertAll('src/content/docs/changelog/index.md', [
   // complete and where it is selective, instead of claiming completeness the
   // page cannot back. Do not restore a blanket "every change" claim.
   'For the Connect plugin, GeyserLite and Craftless it is complete from June 4, 2026',
-  'and for Geyserite from its first release on December 29, 2026',
+  'for Geyserite from its first release on December 29, 2026, and for Vivianite from its first release on January 2, 2027',
   'GeyserLite was retired in December 2026 in favour of Geyserite',
   'For Gate and the hosted Connect service it is selective',
+  'ViaLite was retired in January 2027 in favour of Vivianite',
+  '<!--@include: ./2027-01-02.md-->',
   '<!--@include: ./2027-01-01.md-->',
   '<!--@include: ./2026-12-31.md-->',
   '<!--@include: ./2026-12-30.md-->',
@@ -452,7 +454,7 @@ assertAll('src/components/ChangelogShell.astro', [
   'Filter changelog by product',
   'Subscribe to RSS',
   'View LLM docs',
-  'const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserite", "Craftless", "GeyserLite"]',
+  'const products = ["All products", "Connect", "Connect plugin", "Gate", "Geyserite", "Vivianite", "Craftless", "GeyserLite", "ViaLite"]',
   'group.className = "changelog-date-group"',
   'entry.classList.add("changelog-entry")',
   'visible.at(-1)?.setAttribute("data-rail-end", "")',
@@ -464,6 +466,12 @@ assertAll('src/components/ChangelogShell.astro', [
 assertAll('src/components/Header.astro', [
   "{text: 'Changelog', link: '/changelog/?product=connect'}",
   "{text: 'Changelog', link: '/changelog/?product=geyserite'}",
+  "{text: 'Changelog', link: '/changelog/?product=vivianite'}",
+])
+
+assertAll('src/content/docs/changelog/2027-01-02.md', [
+  'date: 2027-01-02',
+  '[what changes for you](/gate/vialite)',
 ])
 
 assertAll('src/content/docs/changelog/2027-01-01.md', [
@@ -607,7 +615,7 @@ assertAll('src/pages/changelog.rss.ts', [
   // A subscriber never sees the page's scope paragraph - the channel
   // description sets their expectation once and permanently, so it has to
   // carry the same scope statement. Page and feed ship together or neither.
-  "description: \"What's new in Connect, Gate, Geyserite and everything else we build. Not every change to Gate and the hosted Connect service is listed.\"",
+  "description: \"What's new in Connect, Gate, Geyserite, Vivianite and everything else we build. Not every change to Gate and the hosted Connect service is listed.\"",
 ])
 
 // Per-entry changelog pages: every entry has its own permanent URL at
@@ -705,3 +713,10 @@ for (const path of ['src/content/docs/guide/index.md', 'src/content/docs/guide/a
 }
 
 console.log('Docs content assertions passed.')
+
+// The docs of Gate are on this site. Only the install scripts and the lists of extensions are still on gate.minekube.com
+for (const file of readdirSync(resolve(fileURLToPath(root), 'src'), {recursive: true})) {
+  if (!/\.(mdx?|astro|ts)$/.test(file)) continue
+  const old = readDoc(`src/${file}`).match(/(?:\]\(|href[=:]\s*["'{`]*)https:\/\/gate\.minekube\.com(?!\/install)[^\s)"'`]*/)
+  if (old) throw new Error(`src/${file} links to the old docs of Gate, its pages are under /gate/ here: ${old[0]}`)
+}

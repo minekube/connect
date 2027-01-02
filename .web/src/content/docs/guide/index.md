@@ -16,6 +16,8 @@ The core features are free and will stay free.
 
 **Start here:** [Quick start](/guide/quick-start) · [Open the dashboard](https://app.minekube.com/)
 
+<video class="mk-film not-content" src="/films/connect.mp4" poster="/films/connect.jpeg" aria-label="The film about Connect, 50 seconds long" width="1600" height="900" controls playsinline preload="none"></video>
+
 ## How it works
 
 1. **Install a Connector.** The Connect plugin for Paper, Spigot, Velocity or BungeeCord, or Gate with Connect switched on.

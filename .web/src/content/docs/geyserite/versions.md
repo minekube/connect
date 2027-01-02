@@ -19,6 +19,8 @@ Put [ViaVersion](https://github.com/ViaVersion/ViaVersion) on it, or on the prox
 | Older than 26.4.1 | ViaVersion |
 | Newer than 26.4.1 | ViaVersion and ViaBackwards |
 
+Behind [Gate](/vivianite/gate), it also works without a plugin: [Vivianite](/vivianite/) translates there for servers from 1.8 on.
+
 ## Bedrock clients older than 26.60
 
 They connect in another way. Set `bedrock.transport` to `both`, and give the newer clients [a port of their own](/geyserite/network#older-clients).

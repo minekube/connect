@@ -30,7 +30,7 @@ Somebody on your server has a friend who plays on a phone. It is the same game w
 <a class="mk-dlb" href="https://github.com/minekube/geyserite/releases/latest/download/geyserite-fabric.jar" download><span class="i"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="download"></svg></span><span class="t"><strong>Fabric</strong><small data-geyserite-meta="geyserite-fabric.jar"></small></span></a>
 </div>
 
-One jar, and nothing to set up. In [Gate](https://gate.minekube.com/guide/bedrock) it is built in: set `bedrock: true`. For everything else, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
+One jar, and nothing to set up. In [Gate](/gate/bedrock) it is built in: set `bedrock: true`. For everything else, there is one file for [Linux, Windows, macOS and Docker](/geyserite/downloads#programs).
 
 ## Two games that were never meant to talk
 
@@ -162,7 +162,7 @@ On a Linux older than Debian 12 or Ubuntu 24.04, take the file for Alpine. The f
 
 **Do you run Geyser Standalone?** Make a copy of its folder and start Geyserite in it. It takes over your config, your Floodgate key, your packs, your mappings and the saved logins.
 
-**Do you run [Gate](https://gate.minekube.com/guide/bedrock)?** Then it is one line. Gate downloads Geyserite and starts it:
+**Do you run [Gate](/gate/bedrock)?** Then it is one line. Gate downloads Geyserite and starts it:
 
 ```yaml
 bedrock: true
