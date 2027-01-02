@@ -26,3 +26,6 @@ User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://minekube.com/sitemap-index.xml
+
+# Proof for the crawler of our docs search that minekube.com is ours
+# Algolia-Crawler-Verif: 66B27407ADCD7F0F
